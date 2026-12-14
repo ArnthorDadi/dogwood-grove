@@ -47,7 +47,7 @@ EXPECTED_SECTIONS = [
     ("s6", "The anti-patterns this design must not commit"),
     ("s7", "Cozy aesthetics: what Valheim and Stardew Valley actually contribute"),
     ("s8", "The two-player feature: architecture and design"),
-    ("s9", "The stack: a decision, not a menu"),
+    ("s9", "Scope: what the MVP is, and what it is not"),
     ("s10", "The daily loop"),
     ("s11", "What could still go wrong, and what would tell us early"),
     ("s12", "Open questions for the product owner"),
@@ -543,47 +543,82 @@ for phrase in ("garden", "habit log"):
             "BUILD FAILED — §8 must separate the %s from the habit log" % phrase
         )
 
-# 3k. §8.3 must compare at least three sync architectures and each must
-# carry a cost and a verdict.
-if "#### Option A" not in pair_body or "#### Option B" not in pair_body \
-        or "#### Option C" not in pair_body:
+# 3k. §8.3 now specifies WHAT the shared garden must do, not how. The
+# technology is out of scope (§9), so the document must not recommend a stack
+# here — it must state requirements. Eight numbered requirements, each argued.
+reqs = re.findall(r"^\*\*R(\d) — (.+?)\*\*", pair_body, re.M)
+if len(reqs) != 8:
     raise SystemExit(
-        "BUILD FAILED — §8.3 must compare sync options A, B and C"
+        "BUILD FAILED — §8.3 must state exactly 8 numbered requirements "
+        "(R1–R8), found %d" % len(reqs)
     )
-options = re.findall(r"^#### Option ([A-C])", pair_body, re.M)
-if sorted(options) != ["A", "B", "C"]:
+if [int(n) for n, _ in reqs] != list(range(1, 9)):
     raise SystemExit(
-        "BUILD FAILED — §8.3 sync options must be exactly A, B, C"
+        "BUILD FAILED — §8.3 requirement numbers must be R1..R8 with no gaps"
     )
-if pair_body.count("**Verdict**") < 3:
+req_blocks = re.split(r"^\*\*R\d — ", pair_body, flags=re.M)[1:]
+for i, blk in enumerate(req_blocks, start=1):
+    if len(blk.strip()) < 150:
+        raise SystemExit(
+            "BUILD FAILED — requirement R%d is named but not argued (%d chars)"
+            % (i, len(blk.strip()))
+        )
+for must in ("Live enough", "Separate projections", "Idempotent writes",
+             "No accounts", "Recoverable", "Read-only"):
+    if must not in pair_body:
+        raise SystemExit(
+            "BUILD FAILED — §8.3 is missing the %r requirement" % must
+        )
+
+# 3l. The stack must be OUT of this document. Any recommendation of a
+# specific technology is a scope violation. The bibliography is exempt: a
+# platform's own documentation is legitimate evidence for a requirement
+# (R5, the fail-stop behaviour), even though naming it is not a choice here.
+STACK_TERMS = [
+    "Cloudflare Worker", "Durable Object", "Tailwind", "TypeScript",
+    "React ", "Postgres", "Firebase", "Supabase", "Vite",
+]
+_body_only = raw[: raw.find("## 14. Bibliography")]
+leaked = sorted({t for t in STACK_TERMS if t in _body_only})
+if leaked:
     raise SystemExit(
-        "BUILD FAILED — each sync option in §8.3 must carry a verdict"
+        "BUILD FAILED — the source recommends a specific technology (%s). "
+        "The stack is out of scope; §8.3 states requirements instead."
+        % ", ".join(leaked)
     )
 
-# 3l. §9 must recommend a stack and name its risks.
-stack_body = sections[9]["body"]
-if "### 9.1" not in stack_body:
-    raise SystemExit("BUILD FAILED — §9 must have a §9.1 recommendation")
-if "### 9.5" not in stack_body:
-    raise SystemExit(
-        "BUILD FAILED — §9 must have a §9.5 naming the stack risks"
-    )
-risk_body = stack_body[stack_body.find("### 9.5"):]
-risk_rows = re.findall(r"^\d+\.\s+\*\*(.+?)\*\*", risk_body, re.M)
-if len(risk_rows) < 3:
-    raise SystemExit(
-        "BUILD FAILED — §9.5 must name at least 3 stack risks, found %d"
-        % len(risk_rows)
-    )
-# Each stack risk must say what it would cost if it landed.
-for r in risk_rows:
-    m = re.search(r"^\d+\.\s+\*\*%s\*\*" % re.escape(r), risk_body, re.M)
-    nxt = risk_body.find("\n---", m.end())
-    blk = risk_body[m.end(): nxt if nxt > 0 else len(risk_body)]
-    if len(blk.strip()) < 120:
+# 3m. §9 must be a scope document: what is in the MVP, what is not, and what
+# the MVP must prove.
+scope_body = sections[9]["body"]
+# Markdown wraps prose across lines, so phrase checks must run against a
+# whitespace-normalised copy or they will miss text split mid-sentence.
+scope_flat = re.sub(r"\s+", " ", scope_body)
+for sub in ("### 9.1", "### 9.2", "### 9.3", "### 9.4", "### 9.5"):
+    if sub not in scope_body:
         raise SystemExit(
-            "BUILD FAILED — stack risk %r is named but not explained" % r[:60]
+            "BUILD FAILED — §9 must have a %s subsection" % sub
         )
+if "does **not** decide how it is built" not in scope_flat:
+    raise SystemExit(
+        "BUILD FAILED — §9 must state that it does not decide the technology"
+    )
+# The deferred list must name the dog and the people explicitly, since
+# deferring them was a deliberate decision.
+for deferred in ("dog", "people"):
+    if deferred not in scope_flat.lower():
+        raise SystemExit(
+            "BUILD FAILED — §9.2 must record the deferred %s" % deferred
+        )
+# The online-first decision must be stated and must name its cost.
+if "requires a connection" not in scope_flat:
+    raise SystemExit(
+        "BUILD FAILED — §9.3 must state that the MVP requires a connection"
+    )
+if "worse than" not in scope_flat:
+    raise SystemExit(
+        "BUILD FAILED — §9.3 must state the honest cost of the online-first "
+        "decision"
+    )
 
 # 3m. §11 risks table must have a mitigation column populated for each row.
 risk_body = sections[11]["body"]
@@ -685,11 +720,36 @@ if "### 5.3" not in reward_body:
         "BUILD FAILED — §5 must have a §5.3 defining the dog's role"
     )
 
-# 3r. The dog's no-death / no-sadness constraint must be explicit.
+# 3r. The dog's no-death / no-sadness constraint must be explicit, and the
+# dog must be named — and must be deferred out of the MVP, with its rules
+# still fixed.
 if "never sad" not in reward_body.lower() and "no state the player can lose" not in reward_body.lower():
     raise SystemExit(
         "BUILD FAILED — §5.3 must state that the dog has no losable state"
     )
+if "Lady" not in reward_body:
+    raise SystemExit(
+        "BUILD FAILED — §5.3 must name the dog"
+    )
+if "not in the MVP" not in reward_body:
+    raise SystemExit(
+        "BUILD FAILED — §5.3 must record that the dog is not in the MVP"
+    )
+
+# 3r2. §5.4 must define the people who are not there, and must forbid them
+# from becoming a scoreboard in disguise. The "not a reward for performance"
+# rule is the load-bearing one.
+if "### 5.4" not in reward_body:
+    raise SystemExit(
+        "BUILD FAILED — §5 must have a §5.4 defining the people who are not there"
+    )
+people_section = reward_body[reward_body.find("### 5.4"): reward_body.find("### 5.5")]
+for must in ("not a reward for performance", "not a mechanic",
+             "present, not absent"):
+    if must not in people_section.lower():
+        raise SystemExit(
+            "BUILD FAILED — §5.4 must state the %r rule for the people" % must
+        )
 
 # 3s. The core thesis — that the game must reward the act, not the recording —
 # is the document's spine. It must be stated in the brief and referenced later.
@@ -725,6 +785,7 @@ n_questions = len(oq_rows)
 n_anti = len(anti)
 n_gaps = len(gaps)
 n_risks = len(risk_rows)
+n_requirements = len(reqs)
 n_families = len(families)
 n_trace = len(sourced_rows)
 
@@ -982,6 +1043,7 @@ __NAV__
       <span class="badge">__ANTI__ anti-patterns</span>
       <span class="badge">__GAPS__ known research gaps</span>
       <span class="badge">__TRACE__ design decisions traced</span>
+      <span class="badge">__REQS__ shared-garden requirements</span>
     </div>
   </header>
 __BODY__
@@ -1046,6 +1108,7 @@ HTML = (
     .replace("__ANTI__", str(n_anti))
     .replace("__GAPS__", str(n_gaps))
     .replace("__TRACE__", str(n_trace))
+    .replace("__REQS__", str(n_requirements))
     .replace("__NAV__", "\n    ".join(NAV))
     .replace("__BODY__", "\n".join(BODY))
 )

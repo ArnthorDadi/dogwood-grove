@@ -196,8 +196,8 @@ td strong{color:var(--t1)}
     <div class="nav-title">Habit Research &amp; Game Design Review</div>
     <div class="nav-sub">Pre-implementation &middot; 14 December 2026</div>
     <div class="meter">
-      <div class="meter-row"><span>Evidence coverage</span><b>72%</b></div>
-      <div class="meter-bar"><div class="meter-fill" style="--pct:72%"></div></div>
+      <div class="meter-row"><span>Evidence coverage</span><b>68%</b></div>
+      <div class="meter-bar"><div class="meter-fill" style="--pct:68%"></div></div>
       <div class="meter-meta"><span>38 sources</span><span>12 open questions</span></div>
     </div>
   </div>
@@ -210,7 +210,7 @@ td strong{color:var(--t1)}
     <li><a href="#s6" data-anchor="s6"><span class="num">06</span><span class="lbl">The anti-patterns this design must not commit</span></a></li>
     <li><a href="#s7" data-anchor="s7"><span class="num">07</span><span class="lbl">Cozy aesthetics: what Valheim and Stardew Valley actually contribute</span></a></li>
     <li><a href="#s8" data-anchor="s8"><span class="num">08</span><span class="lbl">The two-player feature: architecture and design</span></a></li>
-    <li><a href="#s9" data-anchor="s9"><span class="num">09</span><span class="lbl">The stack: a decision, not a menu</span></a></li>
+    <li><a href="#s9" data-anchor="s9"><span class="num">09</span><span class="lbl">Scope: what the MVP is, and what it is not</span></a></li>
     <li><a href="#s10" data-anchor="s10"><span class="num">10</span><span class="lbl">The daily loop</span></a></li>
     <li><a href="#s11" data-anchor="s11"><span class="num">11</span><span class="lbl">What could still go wrong, and what would tell us early</span></a></li>
     <li><a href="#s12" data-anchor="s12"><span class="num">12</span><span class="lbl">Open questions for the product owner</span></a></li>
@@ -233,14 +233,16 @@ td strong{color:var(--t1)}
       the anti-patterns that would sink it.</p>
     <div class="hero-badges">
       <span class="badge">38 sources</span>
-      <span class="badge">66 sourced claims</span>
+      <span class="badge">64 sourced claims</span>
       <span class="badge">7 anti-patterns</span>
-      <span class="badge">5 known research gaps</span>
+      <span class="badge">8 known research gaps</span>
       <span class="badge">21 design decisions traced</span>
+      <span class="badge">8 shared-garden requirements</span>
     </div>
   </header>
 <h2 id="s1"><span class="n">01</span>The brief, and the one sentence that decides the design</h2>
-<p><strong>What we are building.</strong> A single-player, phone-browser habit tracker for one adult, dressed as a cozy garden-and-dog game, whose reward for completing habits is <em>growing a plant</em>. A second person — the partner — can watch the same garden and its plants, and enjoys the novelty of new plants appearing.</p>
+<p><strong>What we are building.</strong> A single-player, phone-browser habit tracker for one adult, dressed as a cozy garden game, whose reward for completing habits is <em>growing a plant</em>. A second person — the partner — can watch the same garden and its plants, and enjoys the novelty of new plants appearing.</p>
+<p>The name is <strong>Dogwood Grove</strong>. The first version is a garden; a dog named <strong>Lady</strong> and the people who are not there — grandma, grandpa — are later layers whose rules are already fixed (§5.3, §5.4) even though the characters themselves are not in the MVP (§9.2).</p>
 <p><strong>The design question that everything else answers.</strong> <em>What does she have to do, and what does she get, such that on a bad Tuesday — tired, overworked, no motivation — the cost of opening the app is one tap, and the reason to open it tomorrow still exists?</em></p>
 <p><strong>The design thesis of this document.</strong></p>
 <blockquote><p>A habit tracker rewards the <strong>act of recording</strong>. A habit <em>game</em> must reward the <strong>act itself</strong>, or it becomes a ledger with a skin on it.</p></blockquote>
@@ -510,6 +512,7 @@ td strong{color:var(--t1)}
 </ul>
 <p><strong>[INFERENCE]</strong> The hybrid colour is deterministic from the parent pair, so the collection has a real "complete the set" property. It can be shared with the partner, which is a natural excuse for the two-player feature.</p>
 <h3 id="5-3-the-dog-s-job">5.3 The dog's job</h3>
+<p><strong>The dog is not in the MVP</strong> (§9.2). The MVP is a garden. What this section specifies is the <em>role</em> the dog must play when it arrives, and the rules it must obey — because a dog added without those rules would quietly undo §6.</p>
 <p>The dog is <strong>not</strong> a virtual pet that needs feeding or can die. That is a deliberate rejection of the Tamagotchi template, for three evidence-based reasons:</p>
 <ol>
 <li><strong>Neglect-punishment is a guilt machine.</strong> The Tamagotchi's defining mechanic is that the pet suffers if you neglect it. <strong>[SOURCED 20]</strong> That is the what-the-hell effect with a face on it. Our whole §6 position says no.</li>
@@ -522,7 +525,20 @@ td strong{color:var(--t1)}
 <li><strong>It is the reason to come back.</strong> Tamagotchi's engagement engine is that something needs you. Our dog needs <em>a little</em> — a pat, a walk, a game of fetch — but missing it never causes harm. It gives the daily open a purpose beyond "record a habit", which is what stops the app feeling like a chore.</li>
 <li><strong>It is the visible proxy for her partner.</strong> When the partner opens the garden, the dog is the thing that greets him. <strong>[INFERENCE]</strong> This is what makes the two-player feature warm rather than surveillance-like.</li>
 </ul>
-<h3 id="5-4-the-seasons">5.4 The seasons</h3>
+<p><strong>The dog's name is Lady.</strong> The name is fixed, and it is not a cosmetic choice — it is the same design decision as the garden itself, applied to the animal. A named, specific dog is a <em>character</em>; an unnamed dog is a <em>widget</em>. It also means the partner, who did not name her, immediately has a familiar thing to greet him in the garden he watches. <strong>[INFERENCE]</strong> The name is not up for discussion in the MVP.</p>
+<p><strong>The dog must be added after the loop, never before.</strong> A dog in a garden where nothing grows correctly is a sad dog in an empty garden, and it would make the emptiness feel like her failure — which is precisely the what-the-hell effect the whole §6 position exists to prevent. The dog lands when the garden is already something she wants to come back to, so that the animal's cheerfulness reflects a real success rather than papering over an empty one. <strong>[INFERENCE]</strong></p>
+<h3 id="5-4-the-people-who-are-not-there">5.4 The people who are not there</h3>
+<p><strong>Grandma, grandpa and the others are a later layer</strong>, and they are not in the MVP (§9.2). The design intent is recorded now so the garden's structure does not exclude them later.</p>
+<p><strong>[INFERENCE]</strong> The reasoning: these figures are the game's <em>narrative</em> layer, and a narrative needs a stable world to live in. A garden that has not yet established its rules — how plants grow, what a season means, what the plots are for — cannot carry a figure who is meant to belong to it. Worse, a figure that is <em>lost</em> or <em>absent</em> can read as loss, which the no-shame constraint (§6.3) forbids. If grandma is not in the garden because a season passed, that is a punishment. If she is simply <em>not yet there</em>, it is anticipation.</p>
+<p><strong>[INFERENCE]</strong> When they arrive, the rules should mirror the dog's:</p>
+<ul>
+<li>They are <strong>present, not absent.</strong> No figure ever leaves, dies, gets neglected, or becomes unavailable. The garden gains them over time and keeps them.</li>
+<li>They are <strong>not a reward for performance.</strong> A figure must not appear because she had a good streak, or be withheld because she had a bad week. They arrive on a <em>narrative</em> schedule, not a behavioural one.</li>
+<li>They are <strong>not a mechanic.</strong> They do not grant bonuses, they do not unlock plots, they do not count toward anything. They exist to make the garden feel like a <em>place</em> with a history, which is the thing that makes someone keep tending it.</li>
+<li>They may be <strong>placed and tended</strong> — a bench for grandma, a bed for grandpa — which gives her something to do that is not a habit, and gives the partner something to contribute.</li>
+</ul>
+<p><strong>[INFERENCE]</strong> The one thing they must never do is become a scoreboard in disguise. The entire argument of §8 rests on the garden being a consequence rather than a report. A figure that appears in response to behaviour is a report. A figure that was always going to arrive, and that just has not arrived yet, is a resident.</p>
+<h3 id="5-5-the-seasons">5.5 The seasons</h3>
 <p>The garden runs on a slow seasonal cycle, roughly <strong>one in-game week per real week</strong>, with a 28-day year. Spring is the tutorial (easy growth, only the core five). Summer opens the movement and cooking plots. Autumn brings the chore beds and the harvest. Winter is quiet — growth slows, but nothing dies.</p>
 <p><strong>[INFERENCE]</strong> Two reasons. First, §2.1's day-200 requirement means the game must still have something to say in month five; seasons give a rhythm that novelty cannot. Second, the cozy-games literature is emphatic that <strong>the day/season cycle is the spine</strong> — "emphasis on ritual — seasons, holidays, day/night, harvest cycles." <strong>[SOURCED 23]</strong> Stardew Valley's core loop is the daily cycle of tending, harvesting and sleeping. <strong>[SOURCED 24]</strong></p>
 <hr>
@@ -659,89 +675,19 @@ td strong{color:var(--t1)}
 </tr>
 </tbody></table></div>
 <p><strong>[INFERENCE]</strong> The distinction is sharp and worth enforcing in the data model: <strong>the habit log and the garden are separate data structures.</strong> The server can derive a garden from a habit log, but it must never be able to derive a habit log from a garden. If the garden's plant type encodes the habit, the mapping must be stored server-side and never sent to the partner's client. This is a <em>data-model constraint</em>, not a UI convention, because a UI convention leaks through a shared URL.</p>
-<h3 id="8-3-sync-architecture-options">8.3 Sync architecture options</h3>
-<p>Three candidates, evaluated against the project's constraints.</p>
-<h4 id="option-a-cloudflare-worker-durable-object-recommended">Option A — Cloudflare Worker + Durable Object (recommended)</h4>
-<p>A single Worker with a SQLite-backed Durable Object per garden, mirroring the pattern already proven in <code>board-game-clock-v2</code>.</p>
-<div class="scroll"><table><thead><tr>
-<th></th>
-<th></th>
-</tr></thead><tbody>
-<tr>
-<td><strong>Cost</strong></td>
-<td>$0.00/month. Workers Free: 100,000 requests/day, 10ms CPU/request, Durable Objects 13,000 GB-s/day, SQLite 100,000 rows written/day, 5GB storage. <strong>[SOURCED 28]</strong></td>
-</tr>
-<tr>
-<td><strong>Why it fits</strong></td>
-<td>The garden is a single shared object with one authority — exactly the Durable Object's shape. Two clients, low write volume, long-lived state.</td>
-</tr>
-<tr>
-<td><strong>Data model</strong></td>
-<td>The DO stores the habit log (authoritative). The garden state is a <em>projection</em> computed from the log. The partner's client receives a serialised garden, never the log.</td>
-</tr>
-<tr>
-<td><strong>Hibernation</strong></td>
-<td>DO Hibernation API means an idle garden costs nothing. <strong>[SOURCED 29]</strong></td>
-</tr>
-<tr>
-<td><strong>Free-plan caveat</strong></td>
-<td>On Workers Free, exceeding a free tier limit causes operations to <strong>fail with an error</strong>, never a bill. <strong>[SOURCED 28]</strong> That is the correct failure mode for us: no cost cliffs.</td>
-</tr>
-<tr>
-<td><strong>Cost of complexity</strong></td>
-<td>Highest of the three. Needs a build step, a deploy pipeline, and CI.</td>
-</tr>
-<tr>
-<td><strong>Verdict</strong></td>
-<td><strong>Recommended.</strong> It is the only option that satisfies the stated requirement — that he keeps track of the garden as it grows, live — at $0.00/month with no cost cliffs.</td>
-</tr>
-</tbody></table></div>
-<h4 id="option-b-static-site-github-api-as-the-store">Option B — Static site + GitHub API as the store</h4>
-<p>The garden state lives in a JSON file in a GitHub repo; the client commits changes.</p>
-<div class="scroll"><table><thead><tr>
-<th></th>
-<th></th>
-</tr></thead><tbody>
-<tr>
-<td><strong>Cost</strong></td>
-<td>$0.00/month (free GitHub tier).</td>
-</tr>
-<tr>
-<td><strong>Pros</strong></td>
-<td>No server at all. The garden's entire history is inspectable in Git. Deployed as static files.</td>
-</tr>
-<tr>
-<td><strong>Cons</strong></td>
-<td>The partner's client needs a GitHub token to write, which means shipping a credential to a browser — unacceptable. Could be worked around with a GitHub App, which is a lot of machinery. Commit latency makes the "watch the plant appear" moment feel broken. GitHub's API rate limits make anything chatty fragile.</td>
-</tr>
-<tr>
-<td><strong>Verdict</strong></td>
-<td>Good for the <em>prototype</em>, bad for the real thing.</td>
-</tr>
-</tbody></table></div>
-<h4 id="option-c-local-first-no-server-export-import">Option C — Local-first, no server, export/import</h4>
-<p>All state in <code>localStorage</code>; the partner gets a shared view by the owner exporting a file or a screenshot.</p>
-<div class="scroll"><table><thead><tr>
-<th></th>
-<th></th>
-</tr></thead><tbody>
-<tr>
-<td><strong>Cost</strong></td>
-<td>$0.00/month. Zero infrastructure.</td>
-</tr>
-<tr>
-<td><strong>Pros</strong></td>
-<td>Simplest possible thing. No deploy pipeline, no CI, no secrets, no auth. Nothing can break because there is nothing to run.</td>
-</tr>
-<tr>
-<td><strong>Cons</strong></td>
-<td>Not "shared" in any live sense. The partner's enjoyment becomes a scheduled ritual of "she sends me a screenshot", which is friction exactly where the design wants delight. Does not satisfy the stated requirement of him "keeping track" in real time.</td>
-</tr>
-<tr>
-<td><strong>Verdict</strong></td>
-<td>The right <strong>fallback</strong> if the shared sync proves too costly to maintain.</td>
-</tr>
-</tbody></table></div>
+<h3 id="8-3-what-the-shared-garden-has-to-do-not-how">8.3 What the shared garden has to do — not how</h3>
+<p>This document does not choose the technology (§9). What it <em>can</em> do is state what the shared garden must be able to do, so that the later technology research has a spec to be measured against. The requirements below are product requirements. Any candidate architecture is judged on them.</p>
+<p><strong>The requirement, in one line.</strong></p>
+<blockquote><p>When she records a habit, a plant appears in the garden. When he opens the garden, he sees that plant. He never sees the habit.</p></blockquote>
+<p><strong>R1 — Live enough.</strong> He sees new plants appear without manually refreshing and without asking her. The delay between her tap and his view must be short enough that the moment still feels like a moment. <strong>[INFERENCE]</strong> If it takes longer than a few seconds, the "I just grew something" beat is lost, and the shared garden degrades into a thing he checks on Sunday.</p>
+<p><strong>R2 — Separate projections.</strong> The garden state and the habit log are distinct. The partner's view is a <strong>projection of the garden</strong>, and the habit-to-plant mapping is never included in it. This is the §8.2 constraint expressed as a requirement, so the technology research can treat it as a hard requirement rather than a UI preference. <strong>[INFERENCE]</strong></p>
+<p><strong>R3 — Idempotent writes.</strong> Recording the same habit on the same day twice must not produce two plants. This is not only a correctness requirement — it is what makes a retry after a failed network write safe, and it is the property that keeps the door open for offline support later without a data-model rewrite (§9.3). <strong>[INFERENCE]</strong></p>
+<p><strong>R4 — No accounts.</strong> Two people, one garden. No sign-up, no password, no email address, no third-party identity. Access is by possession of a link. <strong>[INFERENCE]</strong></p>
+<p><strong>R5 — Cheap and permanent.</strong> The garden's history must survive indefinitely and cost nothing to keep. Two people generating a handful of records a day is a rounding error against any plausible free tier, but the requirement is absolute: <strong>no cost cliff</strong>. If usage exceeds a limit, the service must degrade or error, never silently begin charging. <strong>[SOURCED 28]</strong> <strong>[SOURCED 29]</strong> This is a real and load-bearing distinction, not a theoretical one: platforms differ sharply in whether exceeding a free allowance <em>stops the service</em> or <em>starts a meter</em>. On the Workers Free plan the daily caps do not turn into a bill — the call fails with an error or the worker is skipped. On other providers, an allowance cliff bills per-GB above the threshold, and one study of the market found the spread between a provider that fails <em>stop</em> and one that fails <em>bill</em> can be 20× on a per-byte basis. <strong>[SOURCED 29]</strong> The technology research must therefore verify fail-stop behaviour explicitly, per service, rather than assuming a "free tier" means free.</p>
+<p><strong>R6 — Recoverable.</strong> If the garden's storage is lost, it must be possible to restore the history from somewhere else. <strong>[INFERENCE]</strong> This argues for periodic export of the full garden state to a plain, durable, human-readable format — ideally a file in a repository, so the history is inspectable and forkable, and the project can outlive any single account.</p>
+<p><strong>R7 — Read-only for him, except for his own decorations.</strong> He cannot record habits for her and he cannot change her garden's state. What he <em>can</em> do is add his own things to it (§8.5). <strong>[INFERENCE]</strong></p>
+<p><strong>R8 — One writer, many readers.</strong> Only she writes habits. He only reads the garden and writes his own decorations. This asymmetry is a simplification worth protecting: it means the conflict surface is one client's writes against the server, not two clients' writes against each other. <strong>[INFERENCE]</strong></p>
+<p><strong>[INFERENCE]</strong> R1, R3 and R6 together are what a technology research pass should be graded on. R2 is a design constraint that no architecture can be allowed to violate, because violating it turns the feature into surveillance — which §8.1 argues is the single most likely way this project fails.</p>
 <h3 id="8-4-why-no-leaderboard-and-no-per-habit-visibility-for-him">8.4 Why no leaderboard, and no per-habit visibility for him</h3>
 <p>The BCT review of mobile health apps found positive associations between gamification and <strong>social support</strong>, and <strong>negative</strong> associations with <strong>competition and leaderboards</strong>. <strong>[SOURCED 17]</strong> Litvin et al. (2020), an RCT with n=709, found gamification plus social support reduced anxiety and raised well-being. <strong>[SOURCED 17]</strong></p>
 <p><strong>[INFERENCE]</strong> Two people who love each other and are not competing for a resource do not need a leaderboard. And a leaderboard would force per-habit visibility, which §8.2 forbids. The shared garden <em>is</em> the social feature, and it is enough.</p>
@@ -753,75 +699,83 @@ td strong{color:var(--t1)}
 <li><strong>He gets a seasonal postcard.</strong> At the end of each in-game season, the garden's state is rendered as a shareable card. This is a ritual, and rituals are what cozy games are built on. <strong>[SOURCED 23]</strong></li>
 </ul>
 <hr>
-<h2 id="s9"><span class="n">09</span>The stack: a decision, not a menu</h2>
-<p>The stack recommendation is scoped to what the <em>research</em> supports, with the full evaluation deferred to a dedicated stack-research document that will score every layer for AI-agent implementability, as <code>board-game-clock-v2</code> does.</p>
-<h3 id="9-1-recommendation">9.1 Recommendation</h3>
+<h2 id="s9"><span class="n">09</span>Scope: what the MVP is, and what it is not</h2>
+<p>This document decides <em>what the project is</em>. It deliberately does <strong>not</strong> decide how it is built. The technology is a separate research pass, to be done on its own terms once the product is settled — the stack should follow the product, not the other way round.</p>
+<h3 id="9-1-in-the-mvp">9.1 In the MVP</h3>
+<p><strong>The player.</strong> One adult, on a phone, in a browser, installing it to the home screen so it behaves like an app.</p>
+<p><strong>The garden.</strong> A single garden with five core plots and, as they are earned, the bonus plots. A 28-day season cycle. Plants grow in real time and never die.</p>
+<p><strong>The habit log.</strong> Five core habits (§4.2) plus seven bonus habits (§4.4). One tap each. Self-reported, no verification.</p>
+<p><strong>The reward system.</strong> Plant families per habit, varieties per repetition, and cross-pollination between two mature plants of one family (§5.2).</p>
+<p><strong>The rolling window.</strong> A 7-day rolling count per habit. No rigid streak, no reset, no score (§6.4).</p>
+<p><strong>The shared garden.</strong> Two people. He sees the garden; he does not see the habits (§8.2). He can leave things in the garden that do not affect her habits (§8.5).</p>
+<p><strong>Online from the first version.</strong> The MVP requires a connection to record a habit. This is a deliberate simplification, and §9.3 explains why.</p>
+<h3 id="9-2-deliberately-not-in-the-mvp">9.2 Deliberately not in the MVP</h3>
+<p>These are named and deferred so their absence reads as a decision rather than an oversight.</p>
 <div class="scroll"><table><thead><tr>
-<th>Layer</th>
-<th>Choice</th>
-<th>Why</th>
+<th>Deferred</th>
+<th>Why it is not in the MVP</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Hosting</strong></td>
-<td>Cloudflare Workers (static assets + Worker)</td>
-<td>Free tier, $0 forever, no cost cliffs. Same stack as the sibling project. <strong>[SOURCED 28]</strong></td>
+<td><strong>The dog</strong></td>
+<td>§5.3 defines the dog's role and the rules it must obey — no losable state, no sadness, no neglect-punishment — but the animal itself is not in the first version. The MVP is a garden.</td>
 </tr>
 <tr>
-<td><strong>Real-time sync</strong></td>
-<td>Durable Object (SQLite-backed) per garden</td>
-<td>One authority for the garden. Hibernation makes idle free.</td>
+<td><strong>The people</strong></td>
+<td>Grandma, grandpa and any other figures are a later layer. They belong to the <em>narrative</em> of the garden, and the narrative is easier to get right once the garden itself is stable.</td>
 </tr>
 <tr>
-<td><strong>Frontend</strong></td>
-<td>TypeScript strict + a small reactive framework</td>
-<td>Mobile-first, PWA-installable, no app-store fee.</td>
+<td><strong>Offline recording</strong></td>
+<td>§9.3. Deferred, with the reason recorded.</td>
 </tr>
 <tr>
-<td><strong>Styling</strong></td>
-<td>Tailwind CSS v4, CSS-first <code>@theme</code> tokens</td>
-<td>Token system, dark theme, no component library needed for pixel art.</td>
+<td><strong>Any app-store presence</strong></td>
+<td>See §9.4.</td>
 </tr>
 <tr>
-<td><strong>Client state</strong></td>
-<td>Hand-written store</td>
-<td>The state is small and the sync model is narrow.</td>
-</tr>
-<tr>
-<td><strong>Art</strong></td>
-<td>Hand-authored pixel art, generated as sprite sheets</td>
-<td>Cheap, distinctive, and matches the Valheim reference.</td>
-</tr>
-<tr>
-<td><strong>Audio</strong></td>
-<td>Short procedurally-generated or hand-edited loops</td>
-<td>Must be small and muted by default.</td>
-</tr>
-<tr>
-<td><strong>Auth</strong></td>
-<td>None — garden URL contains a capability token</td>
-<td>Two people, one garden. No accounts, no passwords, no email.</td>
-</tr>
-<tr>
-<td><strong>CI/CD</strong></td>
-<td>GitHub Actions</td>
-<td>Same as the sibling project.</td>
+<td><strong>Notification delivery to the player</strong></td>
+<td>§9.5.</td>
 </tr>
 </tbody></table></div>
-<h3 id="9-2-why-no-app-store">9.2 Why no app store</h3>
-<p>Confirmed by the constraint: Apple's Developer Program is <strong>$99/year</strong> and Google Play is <strong>$25 one-time</strong> plus a per-purchase cut. <strong>[SOURCED 30]</strong> A personal, non-commercial gift between two people does not justify either, and the iOS review process for a personal-use app is not designed for this. A PWA installed to the home screen on iOS Safari gives an app icon, a splash screen and offline caching, at $0.</p>
-<h3 id="9-3-why-pwa-rather-than-native">9.3 Why PWA rather than native</h3>
-<p><strong>[INFERENCE]</strong> The requirement is "a website, primarily used on a phone". A PWA satisfies that with no store, no signing, no review, and no per-platform codebase. The constraint that matters: on iOS, PWA push notifications require the app to be <strong>added to the home screen</strong> — they do not work from a Safari tab. <strong>[SOURCED 31]</strong> Since reminders are a load-bearing mechanic (§10), the install prompt must be prominent and the design must degrade gracefully without notifications.</p>
-<h3 id="9-4-the-offline-question">9.4 The offline question</h3>
-<p><strong>[INFERENCE]</strong> Her habit log must work with no network — she may be at the gym, or the connection may be gone. But the garden is shared state and needs the server. The resolution is a <strong>local-first log with server reconciliation</strong>: the client writes check-ins locally and syncs when it can; the server is authoritative for the garden. Because there are exactly two clients and check-ins are idempotent per (habit, date), a last-write-wins merge on a per-day basis is sufficient and correct. No CRDT is needed for this data shape.</p>
-<h3 id="9-5-the-stack-risks-named">9.5 The stack risks, named</h3>
-<p><strong>[INFERENCE]</strong></p>
-<ol>
-<li><strong>Free-tier ceiling.</strong> 100,000 requests/day and 10ms CPU/request on Workers Free. Two people generating maybe 20 requests/day is a 4,000× margin. Not a risk.</li>
-<li><strong>DO SQLite storage billing changed in January 2026.</strong> Storage billing for SQLite-backed DOs became enabled in January 2026, with the free tier at 5GB total. <strong>[SOURCED 28]</strong> Our data is kilobytes. Not a risk, but it is a <em>change</em>, and the research doc must be re-checked against current pricing at implementation time.</li>
-<li><strong>Pixel art is the real cost.</strong> Not technical — artistic. Every plant variety needs an authored sprite. Budget the time.</li>
-<li><strong>iOS PWA notification fragility.</strong> See §9.3.</li>
-<li><strong>One garden, one DO, one owner account.</strong> If the Cloudflare account is the partner's personal one and he loses it, the garden's history is in his account. <strong>[INFERENCE]</strong> The mitigation is a periodic full export of the garden state to a static JSON file in the repo. Cheap insurance, and it makes the whole project forkable.</li>
-</ol>
+<p><strong>[INFERENCE]</strong> The dog and the people are the right things to defer, and for the same reason: they are the <em>emotional</em> layer, and the emotional layer only works if the underlying loop is already satisfying. A dog in a garden where nothing grows correctly is a sad dog in an empty garden. Build the loop first, then populate it.</p>
+<h3 id="9-3-the-online-first-decision">9.3 The online-first decision</h3>
+<p><strong>The MVP requires a connection.</strong> Recording a habit needs the server.</p>
+<p><strong>Why this is the right simplification for the first version.</strong> The alternative is a local-first client with an outbox, a sync protocol, conflict resolution, and an offline-capable state machine — all of which must be correct before the first habit is ever recorded, and none of which the <em>product</em> needs to be judged. Online-first means the thing we are actually testing — is this loop pleasant enough to come back to tomorrow — is testable in the first build.</p>
+<p><strong>[INFERENCE]</strong> The cost of this decision is known and bounded. If she records a habit at the gym with no signal, the tap does not land, and the habit is not recorded. That is a real failure and it is worse than the alternative. The mitigation is to make the tap <em>fail loudly and safely</em> rather than silently: the tap must be acknowledged immediately on the device, and the server write must be retried and visibly reconciled. A habit that appears to be recorded but is not is far worse than a tap that says "no connection, try again".</p>
+<p><strong>[INFERENCE]</strong> When offline support is added, the data shape should be chosen so that it is a small change rather than a rewrite: check-ins are idempotent per (habit, date), and there are exactly two clients. That makes per-day last-write-wins sufficient and correct, and no conflict-free replicated data type is needed. This is recorded now so the MVP's data model does not paint itself into a corner.</p>
+<h3 id="9-4-a-note-on-distribution-not-a-stack-decision">9.4 A note on distribution, not a stack decision</h3>
+<p>The product constraint is that it must reach her phone without a purchase or a review process. <strong>Apple's Developer Program is $99/year</strong> and <strong>Google Play Console's registration fee is $25 one-time</strong>, plus Google Play's cut on purchases. <strong>[SOURCED 30]</strong> A personal, non-commercial gift between two people does not justify either, and the iOS review process for a personal-use app is not designed for this.</p>
+<p><strong>[INFERENCE]</strong> The distribution shape therefore is a web application installable to the home screen. <em>How</em> that is built — service topology, storage, sync, asset pipeline, deployment — is out of scope for this document and belongs to the technology research pass.</p>
+<p><strong>[SOURCED 31]</strong> One product-level constraint is worth carrying forward because it will shape the interface rather than the implementation: on iOS, web push notifications require the web app to be <strong>added to the home screen</strong> — they do not work from a plain browser tab. So the install prompt is part of the product design, not a technical afterthought, and the interface must degrade gracefully for a player who never installs it.</p>
+<h3 id="9-5-what-the-mvp-must-prove">9.5 What the MVP must prove</h3>
+<p>The MVP is not a smaller product. It is a <strong>test of one question</strong>, and every scope decision above serves it.</p>
+<blockquote><p><strong>Is the loop pleasant enough that she comes back tomorrow, and is the garden beautiful enough that he keeps looking at it?</strong></p></blockquote>
+<p><strong>[INFERENCE]</strong> The measurements that answer it:</p>
+<div class="scroll"><table><thead><tr>
+<th>Measure</th>
+<th>Why it is the right one</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Days in the first 66 with 3 of 5 core habits done</strong></td>
+<td>The single metric that matters. §11. It is the actual behaviour, not a proxy for it.</td>
+</tr>
+<tr>
+<td><strong>Days between consecutive opens</strong></td>
+<td>The engagement signal. The design targets roughly one open per day with a real ritual around it.</td>
+</tr>
+<tr>
+<td><strong>Whether she ever opens it "off-schedule"</strong></td>
+<td>If she opens it only to tick boxes, the loop is a chore and the art is not doing its job.</td>
+</tr>
+<tr>
+<td><strong>Whether he opens it at all</strong></td>
+<td>The two-player feature is only worth its cost if it gets looked at.</td>
+</tr>
+<tr>
+<td><strong>Whether she names plants, arranges plots, or shows him a cross</strong></td>
+<td>The sign that the garden is being <em>tended</em> rather than <em>operated</em>. This is the qualitative signal that the game is working.</td>
+</tr>
+</tbody></table></div>
+<p><strong>[INFERENCE]</strong> If the answer to the first row is "she did not keep going", the fix is not more game. It is a smaller habit set, a lower target, or a better plant. Adding mechanics to a failing loop makes it worse.</p>
 <hr>
 <h2 id="s10"><span class="n">10</span>The daily loop</h2>
 <p><strong>[INFERENCE]</strong> The target: <strong>one tap</strong> to record a habit. Opening the app must feel like a garden visit, not a form.</p>
@@ -906,8 +860,8 @@ td strong{color:var(--t1)}
 <tr>
 <td><strong>Q4</strong></td>
 <td>Is the dog allowed to be <em>named</em> by her?</td>
-<td><strong>Yes.</strong></td>
-<td>A tiny act of authorship; SDT autonomy; costs nothing.</td>
+<td><strong>No. The dog is called Lady.</strong></td>
+<td>Decided. §5.3. A named, specific dog is a character rather than a widget, and a fixed name gives the partner something familiar to greet him with.</td>
 </tr>
 <tr>
 <td><strong>Q5</strong></td>
@@ -931,17 +885,17 @@ td strong{color:var(--t1)}
 <td><strong>Q8</strong></td>
 <td>Should the garden be shared as a URL with a capability token, or with a login?</td>
 <td><strong>Capability token in the URL.</strong></td>
-<td>Two people, no accounts, no passwords, no email. Matches the sibling project.</td>
+<td>Two people, no accounts, no passwords, no email.</td>
 </tr>
 <tr>
 <td><strong>Q9</strong></td>
 <td>Do we ship the offline-first local log, or require connectivity?</td>
-<td><strong>Ship local-first.</strong></td>
-<td>She will use it at the gym. §9.4.</td>
+<td><strong>Require connectivity in the MVP.</strong></td>
+<td>§9.3. Online-first keeps the MVP small enough to test the actual question — is the loop pleasant enough to come back to — before the sync protocol has to be right. Offline is added afterwards, and the data shape is chosen now so it is an addition rather than a rewrite.</td>
 </tr>
 <tr>
 <td><strong>Q10</strong></td>
-<td>Who owns the Cloudflare account and the domain?</td>
+<td>Who owns the hosting account and the domain?</td>
 <td><strong>The partner's, as a documented personal project.</strong></td>
 <td>Either is fine; it must be <em>written down</em> before implementation, because the garden's history lives there.</td>
 </tr>
@@ -954,10 +908,49 @@ td strong{color:var(--t1)}
 <tr>
 <td><strong>Q12</strong></td>
 <td>Is there a name for the dog, and does the game have a title beyond "Dogwood Grove"?</td>
-<td><strong>Dogwood Grove</strong>; the dog is named by her.</td>
-<td>§5.3.</td>
+<td><strong>Dogwood Grove; the dog is Lady.</strong></td>
+<td>Decided. §5.3. The title may change later, but nothing depends on it.</td>
 </tr>
 </tbody></table></div>
+<h3 id="12-1-the-questions-that-are-now-closed-and-the-ones-that-reopened">12.1 The questions that are now closed, and the ones that reopened</h3>
+<p><strong>[INFERENCE]</strong> Recording what changed, because several answers changed the <em>design</em> rather than just the wording of a default.</p>
+<div class="scroll"><table><thead><tr>
+<th>Was</th>
+<th>Now</th>
+<th>Consequence</th>
+</tr></thead><tbody>
+<tr>
+<td>The stack was decided in this document (§9 was a full stack recommendation).</td>
+<td><strong>The stack is out of scope.</strong> This document decides <em>what the project is</em>, not how it is built.</td>
+<td>§9 was rewritten as a scope document. The technology is a separate research pass.</td>
+</tr>
+<tr>
+<td>The dog was assumed to be in the first version.</td>
+<td><strong>The dog is not in the MVP.</strong></td>
+<td>§5.3 now specifies the dog's role and rules without the character being present. §9.2 defers it, and §9.2 argues why deferring is the correct order.</td>
+</tr>
+<tr>
+<td>—</td>
+<td><strong>Grandma, grandpa and others are a later layer.</strong></td>
+<td>§5.4 is new. It fixes the rules they must obey — present, not absent; not a reward for performance; not a mechanic — so they can never become a scoreboard in disguise.</td>
+</tr>
+<tr>
+<td>Offline recording was planned from the start.</td>
+<td><strong>The MVP is online-first.</strong></td>
+<td>§9.3 records the decision, the honest cost of it, and the failure mode it must avoid (a tap that looks recorded but is not).</td>
+</tr>
+<tr>
+<td>The dog's name was hers to choose.</td>
+<td><strong>The dog is Lady.</strong></td>
+<td>A named character rather than a widget.</td>
+</tr>
+<tr>
+<td>The garden's title was open.</td>
+<td><strong>Dogwood Grove.</strong></td>
+<td>Q12 closed, but noted as revisitable — nothing depends on it.</td>
+</tr>
+</tbody></table></div>
+<p><strong>[INFERENCE]</strong> One thing did <em>not</em> change and is worth stating explicitly: the <strong>habit set, the targets, the plant families, the rolling window, the no-shame constraint and the "he sees the garden, not the habits" rule are all unaffected</strong> by any of the above. They are independent of the dog, of the people, of connectivity, and of the stack. The MVP can be built and tested without them, and none of them needs revisiting.</p>
 <hr>
 <h2 id="s13"><span class="n">13</span>Traceability</h2>
 <h3 id="13-1-design-claims-to-sources">13.1 Design claims to sources</h3>
@@ -1052,7 +1045,7 @@ td strong{color:var(--t1)}
 <td>Sourced</td>
 </tr>
 <tr>
-<td>Cloudflare free-tier limits and no-bill failure mode</td>
+<td>Free-tier no-cost-cliff behaviour (fail-stop vs fail-bill)</td>
 <td>[28], [29]</td>
 <td>Sourced</td>
 </tr>
@@ -1062,7 +1055,7 @@ td strong{color:var(--t1)}
 <td>Sourced</td>
 </tr>
 <tr>
-<td>iOS PWA push requires home-screen install</td>
+<td>iOS web push requires home-screen install (a distribution constraint, not a stack choice)</td>
 <td>[31]</td>
 <td>Sourced</td>
 </tr>
@@ -1079,10 +1072,12 @@ td strong{color:var(--t1)}
 <li>That the garden-as-consequence is the mechanism that makes the partner feature safe (§8.1).</li>
 <li>That a 7-day rolling window is the right window (§6.4).</li>
 <li>That the two-layer immediate/growing reward satisfies the timing research (§3.4).</li>
-<li>That the 28-day season is the right rhythm (§5.4).</li>
+<li>That the 28-day season is the right rhythm (§5.5).</li>
 <li>That crossings are the right "set to complete" for a sorting-game lover (§5.2).</li>
 <li>That the core/bonus split at 5+7 is the right burden (§4.2, §4.4).</li>
-<li>That last-write-wins per-day reconciliation is sufficient (§9.4).</li>
+<li>That online-first is the right MVP simplification, and that the cost it incurs (a habit not recorded when there is no signal) is acceptable (§9.3).</li>
+<li>That deferring the dog and the people until after the loop is stable is the right order (§9.2, §5.3, §5.4).</li>
+<li>That per-day last-write-wins reconciliation will be sufficient when offline support is added (§9.3, §8.3 R3).</li>
 </ol>
 <h3 id="13-3-known-gaps-in-this-research">13.3 Known gaps in this research</h3>
 <ul>
@@ -1091,6 +1086,9 @@ td strong{color:var(--t1)}
 <li><strong>No source on pixel art as a motivational factor.</strong> §7 is aesthetic and production reasoning, not behavioural science.</li>
 <li><strong>No source on habit tracker attrition rates.</strong> The abandonment claim rests on the what-the-hell effect and practitioner reports, not on a measured attrition curve for this app category.</li>
 <li><strong>Sleep as a habit is under-researched here.</strong> Rejected from the core set on judgement, not on a systematic search.</li>
+<li><strong>No source on the emotional weight of memorial figures in a game.</strong> The rules for grandma and grandpa in §5.4 are design judgement derived from the no-shame constraint (§6.3), not from research on memorial or ancestral characters in games. The reasoning is that a figure whose <em>absence</em> could read as loss would violate the constraint — but that the figures produce comfort rather than pressure is unverified.</li>
+<li><strong>No technology research has been done.</strong> The stack is deliberately out of scope (§9). The shared garden is specified as eight requirements (§8.3 R1–R8) so that the technology pass has something to be measured against, but no candidate has been evaluated. <strong>R5 in particular — the fail-stop requirement — has to be verified per service, not assumed from the word "free".</strong></li>
+<li><strong>No usability evidence exists yet.</strong> Every claim about the loop being pleasant is a hypothesis. §9.5 lists the measurements that would test it.</li>
 </ul>
 <hr>
 <h2 id="s14"><span class="n">14</span>Bibliography</h2>
@@ -1123,7 +1121,7 @@ td strong{color:var(--t1)}
 <li><strong>UX Magazine (n.d.).</strong> "The Psychology of Hot Streak Game Design" — perceived progress shrinks as streak length grows. — https://uxmag.com/articles/the-psychology-of-hot-streak-game-design-how-to-keep-players-coming-back-every-day-without-shame</li>
 <li><strong>Krzywinska, T., Brown, D., Ma, M., Belinskiy, A., &amp; Bhui, K. (2026).</strong> "Coziness in Games: Second Homes, Audiences, and Esthetics." <em>Games and Culture</em>. — https://journals.sagepub.com/doi/10.1177/15554120241310920</li>
 <li><strong>Cloudflare (2026).</strong> "Durable Objects — Limits" and "Pricing." — https://developers.cloudflare.com/durable-objects/platform/limits/ and https://developers.cloudflare.com/durable-objects/platform/pricing/</li>
-<li><strong>Cloudflare (2026).</strong> "Durable Objects — Hibernation API." — https://developers.cloudflare.com/durable-objects/api/hibernation/</li>
+<li><strong>Klymentiev, D. (2026).</strong> "Cloudflare Free Tier: Limits, Errors, and Real Costs" — documents the <em>fail-stop vs fail-bill</em> distinction that the no-cost-cliff requirement depends on. — https://klymentiev.com/blog/cloudflare-free-tier</li>
 <li><strong>Apple (n.d.).</strong> "Apple Developer Program" — $99/year. <strong>Google Play Console (n.d.).</strong> "Registration fee" — $25 one-time. — https://developer.apple.com/programs/whats-included/ and https://support.google.com/googleplay/android-developer/answer/6112435</li>
 <li><strong>WebKit (n.d.).</strong> "Web Push API" — iOS requires the web app to be added to the Home Screen. — https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/</li>
 <li><strong>Alzghoul, B., et al. (2024).</strong> "The Effectiveness of Gamification in Changing Health-related Behaviors: A Systematic Review and Meta-analysis." <em>The Open Public Health Journal</em>, 17. — https://www.openpublichealthjournal.com/VOLUME/17/ELOCATOR/e18749445234806/FULLTEXT/</li>

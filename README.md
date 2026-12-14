@@ -15,14 +15,20 @@ appearing in it.
 | | |
 |---|---|
 | **Habit & game research** | ✅ Decided — see [`research/habit-research/`](research/habit-research/) |
+| **Technology research** | ⬜ Not started — a separate pass, deliberately out of scope here |
 | **UI/UX design** | ⬜ Not started — separate research document to come |
 | **Implementation** | ⬜ Not started |
 
 The research document answers: which five habits to track and why, what the
 reward should be, what the clicker loop gets wrong and how to fix it, what the
-cozy-games literature contributes, and how the two-player sync should work. It
-cites 38 primary sources and separates what is **sourced** from what is
-**inference**.
+cozy-games literature contributes, what the shared garden must be able to do,
+and what the MVP is and is not. It cites 38 primary sources and separates what
+is **sourced** from what is **inference**.
+
+**The technology is deliberately not decided here.** This document decides what
+the project *is*. The stack is a separate research pass, to be done on its own
+terms once the product is settled — and it will be measured against the eight
+shared-garden requirements (R1–R8) that §8.3 states in the meantime.
 
 ---
 
@@ -40,6 +46,33 @@ tracks a **7-day rolling window**, because the research is unambiguous that
 missing one day does not meaningfully disrupt habit formation. The partner
 sees the garden and never the habits, which is what makes sharing it feel
 like warmth rather than surveillance.
+
+---
+
+## The MVP
+
+The first version is **a garden**. A dog named **Lady** and the people who are
+not there — grandma, grandpa — are later layers whose *rules* are already fixed
+in the research even though the characters are not in the MVP.
+
+| In | Not in |
+|---|---|
+| The garden, five core plots, bonus plots | The dog |
+| Five core habits, one tap each | Grandma, grandpa and the other figures |
+| Plant families, varieties, cross-pollination | Offline recording (the MVP needs a connection) |
+| 7-day rolling window per habit | Any app-store presence |
+| The shared garden: he sees the garden, not the habits | Notifications to the player |
+| Online recording | |
+
+The MVP is not a smaller product. It is a test of one question: **is the loop
+pleasant enough that she comes back tomorrow, and is the garden beautiful
+enough that he keeps looking at it?** The measurements that would answer that
+are in §9.5 of the research document.
+
+The dog and the people are deferred on purpose, and the reason is recorded:
+they are the *emotional* layer, and the emotional layer only works if the
+underlying loop is already satisfying. A dog in a garden where nothing grows
+correctly is a sad dog in an empty garden.
 
 ---
 
@@ -63,14 +96,14 @@ to view it. Open it directly in a browser.
 It covers fourteen sections: the design thesis, what the evidence says about
 habit formation itself, why the clicker loop fails, the five core habits and
 the bonus set, the reward system, seven anti-patterns the design must not
-commit, the cozy-aesthetic direction, the two-player feature and its sync
-architecture, the stack, the daily loop, the risk register, twelve open
-questions, a traceability matrix, and the bibliography.
+commit, the cozy-aesthetic direction, the two-player feature and what the
+shared garden must be able to do, the MVP scope, the daily loop, the risk
+register, twelve open questions, a traceability matrix, and the bibliography.
 
 Every claim is tagged **Sourced**, **Inference** or **Folklore**, and the
 traceability matrix in §13.1 maps 21 design decisions to their sources. §13.2
-lists the eight claims that are *this document's reasoning* and are therefore
-most likely to be wrong. §13.3 names five known gaps in the research.
+lists the ten claims that are *this document's reasoning* and are therefore
+most likely to be wrong. §13.3 names eight known gaps in the research.
 
 **To edit the document**, edit `source/habit-research-source.md` and rebuild:
 
@@ -85,33 +118,41 @@ citation used but never defined, a bibliography entry never cited, a
 bibliography entry with no URL, an anti-pattern named but not argued, a
 plant-family mapping that has drifted from the five core habits, the
 corrected implementation-intention effect size missing from §2.2, the
-two-player "he does not see the habits" principle missing from §8, the
-one-tap or immediate-feedback constraint missing from §10, a risk with no
-mitigation, an open question with no default, a placeholder left in the
-prose, or an output that would reference an external resource. A build that
-produces a plausible-looking but wrong document is worse than a build that
-fails.
+two-player "he does not see the habits" principle missing from §8, a shared
+garden requirement that is missing or under-argued, **a specific technology
+recommended anywhere in the document**, the one-tap or immediate-feedback
+constraint missing from §10, a risk with no mitigation, an open question with
+no default, a placeholder left in the prose, or an output that would reference
+an external resource. A build that produces a plausible-looking but wrong
+document is worse than a build that fails.
 
 ---
 
 ## Constraints this project is built under
 
-1. **Zero cost, forever** — no paid tier, no trial, no overage path.
-2. **No app store** — a PWA installed to the home screen. Apple's Developer
-   Program is $99/year and Google Play is $25 one-time; neither is
+1. **Zero cost, forever** — no paid tier, no trial, no overage path. The
+   shared-garden requirement R5 is explicit that exceeding a free limit must
+   **fail closed**, never start a meter.
+2. **No app store** — a web app installed to the home screen. Apple's
+   Developer Program is $99/year and Google Play is $25 one-time; neither is
    justified for a personal gift between two people.
 3. **One tap to record a habit** — the tap is the habit. No confirm modal.
 4. **Self-reported** — she is honest, so there is no verification step, no
    photo uploads, no friction.
 5. **The partner sees the garden, not the habits** — enforced in the data
-   model, not the UI.
+   model, not the UI. This is R2 in §8.3.
 6. **Nothing can be lost** — no death, no decay, no reset, no shame state.
+   The dog has no losable state, and the figures who are not yet in the
+   garden are never absent because of her behaviour.
 7. **Phone-first** — she uses it on her phone, often at night.
 
 ---
 
 ## Open work
 
+- **Technology research** — the stack, evaluated against the eight
+  shared-garden requirements in §8.3 (R1–R8), with the zero-cost and
+  fail-closed constraints (R5) as hard gates.
 - **UI/UX design** — a separate research pass, covering the pixel-art asset
   pipeline, the garden layout, the plant-growth state machine, the audio
   design, and the accessibility of a game that is mostly visual.
