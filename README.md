@@ -123,8 +123,26 @@ garden requirement that is missing or under-argued, **a specific technology
 recommended anywhere in the document**, the one-tap or immediate-feedback
 constraint missing from §10, a risk with no mitigation, an open question with
 no default, a placeholder left in the prose, or an output that would reference
-an external resource. A build that produces a plausible-looking but wrong
-document is worse than a build that fails.
+an external resource.
+
+It also guards the **layout contract**, because a document that renders badly
+is a document that is not finished:
+
+- Every `var(--token)` in the CSS must resolve to a defined custom property.
+  An unresolved `var()` in a shorthand invalidates the *entire* declaration,
+  so the rule is silently dropped — which is how the content ended up
+  edge-to-edge with no gutter and no error message.
+- There must be a breakpoint at 980px below which the fixed sidebar collapses
+  into an off-canvas drawer. Without it the rail eats the viewport and the
+  prose is squeezed into the remainder.
+- The drawer must have an open state, and the main column's left margin must
+  come from the same `--nav-w` token the sidebar's width uses, so the two
+  cannot drift apart.
+- Every sidebar entry must carry both a label and a descriptor, in the
+  two-line structure that keeps a long title from collapsing the grid cell.
+
+A build that produces a plausible-looking but wrong document is worse than a
+build that fails.
 
 ---
 
