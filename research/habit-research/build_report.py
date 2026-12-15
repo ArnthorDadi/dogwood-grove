@@ -563,12 +563,22 @@ for i, blk in enumerate(req_blocks, start=1):
             "BUILD FAILED — requirement R%d is named but not argued (%d chars)"
             % (i, len(blk.strip()))
         )
-for must in ("Live enough", "Separate projections", "Idempotent writes",
+for must in ("Fetch-on-load", "Separate projections", "Idempotent writes",
              "No accounts", "Recoverable", "Read-only"):
     if must not in pair_body:
         raise SystemExit(
             "BUILD FAILED — §8.3 is missing the %r requirement" % must
         )
+# R1 was rewritten from "live enough" to fetch-on-load. The distinction
+# matters: a live partner view forces a realtime channel onto the stack, and
+# that is the single largest cost driver in the whole project. The document
+# must say which one it is, and must not drift back to a vague wording.
+if "polling" not in pair_body or "long-polling" not in pair_body:
+    raise SystemExit(
+        "BUILD FAILED — R1 must state its bounds explicitly, including that "
+        "there is no polling and no socket. The distinction between "
+        "fetch-on-load and live is the largest cost driver in the project."
+    )
 
 # 3l. The stack must be OUT of this document. Any recommendation of a
 # specific technology is a scope violation. The bibliography is exempt: a
@@ -653,6 +663,27 @@ if "one tap" not in loop_body.lower():
 if "two seconds" not in loop_body and "2 seconds" not in loop_body:
     raise SystemExit(
         "BUILD FAILED — §10 must state the immediate-feedback latency bound"
+    )
+# The dog is not in the MVP (§9.2), so the daily loop must not describe the
+# dog as present. This was an inconsistency: §10's loop diagram said "dog
+# included" while §9.2 deferred the dog.
+loop_flat = re.sub(r"\s+", " ", loop_body)
+if "dog included" in loop_flat:
+    raise SystemExit(
+        "BUILD FAILED — §10's loop diagram still includes the dog, but §9.2 "
+        "defers the dog out of the MVP. Either the dog is in the MVP or the "
+        "loop must not describe it."
+    )
+if "dog reacting" in loop_flat or "dog reacts" in loop_flat:
+    raise SystemExit(
+        "BUILD FAILED — §10's immediate-feedback beat still describes the dog "
+        "reacting. The dog is not in the MVP."
+    )
+# The partner's view must match R1 in §8.3: fetch-on-load, not live.
+if "fetch-on-load" not in loop_flat.lower():
+    raise SystemExit(
+        "BUILD FAILED — §10 must state that the partner's view is "
+        "fetch-on-load, matching R1 in §8.3."
     )
 
 # 3o. No placeholder text anywhere in the source.
@@ -750,6 +781,33 @@ for must in ("not a reward for performance", "not a mechanic",
         raise SystemExit(
             "BUILD FAILED — §5.4 must state the %r rule for the people" % must
         )
+
+# 3r3. §5.5 seasons must not gate the core habit set. §4.2's core five are
+# always available; the seasons change which plants are in flower and which
+# bonus plots are open. An earlier draft said "spring is the tutorial (only
+# the core five)" and "summer opens the movement and cooking plots", which
+# contradicted §4.2 by implying the core set grows over the year.
+seasons_section = reward_body[reward_body.find("### 5.5"):]
+if "All five core habits are available from the first day" not in seasons_section:
+    raise SystemExit(
+        "BUILD FAILED — §5.5 must state that all five core habits are "
+        "available from the first day. Seasons change what is in flower, "
+        "not which habits exist."
+    )
+if "Seasons do not gate which habits exist" not in seasons_section:
+    raise SystemExit(
+        "BUILD FAILED — §5.5 must state the rule explicitly: seasons do not "
+        "gate the core habit set."
+    )
+# The bonus unlock condition is a mechanic, and it must be stated in §4.4
+# where the bonus set is defined — otherwise a builder has to infer it.
+bonus_section = sections[4]["body"][sections[4]["body"].find("### 4.4"):
+                                sections[4]["body"].find("### 4.5")]
+if "at least once" not in bonus_section:
+    raise SystemExit(
+        "BUILD FAILED — §4.4 must state the bonus unlock condition. A bonus "
+        "plot opens when its habit has been completed at least once."
+    )
 
 # 3s. The core thesis — that the game must reward the act, not the recording —
 # is the document's spine. It must be stated in the brief and referenced later.

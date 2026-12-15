@@ -515,6 +515,8 @@ td strong{color:var(--t1)}
 <p><strong>A meditation or journalling habit was rejected as a core.</strong> Both are valuable but both have a <em>fidelity</em> problem — a tap cannot distinguish 5 minutes of meditation from 5 minutes of scrolling. The game must only ask for things it can honestly count. <strong>[INFERENCE]</strong></p>
 <h3 id="4-4-the-bonus-set">4.4 The bonus set</h3>
 <p>Bonuses are the <em>secondary</em> habits, and they are where the game's variety comes from without endangering the core five. They are worth fewer seeds and unlock extra <em>plot types</em> rather than new plants.</p>
+<p><strong>The unlock condition.</strong> A bonus plot opens when its bonus habit has been completed <strong>at least once</strong>. That is the whole rule: no counter, no streak, no threshold to cross. <strong>[INFERENCE]</strong> It has to be this simple, because §6.4's rolling window is the only progress measure in the game and adding a second progress counter would reintroduce exactly the scoreboard the design refuses. One tap, the plot is there, and it stays there.</p>
+<p><strong>The season is a separate thing.</strong> A bonus plot can be <em>unlocked</em> in any season — the season does not gate it. What the season controls is which plant families are in flower (§5.5). <strong>[INFERENCE]</strong> These are two different axes and conflating them was an earlier error: the plot is hers the moment she does the thing, and the season is the world's clock, not a lock.</p>
 <div class="scroll"><table><thead><tr>
 <th>Habit</th>
 <th>Type</th>
@@ -658,8 +660,37 @@ td strong{color:var(--t1)}
 </ul>
 <p><strong>[INFERENCE]</strong> The one thing they must never do is become a scoreboard in disguise. The entire argument of §8 rests on the garden being a consequence rather than a report. A figure that appears in response to behaviour is a report. A figure that was always going to arrive, and that just has not arrived yet, is a resident.</p>
 <h3 id="5-5-the-seasons">5.5 The seasons</h3>
-<p>The garden runs on a slow seasonal cycle, roughly <strong>one in-game week per real week</strong>, with a 28-day year. Spring is the tutorial (easy growth, only the core five). Summer opens the movement and cooking plots. Autumn brings the chore beds and the harvest. Winter is quiet — growth slows, but nothing dies.</p>
-<p><strong>[INFERENCE]</strong> Two reasons. First, §2.1's day-200 requirement means the game must still have something to say in month five; seasons give a rhythm that novelty cannot. Second, the cozy-games literature is emphatic that <strong>the day/season cycle is the spine</strong> — "emphasis on ritual — seasons, holidays, day/night, harvest cycles." <strong>[SOURCED 23]</strong> Stardew Valley's core loop is the daily cycle of tending, harvesting and sleeping. <strong>[SOURCED 24]</strong></p>
+<p>The garden runs on a slow seasonal cycle, roughly <strong>one in-game week per real week</strong>, with a 28-day year.</p>
+<p><strong>All five core habits are available from the first day.</strong> Seasons do not gate which habits exist — §4.2's core set is fixed and always active, and gating it would mean the game withholds the thing she came for. <strong>[INFERENCE]</strong> This is the rule, and it corrects an earlier draft of this section that read "spring is the tutorial (only the core five)" and "summer opens the movement and cooking plots", which contradicted §4.2 by implying the core set grows over the year.</p>
+<p>What the seasons change is <strong>which plants are in flower, and what the bonus plots offer</strong>:</p>
+<div class="scroll"><table><thead><tr>
+<th>Season</th>
+<th>The garden</th>
+<th>Bonus plots</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Spring</strong></td>
+<td>Read (foxglove) and Hydrate (bluebell) are in flower. The rest are seedlings.</td>
+<td>None yet. Spring is the core five only.</td>
+</tr>
+<tr>
+<td><strong>Summer</strong></td>
+<td>Move (sunflower) and Cook (tomato) come into flower. The garden is at its fullest.</td>
+<td>Greenhouse, Kitchen Garden, Dog Path open.</td>
+</tr>
+<tr>
+<td><strong>Autumn</strong></td>
+<td>House task (marigold) flowers. The first harvest — mature plants can be harvested for seed.</td>
+<td>Bench, Music Grove, Stone Circle, Writing Desk open.</td>
+</tr>
+<tr>
+<td><strong>Winter</strong></td>
+<td>Everything is dormant. Growth slows; nothing dies. The garden is quiet.</td>
+<td>All plots remain open.</td>
+</tr>
+</tbody></table></div>
+<p><strong>The dormant rule.</strong> Winter slows growth and closes the flower's colour, but <strong>no plant dies, no plot is lost, and no bonus plot closes</strong>. <strong>[INFERENCE]</strong> This is §6.3 applied to the season cycle: a season must not be able to punish a lapse. A plant that started growing in autumn is still there in spring.</p>
+<p><strong>[INFERENCE]</strong> Two reasons for the cycle at all. First, §2.1's day-200 requirement means the game must still have something to say in month five; seasons give a rhythm that novelty cannot. Second, the cozy-games literature is emphatic that <strong>the day/season cycle is the spine</strong> — "emphasis on ritual — seasons, holidays, day/night, harvest cycles." <strong>[SOURCED 23]</strong> Stardew Valley's core loop is the daily cycle of tending, harvesting and sleeping. <strong>[SOURCED 24]</strong></p>
 <hr>
 <h2 id="s6"><span class="n">06</span>The anti-patterns this design must not commit</h2>
 <p>This section exists because every one of these is a documented failure mode with a real source, and every one of them is tempting.</p>
@@ -798,7 +829,11 @@ td strong{color:var(--t1)}
 <p>This document does not choose the technology (§9). What it <em>can</em> do is state what the shared garden must be able to do, so that the later technology research has a spec to be measured against. The requirements below are product requirements. Any candidate architecture is judged on them.</p>
 <p><strong>The requirement, in one line.</strong></p>
 <blockquote><p>When she records a habit, a plant appears in the garden. When he opens the garden, he sees that plant. He never sees the habit.</p></blockquote>
-<p><strong>R1 — Live enough.</strong> He sees new plants appear without manually refreshing and without asking her. The delay between her tap and his view must be short enough that the moment still feels like a moment. <strong>[INFERENCE]</strong> If it takes longer than a few seconds, the "I just grew something" beat is lost, and the shared garden degrades into a thing he checks on Sunday.</p>
+<p><strong>R1 — Fetch-on-load, not live.</strong> The partner sees the garden as it was when the page loaded. He does <strong>not</strong> watch it update underneath him, and he does not need to refresh to see a new plant.</p>
+<p><em>Why this is a decision and not a deferral.</em> Live updating would need a persistent bidirectional channel, and that single requirement drives the transport, the hosting, the connection handling and the cost model. Dropping it collapses the whole thing to ordinary request/response, which is the simplest thing that satisfies the actual need.</p>
+<p><em>What is given up, and how it is compensated.</em> The partner does not get the "I just grew something" beat in real time. He gets it as a <strong>notification</strong> (§12, Q3) — a push or a link he taps when a plant appears or a cross blooms. The moment still arrives; it just arrives on his schedule rather than imperatively. For a secondary audience who visits the garden occasionally, that is the better trade. <strong>[INFERENCE]</strong> It is also what §6.6 requires: a notification is an event, not a leaderboard, and an event does not create comparison pressure.</p>
+<p><em>What it costs her.</em> Nothing. She is the one using the app daily, and her tap produces a local animation instantly (§10) — the server round trip happens in the background and the page never waits for it. <strong>[INFERENCE]</strong> This is the important asymmetry: the fetch-on-load simplification applies to the <em>partner's</em> view of the garden, not to her own interaction with it.</p>
+<p><em>Bounds.</em> The garden page must load the current garden state in a single request. A client-side fetch with a sensible cache policy; no polling, no long-polling, no socket. The notification path is separate and may use whatever push mechanism the platform provides.</p>
 <p><strong>R2 — Separate projections.</strong> The garden state and the habit log are distinct. The partner's view is a <strong>projection of the garden</strong>, and the habit-to-plant mapping is never included in it. This is the §8.2 constraint expressed as a requirement, so the technology research can treat it as a hard requirement rather than a UI preference. <strong>[INFERENCE]</strong></p>
 <p><strong>R3 — Idempotent writes.</strong> Recording the same habit on the same day twice must not produce two plants. This is not only a correctness requirement — it is what makes a retry after a failed network write safe, and it is the property that keeps the door open for offline support later without a data-model rewrite (§9.3). <strong>[INFERENCE]</strong></p>
 <p><strong>R4 — No accounts.</strong> Two people, one garden. No sign-up, no password, no email address, no third-party identity. Access is by possession of a link. <strong>[INFERENCE]</strong></p>
@@ -848,7 +883,7 @@ td strong{color:var(--t1)}
 </tr>
 <tr>
 <td><strong>Any app-store presence</strong></td>
-<td>See §9.4.</td>
+<td>§9.4. The distribution shape is a web application installable to the home screen. Apple and Google both charge for distribution and neither is justified for a personal gift.</td>
 </tr>
 <tr>
 <td><strong>Notification delivery to the player</strong></td>
@@ -898,14 +933,16 @@ td strong{color:var(--t1)}
 <hr>
 <h2 id="s10"><span class="n">10</span>The daily loop</h2>
 <p><strong>[INFERENCE]</strong> The target: <strong>one tap</strong> to record a habit. Opening the app must feel like a garden visit, not a form.</p>
-<pre><code>OPEN  →  the garden, at her current season, dog included
+<pre><code>OPEN  →  the garden, at her current season
       →  today's five core plots, each a single button showing its plant state
-      →  tap a plot →  immediate feedback (sound, sprout animation, dog reacts)
+      →  tap a plot →  immediate feedback (sound, sprout animation)
       →  that plot now shows a seedling for today
       →  optional: the plot's "bonus" line (a second tap for a bonus habit)
       →  close the app</code></pre>
+<p><strong>[INFERENCE]</strong> The dog is not in the MVP (§9.2), so the MVP's immediate feedback is the sound and the sprout animation. The dog-reaction beat is a later addition, and when it lands it slots into the same moment rather than replacing anything.</p>
 <p><strong>The critical detail: one tap, and the tap is the habit.</strong> Not "tap → open a modal → tap confirm → tap submit". One tap records it. Undo must be one tap as well, and must not be scolded.</p>
-<p><strong>Where the immediate feedback comes from.</strong> The reward-timing finding (§3.4) requires feedback within about two seconds. That means: a sound, a sprite change, and the dog reacting — all triggered by the tap, not by a round trip to the server. The server sync happens in the background. <strong>[INFERENCE]</strong> This is a hard architectural constraint, not a nicety: if the sprout animation waits for the server, the game feels broken on a slow connection.</p>
+<p><strong>Where the immediate feedback comes from.</strong> The reward-timing finding (§3.4) requires feedback within about two seconds. That means: a sound and a sprite change — both triggered by the tap, not by a round trip to the server. The server sync happens in the background. <strong>[INFERENCE]</strong> This is a hard architectural constraint, not a nicety: if the sprout animation waits for the server, the game feels broken on a slow connection.</p>
+<p><strong>The partner's view is fetch-on-load.</strong> He opens the garden and sees it as it was when the page loaded; he does not watch it change underneath him, and he does not need to refresh to see a new plant. <strong>[INFERENCE]</strong> This is a deliberate simplification (§8.3, R1) and it is what keeps the transport requirement small enough that the stack does not have to carry a realtime channel at all. The "I just grew something" beat is delivered by the <em>notification</em> (§12, Q3), not by a live-updating page. She, the person actually using the app daily, still gets the immediate local animation on her own tap.</p>
 <p><strong>Reminders.</strong> Research on gamified apps found notifications to be a significant predictor of checking the app. <strong>[SOURCED 17]</strong> But reminders must be <em>gentle</em> — a reminder that says "you are behind" triggers the anxiety that §6.5 forbids. The reminder should be neutral and pleasant: "the garden is waiting", not "you have 2 habits left".</p>
 <p><strong>The evening wind-down.</strong> <strong>[INFERENCE]</strong> The daily loop benefits from having a natural close, the way a Stardew day ends at the bed. One gentle end-of-day state, in which the garden shows what grew today, and the day's plants are "settled" for the season.</p>
 <hr>
