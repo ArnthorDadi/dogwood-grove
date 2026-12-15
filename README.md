@@ -15,7 +15,7 @@ appearing in it.
 | | |
 |---|---|
 | **Habit & game research** | ✅ Decided — see [`research/habit-research/`](research/habit-research/) |
-| **Technology research** | ⬜ Not started — a separate pass, deliberately out of scope here |
+| **Technology research** | ✅ Decided — see [`research/stack-research/`](research/stack-research/) |
 | **UI/UX design** | ⬜ Not started — separate research document to come |
 | **Implementation** | ⬜ Not started |
 
@@ -25,10 +25,12 @@ cozy-games literature contributes, what the shared garden must be able to do,
 and what the MVP is and is not. It cites 38 primary sources and separates what
 is **sourced** from what is **inference**.
 
-**The technology is deliberately not decided here.** This document decides what
-the project *is*. The stack is a separate research pass, to be done on its own
-terms once the product is settled — and it will be measured against the eight
-shared-garden requirements (R1–R8) that §8.3 states in the meantime.
+**The stack is decided separately**, in [`research/stack-research/`](research/stack-research/).
+It is measured against the eight shared-garden requirements (R1–R8) that §8.3
+of the habit research states, with the zero-cost and fail-closed constraints as
+hard gates. The short version: one vendor (Cloudflare), one transport (plain
+HTTP — no websocket, no polling), one database (D1), no accounts, no app store,
+and **$0.00/month permanently, including while idle**.
 
 ---
 
@@ -85,6 +87,11 @@ research/
     build_report.py          ← generates the HTML from the source below
     source/
       habit-research-source.md   ← the document's content, in Markdown
+  stack-research/
+    STACK-RECOMMENDATION.html  ← the technology review (open in a browser)
+    build_report.py            ← generates the HTML from the source below
+    source/
+      report-source.html        ← the document's content, in HTML
 ```
 
 ### The research document
@@ -188,11 +195,80 @@ build that fails.
 
 ---
 
+## The technology review
+
+[`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html)
+is a self-contained HTML document — no network requests, no build step needed
+to view it. Open it directly in a browser.
+
+It covers twelve sections, in the same order as the sibling project at
+`~/Documents/projects/board-game-clock-v2/research/stack-research/`: the
+constraints that replace the v1 section, a requirements snapshot (C1–C16) with
+the assumptions, a per-layer analysis of twelve layers with three or more
+candidates each, a zero-cost verification table, a decision matrix, the final
+stack, the runner-up, the tradeoffs being accepted, the constraint conflicts
+that need the owner's decision, the rejected options, the decisions taken, and
+the bibliography.
+
+**Every provider claim carries a source URL** — 27 primary sources, accessed
+15 December 2026 — and architectural reasoning is marked `(judgment)` rather
+than presented as fact. The three most consequential findings:
+
+- **No realtime transport at all.** R1 (fetch-on-load) removes the websocket
+  entirely, which collapses the transport to one request/response model, one
+  vendor, and one quota. It is also why "$0.00/month *including while idle*"
+  is trivially true rather than approximately true.
+- **The projection separation is structural, not conventional.** The garden
+  table carries a plant *family*, never a habit id; the mapping lives in a
+  table the viewer endpoint never joins; and the Zod projection schema has no
+  field for a habit. A viewer token cannot leak the habit log because there is
+  nothing to leak.
+- **The iOS push requirement is satisfiable without the $99/year Apple
+  Developer Program.** WebKit's own documentation says so. The cost is a
+  product one — the partner must add the app to his Home Screen — and it is
+  named as such, not buried.
+
+**To edit the document**, edit `source/report-source.html` and rebuild:
+
+```bash
+cd research/stack-research
+python3 build_report.py
+```
+
+The build is a guard, not a formatter. It fails on a missing or mis-titled
+section, a section with no content, a layer with fewer than three candidates
+or with no recommendation or implementability score, a URL used but not in the
+bibliography, a bibliography entry never cited, an uncited link, a
+requirement row missing from §2, a **hard constraint softened** (for example
+"No accounts" → "Few accounts"), a free-tier figure that contradicts the
+token/limit table, a placeholder in the prose, a wall in §9 that is not
+argued, **an attempt to change the product rather than the stack**, and an
+output that would reference an external resource.
+
+It also guards the **layout contract** — the same one the habit research
+guards: every `var(--token)` must resolve, the sidebar must collapse into a
+drawer below 980px, the drawer must have an open state, the main column's
+margin and the sidebar's width must come from the same token, there must be a
+700px phone breakpoint that raises the root font size, the paragraph measure
+must be capped in both `ch` and `em`, and tap targets must be at least 44px.
+
+A build that produces a plausible-looking but wrong document is worse than a
+build that fails.
+
+---
+
 ## Open work
 
-- **Technology research** — the stack, evaluated against the eight
-  shared-garden requirements in §8.3 (R1–R8), with the zero-cost and
-  fail-closed constraints (R5) as hard gates.
+- **Three product decisions the stack cannot make** — all in §9 of the
+  technology review, and all small:
+  1. **The owner token's recovery story.** A stored random token has no
+     recovery path; a passphrase-derived one is a password, which the
+     no-accounts constraint excludes. The schema supports both.
+  2. **Whether she can remove his decorations.** "Hers to accept or ignore"
+     and "she can ignore but not remove" are different products.
+  3. **How to read R1's "he does not need to refresh to see a new plant."**
+     As a notification promise (satisfied) or as a liveness promise (not
+     satisfied, and would change the cost model entirely).
 - **UI/UX design** — a separate research pass, covering the pixel-art asset
   pipeline, the garden layout, the plant-growth state machine, the audio
   design, and the accessibility of a game that is mostly visual.
