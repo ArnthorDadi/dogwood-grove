@@ -140,9 +140,31 @@ is a document that is not finished:
   cannot drift apart.
 - Every sidebar entry must carry both a label and a descriptor, in the
   two-line structure that keeps a long title from collapsing the grid cell.
+- There must be a phone breakpoint at 700px that raises the root font size,
+  because the desktop type scale renders body text at 15px on a 390px
+  screen.
+- The paragraph measure must be capped in both `ch` and `em`, and the `em`
+  cap must be 40 or lower. `ch` is the width of the "0" glyph and is wider
+  than this font's average character, so a `ch`-only cap still measures as
+  ~88 real characters.
+- The nav toggle and the back-to-top button must be at least 44px in the
+  phone breakpoint, and the hero's top inset must clear the toggle's
+  footprint so the two cannot overlap.
+- Inline code must wrap. A long URL in a code span pushes the page sideways
+  on a phone.
 
 A build that produces a plausible-looking but wrong document is worse than a
 build that fails.
+
+### How it renders
+
+| | Phone (390) | Tablet (834) | Desktop (1440) |
+|---|---|---|---|
+| Body text | 18px | 15px | 15px |
+| Measure | ~40 characters | ~75 characters | ~75 characters |
+| Sidebar | off-canvas drawer | off-canvas drawer | fixed 286px rail |
+| Tables | horizontal scroller | horizontal scroller | full width |
+| Sideways page scroll | none | none | none |
 
 ---
 

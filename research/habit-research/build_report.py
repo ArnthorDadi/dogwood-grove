@@ -889,7 +889,7 @@ main{margin-left:var(--nav-w);padding:var(--sp-7) var(--sp-7) var(--sp-8);max-wi
 @media (max-width:1100px){main{padding:var(--sp-6) var(--sp-5) var(--sp-8)}}
 
 h1{font-size:var(--fs-2xl);line-height:1.15;letter-spacing:-.025em;color:var(--t1);font-weight:700;margin:0 0 var(--sp-3)}
-.sub{color:var(--t3);font-size:var(--fs-md);margin:0 0 var(--sp-5);max-width:68ch;line-height:1.5}
+.sub{color:var(--t3);font-size:var(--fs-md);margin:0 0 var(--sp-5);max-width:min(62ch,34em);line-height:1.5}
 .meta{color:var(--t4);font-size:var(--fs-xs);font-family:var(--mono);letter-spacing:-.01em}
 h2{font-size:var(--fs-xl);line-height:1.25;letter-spacing:-.02em;color:var(--t1);font-weight:680;
   margin:var(--sp-8) 0 var(--sp-5);padding-bottom:var(--sp-3);border-bottom:1px solid var(--line);
@@ -899,7 +899,13 @@ h2:first-of-type{margin-top:var(--sp-6)}
 h3{font-size:var(--fs-lg);line-height:1.3;letter-spacing:-.015em;color:var(--t1);font-weight:650;margin:var(--sp-6) 0 var(--sp-3)}
 h4{font-size:var(--fs-md);line-height:1.4;color:var(--t1);font-weight:620;margin:var(--sp-5) 0 var(--sp-2)}
 h5{font-size:var(--fs-base);color:var(--t1);font-weight:650}
-p{margin:0 0 var(--sp-3);max-width:80ch}
+/* The measure is capped in BOTH ch and em. `ch` is the width of the "0"
+   glyph, which is wider than this font's average character, so a 72ch cap
+   still measures as ~88 real characters. The em cap is what actually holds
+   the line at a readable length; the ch cap is what holds it when the user
+   zooms or the font is larger. 38.5em measures as ~75 characters at the
+   15px desktop size. */
+p{margin:0 0 var(--sp-3);max-width:min(72ch,38.5em)}
 p:last-child{margin-bottom:0}
 strong{color:var(--t1);font-weight:650}
 em{color:var(--t2)}
@@ -907,7 +913,8 @@ ul,ol{margin:0 0 var(--sp-4);padding-left:var(--sp-5);max-width:80ch}
 li{margin-bottom:5px}
 li::marker{color:var(--t4)}
 code{font-family:var(--mono);font-size:.855em;background:var(--panel-2);padding:1.5px 5px;
-  border-radius:4px;border:1px solid var(--line-soft);color:#b6e0b0}
+  border-radius:4px;border:1px solid var(--line-soft);color:#b6e0b0;
+  overflow-wrap:break-word;word-break:break-word}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:var(--sp-4) var(--sp-5);overflow-x:auto;font-family:var(--mono);font-size:var(--fs-sm);
   line-height:1.6;margin:var(--sp-4) 0}
@@ -993,17 +1000,66 @@ td strong{color:var(--t1)}
   /* The toggle sits over the top-left of the content, so the hero needs
      room to clear it. Pushing the title down rather than indenting it keeps
      the reading edge aligned with the prose below. */
-  .hero{padding-top:var(--sp-6)}
+  /* The toggle is a fixed overlay in the top-left corner: 12px from the top
+     and 44px tall, so it occupies the first 56px of the viewport. The hero
+     is inset by exactly that much plus a gap, so its first line can never
+     collide with it. The numbers are written out rather than derived so
+     that a change to the toggle's size has to be made here too — and the
+     build checks that they agree. */
+  .hero{padding-top:68px}
   h1{font-size:1.75rem} h2{font-size:1.4rem}
   .hero-badges{gap:var(--sp-1)}
   .badge{font-size:var(--fs-micro);padding:4px 9px}
   .stats{grid-template-columns:1fr 1fr}
 }
+
+/* ── Phone ──
+   The desktop type scale is tuned for a 1440px column. On a phone the
+   viewport is 390px, so the same pixel sizes produce a 77-character line
+   at 15px — far too long to read comfortably, and the body text is only
+   12-15px. The fix is not to shrink the type further; it is to raise the
+   root font size so rem-based sizes scale up, and to relax the measure so
+   the line length stays in the 45-75 character band. */
+@media (max-width:700px){
+  html{font-size:18px}
+  body{font-size:1rem;line-height:1.68}
+  h1{font-size:1.9rem;line-height:1.18}
+  h2{font-size:1.45rem;line-height:1.28;gap:var(--sp-2);
+    margin:var(--sp-7) 0 var(--sp-4);padding-bottom:var(--sp-2)}
+  h3{font-size:1.18rem;line-height:1.35;margin:var(--sp-6) 0 var(--sp-3)}
+  h4{font-size:1.05rem}
+  .sub{font-size:1rem;line-height:1.55}
+  p{max-width:none}
+  .thesis p{font-size:1rem}
+  ul,ol{max-width:none}
+  main{padding:var(--sp-6) var(--sp-4) var(--sp-8)}
+  /* Tables are the one thing that genuinely cannot reflow on a phone, so
+     they stay in a horizontal scroller — but the scroller needs to be
+     obvious, and the cells need room to breathe. */
+  .scroll{-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .scroll table{min-width:34rem}
+  th,td{padding:10px 12px}
+  .scroll th{position:static}
+  code{font-size:.85em}
+  pre{padding:var(--sp-3);border-radius:var(--radius-sm)}
+  blockquote{padding:var(--sp-1) 0 var(--sp-1) var(--sp-3);margin:var(--sp-3) 0}
+  .hero-badges{gap:6px}
+  .badge{font-size:.6875rem;padding:4px 10px}
+  .stats{grid-template-columns:1fr}
+  .nav-foot .foot-row{font-size:.75rem}
+  /* Touch targets. A 40px button is under the 44px comfortable minimum. */
+  #navtoggle{width:44px;height:44px}
+  #totop{width:44px;height:44px;right:16px;bottom:16px}
+  .nav-list a{padding:10px}
+}
+
 @media (max-width:560px){
   .stats{grid-template-columns:1fr}
-  main{padding:var(--sp-6) var(--sp-3) var(--sp-8)}
+  main{padding:var(--sp-5) var(--sp-3) var(--sp-8)}
   .vs{grid-template-columns:1fr}
   .vs .arrow{transform:rotate(90deg);text-align:center}
+  h1{font-size:1.65rem}
+  h2{font-size:1.3rem}
 }
 /* On a short window the sidebar cannot show everything at once. The header
    and footer are the expendable parts: the section list is what the reader
@@ -1332,6 +1388,110 @@ if len(re.findall(r'class="txt"><span class="lbl">.*?<span class="sub">', HTML))
     raise SystemExit(
         "BUILD FAILED — every section must have a sidebar descriptor."
     )
+
+# 7d. The toggle is a fixed overlay. Its geometry and the hero's top inset
+# must agree, or the toggle silently overlaps the title. Both numbers are
+# written out, so the build checks that they still match.
+_toggle_m = re.search(
+    r"#navtoggle\{[^}]*top:(\d+)px;[^}]*height:(\d+)px", CSS)
+if not _toggle_m:
+    raise SystemExit(
+        "BUILD FAILED — cannot read the nav toggle's top offset and height "
+        "from the CSS. The hero inset is checked against them."
+    )
+_toggle_bottom = int(_toggle_m.group(1)) + int(_toggle_m.group(2))
+_hero_m = re.search(r"@media \(max-width:980px\)\{(.*?)\n\}", CSS, re.S)
+if not _hero_m:
+    raise SystemExit(
+        "BUILD FAILED — cannot find the 980px breakpoint block."
+    )
+_hero_pad = re.search(r"\.hero\{padding-top:(\d+)px\}", _hero_m.group(1))
+if not _hero_pad:
+    raise SystemExit(
+        "BUILD FAILED — the hero must carry an explicit pixel padding-top in "
+        "the 980px block, so it can be checked against the nav toggle."
+    )
+_hero_top = int(_hero_pad.group(1))
+if _hero_top <= _toggle_bottom:
+    raise SystemExit(
+        "BUILD FAILED — the hero's top inset is %dpx but the nav toggle "
+        "occupies the first %dpx (top %spx + height %spx). The toggle would "
+        "overlap the title."
+        % (_hero_top, _toggle_bottom, _toggle_m.group(1), _toggle_m.group(2))
+    )
+
+# 7e. The phone treatment. The desktop type scale produces a 77-character
+# line at 15px on a 390px viewport, which is unreadable. The phone
+# breakpoint must raise the root font size so rem-based type scales with
+# the device, and must relax the paragraph measure.
+if "@media (max-width:700px)" not in CSS:
+    raise SystemExit(
+        "BUILD FAILED — there is no phone breakpoint. The desktop type scale "
+        "is tuned for a 1440px column and is unreadable on a phone."
+    )
+if "html{font-size:18px}" not in CSS:
+    raise SystemExit(
+        "BUILD FAILED — the phone breakpoint must raise the root font size. "
+        "The desktop scale renders body text at 15px on a phone."
+    )
+if not re.search(r"@media \(max-width:700px\)\{(?:(?!@media).)*p\{max-width:none\}", CSS, re.S):
+    raise SystemExit(
+        "BUILD FAILED — the phone breakpoint must relax the paragraph "
+        "measure. The ch cap on a narrow viewport produces short, "
+        "ragged lines."
+    )
+# Long URLs in inline code must wrap, or they push the page sideways.
+if "word-break:break-word" not in CSS:
+    raise SystemExit(
+        "BUILD FAILED — inline code must wrap. A long URL in a code span "
+        "overflows the viewport on a phone."
+    )
+
+# 7f. The measure. A line of prose longer than about 80 characters is hard to
+# find the start of the next line in, and `ch` is measured on the "0" glyph,
+# so an 80ch cap on a narrow font is really about 98 characters. The cap has
+# to be tight enough that the resulting measure stays in the readable band.
+_p_m = re.search(r"(?<!-)p\{[^}]*max-width:min\(([\d.]+)ch,([\d.]+)em\)", CSS)
+if not _p_m:
+    raise SystemExit(
+        "BUILD FAILED — the paragraph measure must be capped in both ch and "
+        "em. A ch-only cap is unreliable, because `ch` is the width of the "
+        "\"0\" glyph and is wider than this font's average character."
+    )
+if int(float(_p_m.group(1))) > 75:
+    raise SystemExit(
+        "BUILD FAILED — the paragraph measure is %sch. Because `ch` is the "
+        "width of the \"0\" glyph, %sch measures as roughly %d real "
+        "characters on this font, which is past the point where the eye can "
+        "reliably find the next line. Cap it at 72ch or lower."
+        % (_p_m.group(1), _p_m.group(1), int(float(_p_m.group(1)) * 1.22))
+    )
+# 38.5em is the measured cap that holds the line at ~75 real characters at
+# the 15px desktop size. A looser em cap lets the measure run long.
+if float(_p_m.group(2)) > 40:
+    raise SystemExit(
+        "BUILD FAILED — the paragraph measure is %sem, which measures as "
+        "roughly %d real characters. The em cap must be 40 or lower to hold "
+        "the line at a readable length."
+        % (_p_m.group(2), int(float(_p_m.group(2)) * 15 / 7.71))
+    )
+
+# 7g. Tap targets on a phone must be at least 44px in both dimensions.
+_phone_m = re.search(r"@media \(max-width:700px\)\{(.*?)\n\}", CSS, re.S)
+if _phone_m:
+    for sel in ("#navtoggle", "#totop"):
+        if sel not in _phone_m.group(1):
+            raise SystemExit(
+                "BUILD FAILED — %s must be resized in the phone breakpoint. "
+                "A 40px control is under the 44px comfortable minimum for a "
+                "touch target." % sel
+            )
+    for m2 in re.finditer(r"(#navtoggle|#totop)\{[^}]*?(\d+)px", _phone_m.group(1)):
+        if int(m2.group(2)) < 44:
+            raise SystemExit(
+                "BUILD FAILED — %s is %spx in the phone breakpoint. Touch "
+                "targets must be at least 44px." % (m2.group(1), m2.group(2))
+            )
 
 if "http://" in HTML.replace('href="https://', "").replace('src="https://', "") \
         and re.search(r'src="http://', HTML):
