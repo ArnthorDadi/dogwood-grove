@@ -510,6 +510,23 @@ for _num, _title in _walls:
             "relaxation its resolution required." % _num
         )
 
+# Wall 1 concerns the live view, which the owner has CLOSED permanently. It
+# must keep saying so. "Deferred" and "closed" are different claims, and
+# silently turning one into the other is how a decision that was never
+# revisited comes to look like one that was.
+# (Wall 3 is about the decorations, which ARE genuinely deferred — D12 — so
+# it is deliberately exempt.)
+_w1 = re.search(
+    r'<h4>Wall 1 — .+?</h4>(.*?)(?=<div class="box|\Z)',
+    sections["s9"]["body"], re.S)
+if _w1 and re.search(r"\bdeferred\b", _w1.group(1), re.I):
+    raise SystemExit(
+        "BUILD FAILED — Wall 1 in §9 says the live view was 'deferred'. The "
+        "owner has closed it permanently, so the document must say so. If it "
+        "is genuinely deferred, D13 must say that instead — the two must not "
+        "drift apart."
+    )
+
 _relax = re.findall(r"[Mm]inimum relaxation required", sections["s9"]["body"])
 if len(_relax) < len(_walls):
     raise SystemExit(
@@ -544,7 +561,7 @@ for did, phrase in [
     ("D7", "web push"),
     ("D10", "content gates"),
     ("D12", "writes nothing"),
-    ("D13", "live view is deferred"),
+    ("D13", "no live view, ever"),
 ]:
     row = re.search(
         r"<td>\s*<strong>%s</strong>\s*</td>\s*<td>(.+?)</td>" % did,
@@ -552,6 +569,32 @@ for did, phrase in [
     if not row or phrase.lower() not in row.group(1).lower():
         raise SystemExit(
             "BUILD FAILED — decision %s in §11 must state %r" % (did, phrase)
+        )
+
+# D13 is a closed decision, not a deferral. Its own row must keep saying so.
+# (D12 — the decorations — IS genuinely deferred, so only D13 is checked.)
+_d13_row = re.search(
+    r"<tr>\s*<td>\s*<strong>D13</strong>\s*</td>(.*?)</tr>",
+    sections["s11"]["body"], re.S)
+if _d13_row:
+    _d13_cells = re.findall(r"<td[^>]*>(.*?)</td>", _d13_row.group(1), re.S)
+    _d13_text = " ".join(re.sub(r"<[^>]+>", " ", c) for c in _d13_cells)
+    if re.search(r"\bdeferred\b", _d13_text, re.I):
+        raise SystemExit(
+            "BUILD FAILED — D13 says the live view is deferred. The owner has "
+            "closed it permanently, so the decision table must not describe it "
+            "as a deferral."
+        )
+    # The permanence must be stated in the NOTES column, not just the
+    # headline — a decision cell reading "No live view, ever" is the summary;
+    # the notes must record that it is foreclosed permanently, so nobody
+    # later reads "for now" into it.
+    _d13_notes = _d13_cells[-1] if _d13_cells else ""
+    if not re.search(r"\bpermanently\b|\bforever\b|\bnever\b", _d13_notes, re.I):
+        raise SystemExit(
+            "BUILD FAILED — D13's notes must state that the live view is "
+            "foreclosed permanently (not 'for now'), so a later reader "
+            "cannot mistake it for something still on the table."
         )
 
 # ─────────────────────────────────────────────────────────────────────────────

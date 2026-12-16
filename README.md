@@ -292,9 +292,10 @@ recorded in §9 of the technology review rather than quietly dropped:
 
 | Deferred | What it costs | What it buys |
 |---|---|---|
-| The partner's **live view** (D13) | The garden does not change under his eyes | The $0.00/month guarantee becomes trivial rather than tight |
+| The partner's **live view** (D13) — closed permanently, not on the roadmap | Nothing that was wanted: the notification is how he finds out the garden changed | The $0.00/month guarantee becomes trivial rather than tight |
 | The partner's **writes** — decorations (D12) | §8.5's "he can leave a gnome" warmth mechanism is gone | The projection separation becomes a structural fact, and content moderation disappears |
 | **Notifications to her** (Q3) | No reminder cadence yet | Nothing — it was always a later layer |
 
-All three are additive: the schema, the transport and the cost model are
-already shaped for them.
+The first two are additive in the sense that matters: the schema, the
+transport and the cost model are already shaped for them, so returning to
+either is a bounded change rather than a redesign.
