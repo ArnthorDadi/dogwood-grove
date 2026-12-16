@@ -16,6 +16,7 @@ appearing in it.
 |---|---|
 | **Habit & game research** | ✅ Decided — see [`research/habit-research/`](research/habit-research/) |
 | **Technology research** | ✅ Decided — see [`research/stack-research/`](research/stack-research/) |
+| **Functional requirements** | ✅ Decided — see [`research/frd/`](research/frd/) |
 | **UI/UX design** | ⬜ Not started — separate research document to come |
 | **Implementation** | ⬜ Not started |
 
@@ -31,6 +32,12 @@ of the habit research states, with the zero-cost and fail-closed constraints as
 hard gates. The short version: one vendor (Cloudflare), one transport (plain
 HTTP — no websocket, no polling), one database (D1), no accounts, no app store,
 and **$0.00/month permanently, including while idle**.
+
+**The mechanics are decided in the FRD**, in [`research/frd/`](research/frd/).
+Thirty product rules close everything the research left open — the growth state
+machine, the variety rule, the cross rule, the season effects, the bonus
+unlocks, the two-player boundary, the daily loop — and 149 requirements carry
+them into a form an implementation agent can build against.
 
 ---
 
@@ -92,6 +99,11 @@ research/
     build_report.py            ← generates the HTML from the source below
     source/
       report-source.html        ← the document's content, in HTML
+  frd/
+    FRD.html                   ← the functional requirements document (open in a browser)
+    build_report.py            ← generates the HTML from the source below
+    source/
+      frd-source.md              ← the document's content, in Markdown
 ```
 
 ### The research document
@@ -260,6 +272,75 @@ must be capped in both `ch` and `em`, and tap targets must be at least 44px.
 
 A build that produces a plausible-looking but wrong document is worse than a
 build that fails.
+
+---
+
+## The functional requirements document
+
+[`research/frd/FRD.html`](research/frd/FRD.html) is the contract layer. It is a
+self-contained HTML document — no network requests, no build step needed to view
+it. Open it directly in a browser.
+
+It has twelve sections: purpose & scope, terms & definitions, **product rules &
+decisions**, page & screen inventory, functional requirements, non-functional
+requirements, data model, protocol/API, constraint collisions, open questions for
+the owner, proposed additions, and traceability.
+
+The substance is §3: **30 product rules**, each with the options considered, the
+approved decision, the reasoning, what was rejected and why, and the
+runtime/constraint implication. The rules close every mechanic the research
+document deliberately left open — the growth state machine, the variety rule, the
+cross rule, the season effects, the bonus unlocks, the two-player boundary, the
+daily loop, and the extension points for the dog and the figures.
+
+The most consequential decisions:
+
+- **Four growth stages — seedling, sprout, bud, bloom — at rolling-window
+  thresholds of 1 / 3 / 5 / 7.** Maturity is a *separate*, more forgiving
+  concept: a plant is mature at window ≥ 5, so the cross mechanic does not
+  require a perfect week.
+- **A plant's stage is recorded and never regresses.** A missed day changes
+  the window, not the plant. A stage derived purely from the current window
+  would visibly regress, which is a shame state by another name.
+- **Variety is sequential and cyclic, never random.** A random *colour* is not
+  a random *reward* — every plant is worth exactly one — but a random pick
+  would still make the appearance of something new a lottery, so the rule is
+  stronger than the anti-pattern requires: deterministic, and every variety
+  appears.
+- **The cross is offered and accepted with one tap; both parents survive.**
+  A consuming cross would remove a plant she grew for two weeks, which is
+  loss. There are 30 possible hybrids, one per unordered pair of varieties
+  within a family.
+- **The season is derived from the real date**, and bonus plots are **not**
+  season-gated — which resolves a contradiction in the research document
+  (§9 CC-2).
+- **The partner's projection carries the plant family and therefore a lossy
+  encoding of the core habit mapping.** That leak is accepted and documented
+  rather than hidden (§9 CC-3): the garden says *what exists*, never *how
+  much*.
+- **No undo in the MVP.** The second tap is idempotent, so a mis-tap has
+  nothing to correct and nothing to be scolded about.
+
+**To edit the document**, edit `source/frd-source.md` and rebuild:
+
+```bash
+cd research/frd
+python3 build_report.py
+```
+
+The build is a guard, not a formatter. It refuses to emit the document if it
+finds a missing or mis-titled section, a section with no real content, a
+duplicate requirement id, a requirement with no priority, screen, verification
+method or cited rule, a requirement citing a rule that does not exist, a rule
+with no implementing requirement, a screen or screen state that no requirement
+owns, a rule missing its options table or its approval, a rule marked OPEN, a
+sub-decision no rule body references, a coverage table whose counts disagree
+with the requirement tables, a citation used but never defined, a bibliography
+entry never cited, a placeholder in the prose, a requirement that violates the
+MVP's scope rules, a §7 that declares a table other than the six the schema
+specifies, a §8 that declares more than one viewer-reachable endpoint or any
+viewer-reachable write, an output that references an external resource, or an
+output missing its script block.
 
 ---
 
