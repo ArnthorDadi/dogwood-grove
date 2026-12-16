@@ -198,7 +198,7 @@ if _unmarked:
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. Requirements snapshot — the hard constraints must all be present
 # ─────────────────────────────────────────────────────────────────────────────
-REQ_IDS = ["C%d" % i for i in range(1, 17)]
+REQ_IDS = ["C%d" % i for i in range(1, 19)]
 _req_rows = re.findall(r"<tr><td>(C\d+)</td><td>(.+?)</td>", sections["s2"]["body"])
 _req_found = {c for c, _ in _req_rows}
 _missing_req = [c for c in REQ_IDS if c not in _req_found]
@@ -236,6 +236,8 @@ MUST_STATE = [
     ("C14", "AI-agent implementability"),
     ("C15", "One stack"),
     ("C16", "Scale"),
+    ("C17", "writes nothing"),
+    ("C18", "read-only"),
 ]
 for cid, phrase in MUST_STATE:
     row = re.search(r"<tr><td>%s</td><td>(.+?)</td>" % cid, sections["s2"]["body"], re.S)
@@ -254,6 +256,8 @@ for cid, lead, mode in [
     ("C5", "online-first", "start"),
     ("C6", "fetch-on-load", "any"),
     ("C13", "no paid dependency", "start"),
+    ("C17", "writes nothing", "any"),
+    ("C18", "read-only", "any"),
 ]:
     row = re.search(r"<tr><td>%s</td><td>(.+?)</td>" % cid, sections["s2"]["body"], re.S)
     if not row:
@@ -462,6 +466,19 @@ for num, title in _walls:
         )
     if "Product decision required" in title:
         _owner_decisions += 1
+    elif "Resolved by the owner" in title:
+        # A wall the owner settled must stay attributed, so a later reader can
+        # tell a product decision from a technical resolution.
+        _owner_decisions += 1
+    # A wall may be resolved by the stack (a technical resolution) or by the
+    # owner (a product decision). Either way it must say which, so a reader
+    # can tell a default from a choice.
+    if "Resolved by the owner" not in title and "Resolved" not in title:
+        raise SystemExit(
+            "BUILD FAILED — Wall %s in §9 does not say how it was resolved. "
+            "A wall must be marked resolved by the stack or resolved by the "
+            "owner, so a reader can tell a decision from a default." % num
+        )
 
 if _owner_decisions < 1:
     raise SystemExit(
@@ -469,6 +486,29 @@ if _owner_decisions < 1:
         "product decision for the owner. Where a stack choice forces a "
         "product change, it must be surfaced, not decided silently."
     )
+
+# A wall resolved by the owner must record what the decision cost, so the
+# trade is visible rather than implied.
+for _num, _title in _walls:
+    if "Resolved by the owner" not in _title:
+        continue
+    _wm = re.search(
+        r'<h4>Wall %s — .+?</h4>(.*?)(?=<div class="box|\Z)' % _num,
+        sections["s9"]["body"], re.S)
+    _wb = _wm.group(1) if _wm else ""
+    # The wall must carry an EXPLICIT cost statement, not merely the word
+    # "cost" somewhere. A heading like "What this costs." is the marker.
+    if not re.search(r"what this costs?\b", _wb, re.I):
+        raise SystemExit(
+            "BUILD FAILED — Wall %s in §9 was resolved by the owner but does "
+            "not carry an explicit 'What this costs' statement. A choice with "
+            "no recorded trade-off reads as a default." % _num
+        )
+    if not re.search(r"minimum relaxation required", _wb, re.I):
+        raise SystemExit(
+            "BUILD FAILED — Wall %s in §9 does not state the minimum "
+            "relaxation its resolution required." % _num
+        )
 
 _relax = re.findall(r"[Mm]inimum relaxation required", sections["s9"]["body"])
 if len(_relax) < len(_walls):
@@ -502,7 +542,9 @@ for did, phrase in [
     ("D5", "online-first"),
     ("D6", "export"),
     ("D7", "web push"),
-    ("D10", "ci content gates"),
+    ("D10", "content gates"),
+    ("D12", "writes nothing"),
+    ("D13", "live view is deferred"),
 ]:
     row = re.search(
         r"<td>\s*<strong>%s</strong>\s*</td>\s*<td>(.+?)</td>" % did,
@@ -750,8 +792,9 @@ __NAV__
   <div class="nav-foot">
     <div class="foot-row"><span>Length</span><b id="wordcount">—</b></div>
     <div class="foot-row"><span>Sources</span><b>__SOURCES__</b></div>
-    <div class="foot-row"><span>Requirements</span><b>16</b></div>
+    <div class="foot-row"><span>Requirements</span><b>18</b></div>
     <div class="foot-row"><span>Layers analysed</span><b>12</b></div>
+    <div class="foot-row"><span>Conflicts</span><b>4 resolved</b></div>
     <div class="foot-row"><span>Total cost</span><b style="color:var(--ok)">$0.00 / mo</b></div>
     <div class="foot-row"><span>Prepared</span><b>15 Dec 2026</b></div>
     <p class="foot-note">Every provider claim carries a source URL; reasoning is marked
@@ -1121,10 +1164,11 @@ n_sources = len(bib_entries)
 HERO = """
 <div class="hero-badges">
   <span class="badge">12 layers analysed</span>
-  <span class="badge">16 requirements</span>
+  <span class="badge">18 requirements</span>
   <span class="badge">__SOURCES__ sources cited</span>
   <span class="badge">1 transport</span>
   <span class="badge">1 vendor</span>
+  <span class="badge">4 conflicts resolved</span>
   <span class="badge" style="border-color:rgba(111,191,143,.4);color:var(--ok)">$0.00 / month</span>
 </div>
 
@@ -1135,8 +1179,8 @@ HERO = """
     <div class="d">No websocket, no polling, no long-polling — R1 collapses the cost model.</div></div>
   <div class="stat"><div class="k">Vendors</div><div class="v">1</div>
     <div class="d">Cloudflare. Static assets, API, database, push and export all in one account.</div></div>
-  <div class="stat warn"><div class="k">Walls found</div><div class="v">4</div>
-    <div class="d">Three are product decisions for the owner. They are in §9, not decided here.</div></div>
+  <div class="stat good"><div class="k">Conflicts</div><div class="v">4 resolved</div>
+    <div class="d">Three were settled by the owner. Each records what the decision cost.</div></div>
 </div>
 """
 

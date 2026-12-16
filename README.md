@@ -212,7 +212,7 @@ the bibliography.
 
 **Every provider claim carries a source URL** — 27 primary sources, accessed
 15 December 2026 — and architectural reasoning is marked `(judgment)` rather
-than presented as fact. The three most consequential findings:
+than presented as fact. The four most consequential findings:
 
 - **No realtime transport at all.** R1 (fetch-on-load) removes the websocket
   entirely, which collapses the transport to one request/response model, one
@@ -221,8 +221,13 @@ than presented as fact. The three most consequential findings:
 - **The projection separation is structural, not conventional.** The garden
   table carries a plant *family*, never a habit id; the mapping lives in a
   table the viewer endpoint never joins; and the Zod projection schema has no
-  field for a habit. A viewer token cannot leak the habit log because there is
-  nothing to leak.
+  field for a habit. And because the partner writes nothing in the MVP, there
+  is no viewer write path for the habit log to leak through at all.
+- **She can recover her garden.** The owner token is derived from a passphrase
+  on her device, so she can set the app up on a new phone from memory alone.
+  The passphrase is never stored and never transmitted; the server holds only
+  a hash. This relaxes "no password" by one word, deliberately, and it is the
+  only hard constraint the stack bends.
 - **The iOS push requirement is satisfiable without the $99/year Apple
   Developer Program.** WebKit's own documentation says so. The cost is a
   product one — the partner must add the app to his Home Screen — and it is
@@ -242,8 +247,9 @@ bibliography, a bibliography entry never cited, an uncited link, a
 requirement row missing from §2, a **hard constraint softened** (for example
 "No accounts" → "Few accounts"), a free-tier figure that contradicts the
 token/limit table, a placeholder in the prose, a wall in §9 that is not
-argued, **an attempt to change the product rather than the stack**, and an
-output that would reference an external resource.
+argued or that does not record what its resolution cost, **an attempt to
+change the product rather than the stack**, and an output that would reference
+an external resource.
 
 It also guards the **layout contract** — the same one the habit research
 guards: every `var(--token)` must resolve, the sidebar must collapse into a
@@ -259,21 +265,36 @@ build that fails.
 
 ## Open work
 
-- **Three product decisions the stack cannot make** — all in §9 of the
-  technology review, and all small:
-  1. **The owner token's recovery story.** A stored random token has no
-     recovery path; a passphrase-derived one is a password, which the
-     no-accounts constraint excludes. The schema supports both.
-  2. **Whether she can remove his decorations.** "Hers to accept or ignore"
-     and "she can ignore but not remove" are different products.
-  3. **How to read R1's "he does not need to refresh to see a new plant."**
-     As a notification promise (satisfied) or as a liveness promise (not
-     satisfied, and would change the cost model entirely).
-- **UI/UX design** — a separate research pass, covering the pixel-art asset
-  pipeline, the garden layout, the plant-growth state machine, the audio
-  design, and the accessibility of a game that is mostly visual.
+- **The passphrase's specifics.** The mechanism is decided — the owner token
+  is derived from a passphrase on her device (D4), so she can recover her
+  garden from a new phone. What is not decided is the KDF and its parameters,
+  how strong the passphrase must be, and what happens if she forgets it. The
+  honest answer to the last one: the garden's *data* is safe in Git; the
+  *access* is not. Settle this before writing the first line of auth code.
+- **The UI/UX design** — a separate research pass, covering the pixel-art
+  asset pipeline, the garden layout, the plant-growth state machine, the audio
+  design, and the accessibility of a game that is mostly visual. D11 (the
+  canvas is hand-authored CSS rather than Tailwind) is explicitly provisional
+  and may be overturned there.
 - **Sprite prototype** — the highest-cost risk is the art, not the software.
   A single plant family's sprite sheet should be authored and shown to her
   before the app is built.
+- **The CI content gates** — G1, G6, G7 and G8 in particular should be
+  written as soon as the first handler and the first check-in write exist.
+  They are the four that protect the architecture (D10).
 - **Implementation** — build order and task breakdown to follow once the
   interface is settled.
+
+### Deferred, and recorded
+
+Three things were deliberately left out of the MVP, each with the cost
+recorded in §9 of the technology review rather than quietly dropped:
+
+| Deferred | What it costs | What it buys |
+|---|---|---|
+| The partner's **live view** (D13) | The garden does not change under his eyes | The $0.00/month guarantee becomes trivial rather than tight |
+| The partner's **writes** — decorations (D12) | §8.5's "he can leave a gnome" warmth mechanism is gone | The projection separation becomes a structural fact, and content moderation disappears |
+| **Notifications to her** (Q3) | No reminder cadence yet | Nothing — it was always a later layer |
+
+All three are additive: the schema, the transport and the cost model are
+already shaped for them.
