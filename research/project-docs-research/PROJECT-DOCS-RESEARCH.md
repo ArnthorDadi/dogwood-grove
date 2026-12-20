@@ -268,7 +268,8 @@ State reviewed: commit `24591c9`, pre-implementation, no application code. About
 **Follow-up (2026-12-20).** Findings 1 and 2 are addressed in drafts:
 [`docs/LOOP-PROTOTYPE.md`](../../docs/LOOP-PROTOTYPE.md) (loop gate) and
 [`docs/MILESTONES.md`](../../docs/MILESTONES.md) (M0–M5 with exit criteria). M5 also
-sets out a weekly check-in for finding 3. Findings 4–8 are still open.
+sets out a weekly check-in for finding 3. Finding 6 is addressed by
+[`docs/PILLARS.md`](../../docs/PILLARS.md) (pillars, MDA targets, canvas). Findings 4, 5, 7 and 8 are still open.
 
 ### 7.3 What the repo does better than the sources ask
 

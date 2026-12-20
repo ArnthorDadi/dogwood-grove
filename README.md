@@ -62,6 +62,10 @@ missing one day does not meaningfully disrupt habit formation. The partner
 sees the garden and never the habits, which is what makes sharing it feel
 like warmth rather than surveillance.
 
+The four pillars that filter every feature are in
+[`docs/PILLARS.md`](docs/PILLARS.md): **the tap is the habit**, **nothing is ever
+lost**, **calm and known**, and **a garden to witness, not a scorecard to read**.
+
 ---
 
 ## The MVP
@@ -122,6 +126,7 @@ research/
 docs/
   ENGINEERING.md              ← toolchain, CI gates, testing, deploy and runbook
   SPRITE-BRIEF.md             ← art brief and prototype exit criteria
+  PILLARS.md                  ← the four pillars and experience goals
   LOOP-PROTOTYPE.md           ← the loop prototype gate (M0)
   MILESTONES.md               ← build order, M0–M5, with exit criteria
 AGENTS.md                     ← the rules an agent must not break
