@@ -146,9 +146,9 @@ normative.
 > The rules below are the approved decision set. Each rule states its options, the
 > approved decision, the reasoning, and the runtime/constraint implication. Every
 > rule in this document is **decided**: none is left as an open question. The
-> genuinely uncertain items are recorded in §10 with a recommended default, so a
-> later change of mind is a deliberate edit to a known decision rather than a
-> silent drift.
+> genuinely uncertain items are recorded in §10; the owner answered every one on
+> 20 December 2026, so a later change of mind is a deliberate edit to a known
+> decision rather than a silent drift.
 >
 > The stack research has settled the technology (D1–D13). **No rule in this section
 > re-opens a stack decision.** Where a product rule has a runtime consequence, it is
@@ -1240,9 +1240,9 @@ household rather than the fastest".
 genuinely open ("The passphrase's specifics (D4)… What is not decided is the KDF
 and its parameters, how strong the passphrase must be, and what happens if she
 forgets it"). This FRD fixes the *contract* — that the KDF identifier and salt are
-recorded in the access row so a parameter change is a migration — and leaves the
-parameter values to §10 Q1 with a recommended default. That is the honest position:
-the parameter choice has a security consequence and belongs to the owner.
+recorded in the access row so a parameter change is a migration — and left the
+parameter values to §10 Q1, where the owner confirmed them on 20 December 2026.
+The parameter choice has a security consequence and belongs to the owner.
 
 **Runtime/constraint implication.** The KDF runs **on her device**, so it costs the
 server nothing and a guess costs her phone time rather than the server's. The
@@ -1714,11 +1714,10 @@ files into a Git repository:
 
 **The export MUST NOT contain** the passphrase, the owner token, the owner token's
 hash, the KDF salt, the viewer token, the viewer token's hash, or the push
-subscription endpoint. **The export MAY contain** the KDF identifier and the salt,
-so that a future restore can re-derive the owner token — and the owner must be told
-that this is the security trade she is making, because a repository containing the
-salt is a repository containing half of what a passphrase attack needs. §10 Q3
-records this as an owner decision with a default.
+subscription endpoint. §10 Q3 was answered on 20 December 2026: **the salt is
+withheld** and FR-065 governs, so the export contains nothing that would let a
+reader mount an offline passphrase attack. A restore therefore re-runs setup with
+a fresh salt, which yields a new owner token.
 
 **Restore.** Restoring is a documented manual act, not a button: create the tables
 from the DDL in `manifest.json`, then load the CSVs. The manifest's DDL is what
@@ -2454,7 +2453,7 @@ partner writes nothing (C17, C18)** — plus the product's own hard constraints:
 and no shame state** (habit research §6).
 
 Four genuine collisions were found. None is fatal. Two required a product decision
-from the owner and are **not** decided here — they are recorded in §10.
+from the owner; they are recorded in §10 and were answered on 20 December 2026.
 
 ### CC-1 — "Finitely many crosses, so the game has a natural end" vs. what a finite set of hybrids actually means
 
@@ -2606,21 +2605,22 @@ warn against (§7.4).
 
 ---
 
-## 10. Open questions for the product owner
+## 10. Owner decisions
 
-Each question below carries a **recommended default**, which is what the
-implementation will do if you do not answer. These are the genuinely uncertain
-items; everything else in §3 is decided.
+**Answered by the product owner on 20 December 2026.** Each question below carried
+a recommended default; all are now settled. Where the answer departs from the
+recommendation (Q3) that is stated explicitly. Everything else in §3 is decided.
 
-| # | Question | Options | Recommendation (adopted default) | Default if unanswered |
+| # | Question | Options | Decision (20 December 2026) | What it means |
 |---|---|---|---|---|
-| **Q1** | **The KDF and its cost parameters.** The stack settled the *mechanism* (a passphrase-derived owner token, derived on her device) but left the parameters open, and it flagged them as having "a real security consequence… they should be settled before the first line of auth code is written". | Argon2id (m=64 MiB, t=3, p=1) / Argon2id (m=19 MiB, t=2, p=1) / PBKDF2-SHA256 (600,000 iterations) | **Argon2id, m = 64 MiB, t = 3, p = 1**, with a fallback to **m = 19 MiB** on a device that cannot allocate 64 MiB within 1.5 s. The reference is the *slowest* phone in the household, not the fastest. The parameters are recorded in the `access` row so a later change is a migration. | Argon2id, m = 64 MiB, t = 3, p = 1 |
-| **Q2** | **The passphrase-strength rule.** This FRD fixes the *minimum* (12 characters, or 20 characters, plus three character classes) because a weak passphrase is a lost garden. Is that strict enough, or should it be stricter? | 12 chars / 16 chars / 20 chars only | **12 characters (or 20 characters), with three character classes.** A four-word passphrase passes comfortably, which is the point — it must be *reachable* by a human writing a sentence, because a rule she cannot satisfy produces a passphrase she will forget. | 12 characters, 3 character classes |
-| **Q3** | **Should the export contain the KDF salt?** The export must never contain the passphrase. But the salt and the KDF identifier are what let a future restore re-derive her owner token. A repository containing the salt is a repository containing half of what an offline passphrase attack needs. | Salt in the export / salt withheld, restore requires a re-setup | **Salt in the export**, and the repository **private**. The reasoning: without the salt, a restored garden has no way back in and the restore is incomplete; with it, a reader of the repository needs the passphrase too, which is the same secret the passphrase protects everywhere else. **This is a privacy trade and it is yours to make** — if the repository is public, withhold the salt. | Salt in the export |
-| **Q4** | **Is the export repository public or private?** The stack lists this as an open question: "A public repository makes the garden's history visible to anyone with the URL, which is a privacy consideration the product owner should weigh." | Private / Public | **Private.** The garden's history is a record of her life; a habit journal is not something to publish by default. It is free either way. | Private |
-| **Q5** | **The evening wind-down hour.** The default of 21:00 is this FRD's number, not the research's. | 20:00 / 21:00 / 22:00 / configurable only | **21:00, adjustable between 18:00 and 23:00.** The setting exists because the research is explicit that "a target she did not choose is a goal she will not pursue" (Q5). | 21:00 |
-| **Q6** | **The hybrid colour table.** R-10 requires a deterministic colour per unordered parent-variety pair. The *rule* is fixed and total; the specific colours are an aesthetic decision that belongs with the palette. | Design pass decides / fixed here | **The design pass decides.** This FRD fixes the derivation rule, the fallback (a fixed neutral colour, never a random one), and the requirement that the mapping be a published constant in the shared domain module. The rule is what makes the collection a set; the colours are what make it pretty. | Design pass decides |
-| **Q7** | **Should the owner be able to rotate the *owner* token?** Rotating it would mean changing her passphrase. The stack's D4 fixes the derivation, and the export holds the salt — so a passphrase change is a re-derivation and an update to the `access` row. | Yes / no | **Yes, in principle, but not in the MVP.** A passphrase change is a small endpoint and it should be built, because "change your passphrase" is a normal thing people need and its absence is the kind of thing that makes a product feel unfinished. It is not in the MVP because nothing else in the MVP depends on it, and §11 names it as the first proposed addition. | Not in the MVP |
+| **Q1** | **The KDF and its cost parameters.** The stack settled the *mechanism* (a passphrase-derived owner token, derived on her device) but left the parameters open. | Argon2id (m=64 MiB, t=3, p=1) / Argon2id (m=19 MiB, t=2, p=1) / PBKDF2-SHA256 (600,000 iterations) | **Confirmed: Argon2id, m = 64 MiB, t = 3, p = 1**, with a fallback to **m = 19 MiB** on a device that cannot allocate 64 MiB within 1.5 s. | The reference is the slowest phone in the household, not the fastest. The parameters are recorded in the `access` row so a later change is a migration. |
+| **Q2** | **The passphrase-strength rule.** This FRD fixes the minimum (12 characters, or 20 characters, plus three character classes). | 12 chars / 16 chars / 20 chars only | **Confirmed: 12 characters (or 20 characters), with three character classes.** | A four-word passphrase passes comfortably, which is the point — a rule she cannot satisfy produces a passphrase she will forget. |
+| **Q3** | **Should the export contain the KDF salt?** The export must never contain the passphrase; the salt and KDF identifier are what let a restore re-derive the owner token. | Salt in the export / salt withheld, restore requires a re-setup | **Salt withheld — the export contains no KDF salt.** This departs from the earlier recommendation ("salt in the export") and follows FR-065. | A restore re-runs setup with a fresh salt, so the restored garden gets a new owner token; the data is intact. With no salt in the export, the repository's visibility (Q4) is purely a privacy question, not a passphrase-attack question. |
+| **Q4** | **Is the export repository public or private?** The stack left this open as a privacy consideration. | Private / Public | **Confirmed: private.** | The export is still a habit journal — a record of her life — even with the salt withheld. The stack's "public repositories get unlimited Actions minutes" note applies to the code repository's CI, not to the export repository; private is free either way. |
+| **Q5** | **The evening wind-down hour.** The default of 21:00 is this FRD's number, not the research's. | 20:00 / 21:00 / 22:00 / configurable only | **Confirmed: 21:00, adjustable between 18:00 and 23:00.** | The setting exists because the research is explicit that "a target she did not choose is a goal she will not pursue". |
+| **Q6** | **The hybrid colour table.** R-10 requires a deterministic colour per unordered parent-variety pair; the rule is fixed, the specific colours are an aesthetic decision. | Design pass decides / fixed here | **Confirmed: decided by the design pass** — answered in the design document §3.8 and §11.5: OKLCH midpoint with a +0.045 chroma bump bounded by `C_MAX`, shortest-arc hue mean, and a single fixed neutral fallback. | The rule makes the collection a set; the design's published constants make the colours pretty and deterministic. |
+| **Q7** | **Should the owner be able to rotate the *owner* token?** Rotating it means changing her passphrase: a re-derivation and an update to the `access` row. | Yes / no | **Confirmed: yes in principle, not in the MVP.** | The salt lives only in the `access` row, never in the export (Q3). The change is a small endpoint and is the first proposed addition (§11); nothing in the MVP depends on it. |
+
 
 ---
 
@@ -2702,8 +2702,8 @@ unless it violates a hard constraint". Every requirement in this document is eit
 product to be auditable against this document. Nothing here is a nice-to-have that a
 hard constraint would excuse. The genuinely optional items — a true undo, the
 partner's decorations, naming and arranging — are recorded in §11 as additions and
-in §10 as questions, not as MAY requirements, because a MAY requirement with no
-owner and no verification is a placeholder.
+in §10 as answered owner decisions, not as MAY requirements, because a MAY
+requirement with no owner and no verification is a placeholder.
 
 ### 12.2 Coverage by screen
 
@@ -2781,7 +2781,7 @@ path — which is where the specification deliberately spends its detail.
 | Requirements with no rule | 0 | Every requirement cites a rule. |
 | Requirements with no RFC 2119 keyword | 0 | Asserted by the build script. |
 | Duplicate requirement IDs | 0 | Asserted by the build script. |
-| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the seven genuinely uncertain items are in §10 with defaults. |
+| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the seven owner questions in §10 were answered on 20 December 2026. |
 
 ---
 

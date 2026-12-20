@@ -522,7 +522,7 @@ The reasons, in order of weight:
 
 **States.** `default` · `loading` (skeletons) · `empty` · `error` (the canvas keeps its last known content) · `offline` (the canvas renders; the beds are not tappable).
 
-**The grid at each width.** Three columns at 320 px (3 × 32 px tiles at scale 1 = 96 px, or scale 2 = 192 px + gaps, which still fits). Four columns at 480 px. Five columns at 1024 px, where the garden becomes a wide bed. The column count is a **container query** on the canvas's own width, not a viewport query, so the canvas is correct inside a sheet as well as on a page.
+**The grid at each width.** Two columns at 320 px (2 × 32 px tiles at scale 1, 12 px gap — the narrowest layout that leaves room for the 44 px hit target; §11.1). Three columns at 390 px, four at 480 px, five at 1024 px, where the garden becomes a wide bed. The gap is 8 px except at the 320 px floor, where it is 12 px. The column count is a **container query** on the canvas's own width, not a viewport query, so the canvas is correct inside a sheet as well as on a page.
 
 **The season.** `data-season` carries the current season and selects the twenty season tokens. The canvas's ground is a three-stop vertical gradient: the season's sky at the top, a mix of the season's sky and the field moss at 38 %, and the field moss at the bottom. **[MEASURED]** the gradient's top stop is `--color-season-<season>-sky` and its bottom stop is `--color-field-moss`; both clear 3 : 1 against `--color-surface-page` (§3.6).
 
@@ -554,7 +554,7 @@ The reasons, in order of weight:
 
 **States.** `default` · `hover` (pointer devices only) · `pressed` (the bed darkens by 6 %) · `focus-visible` (a 3 px accent ring at 2 px offset) · `disabled` (offline).
 
-**Tap target.** The bed is `--tile-scaled` square — 64 × 64 px at scale 2, 32 × 32 px at scale 1. **The scale-1 case does not meet NFR-007's 44 px**, so the bed carries an `::after` that extends the hit area by 4 px in every direction, and at scale 1 the garden's `--scale` is forced to 2 wherever the viewport allows it. At the 320 px floor the garden runs at scale 1 with three columns and the beds are 32 px; **the tap target there is 40 px by the `::after` alone, which is still short**. The resolution: **the 320 px floor uses a two-column layout with the beds at 32 px and a 12 px gap, and the `::after` extends the hit area by 6 px, giving 44 × 44 px.** The build asserts the rendered box of every plot is at least 44 × 44 at 320 px. (§9.3 states this in full.)
+**Tap target.** The bed is `--tile-scaled` square — 64 × 64 px at scale 2, 32 × 32 px at scale 1. **The scale-1 case does not meet NFR-007's 44 px on its own**, so the bed carries an `::after` that extends the hit area by 6 px in every direction, and at scale 1 the garden's `--scale` is forced to 2 wherever the viewport allows it. At the 320 px floor the garden runs at scale 1 with **two columns** (12 px gap, §11.1) and the beds are 32 px; the 6 px `::after` extension gives a 44 × 44 px rendered target without overlapping the neighbouring bed. The build asserts the rendered box of every plot is at least 44 × 44 at 320 px. (§9.3 states this in full.)
 
 **Accessibility.** The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: **"Read. Foxglove, bud. Today is done."** For a locked bonus plot: **"Tidy up. This bed is not open yet."** For a plot in flower: **"Move. Sunflower in flower."** The FRD's NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. **[INFERENCE]** On **SC-04** the habit name is *absent* — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces **"Foxglove, in flower."** and nothing else. That is not a reduced version of the owner's announcement; it is a different, correct one.
 
@@ -1456,20 +1456,20 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 **Why 32 and not 16 or 64.**
 
 - **16 px is too small for four distinct stages.** A bud and a bloom in 16 px are two blobs. The four stages have to be told apart at a glance in a 3-column grid on a phone, which means the silhouette needs room. **[MEASURED]** At 32 px, the four stage heights are 8, 14, 20 and 26 px — each stage is at least 6 px taller than the last, which is a legible difference at 2×.
-- **64 px is too big.** Twelve beds at 64 px plus gaps is 832 px of width, which needs a 3-column grid of 208 px and a lot of vertical scrolling on a 320 px phone. The garden must show all twelve plots at once (FRD R-025 treats the garden as one view), and at 32 px tiles three columns fit in 208 px with room to spare.
+- **64 px is too big.** Twelve beds at 64 px plus gaps is 832 px of width, which needs a 3-column grid of 208 px and a lot of vertical scrolling on a 320 px phone. The garden must show all twelve plots at once (FRD R-025 treats the garden as one view), and at 32 px tiles the phone layout fits with room to spare.
 - **32 is the classic Valheim-adjacent tile size** and it is a multiple of both 8 and 16, which makes the sprite sheets tidy to author.
 
 **Why the ladder is integer-only, and what that costs.** A non-integer scale resamples the pixels and blurs them, which NFR-012 forbids. So the ladder is 1, 2, 3 — and the cost is that **between two rungs, the art does not scale gracefully**. The design's answer is to choose the rung by viewport rather than to interpolate:
 
 | Viewport | Scale | Columns | Bed | Fits? |
 |---|---|---|---|---|
-| 320 px | 1 | 3 | 32 px | 3 × 32 + 2 × 8 = 112 px, plus the gutter — **yes** |
+| 320 px | 1 | 2 | 32 px | 2 × 32 + 1 × 12 = 76 px, plus the gutter — **yes** |
 | 390 px (the reference phone) | 2 | 3 | 64 px | 3 × 64 + 2 × 8 = 208 px — **yes** |
 | 480 px | 2 | 4 | 64 px | 4 × 64 + 3 × 8 = 280 px — **yes** |
 | 768 px | 2 | 5 | 64 px | 5 × 64 + 4 × 8 = 352 px — **yes** |
 | 1024 px | 3 | 5 | 96 px | 5 × 96 + 4 × 8 = 512 px — **yes** |
 
-**[MEASURED]** The widest layout (five columns of 96 px at scale 3, plus gaps) is 512 px, which is well inside the 1024 px breakpoint, and the narrowest (three columns of 32 px at scale 1) is 112 px, which is inside 320 px. **No layout ever scrolls horizontally** (NFR-025).
+**[MEASURED]** The widest layout (five columns of 96 px at scale 3, plus gaps) is 512 px, which is well inside the 1024 px breakpoint, and the narrowest (two columns of 32 px at scale 1 with a 12 px gap) is 76 px, which is inside 320 px. **No layout ever scrolls horizontally** (NFR-025).
 
 **A note on the 320 px floor.** At 320 px the beds are 32 px, which is below NFR-007's 44 px — so the bed's hit area is extended by 6 px in every direction via a transparent `::after` (§9.3), giving a 44 × 44 rendered target. The *visible* bed stays 32 px.
 
@@ -1512,7 +1512,7 @@ FRD R-07 fixes the plot set. The design fixes the geometry and the look.
 | `plot.stone` | bonus | Stretch | `perennial` | 11 | perennial |
 | `plot.desk` | bonus | Journal | `perennial` | 12 | perennial |
 
-**The layout is a 3-column grid, in plot-id order, with the five core beds in the first row-and-a-half and the seven bonus beds after them.** At three columns the order reads: row 1 = read, move, hydrate; row 2 = cook, house, greenhouse; row 3 = dogpath, kitchen, bench; row 4 = music, stone, desk. The core beds are therefore **visibly grouped at the front** and the bonus beds fill in behind them — which is exactly the Valheim biome-unlock rhythm the research asks for, "each new plot is a new visual region of the same world" **[SOURCED 1]**.
+**The layout uses the responsive grid of §11.1 — three columns at the reference phone width and two at the 320 px floor — in plot-id order, with the five core beds in the first row-and-a-half and the seven bonus beds after them.** At three columns the order reads: row 1 = read, move, hydrate; row 2 = cook, house, greenhouse; row 3 = dogpath, kitchen, bench; row 4 = music, stone, desk. The core beds are therefore **visibly grouped at the front** and the bonus beds fill in behind them — which is exactly the Valheim biome-unlock rhythm the research asks for, "each new plot is a new visual region of the same world" **[SOURCED 1]**.
 
 **The grid is by plot id, not by unlock order.** A bed's *position* never changes when it unlocks; only its appearance changes from `locked` to `empty` to `planted`. **[INFERENCE]** This is a deliberate choice against "the new plot appears at the end of the row", which would make the garden's shape change every time she completes a bonus habit, and a garden whose layout reshuffles is a garden she has to re-learn.
 
@@ -1779,7 +1779,7 @@ smaller sheets on the same basis.
 | **Q7** | **Should the audio toggle's hint sentence exist?** | (a) Yes — "Off by default. Turn it on for the sound of planting."; (b) no hint | **(a) Yes.** | It is the only place the product tells her what she gets by turning a setting on, and "the sound of planting" is the whole sound design in five words. (b) would leave a bare "Sound" switch. This is a copy question rather than a design one, and it is cheap to change later. |
 | **Q8** | **Should the garden show the five core beds in the plot-id order (read, move, hydrate, cook, house)?** | (a) Yes, as specified; (b) reorder by family or by unlock | **(a) Yes.** | FRD R-07 fixes the plot set but not the order, so this is the design's call. The plot-id order puts the five core habits in the FRD's own order, which matches the habit list she will see in the setup sheet and the settings sheet, so the mapping is learnable in one place. (b) would break that correspondence for no gain. |
 
-**Questions the FRD already answered, which this document does not re-open.** FRD §10's seven owner questions (the KDF, the passphrase strength, the export salt, the repository's visibility, the evening hour, the hybrid colour table, and the owner-token rotation) are **settled by the FRD's recommended defaults**, except **Q6, the hybrid colour table, which this document answers** (§3.8, §11.5). FRD §10's **Q5** — the evening hour, default 21:00, adjustable 18:00–23:00 — is honoured exactly by §6.18's stepper row.
+**Questions the FRD already answered, which this document does not re-open.** FRD §10's seven owner questions (the KDF, the passphrase strength, the export salt, the repository's visibility, the evening hour, the hybrid colour table, and the owner-token rotation) were **answered by the owner on 20 December 2026**: Q1, Q2, Q5 and Q7 as recommended; Q3 salt withheld (the export carries no KDF salt — FR-065 governs); Q4 private export repository; and **Q6, the hybrid colour table, answered by this document** (§3.8, §11.5). FRD §10's **Q5** — the evening hour, 21:00, adjustable 18:00–23:00 — is honoured exactly by §6.18's stepper row.
 
 ---
 

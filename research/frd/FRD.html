@@ -310,7 +310,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
     <li><a href="#s7" data-target="s7" data-label="7 · Data model"><span class="num">7</span><span><span class="lbl">Data model</span><span class="sub">D1 schema · export format</span></span></a></li>
     <li><a href="#s8" data-target="s8" data-label="8 · Protocol / API"><span class="num">8</span><span><span class="lbl">Protocol / API</span><span class="sub">11 endpoints · 2 projections</span></span></a></li>
     <li><a href="#s9" data-target="s9" data-label="9 · Constraint collisions"><span class="num">9</span><span><span class="lbl">Constraint collisions</span><span class="sub">Where the constraints bite</span></span></a></li>
-    <li><a href="#s10" data-target="s10" data-label="10 · Open questions for the product owner"><span class="num">10</span><span><span class="lbl">Open questions for the product owner</span><span class="sub">7 decisions, with defaults</span></span></a></li>
+    <li><a href="#s10" data-target="s10" data-label="10 · Owner decisions"><span class="num">10</span><span><span class="lbl">Owner decisions</span><span class="sub">7 decisions, answered</span></span></a></li>
     <li><a href="#s11" data-target="s11" data-label="11 · Proposed additions"><span class="num">11</span><span><span class="lbl">Proposed additions</span><span class="sub">Out of scope, for later</span></span></a></li>
     <li><a href="#s12" data-target="s12" data-label="12 · Traceability"><span class="num">12</span><span><span class="lbl">Traceability</span><span class="sub">Coverage · bibliography</span></span></a></li>
   </ol>
@@ -358,7 +358,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
   <div class="stat"><div class="k">MUST</div><div class="v">149</div><div class="d">Required for the MVP. No SHOULD and no MAY requirements — see §5.</div></div>
   <div class="stat"><div class="k">SHOULD / MAY</div><div class="v">0 / 0</div><div class="d">Every optional item is a recorded decision in §10 or an addition in §11.</div></div>
   <div class="stat"><div class="k">Rules</div><div class="v">30</div><div class="d">All 30 implemented by at least one requirement.</div></div>
-  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All 30 decided; 7 owner questions remain, each with a default.</div></div>
+  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All 30 decided; the 7 owner questions were answered on 20 December 2026.</div></div>
   <div class="stat"><div class="k">Screens</div><div class="v">4</div><div class="d">27 distinct states, each a buildable render state.</div></div>
   <div class="stat gap"><div class="k">Constraint collisions</div><div class="v">4</div><div class="d">Each resolved, with the cost of the difference stated.</div></div>
   <div class="stat good"><div class="k">Orphan requirements</div><div class="v">0</div><div class="d">Every requirement has a rule, a screen and a verification method.</div></div>
@@ -625,7 +625,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tbody></table></div>
 <hr>
 <h2 id="s3"><span class="n">3</span> Product rules &amp; decisions</h2>
-<blockquote>The rules below are the approved decision set. Each rule states its options, the approved decision, the reasoning, and the runtime/constraint implication. Every rule in this document is <strong>decided</strong>: none is left as an open question. The genuinely uncertain items are recorded in §10 with a recommended default, so a later change of mind is a deliberate edit to a known decision rather than a silent drift.  The stack research has settled the technology (D1–D13). <strong>No rule in this section re-opens a stack decision.</strong> Where a product rule has a runtime consequence, it is named the way the stack document names it: <code>C##</code> for a hard constraint, <code>D##</code> for a settled decision.</blockquote>
+<blockquote>The rules below are the approved decision set. Each rule states its options, the approved decision, the reasoning, and the runtime/constraint implication. Every rule in this document is <strong>decided</strong>: none is left as an open question. The genuinely uncertain items are recorded in §10; the owner answered every one on 20 December 2026, so a later change of mind is a deliberate edit to a known decision rather than a silent drift.  The stack research has settled the technology (D1–D13). <strong>No rule in this section re-opens a stack decision.</strong> Where a product rule has a runtime consequence, it is named the way the stack document names it: <code>C##</code> for a hard constraint, <code>D##</code> for a settled decision.</blockquote>
 <h3>3.1 Decision-status summary</h3>
 <div class="scroll"><table class="md">
 <thead><tr>
@@ -1704,7 +1704,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <p><strong>What the app MUST NOT do.</strong> It MUST NOT log the passphrase or the derived token; MUST NOT include the passphrase in any export (D6); and MUST NOT place the owner token in a URL that can be shared.</p>
 <p><strong>Reasoning.</strong> Option B is rejected on the owner's explicit requirement (the stack's Wall 4): "she must be able to recover her garden". Option C violates a hard constraint and adds a second bill. Option D destroys the two-player boundary.</p>
 <p>The passphrase-strength obligation is the <strong>price</strong> of relaxing C4, and the stack is explicit that it is not optional: "a weak passphrase is a lost garden". The 12-character minimum is chosen to be reachable by a human writing a sentence — a four-word phrase passes — without being reachable by a short dictionary word. The stack's own reasoning is that "the mitigation is the passphrase's own strength", and it also requires the derivation to be "set for the slowest phone in the household rather than the fastest".</p>
-<p><strong>The KDF parameters themselves are not fixed here.</strong> The stack lists them as genuinely open ("The passphrase's specifics (D4)… What is not decided is the KDF and its parameters, how strong the passphrase must be, and what happens if she forgets it"). This FRD fixes the <em>contract</em> — that the KDF identifier and salt are recorded in the access row so a parameter change is a migration — and leaves the parameter values to §10 Q1 with a recommended default. That is the honest position: the parameter choice has a security consequence and belongs to the owner.</p>
+<p><strong>The KDF parameters themselves are not fixed here.</strong> The stack lists them as genuinely open ("The passphrase's specifics (D4)… What is not decided is the KDF and its parameters, how strong the passphrase must be, and what happens if she forgets it"). This FRD fixes the <em>contract</em> — that the KDF identifier and salt are recorded in the access row so a parameter change is a migration — and left the parameter values to §10 Q1, where the owner confirmed them on 20 December 2026. The parameter choice has a security consequence and belongs to the owner.</p>
 <p><strong>Runtime/constraint implication.</strong> The KDF runs <strong>on her device</strong>, so it costs the server nothing and a guess costs her phone time rather than the server's. The <code>access</code> row carries <code>kdf</code> (<code>'argon2id'</code> or <code>'pbkdf2-sha256'</code>), <code>kdf_salt</code>, <code>kdf_iterations</code> or <code>kdf_memory_cost</code>, <code>kdf_parallelism</code>, and <code>role = 'owner'</code>. The server compares SHA-256 hashes of the presented token and never re-derives anything. The passphrase never appears in a request body; only the derived token does, in an <code>Authorization: Bearer &lt;token&gt;</code> header. Implementation cost: <strong>moderate</strong> (the strength check and the derivation are security-critical and need their own tests).</p>
 <hr>
 <h4>R-22 — What does the notification contain, and what may it reveal?</h4>
@@ -2117,7 +2117,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td>JSON</td>
 </tr>
 </tbody></table></div>
-<p><strong>The export MUST NOT contain</strong> the passphrase, the owner token, the owner token's hash, the KDF salt, the viewer token, the viewer token's hash, or the push subscription endpoint. <strong>The export MAY contain</strong> the KDF identifier and the salt, so that a future restore can re-derive the owner token — and the owner must be told that this is the security trade she is making, because a repository containing the salt is a repository containing half of what a passphrase attack needs. §10 Q3 records this as an owner decision with a default.</p>
+<p><strong>The export MUST NOT contain</strong> the passphrase, the owner token, the owner token's hash, the KDF salt, the viewer token, the viewer token's hash, or the push subscription endpoint. §10 Q3 was answered on 20 December 2026: <strong>the salt is withheld</strong> and FR-065 governs, so the export contains nothing that would let a reader mount an offline passphrase attack. A restore therefore re-runs setup with a fresh salt, which yields a new owner token.</p>
 <p><strong>Restore.</strong> Restoring is a documented manual act, not a button: create the tables from the DDL in <code>manifest.json</code>, then load the CSVs. The manifest's DDL is what makes this possible — "a CSV without its schema is a museum artifact; a CSV with its schema is a backup."</p>
 <p><strong>The export runs on a schedule, not on change</strong> (stack D8): one request a day is spent whether or not the garden changed, so the backup exists even for an untouched garden. The export <strong>MUST NOT</strong> run inside a user-facing request handler.</p>
 <p><strong>Reasoning.</strong> Option B is the stack's settled decision and it satisfies the research's R6 in the exact terms the research set: "a plain, durable, human-readable format — ideally a file in a repository, so the history is inspectable and forkable, and the project can outlive any single account".</p>
@@ -3435,7 +3435,7 @@ CREATE TABLE push_subscriptions (
 <hr>
 <h2 id="s9"><span class="n">9</span> Constraint collisions</h2>
 <p>Every rule was checked against the hard constraints: <strong>$0.00/month permanently, including while idle (C1, C2)</strong>, <strong>no app store (C3)</strong>, <strong>no accounts (C4)</strong>, <strong>the habit-to-family mapping never leaves the server (C7)</strong>, <strong>check-ins idempotent per (habit, date) (C8)</strong>, <strong>the tap does not wait for the server (C9)</strong>, <strong>history is recoverable from a plain export (C10)</strong>, <strong>no realtime transport (C6)</strong>, <strong>the partner writes nothing (C17, C18)</strong> — plus the product's own hard constraints: <strong>no currency, no score, no streak, no variable-ratio reward, no decay, no death, and no shame state</strong> (habit research §6).</p>
-<p>Four genuine collisions were found. None is fatal. Two required a product decision from the owner and are <strong>not</strong> decided here — they are recorded in §10.</p>
+<p>Four genuine collisions were found. None is fatal. Two required a product decision from the owner; they are recorded in §10 and were answered on 20 December 2026.</p>
 <h3>CC-1 — "Finitely many crosses, so the game has a natural end" vs. what a finite set of hybrids actually means</h3>
 <p><strong>The conflict.</strong> Habit research §5.2 asserts that cross-pollination is "structurally self-limiting. There are finitely many crosses, so the game has a natural end. A garden with a natural end is a garden you visit once a week for years, which is what §2.1 says we need for day 200."</p>
 <p>The premise is correct but the inference is misleading, and R-12 makes it concrete. Under the variety-pair rule (R-08, R-12), each of the five core families has three varieties and therefore <strong>six</strong> possible unordered hybrid varieties — thirty hybrids in total. But a hybrid needs <strong>two mature plants of one family</strong>, and maturity requires a 7-day window of at least 5 (R-02). To have a realistic chance at all six hybrids of one family, she needs roughly <strong>20–25 completed plants</strong> of that family.</p>
@@ -3464,65 +3464,65 @@ CREATE TABLE push_subscriptions (
 <p><strong>Cost of the difference.</strong> The five core habits and the seven bonus habits pay identically, which the research's §6.7 explicitly calls out as the tell for a mistake: "if two habits with opposite motivational profiles pay identically, the reward table is wrong." This FRD accepts that tell <em>and rejects its conclusion</em> for the bonus set, on the grounds that the research's own rule it would trip is about <strong>paying a coin for intrinsic-motivated hobbies</strong> ("Do not pay a coin, a gem, or a points bonus for reading, walking for pleasure, or calling a friend"), and the bonus set is deliberately mixed: four of the seven are chores (Tidy up, Cook something new) and three are joys (Walk the dog, Call a friend, Music practice). A graded pay-out across that mixed set cannot be right for both halves without becoming the scoreboard.</p>
 <p><strong>Alternative rejected.</strong> Paying bonus completions at half value. That creates a fractional currency, requires an accumulation mechanic, and makes "which habits pay best" the rational strategy — the exact extrinsic-take-over the cozy principles warn against (§7.4).</p>
 <hr>
-<h2 id="s10"><span class="n">10</span> Open questions for the product owner</h2>
-<p>Each question below carries a <strong>recommended default</strong>, which is what the implementation will do if you do not answer. These are the genuinely uncertain items; everything else in §3 is decided.</p>
+<h2 id="s10"><span class="n">10</span> Owner decisions</h2>
+<p><strong>Answered by the product owner on 20 December 2026.</strong> Each question below carried a recommended default; all are now settled. Where the answer departs from the recommendation (Q3) that is stated explicitly. Everything else in §3 is decided.</p>
 <div class="scroll"><table class="md">
 <thead><tr>
 <th>#</th>
 <th>Question</th>
 <th>Options</th>
-<th>Recommendation (adopted default)</th>
-<th>Default if unanswered</th>
+<th>Decision (20 December 2026)</th>
+<th>What it means</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><strong>Q1</strong></td>
-<td><strong>The KDF and its cost parameters.</strong> The stack settled the <em>mechanism</em> (a passphrase-derived owner token, derived on her device) but left the parameters open, and it flagged them as having "a real security consequence… they should be settled before the first line of auth code is written".</td>
+<td><strong>The KDF and its cost parameters.</strong> The stack settled the <em>mechanism</em> (a passphrase-derived owner token, derived on her device) but left the parameters open.</td>
 <td>Argon2id (m=64 MiB, t=3, p=1) / Argon2id (m=19 MiB, t=2, p=1) / PBKDF2-SHA256 (600,000 iterations)</td>
-<td><strong>Argon2id, m = 64 MiB, t = 3, p = 1</strong>, with a fallback to <strong>m = 19 MiB</strong> on a device that cannot allocate 64 MiB within 1.5 s. The reference is the <em>slowest</em> phone in the household, not the fastest. The parameters are recorded in the <code>access</code> row so a later change is a migration.</td>
-<td>Argon2id, m = 64 MiB, t = 3, p = 1</td>
+<td><strong>Confirmed: Argon2id, m = 64 MiB, t = 3, p = 1</strong>, with a fallback to <strong>m = 19 MiB</strong> on a device that cannot allocate 64 MiB within 1.5 s.</td>
+<td>The reference is the slowest phone in the household, not the fastest. The parameters are recorded in the <code>access</code> row so a later change is a migration.</td>
 </tr>
 <tr>
 <td><strong>Q2</strong></td>
-<td><strong>The passphrase-strength rule.</strong> This FRD fixes the <em>minimum</em> (12 characters, or 20 characters, plus three character classes) because a weak passphrase is a lost garden. Is that strict enough, or should it be stricter?</td>
+<td><strong>The passphrase-strength rule.</strong> This FRD fixes the minimum (12 characters, or 20 characters, plus three character classes).</td>
 <td>12 chars / 16 chars / 20 chars only</td>
-<td><strong>12 characters (or 20 characters), with three character classes.</strong> A four-word passphrase passes comfortably, which is the point — it must be <em>reachable</em> by a human writing a sentence, because a rule she cannot satisfy produces a passphrase she will forget.</td>
-<td>12 characters, 3 character classes</td>
+<td><strong>Confirmed: 12 characters (or 20 characters), with three character classes.</strong></td>
+<td>A four-word passphrase passes comfortably, which is the point — a rule she cannot satisfy produces a passphrase she will forget.</td>
 </tr>
 <tr>
 <td><strong>Q3</strong></td>
-<td><strong>Should the export contain the KDF salt?</strong> The export must never contain the passphrase. But the salt and the KDF identifier are what let a future restore re-derive her owner token. A repository containing the salt is a repository containing half of what an offline passphrase attack needs.</td>
+<td><strong>Should the export contain the KDF salt?</strong> The export must never contain the passphrase; the salt and KDF identifier are what let a restore re-derive the owner token.</td>
 <td>Salt in the export / salt withheld, restore requires a re-setup</td>
-<td><strong>Salt in the export</strong>, and the repository <strong>private</strong>. The reasoning: without the salt, a restored garden has no way back in and the restore is incomplete; with it, a reader of the repository needs the passphrase too, which is the same secret the passphrase protects everywhere else. <strong>This is a privacy trade and it is yours to make</strong> — if the repository is public, withhold the salt.</td>
-<td>Salt in the export</td>
+<td><strong>Salt withheld — the export contains no KDF salt.</strong> This departs from the earlier recommendation ("salt in the export") and follows FR-065.</td>
+<td>A restore re-runs setup with a fresh salt, so the restored garden gets a new owner token; the data is intact. With no salt in the export, the repository's visibility (Q4) is purely a privacy question, not a passphrase-attack question.</td>
 </tr>
 <tr>
 <td><strong>Q4</strong></td>
-<td><strong>Is the export repository public or private?</strong> The stack lists this as an open question: "A public repository makes the garden's history visible to anyone with the URL, which is a privacy consideration the product owner should weigh."</td>
+<td><strong>Is the export repository public or private?</strong> The stack left this open as a privacy consideration.</td>
 <td>Private / Public</td>
-<td><strong>Private.</strong> The garden's history is a record of her life; a habit journal is not something to publish by default. It is free either way.</td>
-<td>Private</td>
+<td><strong>Confirmed: private.</strong></td>
+<td>The export is still a habit journal — a record of her life — even with the salt withheld. The stack's "public repositories get unlimited Actions minutes" note applies to the code repository's CI, not to the export repository; private is free either way.</td>
 </tr>
 <tr>
 <td><strong>Q5</strong></td>
 <td><strong>The evening wind-down hour.</strong> The default of 21:00 is this FRD's number, not the research's.</td>
 <td>20:00 / 21:00 / 22:00 / configurable only</td>
-<td><strong>21:00, adjustable between 18:00 and 23:00.</strong> The setting exists because the research is explicit that "a target she did not choose is a goal she will not pursue" (Q5).</td>
-<td>21:00</td>
+<td><strong>Confirmed: 21:00, adjustable between 18:00 and 23:00.</strong></td>
+<td>The setting exists because the research is explicit that "a target she did not choose is a goal she will not pursue".</td>
 </tr>
 <tr>
 <td><strong>Q6</strong></td>
-<td><strong>The hybrid colour table.</strong> R-10 requires a deterministic colour per unordered parent-variety pair. The <em>rule</em> is fixed and total; the specific colours are an aesthetic decision that belongs with the palette.</td>
+<td><strong>The hybrid colour table.</strong> R-10 requires a deterministic colour per unordered parent-variety pair; the rule is fixed, the specific colours are an aesthetic decision.</td>
 <td>Design pass decides / fixed here</td>
-<td><strong>The design pass decides.</strong> This FRD fixes the derivation rule, the fallback (a fixed neutral colour, never a random one), and the requirement that the mapping be a published constant in the shared domain module. The rule is what makes the collection a set; the colours are what make it pretty.</td>
-<td>Design pass decides</td>
+<td><strong>Confirmed: decided by the design pass</strong> — answered in the design document §3.8 and §11.5: OKLCH midpoint with a +0.045 chroma bump bounded by <code>C_MAX</code>, shortest-arc hue mean, and a single fixed neutral fallback.</td>
+<td>The rule makes the collection a set; the design's published constants make the colours pretty and deterministic.</td>
 </tr>
 <tr>
 <td><strong>Q7</strong></td>
-<td><strong>Should the owner be able to rotate the <em>owner</em> token?</strong> Rotating it would mean changing her passphrase. The stack's D4 fixes the derivation, and the export holds the salt — so a passphrase change is a re-derivation and an update to the <code>access</code> row.</td>
+<td><strong>Should the owner be able to rotate the <em>owner</em> token?</strong> Rotating it means changing her passphrase: a re-derivation and an update to the <code>access</code> row.</td>
 <td>Yes / no</td>
-<td><strong>Yes, in principle, but not in the MVP.</strong> A passphrase change is a small endpoint and it should be built, because "change your passphrase" is a normal thing people need and its absence is the kind of thing that makes a product feel unfinished. It is not in the MVP because nothing else in the MVP depends on it, and §11 names it as the first proposed addition.</td>
-<td>Not in the MVP</td>
+<td><strong>Confirmed: yes in principle, not in the MVP.</strong></td>
+<td>The salt lives only in the <code>access</code> row, never in the export (Q3). The change is a small endpoint and is the first proposed addition (§11); nothing in the MVP depends on it.</td>
 </tr>
 </tbody></table></div>
 <hr>
@@ -3646,7 +3646,7 @@ CREATE TABLE push_subscriptions (
 <td><strong>0</strong></td>
 </tr>
 </tbody></table></div>
-<p><strong>Why there are no SHOULD or MAY requirements.</strong> RFC 2119's SHOULD means "required unless it violates a hard constraint". Every requirement in this document is either (a) required for the garden to be correct, safe, or usable, or (b) required for the product to be auditable against this document. Nothing here is a nice-to-have that a hard constraint would excuse. The genuinely optional items — a true undo, the partner's decorations, naming and arranging — are recorded in §11 as additions and in §10 as questions, not as MAY requirements, because a MAY requirement with no owner and no verification is a placeholder.</p>
+<p><strong>Why there are no SHOULD or MAY requirements.</strong> RFC 2119's SHOULD means "required unless it violates a hard constraint". Every requirement in this document is either (a) required for the garden to be correct, safe, or usable, or (b) required for the product to be auditable against this document. Nothing here is a nice-to-have that a hard constraint would excuse. The genuinely optional items — a true undo, the partner's decorations, naming and arranging — are recorded in §11 as additions and in §10 as answered owner decisions, not as MAY requirements, because a MAY requirement with no owner and no verification is a placeholder.</p>
 <h3>12.2 Coverage by screen</h3>
 <div class="scroll"><table class="md">
 <thead><tr>
@@ -3858,7 +3858,7 @@ CREATE TABLE push_subscriptions (
 <tr>
 <td>Rules awaiting a decision</td>
 <td>0</td>
-<td>All 30 rules are decided in §3; the seven genuinely uncertain items are in §10 with defaults.</td>
+<td>All 30 rules are decided in §3; the seven owner questions in §10 were answered on 20 December 2026.</td>
 </tr>
 </tbody></table></div>
 <hr>
@@ -3931,7 +3931,7 @@ CREATE TABLE push_subscriptions (
 <div class="sb-row"><span class="lab">Rules defined</span><span class="val">30</span></div>
 <div class="sb-row"><span class="lab">Screens / states</span><span class="val">4 / 27</span></div>
 <div class="sb-row"><span class="lab">Constraint collisions</span><span class="val">4</span></div>
-<div class="sb-row"><span class="lab">Open questions</span><span class="val">7</span></div>
+<div class="sb-row"><span class="lab">Owner decisions</span><span class="val">7</span></div>
 </div>
 </div>
 </main>

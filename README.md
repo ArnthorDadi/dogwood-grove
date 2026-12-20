@@ -302,8 +302,8 @@ it. Open it directly in a browser.
 
 It has twelve sections: purpose & scope, terms & definitions, **product rules &
 decisions**, page & screen inventory, functional requirements, non-functional
-requirements, data model, protocol/API, constraint collisions, open questions for
-the owner, proposed additions, and traceability.
+requirements, data model, protocol/API, constraint collisions, owner decisions,
+proposed additions, and traceability.
 
 The substance is §3: **30 product rules**, each with the options considered, the
 approved decision, the reasoning, what was rejected and why, and the
@@ -428,17 +428,13 @@ break.
 
 ## Open work
 
-- **Confirm the FRD's seven open questions.** FRD §10 Q1–Q7 still carry
-  "recommended defaults"; the design pass adopted those defaults (§13) but the
-  owner's confirmation should be recorded before auth code. The ones with a
-  security consequence are Q1 (Argon2id parameters), Q2 (passphrase strength),
-  Q3 (salt in the export) and Q4 (private export repo). The default answers are
-  the working values until confirmed.
-- **Confirm the three FRD conflicts** recorded in the design document's §12.
-  Each has a recorded resolution and cost; they need an explicit sign-off rather
-  than silent adoption.
+**All owner decisions are settled (20 December 2026).** FRD §10 Q1–Q7 are
+answered in the FRD, design §13's eight questions are confirmed, and design
+§12's three FRD conflicts are accepted. The answers are recorded in §10 of the
+FRD and §13 of the design document; what remains is delivery work:
+
 - **Sprite prototype** — the highest-cost risk is the art, not the software.
-  A single plant family's sprite sheets should be authored and shown to her
+  The foxglove family's sprite sheets should be authored and shown to her
   before the app is built. Scope and exit criteria are in
   [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md).
 - **The CI content gates** — G1, G6, G7 and G8 in particular should be

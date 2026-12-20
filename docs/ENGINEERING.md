@@ -84,12 +84,19 @@ The exact binding names are fixed by the scaffold ticket and recorded in
   commit `.dev.vars`.
 - **No billing flag, no paid tier, no card path** in the Wrangler config
   (NFR-019, NFR-020, NFR-028).
-- **Working values for the open FRD questions** (until the owner confirms; see
-  the README's Open work): Argon2id m = 64 MiB, t = 3, p = 1 (fallback m = 19
-  MiB if it cannot run in 1.5 s on the slowest phone); passphrase ≥ 12 chars
-  with 3 character classes, or ≥ 20 chars; export repo private; export contains
-  the KDF salt only if the repo is private; wind-down hour 21:00 adjustable
-  18:00–23:00. These are the FRD §10 defaults, not new choices.
+- **Owner decisions (confirmed 20 December 2026 — recorded in FRD §10, design
+  §13, design §12):**
+  - KDF: Argon2id m = 64 MiB, t = 3, p = 1, with a fallback to m = 19 MiB on a
+    device that cannot allocate 64 MiB within 1.5 s.
+  - Passphrase: ≥ 12 chars with 3 character classes, or ≥ 20 chars.
+  - Export: repository **private**; the **KDF salt is withheld** (FR-065
+    governs — omit the salt), so a restore re-runs setup with a fresh salt.
+  - Wind-down hour: 21:00, adjustable 18:00–23:00.
+  - Hybrid colour table: design §3.8 / §11.5 (OKLCH midpoint, +0.045 chroma
+    bump bounded by `C_MAX`, fixed neutral fallback).
+  - Owner-token rotation: yes in principle, not in the MVP.
+  - Design §12 conflict resolutions accepted; 320 px layout is two columns with
+    a 12 px gap (design §6.1 / §11.1).
 
 ## 4. CI pipeline
 
@@ -343,12 +350,9 @@ stack research §4; if traffic approaches 10,000 requests/day, investigate (R4).
 - `manifest.json`: `schema_version`, `exported_at`, row counts per table, and
   the complete DDL of all six tables.
 - Commit message carries the export date and row counts.
-- Never exported, per FR-065: the passphrase, the owner token or its hash, the
+- Never exported, per FR-065 and the owner's answer to FRD §10 Q3 (20 December
+  2026 — salt withheld): the passphrase, the owner token or its hash, the
   viewer token or its hash, the KDF salt, and every push subscription endpoint.
-  **Open tension:** FRD §10 Q3's recommended default would allow the KDF salt
-  and identifier in the export when the repository is private (so a restore
-  can re-derive the owner token), while FR-065 is a MUST NOT with a scanning
-  test. The runbook follows FR-065 until the owner settles it (§8).
 - Runs only from the scheduled handler, never inside a user-facing request
   handler (FR-066); ≤ 1 request, ≤ 10 ms CPU at reference size (NFR-021).
 
@@ -360,9 +364,9 @@ stack research §4; if traffic approaches 10,000 requests/day, investigate (R4).
    every time — the export is cumulative.
 4. Compare row counts with `manifest.json`'s `row_counts`.
 5. Access rows, token hashes and push subscriptions are **not** in the export;
-   the KDF salt is omitted while FR-065 governs (see §7.4 and §8), so a fresh
-   setup creates a new salt and a newly derived owner token. Re-run setup with
-   the passphrase, rotate the viewer link if needed, and re-subscribe the
+   the KDF salt is withheld by decision (FRD §10 Q3, 20 December 2026), so a
+   fresh setup creates a new salt and a newly derived owner token. Re-run setup
+   with the passphrase, rotate the viewer link if needed, and re-subscribe the
    partner's device.
 6. Point a Worker at the restored database; verify `GET /api/habits` (owner)
    and `GET /api/garden` (viewer) against a scratch environment.
@@ -388,17 +392,13 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 
 ## 8. Open items that touch this pipeline
 
-- **Owner confirmation of FRD §10 Q1–Q7** — the working values are the FRD
-  defaults (§3 above). Confirm before the auth implementation ticket.
-- **Three FRD conflicts** recorded in design §12 — confirm their resolutions.
-- **The 320 px column count** — design §11.1's layout table and §6.1's grid
-  paragraph say three columns of 32 px tiles at 320 px (8 px gap); §6.1's
-  tap-target paragraph and §9.3 resolve a two-column 12 px-gap layout at
-  320 px so the `::after` extension reaches 44 × 44. Settle before the
-  garden-layout ticket.
-- **Whether the export may carry the KDF salt** — FR-065 forbids it; FRD §10
-  Q3's recommended default (private repo) allows it. See §7.4.
-- **A heartbeat for the export** — R8's revisit trigger; not built in the MVP.
+- **A heartbeat for the export** — stack revisit trigger R8. Not built in the
+  MVP; the export's own commit history and `GET /api/export/status` are the
+  only evidence until a ticket adds one.
+
+All owner decisions that touch this pipeline (FRD §10 Q1–Q7, design §13,
+design §12 conflicts, and the 320 px layout) were answered on 20 December 2026
+and are recorded in the canonical documents and in §3 above.
 
 ---
 

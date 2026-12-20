@@ -52,7 +52,7 @@ EXPECTED_SECTIONS = [
     ("s7", "Data model"),
     ("s8", "Protocol / API"),
     ("s9", "Constraint collisions"),
-    ("s10", "Open questions for the product owner"),
+    ("s10", "Owner decisions"),
     ("s11", "Proposed additions"),
     ("s12", "Traceability"),
 ]
@@ -919,11 +919,15 @@ for blk in _coll_blocks:
     if not re.search(r"\*\*Alternative rejected", blk):
         raise SystemExit("BUILD FAILED — %s does not record a rejected alternative" % cid)
 
-# 3v. Every open question carries a recommendation and a default.
+# 3v. Every owner decision is answered and carries an explanation.
 _q_rows = re.findall(r"^\| \*\*Q(\d+)\*\* \|", sections[10]["body"], re.M)
 if len(_q_rows) < 3:
     raise SystemExit(
-        "BUILD FAILED — §10 has only %d open questions; expected at least 3" % len(_q_rows)
+        "BUILD FAILED — §10 has only %d owner decisions; expected at least 3" % len(_q_rows)
+    )
+if "Answered by the product owner" not in sections[10]["body"]:
+    raise SystemExit(
+        "BUILD FAILED — §10 does not record that the owner answered the questions"
     )
 for line in sections[10]["body"].split("\n"):
     m = re.match(r"^\| \*\*Q\d+\*\* \|(.+)$", line)
@@ -932,12 +936,12 @@ for line in sections[10]["body"].split("\n"):
     cells = split_row(m.group(1))
     if len(cells) < 4:
         raise SystemExit(
-            "BUILD FAILED — an open question row has fewer than 4 cells "
-            "(question, options, recommendation, default)"
+            "BUILD FAILED — an owner decision row has fewer than 4 cells "
+            "(question, options, decision, what it means)"
         )
     if not cells[2].strip() or not cells[3].strip():
         raise SystemExit(
-            "BUILD FAILED — an open question has no recommendation or no default"
+            "BUILD FAILED — an owner decision has no answer or no explanation"
         )
 
 # 3w. The data model must declare exactly the six specified tables.
@@ -1483,7 +1487,7 @@ SECTION_SUBS = {
     7: "D1 schema · export format",
     8: "11 endpoints · 2 projections",
     9: "Where the constraints bite",
-    10: "%d decisions, with defaults" % n_questions,
+    10: "%d decisions, answered" % n_questions,
     11: "Out of scope, for later",
     12: "Coverage · bibliography",
 }
@@ -1832,7 +1836,7 @@ def build_scoreboard():
         '<span class="val">%d</span></div>' % n_collisions
     )
     sb.append(
-        '<div class="sb-row"><span class="lab">Open questions</span>'
+        '<div class="sb-row"><span class="lab">Owner decisions</span>'
         '<span class="val">%d</span></div>' % n_questions
     )
     sb.append("</div>")
@@ -1897,7 +1901,7 @@ stats_html = """
   <div class="stat"><div class="k">MUST</div><div class="v">%d</div><div class="d">Required for the MVP. No SHOULD and no MAY requirements — see §5.</div></div>
   <div class="stat"><div class="k">SHOULD / MAY</div><div class="v">%d / %d</div><div class="d">Every optional item is a recorded decision in §10 or an addition in §11.</div></div>
   <div class="stat"><div class="k">Rules</div><div class="v">%d</div><div class="d">All %d implemented by at least one requirement.</div></div>
-  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All 30 decided; 7 owner questions remain, each with a default.</div></div>
+  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All 30 decided; the 7 owner questions were answered on 20 December 2026.</div></div>
   <div class="stat"><div class="k">Screens</div><div class="v">%d</div><div class="d">%d distinct states, each a buildable render state.</div></div>
   <div class="stat %s"><div class="k">Constraint collisions</div><div class="v">%d</div><div class="d">Each resolved, with the cost of the difference stated.</div></div>
   <div class="stat %s"><div class="k">Orphan requirements</div><div class="v">%d</div><div class="d">%s</div></div>
@@ -2077,7 +2081,7 @@ print("  Requirements      %d  (MUST %d · SHOULD %d · MAY %d)"
 print("  Rules             %d  (0 awaiting decision)" % len(defined_rules))
 print("  Screens           %d  (%d states)" % (n_screens, n_states))
 print("  Constraint coll.  %d" % n_collisions)
-print("  Open questions    %d" % n_questions)
+print("  Owner decisions   %d" % n_questions)
 print("")
 print("  Coverage gaps:")
 print("    requirements with no screen      %d" % n_reqs_no_screen)
