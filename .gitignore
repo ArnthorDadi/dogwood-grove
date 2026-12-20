@@ -39,3 +39,6 @@ coverage/
 # Python
 __pycache__/
 *.pyc
+
+# Her real-use notes, feedback and trial log (MILESTONES: owner decisions). Never commit.
+private/

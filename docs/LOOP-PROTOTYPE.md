@@ -1,13 +1,21 @@
 # Loop prototype — Dogwood Grove
 
 **Status: draft, not run.** A living document, like [`SPRITE-BRIEF.md`](SPRITE-BRIEF.md).
-It is the second Stage-0 gate in [`MILESTONES.md`](MILESTONES.md) M0, and it
-runs alongside the sprite gate (SPRITE-BRIEF §6).
+It is the gate in [`MILESTONES.md`](MILESTONES.md) M0. The sprite gate
+(SPRITE-BRIEF §6) runs later, at the end of M4, once the real art exists.
 
-The sprite gate asks whether the **art** is charming. This gate asks whether the
-**loop** is. Habit research §9.5 says the MVP tests one question: *is the loop
+The sprite gate asks whether the **art** works. This gate asks whether the
+**loop** does. Habit research §9.5 says the MVP tests one question: *is the loop
 pleasant enough that she comes back tomorrow?* Nothing in the repository has tried
-that loop with her yet. This gate does, before ~150 requirements are built around it.
+that loop yet. This gate does, before ~150 requirements are built around it.
+
+**Who tests it: the stand-in, not her.** Dogwood Grove is a surprise gift, so she
+never sees a build before the reveal. The developer stands in as the owner,
+installs the prototype, tracks their own habits with it for a week, and judges it
+against the four pillars ([`PILLARS.md`](PILLARS.md)). This answers *does the loop
+work for a person*, not *does it work for her*. Her verdict comes after the reveal,
+in [`MILESTONES.md`](MILESTONES.md) M5. Nothing about the prototype may be shown to
+her or left where she would see it.
 Building a throwaway prototype before production is standard practice; see
 [`research/project-docs-research/PROJECT-DOCS-RESEARCH.md`](../research/project-docs-research/PROJECT-DOCS-RESEARCH.md)
 §2.6 and §7.2.
@@ -17,18 +25,18 @@ Building a throwaway prototype before production is standard practice; see
 ## 1. The question
 
 > **Does open → look → tap → see feel like visiting a garden, rather than filling
-> in a form, and does she open it on her own on most days of one week?**
+> in a form, and does the stand-in open it unprompted on most days of one week?**
 
 Three secondary questions, which the same week answers:
 
-1. Does the **no-undo, idempotent second tap** (FRD R-03, R-23) feel fine, or does she
-   miss an undo?
+1. Does the **no-undo, idempotent second tap** (FRD R-03, R-23) feel fine, or is an undo
+   missed?
 2. Does **"N of the last 7"** read as recovery rather than a deficit (FRD R-06)?
 3. Does the stage curve **1 / 3 / 5 / 7** (FRD R-01, R-05) give a visible change
    often enough over seven days?
 
-Out of scope here: whether the art is charming (the sprite gate decides that), and
-whether he looks at the garden (tested in M3, once the partner view exists).
+Out of scope here: whether the art is charming (the sprite gate, then her), whether
+the partner looks at the garden (M3), and whether *she* likes it (M5, after the reveal).
 
 ---
 
@@ -38,7 +46,7 @@ whether he looks at the garden (tested in M3, once the partner view exists).
 |---|---|
 | Build | **1 day.** If it takes longer, the scope is wrong: cut, don't extend. |
 | Use | **7 calendar days.** One full rolling window, so `bloom` is reachable. |
-| Debrief | 30 minutes on day 8, recorded in `DECISION.md` (§7). |
+| Self-debrief | 30 minutes on day 8, written down in `DECISION.md` (§7). |
 
 ---
 
@@ -60,8 +68,7 @@ whether he looks at the garden (tested in M3, once the partner view exists).
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
 - **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
   showing the habit's name and `N of the last 7`, with `Close`.
-- **Placeholder plants:** if the foxglove sheets from the sprite gate exist, use them
-  on `plot.read`. Every other bed uses a flat block in its family's token colour, at
+- **Placeholder plants:** every bed uses a flat block in its family's token colour, at
   the stage heights 8 / 14 / 20 / 26 px on a 32 px tile, `image-rendering:
   pixelated`. The art is judged separately; do not polish it here.
 - **A local usage log** (§5) for the debrief.
@@ -78,7 +85,7 @@ leaks into the app:
 
 | App invariant (`AGENTS.md`) | Prototype does instead | Why that's acceptable here |
 |---|---|---|
-| 5. Online-first, no offline store | Check-ins live in `localStorage` on her phone | No server exists. Nothing in the app is built from this. |
+| 5. Online-first, no offline store | Check-ins live in `localStorage` on the stand-in's phone | No server exists. Nothing in the app is built from this. |
 | 6. Passphrase, owner token | None; whoever holds the phone is the owner | No data leaves the device. |
 | 2, 3. Partner projection | No partner view | Tested in M3. |
 
@@ -95,14 +102,14 @@ Copy used, all from design §7.5: bed captions `today` / `not yet` / the family 
 
 ## 5. What it records
 
-The prototype stores, on her device only:
+The prototype stores, on the stand-in's device only:
 
 - each **open**: a local timestamp (on `load` and on `visibilitychange` to visible);
 - each **tap**: local timestamp, habit, and whether it recorded or was a no-op.
 
 The info sheet has a small `Copy log` action. It is a prototype-only debug control,
 not product copy, so it is not added to design §7.5; it still passes the NFR-010
-regex. She copies the log and shares it on day 8 if she chooses. Nothing is sent
+regex. The stand-in copies the log into `DECISION.md` on day 8. Nothing is sent
 anywhere automatically.
 
 This doubles as a test of research finding 3 (PROJECT-DOCS-RESEARCH §7.2): whether
@@ -115,37 +122,44 @@ open counts are worth asking the FRD for, given that analytics are out of scope.
 The prototype **passes** when all of these are true:
 
 - [ ] **Built within the timebox,** and it shows only approved copy and token colours.
-- [ ] **She opened it on at least 5 of the 7 days,** with no reminder from anyone
-      after day 1 (log).
-- [ ] **Every record took exactly one touch,** and she never asked whether a tap
-      "saved" (debrief Q2).
-- [ ] **A mis-tap didn't bother her,** or the no-undo rule is reopened (debrief Q3).
+- [ ] **The stand-in opened it on at least 5 of the 7 days,** with no calendar
+      reminder after day 1 (log).
+- [ ] **Every record took exactly one touch,** and there was never doubt whether a
+      tap "saved" (debrief Q2).
+- [ ] **A mis-tap didn't matter,** or the no-undo rule is reopened (debrief Q3).
 - [ ] **"N of the last 7" felt neutral or kind,** never like a count of what's
       missing (debrief Q4).
 - [ ] **At least one bed visibly changed stage** on at least 4 of the 7 days (log).
-- [ ] **She wants to keep it on her phone after day 7.** This is the real gate:
-      the other six are necessary, not sufficient.
+- [ ] **Each of the four pillars holds** (debrief Q6), and the stand-in would keep
+      it on their phone after day 7. This is the real gate before the reveal: the
+      other six are necessary, not sufficient. It is still a proxy. Her own verdict
+      is collected in M5.
 
 Signals to record, not gates: any **off-schedule opens** (an open with no tap that
-day); the **median time from open to last tap**; the words she uses to describe it
+day); the **median time from open to last tap**; the words that come to mind for it
 (garden words vs. list words).
 
 ---
 
 ## 7. Debrief and decision record
 
-On day 8, ask these and write the answers verbatim, with date and log summary, in
-`docs/loop-prototype/DECISION.md`:
+On day 8 the stand-in answers these honestly, in writing, with the date and the log
+summary, in `docs/loop-prototype/DECISION.md`:
 
-1. Tell me about the last time you opened it. What did you do?
-2. Did you ever wonder whether a tap had worked?
-3. Did you ever tap the wrong bed? What happened, and how did that feel?
-4. What did "N of the last 7" tell you?
-5. If it disappeared from your phone tomorrow, would you notice?
+1. The last time I opened it: what did I do, and why did I open it?
+2. Did I ever wonder whether a tap had worked?
+3. Did I ever tap the wrong bed? What happened, and how did that feel?
+4. What did "N of the last 7" tell me?
+5. If it disappeared from my phone tomorrow, would I notice?
+6. Pillar by pillar: did *the tap is the habit*, *nothing is ever lost*, *calm and
+   known* and *a garden to witness* each hold? Where did one wobble?
+
+The same five open questions (1–5, reworded for her) are reused after the reveal in
+M5; her answers go in the gitignored `private/` folder, never in this repository.
 
 ## 8. What happens with the verdict
 
-- **Pass.** Record it in `DECISION.md`. M0 closes once the sprite gate also passes.
+- **Pass.** Record it in `DECISION.md`. M0 closes.
   The prototype file is **not** used as the start of the app. Delete it, or keep it
   under `docs/loop-prototype/` as evidence.
 - **Iterate.** Change one thing (feedback timing, bed layout, window wording) and run

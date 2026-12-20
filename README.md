@@ -42,8 +42,8 @@ them into a form an implementation agent can build against.
 
 **The interface is decided in the design document**, in
 [`research/design/`](research/design/). It turns the FRD's contract into tokens,
-components, motion and copy — and into the sprite and canvas model that de-risks
-the art before the app is built.
+components, motion and copy — and into the sprite and canvas model that lets
+generated placeholder sheets stand in until the real art lands.
 
 ---
 
@@ -440,17 +440,17 @@ answered in the FRD, design §13's eight questions are confirmed, and design
 §12's three FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:
 
-- **Sprite prototype** — the highest-cost risk is the art, not the software.
-  The foxglove family's sprite sheets should be authored and shown to her
-  before the app is built. Scope and exit criteria are in
+- **Sprites** — the app is built against generated placeholder sheets; the real
+  art replaces them file for file as the last step before the reveal, after a
+  real-art gate. Scope and exit criteria are in
   [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md).
 - **The CI content gates** — G1, G6, G7 and G8 in particular should be
   written as soon as the first handler and the first check-in write exist.
   They are the four that protect the architecture (D10). The pipeline shape is
   in [`docs/ENGINEERING.md`](docs/ENGINEERING.md).
-- **Loop prototype** — the second Stage-0 gate: a one-day, one-file prototype of
-  the tap loop, used by her for seven days, with exit criteria and a recorded
-  verdict. Scope is in [`docs/LOOP-PROTOTYPE.md`](docs/LOOP-PROTOTYPE.md).
+- **Loop prototype** — a one-day, one-file prototype of the tap loop. Dogwood
+  Grove is a surprise, so the developer stands in for her and uses it for seven
+  days, with exit criteria and a recorded verdict. Scope is in [`docs/LOOP-PROTOTYPE.md`](docs/LOOP-PROTOTYPE.md).
 - **Implementation** — build order is in [`docs/MILESTONES.md`](docs/MILESTONES.md):
   M0 prove → M1 walking skeleton → M2 her garden → M3 his garden → M4 MVP
   complete → M5 the 66-day trial, each with exit criteria.

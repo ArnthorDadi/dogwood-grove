@@ -10,8 +10,17 @@ draws them; the design document
 risk in the project (habit research §11). The arithmetic in design §11.6 says
 the *budget* is not the risk — 131 KB against a 2 MB ceiling — so the risk is
 that the art is not charming enough, and that risk is not measurable in
-kilobytes. The only way to find out cheaply is the **Stage 0 prototype gate**
-(§7). No production run of the remaining sheets starts until that gate passes.
+kilobytes. The only way to find out cheaply is the **real-art prototype gate**
+(§6). No production run of the remaining real sheets starts until that gate passes.
+
+**Placeholders first, real art last (owner decision, 2026-12-20).** The app is
+built against **programmatic placeholder sheets** (§6.0) that obey every hard rule
+in §2: names, dimensions, frame order, stage heights, palette. The real art
+replaces them file for file as the **last step of M4, before the reveal**
+([`MILESTONES.md`](MILESTONES.md)). Because the files are drop-in replacements, no
+code changes when the real art lands. Dogwood Grove is a surprise, so she never
+judges a sprite before the reveal: the developer judges the gate, and her verdict
+comes in M5.
 
 ---
 
@@ -314,10 +323,21 @@ gate (NFR-006), and the build must scan every PNG's palette for `#000000`,
 
 ---
 
-## 6. The prototype gate (Stage 0) — before the app is built
+## 6. Placeholders, then the real-art gate
 
-The README requires a single family's sprite sheet to be authored and **shown
-to her before the app is built**. This is that gate.
+### 6.0 Placeholder sheets (Stage P, during M1)
+
+A script (`scripts/placeholder-sprites.*`, written in M1) generates **every sheet
+in the manifest** as a placeholder: correct file name, size and frame count; each
+stage a flat silhouette at its exact height (8 / 14 / 20 / 26 px) on the bottom
+2 px row; colours only from the 16-colour palette (§2.1); no `#000000` /
+`#FFFFFF` / `#FF0000`. The placeholders must pass the §2 rules and the NFR-006
+and NFR-009 checks like real art. They need not be pretty, only correct. The
+generator needs no new dependency unless the stack research records one.
+
+**The real-art gate (Stage 0, at the end of M4).** The first real family is authored and judged **before the rest of the real art is
+produced**. This is that gate. It runs once the app is otherwise complete, so the
+sprites are judged inside the real garden, not only on a contact sheet.
 
 ### 6.1 Prototype scope
 
@@ -361,9 +381,12 @@ away.
       and no filter/blur.
 - [ ] The files are within budget (each ≤ 200 KB, target ~2.4 KB; total
       within the 2 MB ceiling).
-- [ ] **She has seen it and says it is charming.** This is the real gate — the
-      other eight are necessary, not sufficient. Record the verdict, the date
-      and any notes in `DECISION.md`.
+- [ ] **The developer, looking at it in the real garden on a phone at night,
+      finds it charming,** and judges it against the four pillars
+      ([`PILLARS.md`](PILLARS.md)). This is the real gate before the reveal — the
+      other eight are necessary, not sufficient. Record the verdict, the date and
+      any notes in `DECISION.md`. Her own reaction is the M5 check after the
+      reveal; she is never shown a sprite before it.
 
 ### 6.3 What happens with the verdict
 
@@ -382,7 +405,10 @@ away.
 
 ## 7. Production order after the gate
 
-1. **Stage 0** — foxglove prototype + bed + ground; gate (§6).
+0. **Stage P** — placeholder sheets for the whole manifest, generated (§6.0),
+   during M1. The app is built and tested against these.
+1. **Stage 0** — real foxglove prototype + bed + ground; gate (§6), at the end
+   of M4.
 2. **Stage 1** — the other 12 core family-variety sheets
    (sunflower, bluebell, tomato, marigold), then the 24 remaining hybrid sheets
    generated from the tint rule, then the 3 perennial sheets.

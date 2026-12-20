@@ -15,25 +15,37 @@ the tickets, not in the FRD. Why this shape: see
 The won't-have list for the whole MVP is FRD §1.2 and the README's "Deferred, and
 recorded" table. It is not repeated here.
 
+**Owner decisions that shape this plan (2026-12-20).**
+- **It is a surprise.** She sees nothing before the reveal. Every pre-launch gate
+  that needs a daily user is run by the developer as a **stand-in owner**, judged
+  against [`PILLARS.md`](PILLARS.md). Her verdict is collected after the reveal, in M5.
+- **Placeholder art until the end.** The app is built against generated placeholder
+  sheets (SPRITE-BRIEF §6.0); the real art and its gate are the last step of M4.
+- **Staging from M1.** A second Worker environment with its own D1 database. After
+  the reveal, every change reaches staging before her live garden.
+- **Her data stays out of the repository.** Anything about her real use (feedback,
+  the trial log, the review) lives in the gitignored `private/` folder.
+- **Tickets live in GitHub Issues,** one per story, citing FR/NFR/R IDs, labelled by
+  milestone. Claude opens a PR per ticket; the developer reviews and merges. No
+  auto-merge.
+
 ```
-M0 Prove ──► M1 Walking skeleton ──► M2 Her garden ──► M3 His garden ──► M4 MVP complete ──► M5 66-day trial
- (art + loop)   (real stack, one habit)  (daily driver)    (shared view)      (everything else)     (measure)
+M0 Prove ──► M1 Walking skeleton ──► M2 Her garden ──► M3 His garden ──► M4 MVP + reveal ──► M5 66-day trial
+ (the loop)     (real stack, one habit)  (stand-in dogfood) (shared view)     (real art, reveal)    (her verdict)
 ```
 
 ---
 
-## M0 — Prove it (Stage 0)
+## M0 — Prove the loop
 
-**Goal.** Retire the two highest-cost risks (habit research §11) before any app code:
-the art isn't charming, and the loop isn't pleasant.
+**Goal.** Retire the loop risk (habit research §11) before any app code: is the daily
+tap pleasant enough to come back to? The art risk moves to the end of M4, where the
+real art is made.
 
 **Scope.**
-- Sprite gate: [`SPRITE-BRIEF.md`](SPRITE-BRIEF.md) §6 (foxglove, bed, ground).
-- Loop gate: [`LOOP-PROTOTYPE.md`](LOOP-PROTOTYPE.md).
-- The two run in parallel. Neither needs the other.
+- Loop gate: [`LOOP-PROTOTYPE.md`](LOOP-PROTOTYPE.md), run by the stand-in owner.
 
 **Exit criteria.**
-- [ ] `docs/sprite-prototype/DECISION.md` records a pass.
 - [ ] `docs/loop-prototype/DECISION.md` records a pass.
 - [ ] Any FRD rule a gate overturned is changed in the FRD source, with the build
       green, before M1 starts.
@@ -56,14 +68,20 @@ architecture-protecting gates in place from the start.
   (FR-100); error shape (FR-105).
 - Client: SC-01 with one bed, the `recordHabit` store and optimistic rollback (FRD §5.2,
   FR-025).
-- Deploy to `workers.dev` (ENGINEERING §7.1).
+- Placeholder sprite generator and the full placeholder manifest (SPRITE-BRIEF
+  §6.0, Stage P).
+- Deploy to `workers.dev` (ENGINEERING §7.1), in two environments: `staging` and
+  `production`, each with its own D1 database.
 
 **Exit criteria.**
 - [ ] CI runs G10, G1, G3, G4, G5, G7 and G8, and is green. (G6 lands with the
       projection route in M3; G9 with the service worker in M2.)
 - [ ] G2 runs against the first migration.
-- [ ] From her phone, a tap on Read records a check-in in production D1. A second tap
-      records nothing new.
+- [ ] From the stand-in's iPhone, a tap on Read records a check-in in staging D1. A
+      second tap records nothing new.
+- [ ] Staging and production deploy separately; nothing in staging can reach the
+      production database.
+- [ ] The placeholder sheets pass the NFR-006 budget and NFR-009 palette checks.
 - [ ] A forced write failure rolls the bed back and shows the §7.5 write-failed banner.
 - [ ] A deploy and a rollback have each been done once (ENGINEERING §7.2).
 
@@ -71,21 +89,21 @@ architecture-protecting gates in place from the start.
 
 ## M2 — Her garden (first playable)
 
-**Goal.** The owner's daily loop is complete enough to be her real habit tracker.
+**Goal.** The owner's daily loop is complete enough to be a real habit tracker,
+proven by the stand-in.
 
 **Scope.**
 - All five core plots and habits; window and stages (FRD §5.1, §5.3; R-01–R-07).
 - Varieties (R-08).
 - SC-01 and SC-02 in all their states (FRD §4.2; design §7.1–§7.2).
 - Offline and error states (FRD §5.7, §5.10; FR-123–FR-126). Service worker, with G9.
-- Art Stage 1: the twelve remaining core family-variety sheets (SPRITE-BRIEF §7).
 - Settings essentials: passphrase recovery on a second device (SC-03 setup and
   recovery states).
 
 **Exit criteria.**
 - [ ] G9 green.
-- [ ] She uses it as her only habit tracker for 7 consecutive days with no blocking
-      bug (dogfood log on the milestone ticket).
+- [ ] The stand-in uses it as their only habit tracker for 7 consecutive days with no
+      blocking bug, and the four pillars hold (dogfood log on the milestone ticket).
 - [ ] The ENGINEERING §6.4 rows for Viewports, Tap targets, Themes, Keyboard-only,
       Reduced motion, Error states and Offline pass for SC-01 and SC-02.
 - [ ] NFR-005 (shell JS ≤ 300 KB gzipped) and NFR-013 (no task over 50 ms) are measured
@@ -110,22 +128,25 @@ blooms.
 - [ ] NFR-011: no string, accessible name, route bundle or payload a viewer token can
       reach names a habit (checked against the built bundle, not just source).
 - [ ] The §6.4 Push (iOS) and Screen reader rows pass for SC-04.
-- [ ] He has opened his link on his own phone and received one real notification.
+- [ ] The partner has opened the viewer link on their own iPhone, added it to the
+      Home Screen, and received one real notification.
 
 ---
 
-## M4 — MVP complete
+## M4 — MVP complete, real art, and the reveal
 
-**Goal.** Everything in the FRD's MVP scope, verified.
+**Goal.** Everything in the FRD's MVP scope, verified; the real art in place; the
+garden handed to her.
 
 **Scope.**
 - Cross-pollination (R-09–R-12), seasons (R-13–R-15), bonus plots (R-16–R-18),
   wind-down (R-25).
 - Settings and export: cron-only export, four files, recovery drill (FRD §5.8; R-30;
   FR-062–FR-068; ENGINEERING §7.4).
-- Art Stages 1–3 finished: hybrids, perennials, pixel font, cross ring, three sounds
-  (SPRITE-BRIEF §7).
 - Audio toggle (FR-028, FR-070).
+- **Last:** the real art. The real-art gate (SPRITE-BRIEF §6), then Stages 1–3
+  (SPRITE-BRIEF §7), replacing the placeholders file for file.
+- **The reveal checklist** (below).
 
 **Exit criteria.**
 - [ ] G1–G10 all green; no gate weakened.
@@ -133,6 +154,25 @@ blooms.
 - [ ] NFR-006 asset budget and the NFR-009 palette scan pass on the final sprite set.
 - [ ] One export → restore drill done into a scratch D1, row counts matching.
 - [ ] FRD §12 traceability: every MVP FR/NFR is linked to a ticket marked done.
+- [ ] `docs/sprite-prototype/DECISION.md` records a real-art pass, and no placeholder
+      sheet remains in `public/sprites/`.
+- [ ] The reveal checklist is complete.
+
+**The reveal checklist.** Her passphrase is chosen by her, on her phone, and is never
+stored, sent or recoverable (FRD R-21), so her garden cannot be set up in advance.
+- [ ] The stand-in has run the whole first-run flow on **staging**, deployed from the
+      same commit as production: open the link, create a garden, add to Home Screen,
+      tap a habit, open the viewer link on a second phone, receive a notification.
+      Production is never used for a rehearsal: plants are never deleted
+      (invariant 8), so her garden is the first garden production ever holds.
+- [ ] Production smoke check without creating a garden: the shell loads over HTTPS,
+      the setup screen shows, and `/api/*` answers with the expected error shape.
+- [ ] The latest export ran, and the recovery drill passed.
+- [ ] On the day: she opens the link on her iPhone, chooses her passphrase and
+      creates her garden, then adds it to the Home Screen. The viewer link is copied
+      to the partner's phone together.
+- [ ] Nothing about her first session is written into this repository; notes go in
+      `private/`.
 
 ---
 
@@ -143,28 +183,30 @@ blooms.
 **Scope.**
 - The measure that matters: days in the first 66 with at least 3 of 5 core habits
   done. Computed from the `checkins` export.
-- The other §9.5 signals (opens, off-schedule opens, whether he looks, naming or
-  showing plants) aren't recorded by the app (FRD §1.2 excludes analytics). Collect
-  them through a **weekly five-minute check-in** with both of them, written as one
-  dated line each in `docs/trial/LOG.md`.
+- The other §9.5 signals (opens, off-schedule opens, whether the partner looks,
+  naming or showing plants) aren't recorded by the app (FRD §1.2 excludes analytics).
+  Collect them through a **weekly five-minute check-in**, written as one dated line
+  each in `private/trial/LOG.md`.
+- **Her verdict**, the one every pre-launch gate stood in for: after the first week,
+  the five open questions from LOOP-PROTOTYPE §7, reworded for her and asked as
+  conversation, not a survey. Answers go in `private/trial/`.
 - Bug fixes only. Feature requests go to a list, not the build.
 
 **Exit criteria.**
 - [ ] Day 66 reached, or the trial is stopped early with the reason written down.
-- [ ] `docs/trial/REVIEW.md` records the headline number, the weekly signals, and a
-      decision: keep as-is, adjust the habit set or targets (an FRD change), or start
-      the next layer (the dog, R-28).
+- [ ] `private/trial/REVIEW.md` records the headline number, the weekly signals, her
+      verdict, and a decision: keep as-is, adjust the habit set or targets (an FRD
+      change), or start the next layer (Lady, R-28 — decided only after seeing how
+      the garden lands with her). Any product decision that follows is written into
+      the public docs without her personal data.
 
 ---
 
 ## Open questions
 
-1. **Where do tickets live?** GitHub Issues fits the one-vendor rule for hosting, since
-   it's already the code host. A `docs/BACKLOG.md` is the zero-tool alternative. To be
-   decided before M1.
-2. **Is a weekly check-in enough for M5?** An open counter would need an FRD change
+1. **Is a weekly check-in enough for M5?** An open counter would need an FRD change
    and must stay within the viewer-privacy invariants. The loop prototype's log
    (LOOP-PROTOTYPE §5) shows whether it's worth asking.
-3. **Is M3 before M4 the right order?** It puts the partner in front of the riskiest
+2. **Is M3 before M4 the right order?** It puts the partner in front of the riskiest
    privacy boundary early. The alternative is to finish her side first (M4 before M3)
    if her loop needs more weeks.
