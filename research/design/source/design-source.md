@@ -1475,11 +1475,11 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 
 ### 11.2 The sprite sheet structure
 
-**One PNG per family per variety, holding all four growth stages in a 4 × 1 horizontal strip.** That is 30 sheets for the six families' 18 varieties, plus 30 hybrid sheets — but the hybrids are drawn from the same family sheets' *palette*, so they can be tinted at render time rather than drawn separately (§11.5). Let me be precise:
+**One PNG per family per variety, holding all four growth stages in a 4 × 1 horizontal strip.** That is 18 overall family-variety sheets (five core families at three varieties each, plus the perennial family's three), plus 30 hybrid sheets — but the hybrids are painted from the family art and the cross-colour rule rather than drawn by hand (§11.5). Let me be precise:
 
 | Sheet | Count | Layout | Size | Notes |
 |---|---|---|---|---|
-| `<family>-<variety>.png` | 18 | 4 frames in a row, 32 × 32 each | 128 × 32 | seedling, sprout, bud, bloom |
+| `<family>-<variety>.png` | 15 | 4 frames in a row, 32 × 32 each | 128 × 32 | five core families × three varieties; seedling, sprout, bud, bloom |
 | `<family>-hybrid-<pair>.png` | 30 | 4 frames in a row, 32 × 32 each | 128 × 32 | The 30 unordered variety pairs in the five core families |
 | `perennial-<variety>.png` | 3 | 4 frames in a row, 32 × 32 each | 128 × 32 | The bonus family |
 | The plot bed | 1 | 5 × 1 strip of bed states | 160 × 32 | empty, locked, done, pending, in-flower |
@@ -1487,7 +1487,7 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 | The garden's ground | 1 | a 2-stop vertical strip | 1 × 64 | The sky-to-moss gradient, tinted per season |
 | The cross ring | 1 | 3 × 1 strip | 96 × 32 | The invitation ring in three states |
 
-**Total: 51 sprite sheets.** Each is a palette-indexed PNG, 4-bit or 8-bit, and each is loaded **lazily** — the owner never downloads the perennial family's sheets unless she has a bonus plant, and never downloads a hybrid's sheet until the hybrid exists.
+**Total: 52 sprite sheets** (15 core family-variety + 3 perennial + 30 hybrids + 4 utility). Each is a palette-indexed PNG, 4-bit or 8-bit, and each is loaded **lazily** — the owner never downloads the perennial family's sheets unless she has a bonus plant, and never downloads a hybrid's sheet until the hybrid exists.
 
 **The frame order within a sheet is fixed**: `seedling`, `sprout`, `bud`, `bloom`, left to right. FRD R-01 fixes the four names and their order, so the sprite frame index *is* the stage index, and `stageIndex = STAGES.indexOf(plant.stage)` is the whole of the selection logic.
 
@@ -1617,9 +1617,9 @@ hybridColour(a, b):
 | The pixel font atlas | 1 | ~0.6 KB | **0.6 KB** | — |
 | The ground gradient strip | 1 | ~0.3 KB | **0.3 KB** | — |
 | The cross ring strip | 1 | ~0.9 KB | **0.9 KB** | — |
-| **Sprite subtotal** | **51** | — | **≈ 119 KB** | **5.9 % of 2 MB** |
+| **Sprite subtotal** | **52** | — | **≈ 119 KB** | **5.8 % of 2 MB** |
 | Audio: planting, watering, blooming | 3 | ~4 KB | **12 KB** | — |
-| **Total sprites + audio** | **54** | — | **≈ 131 KB** | **6.5 % of 2 MB** |
+| **Total sprites + audio** | **55** | — | **≈ 131 KB** | **6.4 % of 2 MB** |
 | Largest single asset | — | — | **~4 KB** | **2 % of the 200 KB per-file cap** |
 
 **[MEASURED]** The estimates are computed, not asserted, and the build verifies them:
@@ -1638,7 +1638,7 @@ smaller sheets on the same basis.
    1 × 0.3 KB  =   0.3 KB   (the ground strip)
    1 × 0.9 KB  =   0.9 KB   (the cross ring)
   ─────────────────────────
-   51 sheets   = 118.8 KB
+   52 sheets   = 118.8 KB
    3 × 4.0 KB  =  12.0 KB   (audio)
   ─────────────────────────
    TOTAL       = 130.8 KB   against 2 048 KB   → 6.4 % of the ceiling
@@ -1646,7 +1646,7 @@ smaller sheets on the same basis.
 
 **The headroom is enormous, and that is a finding, not an accident.** **131 KB against a 2 MB ceiling means the art can be *better* than the arithmetic assumed** — the sheets can be 4× larger, or carry more frames, or be drawn at 64 px instead of 32 px, and still fit. **[INFERENCE]** This is worth stating plainly, because habit research §11 calls the pixel art the highest-cost risk **[SOURCED 1]** and the arithmetic says the *budget* is not the risk; **the risk is that the art is not charming enough**, and that risk is not measurable in kilobytes. The recommendation that follows: **spend the headroom on more frames and finer detail rather than on a bigger canvas**, because the thing that makes a plant read as a plant is the four-stage silhouette and the variety's colour, not the resolution.
 
-**The sprite PNG palette constraint (NFR-009).** Every sprite sheet is palette-indexed with a **16-colour palette**, and **that palette is the same 16 colours for every sheet** — the eight ramp families' mid-steps plus their near-blacks and near-whites. This is what makes the whole garden one hand: every plant is drawn from the same 16 crayons. **The build decodes every PNG and scans its palette for `#000000`, `#FFFFFF` and `#FF0000`, and fails if any is present.** A 16-colour shared palette also means the *total* palette cost across 51 sheets is 16 colours, not 51 × 16.
+**The sprite PNG palette constraint (NFR-009).** Every sprite sheet is palette-indexed with a **16-colour palette**, and **that palette is the same 16 colours for every sheet** — the eight ramp families' mid-steps plus their near-blacks and near-whites. This is what makes the whole garden one hand: every plant is drawn from the same 16 crayons. **The build decodes every PNG and scans its palette for `#000000`, `#FFFFFF` and `#FF0000`, and fails if any is present.** A 16-colour shared palette also means the *total* palette cost across 52 sheets is 16 colours, not 52 × 16.
 
 **The 16-colour shared palette** is drawn from the ramps in §3.4:
 

@@ -2061,7 +2061,7 @@ body.append("""<div class="stats">
   <div class="stat good"><div class="k">Copy strings</div><div class="v">%d</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
   <div class="stat"><div class="k">Sprite budget</div><div class="v">131 KB</div>
-    <div class="d">51 sheets and 3 sounds against a 2 MB ceiling. 6.4 %% used.</div></div>
+    <div class="d">52 sheets and 3 sounds against a 2 MB ceiling. 6.4 %% used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:%s">%s</div>
     <div class="d">The new-growth accent. The only saturated colour in the system.</div></div>
 </div>
