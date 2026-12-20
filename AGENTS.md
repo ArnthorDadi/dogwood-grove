@@ -24,6 +24,8 @@ no dog, no figures, no accounts, no realtime, no spendable reward, no cost.
 | [`research/habit-research/HABIT-RESEARCH.html`](research/habit-research/HABIT-RESEARCH.html) | The product thesis and the anti-patterns the product exists to avoid. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Toolchain, CI pipeline, testing strategy, deploy and runbook. |
 | [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) | Art brief, the sprite manifest, the prototype exit criteria. |
+| [`docs/LOOP-PROTOTYPE.md`](docs/LOOP-PROTOTYPE.md) | The throwaway loop prototype gate (M0): scope, allowed deviations, exit criteria. |
+| [`docs/MILESTONES.md`](docs/MILESTONES.md) | Build order M0–M5 and each milestone's exit criteria. |
 
 **The HTML files are generated.** Edit the Markdown source under
 `research/*/source/` and run the build — never hand-edit the generated HTML.

@@ -122,6 +122,8 @@ research/
 docs/
   ENGINEERING.md              ← toolchain, CI gates, testing, deploy and runbook
   SPRITE-BRIEF.md             ← art brief and prototype exit criteria
+  LOOP-PROTOTYPE.md           ← the loop prototype gate (M0)
+  MILESTONES.md               ← build order, M0–M5, with exit criteria
 AGENTS.md                     ← the rules an agent must not break
 ```
 
@@ -441,7 +443,12 @@ FRD and §13 of the design document; what remains is delivery work:
   written as soon as the first handler and the first check-in write exist.
   They are the four that protect the architecture (D10). The pipeline shape is
   in [`docs/ENGINEERING.md`](docs/ENGINEERING.md).
-- **Implementation** — build order and task breakdown to follow.
+- **Loop prototype** — the second Stage-0 gate: a one-day, one-file prototype of
+  the tap loop, used by her for seven days, with exit criteria and a recorded
+  verdict. Scope is in [`docs/LOOP-PROTOTYPE.md`](docs/LOOP-PROTOTYPE.md).
+- **Implementation** — build order is in [`docs/MILESTONES.md`](docs/MILESTONES.md):
+  M0 prove → M1 walking skeleton → M2 her garden → M3 his garden → M4 MVP
+  complete → M5 the 66-day trial, each with exit criteria.
 
 ### Deferred, and recorded
 
