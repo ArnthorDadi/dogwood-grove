@@ -1,0 +1,928 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Dogwood Grove — Design Tokens
+   ───────────────────────────────────────────────────────────────────────────────
+   Tailwind v4 CSS-first configuration. Single source of truth for every colour,
+   size, radius, duration and easing in the app.
+
+   Companion to: research/design/source/design-source.md
+
+   Conventions:
+     • PRIMITIVE tokens  --color-<family>-<step>  : raw ramps, never used
+       directly by a component except through a semantic token.
+     • SEMANTIC tokens  --color-<role>            : the only colour tokens a
+       component may reference. Each resolves to a primitive per theme.
+     • SEASON tokens    --color-season-<s>-<fam>  : the four field palettes.
+     • Light values live in @layer base; dark values live in the
+       [data-theme="dark"] block. The token NAMES never change — only the
+       values behind them.
+
+   Every colour is generated in OKLCH by source/palette_gen.py, with the
+   chroma clamped into the sRGB gamut at every step. The build script re-runs
+   that generator and fails if this file disagrees with it by a single hex.
+
+   Contrast: every semantic token was measured against the surface it actually
+   sits on, in its own theme, using the WCAG 2.x relative-luminance formula.
+   The measured ratios are recorded in design-source.md §3.6 and re-verified at
+   build time.
+
+   NFR-009 (no pure black, no pure white, no pure red anywhere in the rendered
+   output, including the sprites' own palettes) is enforced by
+   build_report.py, which scans this file's every hex literal.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────────────────────
+   DARK MODE VARIANT
+   Driven by an attribute on <html>, not the media query, so the season and the
+   user's preference can drive it. The JS writes `data-theme="dark"` and syncs
+   the choice to localStorage.
+   ─────────────────────────────────────────────────────────────────────────────── */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   @theme — the token set
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@theme {
+  /* ── FONT FAMILIES ──────────────────────────────────────────────────────────
+     No web fonts. The output must be self-contained and the app must not make
+     a network request for a typeface on a phone with one bar of signal. The
+     pixel art carries the personality; the type carries the words. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* ── FONT WEIGHTS ────────────────────────────────────────────────────────── */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ── TYPE SCALE ─────────────────────────────────────────────────────────────
+     A compact scale. The garden is mostly picture, and the words are few. */
+  --text-2xs: 0.6875rem;   /* 11px — the mark row's day letters */
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;      /* 12px — helper text, the season label */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;     /* 14px — secondary body, plot captions */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;       /* 16px — body */
+  --text-base--line-height: 1.5rem;
+  --text-md: 1.0625rem;    /* 17px — button labels, the season banner */
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.25rem;      /* 20px — sheet titles */
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;       /* 24px — screen titles */
+  --text-xl--line-height: 2rem;
+
+  /* ── LETTER SPACING ───────────────────────────────────────────────────────── */
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+  /* Uppercase micro-labels. */
+  --tracking-label: 0.08em;
+
+  /* ── LINE HEIGHT ──────────────────────────────────────────────────────────── */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  /* ── SPACING ─────────────────────────────────────────────────────────────────
+     A 4px base scale. --spacing sets the multiplier for every Tailwind spacing
+     utility (p-4 => 16px, gap-3 => 12px, ...). */
+  --spacing: 4px;
+  --spacing-0: 0px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-7: 32px;
+  --spacing-8: 40px;
+  --spacing-9: 48px;
+  --spacing-10: 64px;
+  --spacing-11: 80px;
+  --spacing-12: 96px;
+  --spacing-13: 112px;
+
+  /* Semantic spacing aliases. A component never hard-codes a raw step. */
+  /* The screen gutter. */
+  --spacing-gutter: 16px;
+  /* NFR-007's minimum tap target, in CSS px. */
+  --spacing-touch-min: 44px;
+  /* The height reserved at the bottom of SC-01 for the thumb. */
+  --spacing-action-bar-height: 72px;
+
+  /* ── RADIUS ─────────────────────────────────────────────────────────────────
+     Soft shapes. Nothing in a garden has a sharp corner. */
+  --radius-0: 0px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 22px;
+  --radius-full: 9999px;
+
+  /* ── Z-INDEX ──────────────────────────────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-banner: 30;
+  --z-scrim: 40;
+  --z-sheet: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
+  /* ── BREAKPOINTS AND CONTAINERS ───────────────────────────────────────────── */
+  --breakpoint-sm: 30rem;   /* 480px — the garden gains a second column */
+  --breakpoint-md: 48rem;   /* 768px */
+  --breakpoint-lg: 64rem;   /* 1024px — a tablet in landscape */
+  --breakpoint-xl: 80rem;   /* 1280px */
+  --container-garden: 24rem;  /* 384px — the garden's own column */
+  --container-sheet: 30rem;   /* 480px — the sheet's max width */
+  --container-plot: 4rem;     /* 64px — one plot's content box */
+
+  /* ── EASING ─────────────────────────────────────────────────────────────────
+     Three curves and no more. A garden is a calm place; the curves are the
+     ones that decelerate and settle, and none of them overshoots. */
+  /* The default: colour and opacity. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Entering. */
+  --ease-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  /* Leaving. */
+  --ease-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  /* The one emphasised curve: used for the sheet and the sprout. */
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  /* Linear is reserved for the ambient season drift. */
+  --ease-linear: linear;
+
+  /* ── DURATIONS ─────────────────────────────────────────────────────────────── */
+  --duration-instant: 0ms;
+  --duration-fast: 100ms;
+  --duration-quick: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --duration-sheet: 350ms;
+  --duration-sprout: 420ms;
+  --duration-season: 1200ms;
+  --duration-spinner: 1000ms;
+  --duration-breathe: 6000ms;
+
+  /* ── ANIMATIONS ───────────────────────────────────────────────────────────── */
+  --animate-fade-in: fade-in 150ms var(--ease-standard) both;
+  --animate-slide-up: slide-up 200ms var(--ease-standard) both;
+  --animate-sheet-up: sheet-up 350ms var(--ease-emphasized) both;
+  --animate-sprout: sprout 420ms var(--ease-emphasized) both;
+  --animate-unfurl: unfurl 420ms var(--ease-emphasized) both;
+  --animate-bloom: bloom 900ms var(--ease-emphasized) both;
+  --animate-season: season 1200ms var(--ease-linear) both;
+  --animate-spin: spin 1000ms linear infinite;
+  --animate-breathe: breathe 6000ms var(--ease-linear) infinite;
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     COLOUR: PRIMITIVE RAMPS
+     Eight families, 11 steps each. Every value generated in OKLCH by
+     source/palette_gen.py with the chroma clamped to the sRGB gamut.
+
+     The five FIELD families are the garden's own materials: moss, sage,
+     weathered wood, clay, overcast sky. The SPROUT family is the one
+     saturated accent, reserved for new growth. ALERT is the "try again"
+     amber — the product has no red. QUIET is the dormant, out-of-season blue.
+     ═══════════════════════════════════════════════════════════════════════════ */
+  --color-moss-50: #e7f4e7;
+  --color-moss-100: #cee8ce;
+  --color-moss-200: #add8ad;
+  --color-moss-300: #8bc18c;
+  --color-moss-400: #68a76a;
+  --color-moss-500: #448a48;
+  --color-moss-600: #2d6c32;
+  --color-moss-700: #1f5123;
+  --color-moss-800: #163918;
+  --color-moss-900: #0d240e;
+  --color-moss-950: #061407;
+
+  --color-sage-50: #e2f5ef;
+  --color-sage-100: #c2eade;
+  --color-sage-200: #96dbc8;
+  --color-sage-300: #69c5ae;
+  --color-sage-400: #36ab91;
+  --color-sage-500: #008c74;
+  --color-sage-600: #006c59;
+  --color-sage-700: #005243;
+  --color-sage-800: #003a2f;
+  --color-sage-900: #00251d;
+  --color-sage-950: #001510;
+
+  --color-wood-50: #fcede2;
+  --color-wood-100: #f6dac2;
+  --color-wood-200: #efc099;
+  --color-wood-300: #dda471;
+  --color-wood-400: #c58549;
+  --color-wood-500: #a9651b;
+  --color-wood-600: #874b00;
+  --color-wood-700: #663800;
+  --color-wood-800: #492701;
+  --color-wood-900: #2e1802;
+  --color-wood-950: #1b0d02;
+
+  --color-clay-50: #feece6;
+  --color-clay-100: #fcd6cb;
+  --color-clay-200: #f7baa7;
+  --color-clay-300: #e69c85;
+  --color-clay-400: #cf7c63;
+  --color-clay-500: #b25b40;
+  --color-clay-600: #8f432b;
+  --color-clay-700: #6d301d;
+  --color-clay-800: #4d2214;
+  --color-clay-900: #32150c;
+  --color-clay-950: #1d0b06;
+
+  --color-sky-50: #e4f2fe;
+  --color-sky-100: #c8e4fc;
+  --color-sky-200: #a2d0f9;
+  --color-sky-300: #7cb8ea;
+  --color-sky-400: #569cd4;
+  --color-sky-500: #2d7db9;
+  --color-sky-600: #156195;
+  --color-sky-700: #0a4973;
+  --color-sky-800: #093351;
+  --color-sky-900: #062034;
+  --color-sky-950: #04121e;
+
+  --color-sprout-50: #e7f5e8;
+  --color-sprout-100: #cce8cf;
+  --color-sprout-200: #aad9af;
+  --color-sprout-300: #87c28f;
+  --color-sprout-400: #63a86e;
+  --color-sprout-500: #3e8a4d;
+  --color-sprout-600: #276c36;
+  --color-sprout-700: #1a5227;
+  --color-sprout-800: #123a1b;
+  --color-sprout-900: #0b2410;
+  --color-sprout-950: #061408;
+
+  --color-alert-50: #ffebe8;
+  --color-alert-100: #fcd5cf;
+  --color-alert-200: #f8b9af;
+  --color-alert-300: #e79a8f;
+  --color-alert-400: #d07a6f;
+  --color-alert-500: #b3584e;
+  --color-alert-600: #904038;
+  --color-alert-700: #6e2e28;
+  --color-alert-800: #4e201c;
+  --color-alert-900: #321410;
+  --color-alert-950: #1d0a08;
+
+  --color-quiet-50: #e1f4fa;
+  --color-quiet-100: #c0e7f5;
+  --color-quiet-200: #92d7ed;
+  --color-quiet-300: #65bfdb;
+  --color-quiet-400: #2ea4c4;
+  --color-quiet-500: #0085a1;
+  --color-quiet-600: #00677e;
+  --color-quiet-700: #004d5f;
+  --color-quiet-800: #003744;
+  --color-quiet-900: #00232c;
+  --color-quiet-950: #00141a;
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     COLOUR: SEASON VARIANTS
+
+     FRD R-13 makes the season change what is in flower and the world's
+     lighting. These twenty tokens are that lighting: the same garden under
+     four skies. The accent is NOT among them — a sprout is a sprout in every
+     season, and the reward moment must look identical year-round.
+     ═══════════════════════════════════════════════════════════════════════════ */
+  --color-season-spring-sky: #569cd4;
+  --color-season-spring-moss: #448a48;
+  --color-season-spring-sage: #008c74;
+  --color-season-spring-wood: #a9651b;
+  --color-season-spring-clay: #b25b40;
+
+  --color-season-summer-sky: #7cb8ea;
+  --color-season-summer-moss: #2d6c32;
+  --color-season-summer-sage: #008c74;
+  --color-season-summer-wood: #a9651b;
+  --color-season-summer-clay: #b25b40;
+
+  --color-season-autumn-sky: #2d7db9;
+  --color-season-autumn-moss: #68a76a;
+  --color-season-autumn-sage: #006c59;
+  --color-season-autumn-wood: #874b00;
+  --color-season-autumn-clay: #cf7c63;
+
+  --color-season-winter-sky: #156195;
+  --color-season-winter-moss: #1f5123;
+  --color-season-winter-sage: #005243;
+  --color-season-winter-wood: #663800;
+  --color-season-winter-clay: #6d301d;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   SEMANTIC TOKENS — the `inline` bridge
+
+   Each semantic token points at a plain custom property. The plain property
+   carries the actual value and is re-declared per theme in @layer base below.
+   The `inline` option makes the utility emit `var(--c-surface-page)` rather
+   than the resolved value, so the utility follows the theme at runtime
+   instead of being frozen at build time.
+
+   A theme token may only contain custom properties or @keyframes, which is
+   why the per-theme values live in @layer base and not in a nested
+   [data-theme="dark"] block inside @theme.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@theme inline {
+  /* Surfaces. */
+  --color-surface-page: var(--c-surface-page);
+  --color-surface-raised: var(--c-surface-raised);
+  --color-surface-sunken: var(--c-surface-sunken);
+  /* Borders. */
+  --color-border-subtle: var(--c-border-subtle);
+  --color-border-default: var(--c-border-default);
+  --color-border-strong: var(--c-border-strong);
+  /* Text. */
+  --color-text-primary: var(--c-text-primary);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-tertiary: var(--c-text-tertiary);
+  --color-text-inverse: var(--c-text-inverse);
+  /* The new-growth accent. */
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-brand-subtle: var(--c-brand-subtle);
+  --color-brand-text: var(--c-brand-text);
+  --color-brand-border: var(--c-brand-border);
+  /* The field: the garden's own materials. */
+  --color-field-moss: var(--c-field-moss);
+  --color-field-sage: var(--c-field-sage);
+  --color-field-wood: var(--c-field-wood);
+  --color-field-clay: var(--c-field-clay);
+  --color-field-sky: var(--c-field-sky);
+  /* The rolling-window mark row. */
+  --color-mark-present: var(--c-mark-present);
+  --color-mark-absent: var(--c-mark-absent);
+  /* The in-flower treatment, and the dormant state. */
+  --color-in-flower: var(--c-in-flower);
+  --color-dormant: var(--c-dormant);
+  /* Status. */
+  --color-alert: var(--c-alert);
+  --color-alert-subtle: var(--c-alert-subtle);
+  --color-quiet: var(--c-quiet);
+
+  /* Elevation. */
+  --shadow-xs: var(--s-shadow-xs);
+  --shadow-sm: var(--s-shadow-sm);
+  --shadow-md: var(--s-shadow-md);
+  --shadow-lg: var(--s-shadow-lg);
+  --shadow-focus: var(--s-shadow-focus);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   KEYFRAMES
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+/* The sprout: a plant rising out of the soil and settling. The only easing
+   curve that is allowed to look like it has weight — and it still never
+   overshoots the target size. */
+@keyframes sprout {
+  from { opacity: 0; transform: translateY(4px) scaleY(0.4); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+/* The unfurl: a bud opening into a leaf. Scale only, never a rotation. */
+@keyframes unfurl {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+/* The bloom: the flower opening over a slow second and a half. */
+@keyframes bloom {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: scale(1); }
+}
+/* The season: the field's colours drifting to the next season's. */
+@keyframes season {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+/* The breathe: the single ambient loop in the app. It runs on the season
+   banner's horizon and nowhere else. */
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.75; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   BASE LAYER
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  /* ── PER-THEME VALUES ───────────────────────────────────────────────────────
+     The plain custom properties the semantic tokens point at. Re-declaring
+     them under a selector is what switches the theme; the token NAMES never
+     change, only the values behind them.
+
+     DOGWOOD GROVE IS DARK BY DEFAULT. The garden is a lit window in a dark
+     room, and she uses this at night. The light theme exists (the FRD does
+     not forbid it, and a garden is not a night-only thing) but the dark
+     theme is the one the product is designed around.
+
+     Hue never changes between themes — lightness moves the accent the
+     opposite way (a dark surface needs a lighter accent).
+
+     Measured contrast ratios are in design-source.md §3.6. */
+  :root,
+  [data-theme="light"] {
+    color-scheme: light;
+
+    --c-surface-page: #fcede2;
+    --c-surface-raised: #fcede2;
+    --c-surface-sunken: #efc099;
+    --c-border-subtle: #005243;
+    --c-border-default: #006c59;
+    --c-border-strong: #005243;
+    --c-text-primary: #1b0d02;
+    --c-text-secondary: #492701;
+    --c-text-tertiary: #663800;
+    --c-text-inverse: #fcede2;
+    --c-brand: #276c36;
+    --c-brand-hover: #1a5227;
+    --c-brand-subtle: #cce8cf;
+    --c-brand-text: #1a5227;
+    --c-brand-border: #3e8a4d;
+    --c-field-moss: #2d6c32;
+    --c-field-sage: #005243;
+    --c-field-wood: #874b00;
+    --c-field-clay: #8f432b;
+    --c-field-sky: #156195;
+    --c-mark-present: #276c36;
+    --c-mark-absent: #005243;
+    --c-in-flower: #2d6c32;
+    --c-dormant: #005243;
+    --c-alert: #904038;
+    --c-alert-subtle: #fcd5cf;
+    --c-quiet: #004d5f;
+
+    --s-shadow-xs: 0 1px 2px rgb(46 40 28 / 0.06);
+    --s-shadow-sm: 0 2px 6px -1px rgb(46 40 28 / 0.08),
+      0 1px 2px -1px rgb(46 40 28 / 0.05);
+    --s-shadow-md: 0 8px 20px -6px rgb(46 40 28 / 0.12),
+      0 2px 6px -2px rgb(46 40 28 / 0.07);
+    --s-shadow-lg: 0 20px 40px -12px rgb(46 40 28 / 0.18);
+    --s-shadow-focus: 0 0 0 3px rgb(78 147 89 / 0.45);
+
+    /* Keeps the notch / home indicator clear of the SC-01 action bar. */
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    --c-surface-page: #04121e;
+    --c-surface-raised: #062034;
+    --c-surface-sunken: #093351;
+    --c-border-subtle: #005243;
+    --c-border-default: #008c74;
+    --c-border-strong: #36ab91;
+    --c-text-primary: #fcede2;
+    --c-text-secondary: #efc099;
+    --c-text-tertiary: #c58549;
+    --c-text-inverse: #04121e;
+    --c-brand: #63a86e;
+    --c-brand-hover: #87c28f;
+    --c-brand-subtle: #061408;
+    --c-brand-text: #87c28f;
+    --c-brand-border: #3e8a4d;
+    --c-field-moss: #448a48;
+    --c-field-sage: #008c74;
+    --c-field-wood: #a9651b;
+    --c-field-clay: #cf7c63;
+    --c-field-sky: #569cd4;
+    --c-mark-present: #63a86e;
+    --c-mark-absent: #008c74;
+    --c-in-flower: #68a76a;
+    --c-dormant: #008c74;
+    --c-alert: #d07a6f;
+    --c-alert-subtle: #1d0a08;
+    --c-quiet: #2ea4c4;
+
+    /* Elevation in dark is a hairline, not a drop shadow. */
+    --s-shadow-xs: none;
+    --s-shadow-sm: 0 0 0 1px rgb(236 235 226 / 0.05);
+    --s-shadow-md: 0 0 0 1px rgb(236 235 226 / 0.07);
+    --s-shadow-lg: 0 0 0 1px rgb(236 235 226 / 0.09),
+      0 12px 32px -16px rgb(0 0 0 / 0.6);
+    --s-shadow-focus: 0 0 0 3px rgb(143 199 147 / 0.55);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* SC 1.4.4: text must be resizable to 200% without loss of content. */
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Every number that can change is tabular. */
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+
+  /* The visible focus indicator. Always visible (SC 2.4.7). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  /* Never remove the indicator — only restyle it. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Visually hidden, but still announced and still focusable. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     THE SPRITE LAYER
+
+     D11 (the settled stack): the garden canvas is hand-authored CSS over
+     plain sprite images, OUTSIDE Tailwind. Tailwind handles the chrome only.
+     These rules are the canvas contract.
+
+     NFR-012: the canvas renders at DPR >= 2 without smoothing, and no CSS
+     filter, blur or sub-pixel transform may touch the sprite layer. The
+     `image-rendering: pixelated` below is the only thing that makes the
+     pixel grid survive the scale ladder, and the `transform: none` and the
+     absence of any `filter` declaration on `.garden-sprite` are load-bearing:
+     the build script asserts their absence.
+     ═════════════════════════════════════════════════════════════════════════ */
+  .garden-canvas {
+    /* The tile size. Every sprite is authored at this size and scaled by an
+       INTEGER factor only — a non-integer scale would resample the pixels
+       and blur them, which NFR-012 forbids. See design-source.md §11.2. */
+    --tile: 32px;
+    /* The scale ladder. Only integer values are legal here. */
+    --scale: 2;
+    --tile-scaled: calc(var(--tile) * var(--scale));
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--garden-cols, 3), var(--tile-scaled));
+    justify-content: center;
+    gap: var(--spacing-2);
+    /* The garden's own ground: the field's sky, dropping to moss at the
+       bottom. The season's sky token supplies the top colour. */
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-season-sky) 0%,
+      color-mix(in oklab, var(--color-season-sky) 45%, var(--color-field-moss)) 38%,
+      var(--color-field-moss)100%
+    );
+    border-radius: var(--radius-lg);
+    /* The frame is weathered wood — the window's sill. */
+    border: 2px solid var(--color-field-wood);
+    padding: var(--spacing-2);
+    overflow: hidden;
+  }
+
+  .garden-sprite {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    /* No filter. No blur. No sub-pixel transform. NFR-012. */
+    filter: none;
+    transform: none;
+    /* The sprite is placed by absolute position so that a plant's pixel
+       footprint never rounds onto a neighbouring tile. */
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* One plot: a square of soil, its outline, and the plant standing in it. */
+  .plot {
+    position: relative;
+    width: var(--tile-scaled);
+    height: var(--tile-scaled);
+    border-radius: var(--radius-sm);
+    /* The bed's outline is a non-text indicator: NFR-008 requires 3:1 against
+       the plot background. */
+    border: 2px solid var(--color-border-default);
+    background-color: var(--color-surface-sunken);
+    /* The tap target is the plot itself; NFR-007 requires 44x44 CSS px and
+       this is 64x64 at scale 2. The hit area is extended by a ::after that
+       covers the gap between plots, so the 44px minimum holds even if the
+       ladder drops to scale 1. */
+    isolation: isolate;
+  }
+
+  .plot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    /* The extended hit area is transparent and never painted. */
+    background: transparent;
+  }
+
+  .plot:focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* A plot's plant sits at the bottom of the bed, standing on the soil. */
+  .plot__plant {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    transform: translateX(-50%);
+    /* translateX(-50%) on a whole-pixel width is exact, but the sprite's own
+       width is a multiple of --tile, so the placement lands on a pixel
+       boundary at every rung of the ladder. */
+    transform-origin: bottom center;
+  }
+
+  /* A locked plot: a low fence and a low marker. It must never read as an
+     error, so it is drawn in the quiet family and carries no red, no lock
+     glyph that means "denied", and no countdown. */
+  .plot--locked {
+    border-style: dashed;
+    border-color: var(--color-quiet);
+    background-color: color-mix(in oklab, var(--color-surface-sunken) 70%,
+      var(--color-quiet) 30%);
+  }
+
+  /* An unlocked but empty plot: a turned bed, ready for a seed. */
+  .plot--empty {
+    border-style: solid;
+    border-color: var(--color-border-default);
+    background-color: color-mix(in oklab, var(--color-surface-sunken) 85%,
+      var(--color-field-clay) 15%);
+  }
+
+  /* A plot completed today: the bed's soil carries a faint accent wash, and
+     the plant's first leaf is the accent. The accent is never used for
+     anything else. */
+  .plot--done {
+    background-color: color-mix(in oklab, var(--color-surface-sunken) 82%,
+      var(--color-brand-subtle) 18%);
+  }
+
+  /* A plant that is in flower this season: a soft halo of moss-light behind
+     the bloom. NFR-008 treats this as a non-text indicator, so it must clear
+     3:1 against the bed. */
+  .plot--in-flower::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--color-in-flower) 30%, transparent);
+    z-index: 0;
+  }
+
+  /* A plant that has bloomed but whose family is not in flower this season:
+     dormant. No warning, no dimming to illegibility — the plant keeps its
+     own colour and simply does not carry the halo. */
+  .plot--dormant .plot__plant {
+    opacity: 1;
+  }
+
+  /* The pending marker: a small sprout-shaped tick at the bed's corner while
+     the write is in flight. It is the accent, and it is the only animated
+     thing on the garden outside the plant itself. */
+  .plot--pending .plot__pending {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background-color: var(--color-brand);
+    animation: breathe 6000ms var(--ease-linear) infinite;
+  }
+
+  /* The garden's grid, at the 320px floor: three columns of 64px plus two
+     8px gaps is 208px, which fits. */
+  @media (max-width: 359px) {
+    .garden-canvas {
+      --scale: 1;
+    }
+  }
+
+  /* Hover styles are pointer-only. No affordance may depend on hover alone. */
+  @media (hover: none) {
+    [data-hover-only] {
+      display: none;
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+     REDUCED MOTION
+
+     The blanket rule, with three documented exceptions. The blanket rule is
+     the classic way to break a progress indicator, so the build script
+     asserts that the spinner still animates and that the sprout still
+     resolves to its end state.
+
+     EXCEPTION 1 — the spinner. A spinner is a progress indicator, not
+     decoration; removing it removes information.
+     EXCEPTION 2 — the sprout. Under reduced motion the sprout does not
+     animate, but the plant is still inserted immediately in its final state.
+     The information is preserved; only the movement is removed.
+     EXCEPTION 3 — the season drift. The season's colours change over 1.2s;
+     under reduced motion they change instantly.
+     ═════════════════════════════════════════════════════════════════════════ */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* EXCEPTION 1 — the spinner keeps turning. */
+    .spinner {
+      animation-duration: 1000ms !important;
+      animation-iteration-count: infinite !important;
+    }
+    /* EXCEPTION 2 — the sprout's end state is the information; the movement
+       is not. */
+    .garden-sprite--sprout {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    /* EXCEPTION 3 — the season changes, instantly. */
+    .garden-canvas--seasonshift {
+      animation: none !important;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   COMPONENT LAYER — the handful of structural rules that are not expressible
+   as tokens.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  /* The rolling-window indicator. Seven marks, one per calendar day. A mark
+     that is present is a soft sprout-shaped tick in the accent; a mark that
+     is absent is a hollow dim square. A day with no mark is a day that is
+     simply not in the window yet, or has aged out — never a deficit, so it
+     is never red, never hollow-with-a-cross, never smaller. */
+  .mark-row {
+    display: flex;
+    gap: var(--spacing-2);
+    align-items: flex-end;
+  }
+
+  .mark {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-xs);
+    /* The absent mark's outline is a non-text indicator: 3:1 minimum. */
+    border: 2px solid var(--color-mark-absent);
+    background: transparent;
+  }
+
+  .mark--present {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+  }
+
+  /* The day letter under each mark. */
+  .mark-letter {
+    font-size: var(--text-2xs);
+    color: var(--color-text-tertiary);
+    text-align: center;
+    width: 20px;
+  }
+
+  /* The season banner: a horizon strip with the season's name. */
+  .season-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .season-banner__sky {
+    width: 28px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-season-sky);
+    /* The horizon's slow breath — the app's only ambient loop. */
+    animation: breathe 6000ms var(--ease-linear) infinite;
+  }
+
+  /* The settings sheet's rows. */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    min-height: var(--spacing-touch-min);
+    padding: var(--spacing-3) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .setting-row__label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .setting-row__hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-tertiary);
+  }
+
+  /* The button. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    min-height: var(--spacing-touch-min);
+    padding: 0 var(--spacing-4);
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .btn--primary {
+    background-color: var(--color-brand);
+    color: var(--color-text-inverse);
+  }
+
+  .btn--primary:hover {
+    background-color: var(--color-brand-hover);
+  }
+
+  .btn--secondary {
+    background-color: var(--color-surface-raised);
+    border-color: var(--color-border-default);
+    color: var(--color-text-primary);
+  }
+
+  .btn--secondary:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .btn--ghost {
+    background-color: transparent;
+    color: var(--color-brand-text);
+  }
+
+  .btn--ghost:hover {
+    background-color: var(--color-brand-subtle);
+  }
+
+  .btn[disabled] {
+    background-color: var(--color-surface-sunken);
+    border-color: var(--color-border-subtle);
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+}

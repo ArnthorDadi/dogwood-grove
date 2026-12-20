@@ -35,3 +35,7 @@ pnpm-debug.log*
 # Test output
 coverage/
 .nyc_output/
+
+# Python
+__pycache__/
+*.pyc
