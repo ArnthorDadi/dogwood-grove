@@ -1141,13 +1141,13 @@ if nfr010_failures:
 # Screen column names the screen; the SC-04 rows are the viewer-reachable
 # ones.
 HABIT_NAMES = [
-    "read", "move", "hydrate", "cook", "house task", "house",
-    "tidy up", "walk the dog", "cook something new", "call a friend",
+    "read", "exercise", "hydrate", "cook", "house task", "house", "paint",
+    "tidy up", "cook something new", "call a friend",
     "music practice", "stretch", "journal",
 ]
 HABIT_IDS = [
-    "core.read", "core.move", "core.hydrate", "core.cook", "core.house",
-    "bonus.tidy", "bonus.dog", "bonus.cook", "bonus.friend", "bonus.music",
+    "core.read", "core.exercise", "core.hydrate", "core.cook", "core.house",
+    "core.paint", "bonus.tidy", "bonus.cook", "bonus.friend", "bonus.music",
     "bonus.stretch", "bonus.journal",
 ]
 
@@ -2060,8 +2060,8 @@ body.append("""<div class="stats">
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
   <div class="stat good"><div class="k">Copy strings</div><div class="v">%d</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
-  <div class="stat"><div class="k">Sprite budget</div><div class="v">131 KB</div>
-    <div class="d">52 sheets and 3 sounds against a 2 MB ceiling. 6.4 %% used.</div></div>
+  <div class="stat"><div class="k">Sprite budget</div><div class="v">152 KB</div>
+    <div class="d">61 sheets and 3 sounds against a 2 MB ceiling. 7.4 %% used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:%s">%s</div>
     <div class="d">The new-growth accent. The only saturated colour in the system.</div></div>
 </div>

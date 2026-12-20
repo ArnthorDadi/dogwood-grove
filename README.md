@@ -21,7 +21,7 @@ appearing in it.
 | **UI/UX design** | ✅ Decided — see [`research/design/`](research/design/) |
 | **Implementation** | ⬜ Not started |
 
-The research document answers: which five habits to track and why, what the
+The research document answers: which six core habits to track and why, what the
 reward should be, what the clicker loop gets wrong and how to fix it, what the
 cozy-games literature contributes, what the shared garden must be able to do,
 and what the MVP is and is not. It cites 38 primary sources and separates what
@@ -76,7 +76,7 @@ in the research even though the characters are not in the MVP.
 
 | In | Not in |
 |---|---|
-| The garden, five core plots, bonus plots | The dog |
+| The garden, six core plots, bonus plots | The dog |
 | Five core habits, one tap each | Grandma, grandpa and the other figures |
 | Plant families, varieties, cross-pollination | Offline recording (the MVP needs a connection) |
 | 7-day rolling window per habit | Any app-store presence |
@@ -139,7 +139,7 @@ is a self-contained HTML document — no network requests, no build step needed
 to view it. Open it directly in a browser.
 
 It covers fourteen sections: the design thesis, what the evidence says about
-habit formation itself, why the clicker loop fails, the five core habits and
+habit formation itself, why the clicker loop fails, the six core habits and
 the bonus set, the reward system, seven anti-patterns the design must not
 commit, the cozy-aesthetic direction, the two-player feature and what the
 shared garden must be able to do, the MVP scope, the daily loop, the risk
@@ -161,7 +161,7 @@ The build is a guard, not a formatter. It refuses to emit the document if it
 finds a missing or mis-titled section, a section with no real content, a
 citation used but never defined, a bibliography entry never cited, a
 bibliography entry with no URL, an anti-pattern named but not argued, a
-plant-family mapping that has drifted from the five core habits, the
+plant-family mapping that has drifted from the six core habits, the
 corrected implementation-intention effect size missing from §2.2, the
 two-player "he does not see the habits" principle missing from §8, a shared
 garden requirement that is missing or under-argued, **a specific technology
@@ -401,8 +401,8 @@ The substance:
 - **Motion** — 20 rules, each with a duration, an easing and a reduced-motion
   fallback; a 20-item forbidden list.
 - **Garden** — 32 px tile, integer scale ladder 1× / 2× / 3×, DOM elements with
-  sprites rather than a `<canvas>`. **52 sprite sheets + 3 sounds ≈ 131 KB**
-  against NFR-006's 2 MB ceiling (6.4 %), with the largest single asset ~4 KB
+  sprites rather than a `<canvas>`. **61 sprite sheets + 3 sounds ≈ 152 KB**
+  against NFR-006's 2 MB ceiling (7.4 %), with the largest single asset ~4 KB
   against the 200 KB cap.
 - **Accessibility** — WCAG 2.1 AA targets, with §9.8 stating plainly what the
   design does *not* achieve.

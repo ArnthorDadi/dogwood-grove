@@ -55,9 +55,9 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
   CSS. It links `research/design/design-tokens.css` for colour. No framework, no
   build, no dependency. Nothing is added to `package.json`.
-- **SC-01 only, simplified:** the five core plots (`plot.read`, `plot.move`,
-  `plot.hydrate`, `plot.cook`, `plot.house`), in fixed positions, on one screen at
-  390 px, dark theme.
+- **SC-01 only, simplified:** the six core plots (`plot.read`, `plot.exercise`,
+  `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`), in fixed positions,
+  on one screen at 390 px, dark theme.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
@@ -90,7 +90,7 @@ leaks into the app:
 | 2, 3. Partner projection | No partner view | Tested in M3. |
 
 These still apply in full: **NFR-009** (no `#000000` / `#FFFFFF` / `#FF0000`; use the
-tokens), **NFR-010** (only strings from design §7.5, plus the five habit names and the
+tokens), **NFR-010** (only strings from design §7.5, plus the six habit names and the
 `Copy log` debug control in §5),
 **no `setInterval`**, no confetti or celebration, `prefers-reduced-motion` honoured,
 44 × 44 px tap targets (NFR-007).

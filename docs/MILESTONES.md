@@ -23,6 +23,9 @@ recorded" table. It is not repeated here.
   sheets (SPRITE-BRIEF §6.0); the real art and its gate are the last step of M4.
 - **Staging from M1.** A second Worker environment with its own D1 database. After
   the reveal, every change reaches staging before her live garden.
+- **Her habit set.** Six core habits (Read, Exercise, Hydrate, Cook, House task,
+  Paint) and six bonus habits (Tidy up, Cook something new, Call a friend, Music
+  practice, Stretch, Journal). The success measure is 3 of 6 core habits a day.
 - **Her data stays out of the repository.** Anything about her real use (feedback,
   the trial log, the review) lives in the gitignored `private/` folder.
 - **Tickets live in GitHub Issues,** one per story, citing FR/NFR/R IDs, labelled by
@@ -93,7 +96,7 @@ architecture-protecting gates in place from the start.
 proven by the stand-in.
 
 **Scope.**
-- All five core plots and habits; window and stages (FRD §5.1, §5.3; R-01–R-07).
+- All six core plots and habits; window and stages (FRD §5.1, §5.3; R-01–R-07).
 - Varieties (R-08).
 - SC-01 and SC-02 in all their states (FRD §4.2; design §7.1–§7.2).
 - Offline and error states (FRD §5.7, §5.10; FR-123–FR-126). Service worker, with G9.
@@ -181,7 +184,7 @@ stored, sent or recoverable (FRD R-21), so her garden cannot be set up in advanc
 **Goal.** Answer habit research §9.5's question with evidence. Don't add features.
 
 **Scope.**
-- The measure that matters: days in the first 66 with at least 3 of 5 core habits
+- The measure that matters: days in the first 66 with at least 3 of 6 core habits
   done. Computed from the `checkins` export.
 - The other §9.5 signals (opens, off-schedule opens, whether the partner looks,
   naming or showing plants) aren't recorded by the app (FRD §1.2 excludes analytics).

@@ -367,7 +367,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <div class="box info"><h4>How to read this document</h4><p>The <strong>Product rules &amp; decisions</strong> section (§3) is the substance: 30 numbered rules, each with the options considered, the approved decision, the reasoning, and the runtime and constraint implication. The <strong>requirements</strong> (§5, §6) implement those rules and carry their own traceability. The <strong>page &amp; screen inventory</strong> (§4) is what a designer builds from. The <strong>coverage scoreboard</strong> at the end of §12 is the auditor's view — every gap in it must read zero.</p></div>
 <h2 id="s1"><span class="n">1</span> Purpose &amp; scope</h2>
 <h3>1.1 What this MVP is</h3>
-<p>Dogwood Grove is a <strong>phone-browser habit tracker for one adult</strong>, dressed as a cozy garden game. She installs it to her home screen. Five core habits and seven bonus habits are each recorded with <strong>one tap</strong>. A tap seeds a plant from that habit's plant family; the plant grows over the following days through named stages, and two mature plants of one family can be <strong>cross-pollinated</strong> into a deterministic hybrid variety.</p>
+<p>Dogwood Grove is a <strong>phone-browser habit tracker for one adult</strong>, dressed as a cozy garden game. She installs it to her home screen. Six core habits and six bonus habits are each recorded with <strong>one tap</strong>. A tap seeds a plant from that habit's plant family; the plant grows over the following days through named stages, and two mature plants of one family can be <strong>cross-pollinated</strong> into a deterministic hybrid variety.</p>
 <p>There is <strong>no currency, no score, and no streak</strong>. Progress is a <strong>7-day rolling window</strong> per habit, shown as "5 of the last 7" — a number that recovers rather than resets. Growth is not spendable, so there is nothing to optimise. The garden <strong>never dies</strong>, nothing is ever lost, and <strong>no screen says she failed</strong>.</p>
 <p>Her partner can open the same garden through a capability link and see how it looks. He sees <strong>the garden, never the habits</strong>: the habit-to-family mapping never leaves the server, and his page is fetch-on-load, so it never updates while it is open. The moment a plant appears reaches him as a <strong>Web Push notification</strong> instead.</p>
 <p>The MVP is <strong>online-first</strong> and has <strong>no accounts</strong>: access is by possession of a link, plus one deliberate relaxation — she sets a passphrase, from which her owner token is derived on her device, so she can recover her garden on a new phone. The passphrase never leaves her device; the server holds only a hash of the derived token.</p>
@@ -430,7 +430,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td>Habit editing, habit targets, rest days, habit re-planning</td>
-<td>Habit research Q5, Q7. The five core habits and their targets are fixed.</td>
+<td>Habit research Q5, Q7. The six core habits and their targets are fixed.</td>
 </tr>
 <tr>
 <td>Per-habit statistics beyond the 7-day rolling window</td>
@@ -468,7 +468,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tbody>
 <tr>
 <td><strong>Garden</strong></td>
-<td>The single shared world. Five core plots and up to seven bonus plots, holding every plant she has grown. Backed by the <code>plants</code> table. The garden is a <strong>consequence</strong> of her behaviour, never a report of it.</td>
+<td>The single shared world. Six core plots and up to six bonus plots, holding every plant she has grown. Backed by the <code>plants</code> table. The garden is a <strong>consequence</strong> of her behaviour, never a report of it.</td>
 </tr>
 <tr>
 <td><strong>Plot</strong></td>
@@ -476,15 +476,15 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>Core plot</strong></td>
-<td>One of the five plots, one per core habit, always present from day one.</td>
+<td>One of the six plots, one per core habit, always present from day one.</td>
 </tr>
 <tr>
 <td><strong>Bonus plot</strong></td>
-<td>One of the seven plots unlocked by the first completion of its bonus habit. Locked bonus plots render as an empty, neutral slot.</td>
+<td>One of the six plots unlocked by the first completion of its bonus habit. Locked bonus plots render as an empty, neutral slot.</td>
 </tr>
 <tr>
 <td><strong>Habit</strong></td>
-<td>A tracked behaviour. Five core habits (Read, Move, Hydrate, Cook, House task) and seven bonus habits (Tidy up, Walk the dog, Cook something new, Call a friend, Music practice, Stretch, Journal). A habit is identified by a stable id such as <code>core.read</code>.</td>
+<td>A tracked behaviour. Six core habits (Read, Exercise, Hydrate, Cook, House task, Paint) and six bonus habits (Tidy up, Cook something new, Call a friend, Music practice, Stretch, Journal). A habit is identified by a stable id such as <code>core.read</code>.</td>
 </tr>
 <tr>
 <td><strong>Habit target</strong></td>
@@ -504,7 +504,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>Plant family</strong></td>
-<td>The visual category of a plant: <code>foxglove</code>, <code>sunflower</code>, <code>bluebell</code>, <code>tomato</code>, <code>marigold</code>, or <code>perennial</code> for bonus plots. A family is the <strong>only</strong> thing the garden projection carries about a plant's origin (D3 / R-21).</td>
+<td>The visual category of a plant: <code>foxglove</code>, <code>sunflower</code>, <code>bluebell</code>, <code>tomato</code>, <code>marigold</code>, <code>iris</code>, or <code>perennial</code> for bonus plots. A family is the <strong>only</strong> thing the garden projection carries about a plant's origin (D3 / R-21).</td>
 </tr>
 <tr>
 <td><strong>Variety</strong></td>
@@ -536,7 +536,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>Plot set</strong></td>
-<td>The fixed set of twelve plots — five core, seven bonus — and their ids, kinds and unlock sources. A constant, not user data (R-02, R-16).</td>
+<td>The fixed set of twelve plots — six core, six bonus — and their ids, kinds and unlock sources. A constant, not user data (R-02, R-16).</td>
 </tr>
 <tr>
 <td><strong>Owner</strong></td>
@@ -564,7 +564,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>Habit log</strong></td>
-<td>The serialised view of her habits: the five core habits, their rolling windows, their history. Reachable with the owner token only (R-21).</td>
+<td>The serialised view of her habits: the six core habits, their rolling windows, their history. Reachable with the owner token only (R-21).</td>
 </tr>
 <tr>
 <td><strong>Projection separation</strong></td>
@@ -1032,7 +1032,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>C.</strong> A single undifferentiated field where plants accumulate</td>
-<td>Loses the plot unlock progression the research specifies (Greenhouse, Dog Path, Kitchen Garden, Bench, Music Grove, Stone Circle, Writing Desk) and gives no visual structure.</td>
+<td>Loses the plot unlock progression the research specifies (Greenhouse, Kitchen Garden, Bench, Music Grove, Stone Circle, Writing Desk) and gives no visual structure.</td>
 </tr>
 </tbody></table></div>
 <p><strong>Approved: A.</strong> The garden has a <strong>fixed set of twelve plots</strong>:</p>
@@ -1051,7 +1051,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td><code>foxglove</code></td>
 </tr>
 <tr>
-<td><code>plot.move</code></td>
+<td><code>plot.exercise</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>sunflower</code></td>
@@ -1075,15 +1075,15 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td><code>marigold</code></td>
 </tr>
 <tr>
+<td><code>plot.paint</code></td>
+<td>core</td>
+<td>always</td>
+<td><code>iris</code></td>
+</tr>
+<tr>
 <td><code>plot.greenhouse</code></td>
 <td>bonus</td>
 <td>Tidy up</td>
-<td><code>perennial</code></td>
-</tr>
-<tr>
-<td><code>plot.dogpath</code></td>
-<td>bonus</td>
-<td>Walk the dog</td>
 <td><code>perennial</code></td>
 </tr>
 <tr>
@@ -1117,10 +1117,11 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td><code>perennial</code></td>
 </tr>
 </tbody></table></div>
+<p><strong>Owner decision, 2026-12-20:</strong> Move renamed Exercise; Paint (iris) added as the sixth core habit; Walk the dog and the Dog Path plot removed. Paint's target (15 minutes) and its family are owner decisions, not habit-research findings.</p>
 <p>The <strong>bonus plot ids and their unlock sources are a constant of the product</strong>, not user data. The mapping from bonus habit to bonus plot is fixed at <code>habit_family</code> on the server (D3) and is never sent to the partner.</p>
 <p><strong>Reasoning.</strong> The research's bonus mapping is deliberately thematic and the plot names are already fixed in §4.4, so A costs nothing and preserves the narrative the research argues for ("unlocking the Bench plot because you called a friend gives the garden a narrative of her life"). Option B is scope creep with a data model attached — placement is the classic v2 feature, and §11 names it as a proposed addition rather than an MVP requirement. Option C throws away the progression the research built the bonus set around.</p>
-<p>The family column matters for the cross mechanic: the five core plots map to five distinct families, so a cross is possible within a family and impossible between families (R-12). Bonus plots all share the <code>perennial</code> family (R-17), which is why they are excluded from crossing (OQ-K).</p>
-<p><strong>Runtime/constraint implication.</strong> The plot set is a <strong>constant in the shared domain module</strong>, not a table — it is the same five core habits and seven bonus habits the research fixed, and it is written into the shared schema so the client and the server agree. <code>plants.plot_id</code> references it. No layout persistence, no positions column. The UI/UX pass decides the geometry; this rule fixes the <em>set</em> and the ids. Implementation cost: <strong>easy</strong>.</p>
+<p>The family column matters for the cross mechanic: the six core plots map to six distinct families, so a cross is possible within a family and impossible between families (R-12). Bonus plots all share the <code>perennial</code> family (R-17), which is why they are excluded from crossing (OQ-K).</p>
+<p><strong>Runtime/constraint implication.</strong> The plot set is a <strong>constant in the shared domain module</strong>, not a table — it is the six core habits and six bonus habits the research fixed (as amended by the owner decision above), and it is written into the shared schema so the client and the server agree. <code>plants.plot_id</code> references it. No layout persistence, no positions column. The UI/UX pass decides the geometry; this rule fixes the <em>set</em> and the ids. Implementation cost: <strong>easy</strong>.</p>
 <hr>
 <h3>3.4 Area 2 — Variety selection</h3>
 <h4>R-08 — How is a variety chosen when a habit is repeated?</h4>
@@ -1180,6 +1181,10 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td>french, african, signet</td>
 </tr>
 <tr>
+<td><code>iris</code></td>
+<td>violet, yellow, white</td>
+</tr>
+<tr>
 <td><code>perennial</code></td>
 <td>lavender, foxglove, cosmos</td>
 </tr>
@@ -1237,7 +1242,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>B.</strong> A plant of a <em>new</em> family</td>
-<td>Would mean a family per unordered pair — for a five-family set that is a large, unbounded-ish catalogue, and it breaks the plot set (R-07).</td>
+<td>Would mean a family per unordered pair — for a six-family set that is a large, unbounded-ish catalogue, and it breaks the plot set (R-07).</td>
 </tr>
 <tr>
 <td><strong>C.</strong> A generic "hybrid" variety with no parent-derived name</td>
@@ -1253,10 +1258,10 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <pre><code class="lang-text">hyphenate(sorted([parent_a.variety, parent_b.variety]))  →  e.g. "purple-white"</code></pre>
 <p>with the hybrid's <strong>display colour</strong> determined by a fixed, published mapping from that name — for the MVP, the mapping is a constant table in the shared domain module covering every unordered pair of each family's varieties. A pair that has no entry falls back to a fixed neutral hybrid colour rather than a random one.</p>
 <p><strong>Reasoning.</strong> Option A is the research's own mechanism and the only one that delivers "the collection has a real complete-the-set property" (S5.2). A deterministic name from an unordered pair is the whole trick: it makes the catalogue finite, knowable, and completable, and it means the hybrid is <em>about the behaviour</em> rather than about a lucky draw.</p>
-<p>Option B is rejected because it would need a family per pair — for <code>tomato</code> alone that is 6 unordered pairs, and across five families with three varieties each there are 3 distinct pairs per family plus the 3 same-variety pairs. The cross-family catalogue is the more interesting set, and it is what makes the collection a <em>set</em> worth completing rather than a list.</p>
+<p>Option B is rejected because it would need a family per pair — for <code>tomato</code> alone that is 6 unordered pairs, and across six families with three varieties each there are 3 distinct pairs per family plus the 3 same-variety pairs. The cross-family catalogue is the more interesting set, and it is what makes the collection a <em>set</em> worth completing rather than a list.</p>
 <p>Option C is rejected because it destroys the mechanic. If every cross is called "hybrid", there is nothing to collect and nothing to show the partner.</p>
 <p>The fallback clause matters: <strong>a hybrid colour is never random</strong>. If the parent pair is not in the published mapping (which cannot happen for the MVP's fixed variety lists, but must be specified for future families), the hybrid gets a fixed neutral colour. This keeps the §6.2 check in R-08 true for hybrids too: no payoff is probabilistically distributed, ever.</p>
-<p><strong>Runtime/constraint implication.</strong> The derivation is a pure function in the shared domain module: <code>hybridVariety(parentA, parentB)</code> and <code>hybridColour(name)</code>. The server calls it at write time and stores the result in <code>plants.variety</code>; the colour is derived at render time from the stored name, so a palette change needs no migration. The mapping table is a constant, and its size is bounded by the number of unordered variety pairs in the five core families. Implementation cost: <strong>easy</strong>.</p>
+<p><strong>Runtime/constraint implication.</strong> The derivation is a pure function in the shared domain module: <code>hybridVariety(parentA, parentB)</code> and <code>hybridColour(name)</code>. The server calls it at write time and stores the result in <code>plants.variety</code>; the colour is derived at render time from the stored name, so a palette change needs no migration. The mapping table is a constant, and its size is bounded by the number of unordered variety pairs in the six core families. Implementation cost: <strong>easy</strong>.</p>
 <hr>
 <h4>R-11 — Does a cross consume the parent plants?</h4>
 <p><strong>Options considered.</strong></p>
@@ -1313,11 +1318,11 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td>Far too few; the mechanic would be exhausted in a fortnight.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Approved: B.</strong> Each <strong>unordered pair of varieties within a family</strong> crosses <strong>once</strong>. For a family with three varieties there are 6 possible crosses (<code>purple×white</code>, <code>purple×pink</code>, <code>white×pink</code>, <code>purple×purple</code>, <code>white×white</code>, <code>pink×pink</code>). The five core families give <strong>30 distinct hybrid varieties</strong>, plus whatever the bonus family adds (the bonus family is excluded from crossing — OQ-K), so <strong>30 hybrids is the complete set</strong>. (sub-decision OQ-I)</p>
+<p><strong>Approved: B.</strong> Each <strong>unordered pair of varieties within a family</strong> crosses <strong>once</strong>. For a family with three varieties there are 6 possible crosses (<code>purple×white</code>, <code>purple×pink</code>, <code>white×pink</code>, <code>purple×purple</code>, <code>white×white</code>, <code>pink×pink</code>). The six core families give <strong>36 distinct hybrid varieties</strong>, plus whatever the bonus family adds (the bonus family is excluded from crossing — OQ-K), so <strong>36 hybrids is the complete set</strong>. (sub-decision OQ-I)</p>
 <p>The notification rule: <strong>the partner is notified when a hybrid is created, and when a plant of a family that is currently in flower reaches the <code>bloom</code> stage.</strong> No other event notifies him. The push send happens <strong>after</strong> the write has succeeded, and a push failure <strong>never fails the check-in write</strong> (D7).</p>
-<p><strong>Reasoning.</strong> Option B is the only rule under which the research's claim is literally true, and it makes the claim <em>useful</em>: "there are finitely many crosses, so the game has a natural end" means there is a checklist of thirty hybrids, each one a specific thing she has never had before, and each one requiring two specific varieties to be grown. That is the sorting-game pleasure the research asks for (§7.3).</p>
+<p><strong>Reasoning.</strong> Option B is the only rule under which the research's claim is literally true, and it makes the claim <em>useful</em>: "there are finitely many crosses, so the game has a natural end" means there is a checklist of thirty-six hybrids, each one a specific thing she has never had before, and each one requiring two specific varieties to be grown. That is the sorting-game pleasure the research asks for (§7.3).</p>
 <p>Option A is rejected because it destroys the set property: the same pair would produce the same hybrid name over and over, so the "new" thing would be a duplicate with a different plant id. Option C is rejected because it produces a list of individuals rather than a set of varieties, and because its size is not knowable in advance — the player could not tell whether the collection was nearly complete.</p>
-<p><strong>Correction to the research, recorded rather than hidden.</strong> The research says the game has "a natural end". Under this rule the end is real but <strong>far off</strong>: thirty hybrids, each needing two plants whose varieties come from a three-variety cycle. She would need roughly 20–25 completed plants of one family to have a realistic chance at the full set of six for that family. The natural end is a <em>years</em>-scale ending, not a months-scale one. That is consistent with habit research §2.1's day-200 requirement and with §11's finding that gamification wears off — the garden must still have something to say in month five — but the <em>collection</em> is not something to be finished in the first season. §9 CC-1 records this correction and its cost.</p>
+<p><strong>Correction to the research, recorded rather than hidden.</strong> The research says the game has "a natural end". Under this rule the end is real but <strong>far off</strong>: thirty-six hybrids, each needing two plants whose varieties come from a three-variety cycle. She would need roughly 20–25 completed plants of one family to have a realistic chance at the full set of six for that family. The natural end is a <em>years</em>-scale ending, not a months-scale one. That is consistent with habit research §2.1's day-200 requirement and with §11's finding that gamification wears off — the garden must still have something to say in month five — but the <em>collection</em> is not something to be finished in the first season. §9 CC-1 records this correction and its cost.</p>
 <p><strong>The notification rule.</strong> The research specifies two moments: "a plant appeared" and "a cross bloomed" (§8.5, Q3). Restricting the plant notification to <em>bloom</em> rather than <em>any</em> plant keeps the volume low (D7 notes the expected volume is "a handful a week at most") and keeps the notification a <strong>delight moment</strong> rather than a log. Sending on every seedling would make it a status feed, which is the surveillance-adjacent outcome the two-player design exists to avoid.</p>
 <p><strong>Runtime/constraint implication.</strong> The cross uniqueness check is a query on <code>plants(parent_a, parent_b)</code> normalised so that <code>parent_a &lt; parent_b</code> — so the parent pair is stored in sorted order and the check is a single indexed lookup. The notification is a Web Push send from the Worker using the <code>web-push</code> package with a VAPID keypair in a Wrangler secret (D7). The send is wrapped so that a throw is caught and logged, never propagated: the ordering rule is <strong>write first, notify second, never let the notification's failure reach the write</strong>. A 404/410 from the push service deletes the dead subscription. The notification payload carries the <strong>plant's variety name, its family display name, and the garden URL</strong> — never a habit id, never a habit name, never a count (R-19). Implementation cost: <strong>easy</strong> for the cross, <strong>moderate</strong> for the push path (the stack rates push 4/5 precisely because the failure mode is invisible in local development).</p>
 <hr>
@@ -1349,10 +1354,10 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tbody></table></div>
 <p><strong>Approved: B, corrected.</strong> A season changes <strong>two</strong> things and only two:</p>
 <ol>
-<li><strong>Which plant families are in flower.</strong> A family is in flower during its season: <code>foxglove</code> and <code>bluebell</code> in spring; <code>sunflower</code> and <code>tomato</code> in summer; <code>marigold</code> in autumn; <strong>none</strong> in winter. This matches the research's table exactly.</li>
+<li><strong>Which plant families are in flower.</strong> A family is in flower during its season: <code>foxglove</code>, <code>bluebell</code> and <code>iris</code> in spring; <code>sunflower</code> and <code>tomato</code> in summer; <code>marigold</code> in autumn; <strong>none</strong> in winter. This matches the research's table exactly.</li>
 <li><strong>The seasonal backdrop</strong> — the world's lighting and the visible season label. The visual treatment itself belongs to the UI/UX pass (D11); the FRD fixes only that there is a season label and that the backdrop is permitted to change.</li>
 </ol>
-<p><strong>The correction.</strong> The research's §5.5 table also lists which bonus plots open per season (spring: none; summer: Greenhouse, Kitchen Garden, Dog Path; autumn: Bench, Music Grove, Stone Circle, Writing Desk; winter: all). That contradicts §4.4's explicit rule that "a bonus plot can be unlocked in any season — the season does not gate it", and it contradicts §4.4's own statement that "the season is a separate thing… the plot is hers the moment she does the thing, and the season is the world's clock, not a lock". §5.5 also says in winter "all plots remain open", which contradicts its own per-season table for spring.</p>
+<p><strong>The correction.</strong> The research's §5.5 table also lists which bonus plots open per season (spring: none; summer: Greenhouse, Kitchen Garden; autumn: Bench, Music Grove, Stone Circle, Writing Desk; winter: all). That contradicts §4.4's explicit rule that "a bonus plot can be unlocked in any season — the season does not gate it", and it contradicts §4.4's own statement that "the season is a separate thing… the plot is hers the moment she does the thing, and the season is the world's clock, not a lock". §5.5 also says in winter "all plots remain open", which contradicts its own per-season table for spring.</p>
 <p><strong>This FRD resolves that inconsistency in favour of §4.4 and §5.5's dormant rule.</strong> <strong>Bonus plots are NOT season-gated.</strong> Once unlocked, a bonus plot stays unlocked forever, and a bonus habit can be completed in any season. The seasonal bonus-plot column of the research's table is recorded as superseded. This is the §9 CC-2 collision.</p>
 <p><strong>"In flower", mechanically.</strong> A plant <strong>is in flower</strong> when <strong>both</strong> hold: (a) its family is in flower in the current season, and (b) the plant has reached the <code>bloom</code> stage. A plant that has bloomed in a season when its family was not in flower is <strong>dormant</strong> — it keeps its stage, it is not in flower, and it is not punished. When its family's season arrives, it is in flower. This is the research's dormant rule: "Winter slows growth and closes the flower's colour, but no plant dies, no plot is lost."</p>
 <p>The consequence for the garden screen: in winter, <strong>no plant is in flower</strong>, the garden is quiet, and that is a <em>state</em>, not a failure. In spring, the foxgloves and bluebells that have reached bloom are in flower and the rest are not.</p>
@@ -1503,7 +1508,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><strong>D.</strong> Bonus plants are identical to core plants in every respect, including cross eligibility</td>
-<td>Then two bonus plants of the same family could cross, producing a second, unbounded family of hybrids — and the "30 hybrids" set would not be complete.</td>
+<td>Then two bonus plants of the same family could cross, producing a second, unbounded family of hybrids — and the "36 hybrids" set would not be complete.</td>
 </tr>
 </tbody></table></div>
 <p><strong>Approved: C and D-corrected.</strong> A bonus completion seeds one <code>perennial</code> plant in its own bonus plot and touches <strong>nothing else</strong>. It does not affect any core habit's (sub-decision OQ-L) rolling window, does not affect any core plant's stage, does not change the season's behaviour, and does not count toward any score — <strong>because there is no score</strong>. Bonus plots are <strong>not</strong> season-gated (R-13).</p>
@@ -1782,7 +1787,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td>Breaks C12 ("the tap is the habit") and makes the app feel like a ledger with a skin on it.</td>
 </tr>
 <tr>
-<td><strong>B.</strong> The garden screen, five core plots, each a single button; tap to record</td>
+<td><strong>B.</strong> The garden screen, six core plots, each a single button; tap to record</td>
 <td>The research's §10 loop exactly. One tap, no modal, no confirm.</td>
 </tr>
 <tr>
@@ -1868,11 +1873,11 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <ul>
 <li>The garden's <strong>primary focus</strong> changes from the core plots to a <strong>"today in the garden"</strong> summary: the plants that grew today, shown as a small row of the day's plants.</li>
 <li>The core plots remain <strong>tappable</strong>. A late completion at 21:30 must still work, and must still seed a plant.</li>
-<li>The summary shows <strong>no counts, no totals, no "you did N of 5"</strong>, and no progress bar. It shows what <em>grew</em>.</li>
+<li>The summary shows <strong>no counts, no totals, no "you did N of 6"</strong>, and no progress bar. It shows what <em>grew</em>.</li>
 <li>The summary <strong>MUST NOT</strong> show anything about what was missed. There is no "you missed" row, because there is no such thing (R-04) and a summary that mentioned it would be a shame state.</li>
 </ul>
 <p><strong>Reasoning.</strong> Option A is rejected because a modal is the interruption the wind-down exists to avoid. Option C drops a feature the research asked for. Option D adds a screen to a one-gesture ritual.</p>
-<p>The "shows what grew, not what was missed" clause is the load-bearing part. A wind-down that showed "4 of 5 done" would be the daily quota pressure that §6.5 forbids; a wind-down that showed "1 missed" would be a shame state. The summary is <strong>a record of the good thing</strong>, which is the same principle as the partner's view.</p>
+<p>The "shows what grew, not what was missed" clause is the load-bearing part. A wind-down that showed "4 of 6 done" would be the daily quota pressure that §6.5 forbids; a wind-down that showed "1 missed" would be a shame state. The summary is <strong>a record of the good thing</strong>, which is the same principle as the partner's view.</p>
 <p>The default hour of 21:00 is a <em>default</em>, not a rule about her schedule; it is adjustable precisely because the research is explicit that a target she did not choose is a goal she will not pursue (Q5).</p>
 <p><strong>Runtime/constraint implication.</strong> The wind-down state is a <strong>client-side render state</strong> of SC-01, computed from the local time in the owner's timezone against the configured evening hour. It is a state, not a screen — it is not separately navigable and it does not appear in the route table. The setting is stored in <code>localStorage</code> on the owner's device (it is a personal preference, not garden state). Implementation cost: <strong>easy</strong>.</p>
 <hr>
@@ -2173,7 +2178,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td><strong>SC-01</strong></td>
 <td><code>/</code></td>
 <td>The garden</td>
-<td>The one screen she uses. Five core plots, up to seven bonus plots, the current season, and today's tap targets.</td>
+<td>The one screen she uses. Six core plots, up to six bonus plots, the current season, and today's tap targets.</td>
 <td>FR-001 – FR-034, FR-060 – FR-070, FR-120 – FR-124</td>
 </tr>
 <tr>
@@ -2210,7 +2215,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tr>
 <td><code>SC-01/empty</code></td>
 <td>The garden has no plants yet and the owner has never recorded a habit.</td>
-<td>The season label; the five core plots as empty slots; the seven bonus plots as locked slots; a single line inviting the first tap. <strong>No empty-state shame.</strong> No "0 of 7", no tutorial gate.</td>
+<td>The season label; the six core plots as empty slots; the six bonus plots as locked slots; a single line inviting the first tap. <strong>No empty-state shame.</strong> No "0 of 7", no tutorial gate.</td>
 </tr>
 <tr>
 <td><code>SC-01/loading</code></td>
@@ -2452,7 +2457,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <th>Screen / State</th>
 <th>Verification</th>
 </tr></thead><tbody>
-<tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-04" data-orphan="0"><td class="rid">FR-001</td><td class="statement">The system SHALL maintain a fixed set of twelve plots — five core (<code>plot.read</code>, <code>plot.move</code>, <code>plot.hydrate</code>, <code>plot.cook</code>, <code>plot.house</code>) and seven bonus (<code>plot.greenhouse</code>, <code>plot.dogpath</code>, <code>plot.kitchen</code>, <code>plot.bench</code>, <code>plot.music</code>, <code>plot.stone</code>, <code>plot.desk</code>) — with the ids and unlock sources given in R-07.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-04</span></td><td class="verif">unit test (assert the plot set constant equals the twelve specified ids and kinds)</td></tr>
+<tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-04" data-orphan="0"><td class="rid">FR-001</td><td class="statement">The system SHALL maintain a fixed set of twelve plots — six core (<code>plot.read</code>, <code>plot.exercise</code>, <code>plot.hydrate</code>, <code>plot.cook</code>, <code>plot.house</code>, <code>plot.paint</code>) and six bonus (<code>plot.greenhouse</code>, <code>plot.kitchen</code>, <code>plot.bench</code>, <code>plot.music</code>, <code>plot.stone</code>, <code>plot.desk</code>) — with the ids and unlock sources given in R-07.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-04</span></td><td class="verif">unit test (assert the plot set constant equals the twelve specified ids and kinds)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-02" data-orphan="0"><td class="rid">FR-002</td><td class="statement">The system SHALL render a plant's stage as one of exactly four values — <code>seedling</code>, <code>sprout</code>, <code>bud</code>, <code>bloom</code> — and SHALL advance a plant from <code>seedling</code> to <code>sprout</code> to <code>bud</code> to <code>bloom</code> only.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-01, R-05</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-02</span></td><td class="verif">unit test (assert the stage enum has four members and that no transition leaves the ordering)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-02" data-orphan="0"><td class="rid">FR-003</td><td class="statement">The system SHALL derive a habit's rolling-window count as the number of distinct check-in days for that habit within the 7-day span ending on the current day, inclusive, and SHALL return a value between 0 and 7.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-06</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-02</span></td><td class="verif">unit test (fixture a check-in set spanning 10 days; assert the window is the correct count)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01" data-orphan="0"><td class="rid">FR-004</td><td class="statement">The system SHALL advance a plant's stage when its habit's rolling-window count reaches 1, 3, 5, or 7, and SHALL NOT advance it to any other value.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-01, R-05</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">unit test (assert the stage for window values 0–7 is exactly seedling×2, sprout×2, bud×2, bloom)</td></tr>
@@ -2462,7 +2467,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="" data-orphan="0"><td class="rid">FR-008</td><td class="statement">The system SHALL NEVER reduce or clear <code>plants.matured_on</code> once set.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-02</td><td class="screencell"></td><td class="verif">integration test (mature a plant, drop the window to 0, assert <code>matured_on</code> is unchanged)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01" data-orphan="0"><td class="rid">FR-009</td><td class="statement">The system SHALL NOT place a plant in a plot that already holds a plant.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-11</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">integration test (record the same habit twice on different days; assert the second plant replaced the first in the plot and the first still exists)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01" data-orphan="0"><td class="rid">FR-010</td><td class="statement">The system SHALL seed exactly one plant per completed core habit on the habit's core plot, and exactly one plant per completed bonus habit on its bonus plot.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07, R-16</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">integration test (record each of the twelve habits once; assert twelve plants, one per plot)</td></tr>
-<tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-04" data-orphan="0"><td class="rid">FR-011</td><td class="statement">The system SHALL assign a core plant's family from the fixed mapping — <code>read</code>→<code>foxglove</code>, <code>move</code>→<code>sunflower</code>, <code>hydrate</code>→<code>bluebell</code>, <code>cook</code>→<code>tomato</code>, <code>house task</code>→<code>marigold</code> — and SHALL assign every bonus plant the family <code>perennial</code>.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07, R-17</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-04</span></td><td class="verif">unit test (assert the mapping constant equals the five specified pairs)</td></tr>
+<tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-04" data-orphan="0"><td class="rid">FR-011</td><td class="statement">The system SHALL assign a core plant's family from the fixed mapping — <code>read</code>→<code>foxglove</code>, <code>exercise</code>→<code>sunflower</code>, <code>hydrate</code>→<code>bluebell</code>, <code>cook</code>→<code>tomato</code>, <code>house task</code>→<code>marigold</code>, <code>paint</code>→<code>iris</code> — and SHALL assign every bonus plant the family <code>perennial</code>.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07, R-17</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-04</span></td><td class="verif">unit test (assert the mapping constant equals the six specified pairs)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="" data-orphan="0"><td class="rid">FR-012</td><td class="statement">The system SHALL store the habit-to-family mapping in the <code>habit_family</code> table and SHALL NOT embed a habit identifier in any row of the <code>plants</code> table.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"></td><td class="verif">deterministic check (parse the migration DDL; assert <code>plants</code> has no column matching a habit identifier and that <code>habit_family</code> exists)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="" data-orphan="0"><td class="rid">FR-013</td><td class="statement">The system SHALL hold the twelve-habit and twelve-plot definitions in one shared module imported by both the client and the Worker, and SHALL NOT declare them separately in each.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07</td><td class="screencell"></td><td class="verif">deterministic check (assert the definitions module is the only file declaring the plot set, and that both the client and the Worker import it)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="" data-orphan="0"><td class="rid">FR-014</td><td class="statement">The system SHALL NOT implement a lifetime completion counter, a points total, a score column, or a streak counter in any table or in any response payload.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-04, R-06</td><td class="screencell"></td><td class="verif">deterministic check (grep the schema and the serialisers for <code>streak</code>, <code>score</code>, <code>points</code>, <code>total_completions</code>)</td></tr>
@@ -2533,7 +2538,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tr data-priority="MUST" data-area="Notifications" data-screens="SC-04" data-orphan="0"><td class="rid">FR-076b</td><td class="statement">The system SHALL request the push subscription inside a direct user gesture, using <code>PushManager.subscribe()</code> with the application's VAPID public key.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-22</td><td class="screencell"><span class="sc">SC-04</span></td><td class="verif">deterministic check (assert the <code>subscribe</code> call is inside an event handler for a click)</td></tr>
 <tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="SC-01" data-orphan="0"><td class="rid">FR-120</td><td class="statement">The system SHALL enter the evening wind-down state when the local time in the owner's timezone is at or after the configured evening hour, which SHALL default to 21:00 and SHALL be adjustable between 18:00 and 23:00.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-25</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">unit test (assert the wind-down predicate at 20:59, 21:00 and 22:30 against the configured hour)</td></tr>
 <tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="SC-01" data-orphan="0"><td class="rid">FR-121</td><td class="statement">The system SHALL keep the core plots tappable during the evening wind-down.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-25</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">manual inspection (tap a core plot after 21:00; assert a plant appears)</td></tr>
-<tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="SC-01" data-orphan="0"><td class="rid">FR-122</td><td class="statement">The system SHALL show in the evening wind-down only the plants that grew today, and SHALL NOT show a completion count, a total, a progress bar, or any reference to what was not done.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-25</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">manual inspection (complete two of five habits; assert the wind-down shows two plants and no "2 of 5" and no "3 missed")</td></tr>
+<tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="SC-01" data-orphan="0"><td class="rid">FR-122</td><td class="statement">The system SHALL show in the evening wind-down only the plants that grew today, and SHALL NOT show a completion count, a total, a progress bar, or any reference to what was not done.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-25</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">manual inspection (complete two of six habits; assert the wind-down shows two plants and no "2 of 6" and no "3 missed")</td></tr>
 <tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="SC-01" data-orphan="0"><td class="rid">FR-123</td><td class="statement">The system SHALL open the application shell when the network is unavailable, served from the service worker's cache.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-27</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">integration test (load the shell with the network disabled after a first visit; assert the shell renders)</td></tr>
 <tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="SC-01" data-orphan="0"><td class="rid">FR-124</td><td class="statement">The system SHALL show a visible offline banner when the network is unavailable, and SHALL disable the tap targets, because a tap cannot be recorded.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-27</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">manual inspection (go offline; assert the banner is shown and the plots are not tappable)</td></tr>
 <tr data-priority="MUST" data-area="The daily loop &amp; offline" data-screens="" data-orphan="0"><td class="rid">FR-125</td><td class="statement">The system SHALL NOT cache any <code>/api/*</code> response in the service worker and SHALL NOT intercept the check-in POST.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-27</td><td class="screencell"></td><td class="verif">deterministic check (inspect the built service worker; assert no <code>respondWith</code> path matches <code>/api/</code> and that no POST is handled)</td></tr>
@@ -2967,7 +2972,7 @@ CREATE TABLE checkins (
 -- The habit-to-family mapping. Server-side only. NEVER sent to a viewer.
 CREATE TABLE habit_family (
   habit_id TEXT PRIMARY KEY,
-  family   TEXT NOT NULL      -- 'foxglove'|'sunflower'|'bluebell'|'tomato'|'marigold'|'perennial'
+  family   TEXT NOT NULL      -- 'foxglove'|'sunflower'|'bluebell'|'tomato'|'marigold'|'iris'|'perennial'
 );</code></pre>
 <p><strong><code>checkins</code> is the habit log and it is the only thing a habit's progress is derived from.</strong> There is no lifetime-total column, no streak column, no score. The 7-day rolling window is computed from a bounded indexed read over the last seven <code>day</code> values (R-06).</p>
 <p><strong><code>habit_family</code> is the server-side mapping</strong>, and its separation from <code>plants</code> is the load-bearing part of the two-player boundary (R-19 / D3). The <code>plants</code> table carries a <code>family</code>, never a <code>habit_id</code>; the mapping from habit to family lives here and the viewer endpoint never joins it.</p>
@@ -2977,7 +2982,7 @@ CREATE TABLE habit_family (
 CREATE TABLE plants (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   plot_id     TEXT NOT NULL,   -- one of the twelve plot ids (R-07)
-  family      TEXT NOT NULL,   -- 'foxglove'|'sunflower'|'bluebell'|'tomato'|'marigold'|'perennial'
+  family      TEXT NOT NULL,   -- 'foxglove'|'sunflower'|'bluebell'|'tomato'|'marigold'|'iris'|'perennial'
   variety     TEXT NOT NULL,   -- 'purple'|'giant'|'beefsteak'|'purple-white' (hybrid) ...
   planted_on  TEXT NOT NULL,   -- 'YYYY-MM-DD' — the day this plant was seeded
   stage       TEXT NOT NULL DEFAULT 'seedling', -- 'seedling'|'sprout'|'bud'|'bloom'
@@ -3438,30 +3443,30 @@ CREATE TABLE push_subscriptions (
 <p>Four genuine collisions were found. None is fatal. Two required a product decision from the owner; they are recorded in §10 and were answered on 20 December 2026.</p>
 <h3>CC-1 — "Finitely many crosses, so the game has a natural end" vs. what a finite set of hybrids actually means</h3>
 <p><strong>The conflict.</strong> Habit research §5.2 asserts that cross-pollination is "structurally self-limiting. There are finitely many crosses, so the game has a natural end. A garden with a natural end is a garden you visit once a week for years, which is what §2.1 says we need for day 200."</p>
-<p>The premise is correct but the inference is misleading, and R-12 makes it concrete. Under the variety-pair rule (R-08, R-12), each of the five core families has three varieties and therefore <strong>six</strong> possible unordered hybrid varieties — thirty hybrids in total. But a hybrid needs <strong>two mature plants of one family</strong>, and maturity requires a 7-day window of at least 5 (R-02). To have a realistic chance at all six hybrids of one family, she needs roughly <strong>20–25 completed plants</strong> of that family.</p>
-<p><strong>The nearest workable alternative (adopted).</strong> The claim is <strong>corrected rather than adopted</strong>: the number of crosses is finite (30), and therefore the collection is completable — but the collection is a <strong>multi-year</strong> horizon, not a season-scale one. The research's rhetorical use of the claim — "a garden with a natural end is a garden you visit once a week for years" — still holds, and holds better than the research states, because the <em>horizon</em> is longer than the research implied. The habit research's §11 warning that "gamification wears off… Month two feels flat" is answered by the seasons, the cross invitations, and the partner's notifications, <strong>not</strong> by the completion of the collection.</p>
+<p>The premise is correct but the inference is misleading, and R-12 makes it concrete. Under the variety-pair rule (R-08, R-12), each of the six core families has three varieties and therefore <strong>six</strong> possible unordered hybrid varieties — thirty-six hybrids in total. But a hybrid needs <strong>two mature plants of one family</strong>, and maturity requires a 7-day window of at least 5 (R-02). To have a realistic chance at all six hybrids of one family, she needs roughly <strong>20–25 completed plants</strong> of that family.</p>
+<p><strong>The nearest workable alternative (adopted).</strong> The claim is <strong>corrected rather than adopted</strong>: the number of crosses is finite (36), and therefore the collection is completable — but the collection is a <strong>multi-year</strong> horizon, not a season-scale one. The research's rhetorical use of the claim — "a garden with a natural end is a garden you visit once a week for years" — still holds, and holds better than the research states, because the <em>horizon</em> is longer than the research implied. The habit research's §11 warning that "gamification wears off… Month two feels flat" is answered by the seasons, the cross invitations, and the partner's notifications, <strong>not</strong> by the completion of the collection.</p>
 <p><strong>Cost of the difference.</strong> The collection is not something she will finish, and therefore the "complete the set" pleasure is a long-horizon pleasure rather than a short one. An implementer who expects the collection to be a 3–6 month goal has misread the design. The mitigation is that the <em>variety cycle</em> (R-08) delivers a new, previously-unseen plant on every single completion, so the near-term collecting pleasure is satisfied by the varieties and the long-term one by the hybrids.</p>
-<p><strong>Alternative rejected.</strong> Bounding crosses by <strong>plant</strong> pairs rather than variety pairs (option C in R-12) would not change the horizon much, because the bottleneck is maturity, not the pairing rule. Bounding crosses to <strong>one per family</strong> (option D) would give five hybrids — exhausted in a fortnight, and far too few for the research's "best mechanic in the design".</p>
+<p><strong>Alternative rejected.</strong> Bounding crosses by <strong>plant</strong> pairs rather than variety pairs (option C in R-12) would not change the horizon much, because the bottleneck is maturity, not the pairing rule. Bounding crosses to <strong>one per family</strong> (option D) would give six hybrids — exhausted in a fortnight, and far too few for the research's "best mechanic in the design".</p>
 <h3>CC-2 — The research's seasonal bonus-plot table contradicts its own unlock rule</h3>
-<p><strong>The conflict.</strong> Habit research §5.5's seasonal table lists which bonus plots "open" in each season — spring: none; summer: Greenhouse, Kitchen Garden, Dog Path; autumn: Bench, Music Grove, Stone Circle, Writing Desk; winter: all plots remain open. But §4.4 states, explicitly: "A bonus plot can be unlocked in <strong>any</strong> season — the season does not gate it… the plot is hers the moment she does the thing, and the season is the world's clock, <strong>not a lock</strong>." §5.5's own table also contradicts itself: it gates the Bench plot to autumn, and then says winter leaves all plots open.</p>
+<p><strong>The conflict.</strong> Habit research §5.5's seasonal table lists which bonus plots "open" in each season — spring: none; summer: Greenhouse, Kitchen Garden; autumn: Bench, Music Grove, Stone Circle, Writing Desk; winter: all plots remain open. But §4.4 states, explicitly: "A bonus plot can be unlocked in <strong>any</strong> season — the season does not gate it… the plot is hers the moment she does the thing, and the season is the world's clock, <strong>not a lock</strong>." §5.5's own table also contradicts itself: it gates the Bench plot to autumn, and then says winter leaves all plots open.</p>
 <p><strong>The nearest workable alternative (adopted).</strong> <strong>Bonus plots are not season-gated</strong> (R-13). The seasonal table's bonus-plot column is superseded. A bonus plot unlocks on the first completion of its habit, in any season, and stays unlocked forever.</p>
 <p><strong>Why this direction.</strong> Three reasons, in order of weight. First, §4.4's rule is the <em>design rule</em> — it is stated with an explicit rationale ("the season is a separate thing… conflating them was an earlier error"), which is the signature of a considered decision, whereas the seasonal table reads as an early sketch carried forward. Second, §5.5's own <strong>dormant rule</strong> says "no bonus plot closes" and "a season must not be able to punish a lapse" — and a season-gated plot <em>is</em> a plot that is unavailable, which is a punishment for being in the wrong season. Third, the stack's framing is decisive here: seasons change <strong>which plant families are in flower</strong>, and that is where the season's meaning lives. Gating plots as well would make the season a lock on top of a lock.</p>
 <p><strong>Cost of the difference.</strong> The seasonal table loses a column, and the season becomes a smaller lever than the research's table suggested. The season still changes the world's appearance, which families are in flower (so a family's blooms are worth more <strong>in their season</strong> — a real, felt, non-punitive difference), and winter's growth delay (R-14). That is enough for the season to have a rhythm, and it is enough to answer §2.1's day-200 requirement.</p>
 <p><strong>Alternative rejected.</strong> Season-gating the bonus plots, which would make a season a progression lock and would require a "your plot closed" message — a shame state by another name.</p>
 <h3>CC-3 — "The partner sees the garden" vs. the habit-to-family mapping being a projection</h3>
-<p><strong>The conflict.</strong> R2 of the shared-garden requirements demands both that the partner's view be a projection that never includes the habit-to-plant mapping, and that the garden's plant type <strong>encodes the habit</strong>. If the plant's family encodes the habit — and it does, by design: reading grows foxgloves and moving grows sunflowers — then a projection carrying the family carries a <em>proxy</em> for the habit mapping. Five families, twelve habits, and the families are one-to-one with the five core habits.</p>
+<p><strong>The conflict.</strong> R2 of the shared-garden requirements demands both that the partner's view be a projection that never includes the habit-to-plant mapping, and that the garden's plant type <strong>encodes the habit</strong>. If the plant's family encodes the habit — and it does, by design: reading grows foxgloves and exercise grows sunflowers — then a projection carrying the family carries a <em>proxy</em> for the habit mapping. Six families, twelve habits, and the families are one-to-one with the six core habits.</p>
 <p><strong>The nearest workable alternative (adopted).</strong> The projection carries the family and therefore carries a <strong>lossy encoding</strong> of the core habit mapping. This is accepted and is not treated as a leak, for three reasons:</p>
 <ol>
 <li>The research's own §8.2 table places "which habit produced which plant" on the <strong>cannot see</strong> list and "the garden and all plants in it" on the <strong>can see</strong> list. The family is part of "all plants in it". A foxglove <em>is</em> the reading plant; showing it is not a leak of the log, it is the garden.</li>
 <li>The research's own chosen privacy posture (Q1) is "No" to "should the partner be able to see which habit each plant came from?", with the rationale "Keeps the garden a consequence, not a scorecard." The failure mode the research is protecting against is <strong>a scorecard</strong> — per-habit counts, a window, a streak, a list of what was missed — not a plant's identity.</li>
 <li>The encoding is <strong>lossy in the direction that matters</strong>: there is exactly one family per core habit, so the partner can <em>guess</em> which habit a foxglove came from. But the mapping contains no <em>volume</em>. The garden says "there is a foxglove"; it does not say "you read on nine of the last seven days", which is the surveillance-shaped information.</li>
 </ol>
-<p><strong>Cost of the difference.</strong> A partner who knows the five families can infer the five core habits. This is a genuine, small, deliberate leak and it is documented here rather than hidden. The mitigation is that the <em>shape</em> of the leak is one-way: the garden tells him what exists, never how much, and never whether a given day was done.</p>
+<p><strong>Cost of the difference.</strong> A partner who knows the six families can infer the six core habits. This is a genuine, small, deliberate leak and it is documented here rather than hidden. The mitigation is that the <em>shape</em> of the leak is one-way: the garden tells him what exists, never how much, and never whether a given day was done.</p>
 <p><strong>Alternative rejected.</strong> Omitting the family from the projection, which would mean the partner sees plants with no identity — no foxglove, just a purple flower — and the shared garden becomes a picture rather than a garden.</p>
 <h3>CC-4 — "The bonus habits are worth fewer seeds" vs. "there is no currency and nothing is spendable"</h3>
 <p><strong>The conflict.</strong> Habit research §4.4 opens the bonus section with "they are worth fewer seeds and unlock extra plot types rather than new plants". A seed is a unit. Fewer seeds means a smaller quantity. But §6.1 forbids a currency, §2.4 requires the reward to be non-fungible, and §7.4 warns that the game itself is under threat from the player's optimisation instinct.</p>
 <p><strong>The nearest workable alternative (adopted).</strong> "Worth fewer seeds" is read as <strong>fewer seeds per unit of effort, not smaller seeds</strong>: a bonus completion yields <strong>exactly one whole plant</strong>, identical in kind to a core completion (R-18). What differs is the <em>shape</em> of the reward — a bonus habit's target is generally smaller (10 minutes of stretching against 20 minutes of reading) and it opens a different plot — not its magnitude.</p>
-<p><strong>Cost of the difference.</strong> The five core habits and the seven bonus habits pay identically, which the research's §6.7 explicitly calls out as the tell for a mistake: "if two habits with opposite motivational profiles pay identically, the reward table is wrong." This FRD accepts that tell <em>and rejects its conclusion</em> for the bonus set, on the grounds that the research's own rule it would trip is about <strong>paying a coin for intrinsic-motivated hobbies</strong> ("Do not pay a coin, a gem, or a points bonus for reading, walking for pleasure, or calling a friend"), and the bonus set is deliberately mixed: four of the seven are chores (Tidy up, Cook something new) and three are joys (Walk the dog, Call a friend, Music practice). A graded pay-out across that mixed set cannot be right for both halves without becoming the scoreboard.</p>
+<p><strong>Cost of the difference.</strong> The six core habits and the six bonus habits pay identically, which the research's §6.7 explicitly calls out as the tell for a mistake: "if two habits with opposite motivational profiles pay identically, the reward table is wrong." This FRD accepts that tell <em>and rejects its conclusion</em> for the bonus set, on the grounds that the research's own rule it would trip is about <strong>paying a coin for intrinsic-motivated hobbies</strong> ("Do not pay a coin, a gem, or a points bonus for reading, walking for pleasure, or calling a friend"), and the bonus set is deliberately mixed: four of the six are chores (Tidy up, Cook something new, Stretch, Journal) and two are joys (Call a friend, Music practice). A graded pay-out across that mixed set cannot be right for both halves without becoming the scoreboard.</p>
 <p><strong>Alternative rejected.</strong> Paying bonus completions at half value. That creates a fractional currency, requires an accumulation mechanic, and makes "which habits pay best" the rational strategy — the exact extrinsic-take-over the cozy principles warn against (§7.4).</p>
 <hr>
 <h2 id="s10"><span class="n">10</span> Owner decisions</h2>
@@ -3865,7 +3870,7 @@ CREATE TABLE push_subscriptions (
 <h2>Bibliography</h2>
 <p>All URLs accessed 16 December 2026. This document cites the two research documents in the same repository rather than restating their sources; where a rule's reasoning rests on a finding, the finding is referenced by the habit research's bracketed source number (<code>S##</code> in §2) and the full citation is in that document's §14.</p>
 <ol>
-<li><strong>HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.</strong> <code>research/habit-research/HABIT-RESEARCH.html</code>. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the five core habits, the seven bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles), §8 (the two-player feature and R1–R8), §9 (MVP scope and the online-first decision), §10 (the daily loop), §11 (the risk register), §12 (the open questions).</li>
+<li><strong>HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.</strong> <code>research/habit-research/HABIT-RESEARCH.html</code>. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the six core habits, the six bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles), §8 (the two-player feature and R1–R8), §9 (MVP scope and the online-first decision), §10 (the daily loop), §11 (the risk register), §12 (the open questions).</li>
 <li><strong>STACK-RECOMMENDATION.html — Dogwood Grove tech stack recommendation.</strong> <code>research/stack-research/STACK-RECOMMENDATION.html</code>. Sections cited: §2 (requirements C1–C18 and assumptions A1–A10), §3 (the twelve per-layer analyses), §4 (the zero-cost verification table), §6 (the final stack), §9 (the four constraint walls), §11 (the decisions D1–D13).</li>
 <li><strong>WebKit — Web Push for Web Apps on iOS and iPadOS.</strong> Web push on iOS requires the web app to be added to the Home Screen, and it does not require the Apple Developer Program. &lt;https://webkit.org/blog/13879/web-push-for-web-apps-on-ios-and-ipados/&gt;</li>
 <li><strong>Cloudflare — D1 limits and pricing.</strong> 5 million rows read/day, 100,000 rows written/day, 5 GB storage, 10 databases; "When your account hits the daily read and/or write limits, you will not be able to run queries against D1." &lt;https://developers.cloudflare.com/d1/platform/limits/&gt;</li>

@@ -356,8 +356,8 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
   <div class="stat good"><div class="k">Copy strings</div><div class="v">54</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
-  <div class="stat"><div class="k">Sprite budget</div><div class="v">131 KB</div>
-    <div class="d">52 sheets and 3 sounds against a 2 MB ceiling. 6.4 % used.</div></div>
+  <div class="stat"><div class="k">Sprite budget</div><div class="v">152 KB</div>
+    <div class="d">61 sheets and 3 sounds against a 2 MB ceiling. 7.4 % used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:#63A86E">#63A86E</div>
     <div class="d">The new-growth accent. The only saturated colour in the system.</div></div>
 </div>
@@ -1219,7 +1219,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>The cost of the season change on NFR-013.</strong> The season change is a <strong>token swap plus one gradient re-paint</strong>, not a re-render of the plant set. The twenty season tokens are literals in the token file; changing the season changes which literal the canvas's gradient reads. The plant sprites do not change — a plant's appearance does not depend on the season, only its <em>halo</em> does, and the halo is one CSS <code>::before</code> per plot. The whole season change is therefore <strong>one style recalculation of the canvas element</strong>, well inside the 50 ms budget (§11.7).</p>
 <h3 id="3-8-the-plant-family-colours">3.8 The plant-family colours</h3>
 <p>FRD R-10 requires a hybrid's colour to be a deterministic function of its two parent varieties, and FRD R-08 fixes each family's variety order. Habit research §5.2 fixes the <strong>names</strong>. The colours are this document's work.</p>
-<p><strong>Six families, three varieties each</strong> — the five core families from FRD R-07 plus <code>perennial</code>, the bonus family.</p>
+<p><strong>Seven families, three varieties each</strong> — the six core families from FRD R-07 plus <code>perennial</code>, the bonus family. <em>Owner decision, 2026-12-20: Move renamed Exercise; Paint (iris) added; Walk the dog and its plot removed.</em></p>
 <div class="scroll"><table><thead><tr>
 <th>Family</th>
 <th>Variety order (FRD R-08)</th>
@@ -1257,6 +1257,12 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>autumn</td>
 </tr>
 <tr>
+<td><code>iris</code></td>
+<td>violet, yellow, white</td>
+<td><code>#6e56b1</code> <code>#d1bf53</code> <code>#dddcec</code></td>
+<td>spring</td>
+</tr>
+<tr>
 <td><code>perennial</code></td>
 <td>lavender, foxglove, cosmos</td>
 <td><code>#8e74b4</code> <code>#7a4a86</code> <code>#a86a94</code></td>
@@ -1265,7 +1271,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tbody></table></div>
 <p><strong>Two rules govern these colours, and both exist to keep the game honest.</strong></p>
 <ol>
-<li><strong>No variety is rarer than another.</strong> FRD R-08's anti-pattern check is explicit: every variety is worth exactly one plant, occupies one plot, and contributes one mature plant to a possible cross <strong>[INFERENCE]</strong>. The colours therefore run at <strong>similar chroma and lightness within a family</strong> — a foxglove's three colours are a purple, a near-white and a pink, all at L ≈ 0.55 – 0.70. A palette where one variety was <em>visibly</em> stronger would be a rarity tier drawn in colour, and would invite the player to prefer it, which is the extrinsic-reward take-over the research warns about <strong>[SOURCED 1]</strong>.</li>
+<li><strong>No variety is rarer than another.</strong> FRD R-08's anti-pattern check is explicit: every variety is worth exactly one plant, occupies one plot, and contributes one mature plant to a possible cross <strong>[INFERENCE]</strong>. The colours therefore run at <strong>similar chroma and lightness within a family</strong> — a foxglove's three colours are a purple, a near-white and a pink, all at L ≈ 0.55 – 0.70. The iris follows the same pattern: violet <code>#6e56b1</code> is oklch(0.521 0.139 293°), yellow <code>#d1bf53</code> is oklch(0.799 0.129 100°) and white <code>#dddcec</code> is oklch(0.900 0.022 289°) — the violet and yellow at the same chroma (≈ 0.13 – 0.14), the white an off-white with a faint violet cast at the foxglove white's lightness (0.913), never <code>#FFFFFF</code>; the violet sits 26° of hue from the foxglove purple (319°) and is darker and more saturated than the perennial lavender (oklch 0.609 0.099 302°), so the three purples stay distinct <strong>[MEASURED]</strong>. A palette where one variety was <em>visibly</em> stronger would be a rarity tier drawn in colour, and would invite the player to prefer it, which is the extrinsic-reward take-over the research warns about <strong>[SOURCED 1]</strong>.</li>
 <li><strong>Variety is never signalled.</strong> No banner, no sparkle, no "new!", no different border, no sound. The only thing that changes when a new variety appears is <em>which colour the plant is</em>. The player's only question is "which one is this?", and the answer is always "the next one in the cycle".</li>
 </ol>
 <p><strong>The hybrid colour derivation</strong> (FRD R-10; §11.5 has the full formula) is a <strong>midpoint in OKLCH</strong>, with the hue held at the parents' mean and the chroma lifted by a fixed amount so a hybrid is visibly <em>new</em> without being <em>better</em>:</p>
@@ -1902,7 +1908,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
   … eleven more …
 &lt;/div&gt;</code></pre>
 <p><strong>Geometry.</strong> A CSS grid of <code>--garden-cols</code> columns, each cell <code>--tile-scaled</code> square, with an 8 px gap. <strong>The canvas is not a scroll container</strong> — all twelve plots are on screen at once at 320 px, because a garden you scroll is a garden you have to hunt.</p>
-<p><strong>Variants.</strong> <code>populated</code> (twelve beds) · <code>empty</code> (five core beds, seven quiet beds) · <code>loading</code> (twelve bed-shaped skeletons, no plants) · <code>partner</code> (the SC-04 build: no captions, no info affordances).</p>
+<p><strong>Variants.</strong> <code>populated</code> (twelve beds) · <code>empty</code> (six core beds, six quiet beds) · <code>loading</code> (twelve bed-shaped skeletons, no plants) · <code>partner</code> (the SC-04 build: no captions, no info affordances).</p>
 <p><strong>States.</strong> <code>default</code> · <code>loading</code> (skeletons) · <code>empty</code> · <code>error</code> (the canvas keeps its last known content) · <code>offline</code> (the canvas renders; the beds are not tappable).</p>
 <p><strong>The grid at each width.</strong> Two columns at 320 px (2 × 32 px tiles at scale 1, 12 px gap — the narrowest layout that leaves room for the 44 px hit target; §11.1). Three columns at 390 px, four at 480 px, five at 1024 px, where the garden becomes a wide bed. The gap is 8 px except at the 320 px floor, where it is 12 px. The column count is a <strong>container query</strong> on the canvas's own width, not a viewport query, so the canvas is correct inside a sheet as well as on a page.</p>
 <p><strong>The season.</strong> <code>data-season</code> carries the current season and selects the twenty season tokens. The canvas's ground is a three-stop vertical gradient: the season's sky at the top, a mix of the season's sky and the field moss at 38 %, and the field moss at the bottom. <strong>[MEASURED]</strong> the gradient's top stop is <code>--color-season-&lt;season&gt;-sky</code> and its bottom stop is <code>--color-field-moss</code>; both clear 3 : 1 against <code>--color-surface-page</code> (§3.6).</p>
@@ -1998,7 +2004,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tbody></table></div>
 <p><strong>States.</strong> <code>default</code> · <code>hover</code> (pointer devices only) · <code>pressed</code> (the bed darkens by 6 %) · <code>focus-visible</code> (a 3 px accent ring at 2 px offset) · <code>disabled</code> (offline).</p>
 <p><strong>Tap target.</strong> The bed is <code>--tile-scaled</code> square — 64 × 64 px at scale 2, 32 × 32 px at scale 1. <strong>The scale-1 case does not meet NFR-007's 44 px on its own</strong>, so the bed carries an <code>::after</code> that extends the hit area by 6 px in every direction, and at scale 1 the garden's <code>--scale</code> is forced to 2 wherever the viewport allows it. At the 320 px floor the garden runs at scale 1 with <strong>two columns</strong> (12 px gap, §11.1) and the beds are 32 px; the 6 px <code>::after</code> extension gives a 44 × 44 px rendered target without overlapping the neighbouring bed. The build asserts the rendered box of every plot is at least 44 × 44 at 320 px. (§9.3 states this in full.)</p>
-<p><strong>Accessibility.</strong> The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: <strong>"Read. Foxglove, bud. Today is done."</strong> For a locked bonus plot: <strong>"Tidy up. This bed is not open yet."</strong> For a plot in flower: <strong>"Move. Sunflower in flower."</strong> The FRD's NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. <strong>[INFERENCE]</strong> On <strong>SC-04</strong> the habit name is <em>absent</em> — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces <strong>"Foxglove, in flower."</strong> and nothing else. That is not a reduced version of the owner's announcement; it is a different, correct one.</p>
+<p><strong>Accessibility.</strong> The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: <strong>"Read. Foxglove, bud. Today is done."</strong> For a locked bonus plot: <strong>"Tidy up. This bed is not open yet."</strong> For a plot in flower: <strong>"Exercise. Sunflower in flower."</strong> The FRD's NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. <strong>[INFERENCE]</strong> On <strong>SC-04</strong> the habit name is <em>absent</em> — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces <strong>"Foxglove, in flower."</strong> and nothing else. That is not a reduced version of the owner's announcement; it is a different, correct one.</p>
 <p><strong>Forbidden.</strong> A plot never shows a count, a percentage, a date, or a comparison. A plot never has a "withered", "dead", or "empty" state; the <code>empty</code> variant is a <em>turned bed</em>, which is a thing that looks like work waiting to happen.</p>
 <h3 id="6-3-plantsprite">6.3 <code>PlantSprite</code></h3>
 <p><strong>Purpose.</strong> The plant itself: the sprite, its four growth stages, and its state treatment. <strong>Used by.</strong> <code>Plot</code> (§6.2) in every state; the wind-down panel (§6.19); the habit detail sheet's plant list (§6.20); the cross-bloom moment (§6.11). <strong>Anatomy.</strong> An <code>&lt;img&gt;</code> with <code>class="garden-sprite"</code>, <code>width</code> and <code>height</code> attributes equal to <code>--tile</code> (32), absolutely positioned inside the bed, with <code>alt=""</code> because the bed's accessible name carries the meaning.</p>
@@ -2157,7 +2163,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 │                                        │
 │  Three plants grew today.              │
 └────────────────────────────────────────┘</code></pre>
-<p><strong>Variants.</strong> <code>default</code> (the panel is above the garden) · <code>quiet</code> (nothing grew today; the panel shows a single line, "Nothing new today.") <strong>States.</strong> <code>default</code> · <code>hidden</code> (outside the evening hour). <strong>What it shows.</strong> FRD FR-122 is exact: only the plants that grew today, and <strong>no counts, no totals, no progress bar, and no reference to what was not done</strong>. The line "Three plants grew today" is a <strong>count</strong> — and it is allowed, because FRD FR-122 forbids "a completion count, a total, a progress bar, or any reference to what was not done", and this counts <em>what grew</em>, which is a record of the good thing. <strong>[INFERENCE]</strong> The word "grew" is doing real work: it is a count of additions, never of completions against a target. If the garden grows because she did things, "three plants grew" is the same sentence as "three good things happened", and it is not a score. <strong>What it must never show.</strong> No "2 of 5". No "3 missed". No row of absent days. No streak. The panel is a list of <em>plants</em>, and a plant is the only unit this product has.</p>
+<p><strong>Variants.</strong> <code>default</code> (the panel is above the garden) · <code>quiet</code> (nothing grew today; the panel shows a single line, "Nothing new today.") <strong>States.</strong> <code>default</code> · <code>hidden</code> (outside the evening hour). <strong>What it shows.</strong> FRD FR-122 is exact: only the plants that grew today, and <strong>no counts, no totals, no progress bar, and no reference to what was not done</strong>. The line "Three plants grew today" is a <strong>count</strong> — and it is allowed, because FRD FR-122 forbids "a completion count, a total, a progress bar, or any reference to what was not done", and this counts <em>what grew</em>, which is a record of the good thing. <strong>[INFERENCE]</strong> The word "grew" is doing real work: it is a count of additions, never of completions against a target. If the garden grows because she did things, "three plants grew" is the same sentence as "three good things happened", and it is not a score. <strong>What it must never show.</strong> No "2 of 6". No "3 missed". No row of absent days. No streak. The panel is a list of <em>plants</em>, and a plant is the only unit this product has.</p>
 <h3 id="6-20-statebanner">6.20 <code>StateBanner</code></h3>
 <p><strong>Purpose.</strong> The one-line message strip for every non-fatal condition. <strong>Used by.</strong> SC-01/offline, SC-01/error, SC-01/write-failed, SC-02/error, SC-03/setup-error, SC-03/recovery-failed, SC-03/rotating, SC-04/error, SC-04/invalid-token, SC-04/push-denied. <strong>Anatomy.</strong> A full-width strip with a leading glyph, a message, and an optional trailing action. <strong>Variants.</strong> <code>info</code> · <code>quiet</code> · <code>alert</code>. <strong>States.</strong> <code>default</code> · <code>dismissing</code> · <code>hidden</code>.</p>
 <div class="scroll"><table><thead><tr>
@@ -2304,7 +2310,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr></thead><tbody>
 <tr>
 <td><code>SC-01/empty</code></td>
-<td>The season banner. The five core beds as <strong>empty</strong> plots (solid border, turned soil, the caption "ready") and the seven bonus beds as <strong>locked</strong> plots (dashed border, quiet tone, the caption "not yet"). One line beneath, in <code>--text-base</code>: <strong>"Tap a bed to plant something."</strong> <strong>No empty-state shame</strong> — no "no habits yet", no "0 of 5", no tutorial gate, no arrow pointing at the first bed. FRD SC-01/empty requires exactly this.</td>
+<td>The season banner. The six core beds as <strong>empty</strong> plots (solid border, turned soil, the caption "ready") and the six bonus beds as <strong>locked</strong> plots (dashed border, quiet tone, the caption "not yet"). One line beneath, in <code>--text-base</code>: <strong>"Tap a bed to plant something."</strong> <strong>No empty-state shame</strong> — no "no habits yet", no "0 of 6", no tutorial gate, no arrow pointing at the first bed. FRD SC-01/empty requires exactly this.</td>
 </tr>
 <tr>
 <td><code>SC-01/loading</code></td>
@@ -2960,7 +2966,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 </tbody></table></div>
 <h3 id="8-3-three-motion-decisions-and-the-reasoning">8.3 Three motion decisions, and the reasoning</h3>
-<p><strong>The tap → sprout is a <em>rise</em>, and it is 420 ms.</strong> Habit research §3.4 requires feedback within about two seconds of the tap, and the FRD's NFR-001 measures the same thing (tap → first painted animation frame, ≤ 2000 ms, without a server round trip). The research also names the sound design principle: "When routine actions sound good, players stop noticing the repetition and start enjoying the ritual" <strong>[SOURCED 1]</strong>. The animation's job is to make the <em>repetition</em> enjoyable, so it has to be long enough to be noticed and short enough not to be waited for. <strong>[INFERENCE]</strong> 420 ms is the point at which a sprout reads as a plant rather than as a state change: below about 250 ms it is a repaint, and above about 700 ms it is something she is waiting for. It is also short enough that tapping five beds in a row feels like five quick taps rather than five animations in sequence — and the five taps in a row are the real ritual.</p>
+<p><strong>The tap → sprout is a <em>rise</em>, and it is 420 ms.</strong> Habit research §3.4 requires feedback within about two seconds of the tap, and the FRD's NFR-001 measures the same thing (tap → first painted animation frame, ≤ 2000 ms, without a server round trip). The research also names the sound design principle: "When routine actions sound good, players stop noticing the repetition and start enjoying the ritual" <strong>[SOURCED 1]</strong>. The animation's job is to make the <em>repetition</em> enjoyable, so it has to be long enough to be noticed and short enough not to be waited for. <strong>[INFERENCE]</strong> 420 ms is the point at which a sprout reads as a plant rather than as a state change: below about 250 ms it is a repaint, and above about 700 ms it is something she is waiting for. It is also short enough that tapping six beds in a row feels like six quick taps rather than six animations in sequence — and the six taps in a row are the real ritual.</p>
 <p><strong>The stage transitions are cross-fades, and there is no "while you were away" reveal.</strong> FRD R-04 makes a plant's stage <strong>monotone</strong> — it advances and never regresses — so a stage change happens at most once per day per plant and the plant's <em>old</em> state is always wrong. Two options: a one-shot "while you were away" reveal that plays once when the app opens, or a gentle cross-fade at the moment of the change. <strong>The cross-fade wins</strong>, for a reason that is about the product's voice rather than about taste: a "while you were away" reveal is a <em>summary of her absence</em>, and the product's whole position is that absence is not an event. <strong>[INFERENCE]</strong> The window can go from 3 to 4 overnight and the plant's stage goes from <code>sprout</code> to <code>bud</code>, and the design should render that as <em>the garden being slightly further along this morning</em> — which is exactly what a 300 ms cross-fade at the moment the app opens reads as, and exactly what a fanfare does not.</p>
 <p><strong>The season change is a slow, ambient drift.</strong> FRD R-13 makes the season change the world's lighting, and the research wants a "slow seasonal cycle" that gives a rhythm novelty cannot <strong>[SOURCED 1]</strong>. 1200 ms with a linear easing and no other motion is the whole treatment: the sky's colour and the moss's colour move together over a second and a bit, and nothing else happens. <strong>[INFERENCE]</strong> There is no season banner animation, no falling leaf, no changing sky graphic, no "summer is here" message. The season's arrival is carried by <strong>the fact that the colours are different</strong>, which is the way a real season arrives.</p>
 <p><strong>Why the number in "N of the last 7" never animates.</strong> This is the rule from the sibling design that carries over most directly: <em>nothing that represents an authoritative value may be animated</em>. A tween between two window values shows a number that is not the number, in order to show it more prettily. The window is a fact about the last seven days, and the only honest way to show a fact is to show it.</p>
@@ -3146,7 +3152,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Keyboard navigation through a canvas-based garden is a genuine problem, and here is the model.</strong></p>
 <ul>
 <li><strong>The beds are real buttons.</strong> They are in the DOM, in the DOM's order (core beds first, then bonus beds, in the order FRD R-07 fixes), and they are focusable. There is no canvas, no <code>&lt;canvas&gt;</code> element and no drawing context: the garden is <strong>DOM elements with background images</strong>, so the browser's own focus and hit-testing work for free.</li>
-<li><strong>Focus order follows the garden's reading order</strong>, which is the plot order: the five core beds, then the seven bonus beds. FRD R-07's plot order <em>is</em> the reading order, so no separate ordering rule is needed.</li>
+<li><strong>Focus order follows the garden's reading order</strong>, which is the plot order: the six core beds, then the six bonus beds. FRD R-07's plot order <em>is</em> the reading order, so no separate ordering rule is needed.</li>
 <li><strong>The focus indicator is always visible</strong> (SC 2.4.7): a 3 px <code>--color-brand</code> outline at 2 px offset, on the bed and on every control. <strong>[MEASURED]</strong> <code>--color-brand</code> against <code>--color-surface-page</code> is 5.59 : 1 in light and 6.63 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.</li>
 <li><strong>Focusing a bed never changes context</strong> (SC 3.2.1): focusing does not plant anything, does not open the sheet, and does not scroll the garden. <code>Enter</code> and <code>Space</code> activate it; <code>Enter</code> on the info affordance opens the sheet.</li>
 <li><strong>The sheet traps focus while open and releases it on close</strong> (SC 2.1.2), and <code>Escape</code> closes it, with focus returning to the bed that opened it.</li>
@@ -3296,7 +3302,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>[MEASURED]</strong> The widest layout (five columns of 96 px at scale 3, plus gaps) is 512 px, which is well inside the 1024 px breakpoint, and the narrowest (two columns of 32 px at scale 1 with a 12 px gap) is 76 px, which is inside 320 px. <strong>No layout ever scrolls horizontally</strong> (NFR-025).</p>
 <p><strong>A note on the 320 px floor.</strong> At 320 px the beds are 32 px, which is below NFR-007's 44 px — so the bed's hit area is extended by 6 px in every direction via a transparent <code>::after</code> (§9.3), giving a 44 × 44 rendered target. The <em>visible</em> bed stays 32 px.</p>
 <h3 id="11-2-the-sprite-sheet-structure">11.2 The sprite sheet structure</h3>
-<p><strong>One PNG per family per variety, holding all four growth stages in a 4 × 1 horizontal strip.</strong> That is 18 overall family-variety sheets (five core families at three varieties each, plus the perennial family's three), plus 30 hybrid sheets — but the hybrids are painted from the family art and the cross-colour rule rather than drawn by hand (§11.5). Let me be precise:</p>
+<p><strong>One PNG per family per variety, holding all four growth stages in a 4 × 1 horizontal strip.</strong> That is 21 overall family-variety sheets (six core families at three varieties each, plus the perennial family's three), plus 36 hybrid sheets — but the hybrids are painted from the family art and the cross-colour rule rather than drawn by hand (§11.5). Let me be precise:</p>
 <div class="scroll"><table><thead><tr>
 <th>Sheet</th>
 <th>Count</th>
@@ -3306,17 +3312,17 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr></thead><tbody>
 <tr>
 <td><code>&lt;family&gt;-&lt;variety&gt;.png</code></td>
-<td>15</td>
+<td>18</td>
 <td>4 frames in a row, 32 × 32 each</td>
 <td>128 × 32</td>
-<td>five core families × three varieties; seedling, sprout, bud, bloom</td>
+<td>six core families × three varieties; seedling, sprout, bud, bloom</td>
 </tr>
 <tr>
 <td><code>&lt;family&gt;-hybrid-&lt;pair&gt;.png</code></td>
-<td>30</td>
+<td>36</td>
 <td>4 frames in a row, 32 × 32 each</td>
 <td>128 × 32</td>
-<td>The 30 unordered variety pairs in the five core families</td>
+<td>The 36 unordered variety pairs in the six core families</td>
 </tr>
 <tr>
 <td><code>perennial-&lt;variety&gt;.png</code></td>
@@ -3354,7 +3360,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>The invitation ring in three states</td>
 </tr>
 </tbody></table></div>
-<p><strong>Total: 52 sprite sheets</strong> (15 core family-variety + 3 perennial + 30 hybrids + 4 utility). Each is a palette-indexed PNG, 4-bit or 8-bit, and each is loaded <strong>lazily</strong> — the owner never downloads the perennial family's sheets unless she has a bonus plant, and never downloads a hybrid's sheet until the hybrid exists.</p>
+<p><strong>Total: 61 sprite sheets</strong> (18 core family-variety + 3 perennial + 36 hybrids + 4 utility). Each is a palette-indexed PNG, 4-bit or 8-bit, and each is loaded <strong>lazily</strong> — the owner never downloads the perennial family's sheets unless she has a bonus plant, and never downloads a hybrid's sheet until the hybrid exists.</p>
 <p><strong>The frame order within a sheet is fixed</strong>: <code>seedling</code>, <code>sprout</code>, <code>bud</code>, <code>bloom</code>, left to right. FRD R-01 fixes the four names and their order, so the sprite frame index <em>is</em> the stage index, and <code>stageIndex = STAGES.indexOf(plant.stage)</code> is the whole of the selection logic.</p>
 <p><strong>The transparent margin.</strong> Every plant sprite is authored with its base on the <strong>bottom 2 px</strong> of the tile and centred horizontally, so that placing it in a bed is a matter of <code>bottom: 2px; left: 50%; transform: translateX(-50%)</code> — no per-sprite offsets, no per-family tuning. <strong>[INFERENCE]</strong> The stem's base line must be exactly the same pixel row in all 60+ sheets, or the garden's plants will look like they are standing at different depths. That is a hard constraint on the art brief and it is stated here so the art is authored to it.</p>
 <h3 id="11-3-the-twelve-plots">11.3 The twelve plots</h3>
@@ -3376,7 +3382,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>foxglove</td>
 </tr>
 <tr>
-<td><code>plot.move</code></td>
+<td><code>plot.exercise</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>sunflower</code></td>
@@ -3408,17 +3414,17 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>marigold</td>
 </tr>
 <tr>
+<td><code>plot.paint</code></td>
+<td>core</td>
+<td>always</td>
+<td><code>iris</code></td>
+<td>6</td>
+<td>iris</td>
+</tr>
+<tr>
 <td><code>plot.greenhouse</code></td>
 <td>bonus</td>
 <td>Tidy up</td>
-<td><code>perennial</code></td>
-<td>6</td>
-<td>perennial</td>
-</tr>
-<tr>
-<td><code>plot.dogpath</code></td>
-<td>bonus</td>
-<td>Walk the dog</td>
 <td><code>perennial</code></td>
 <td>7</td>
 <td>perennial</td>
@@ -3464,7 +3470,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>perennial</td>
 </tr>
 </tbody></table></div>
-<p><strong>The layout uses the responsive grid of §11.1 — three columns at the reference phone width and two at the 320 px floor — in plot-id order, with the five core beds in the first row-and-a-half and the seven bonus beds after them.</strong> At three columns the order reads: row 1 = read, move, hydrate; row 2 = cook, house, greenhouse; row 3 = dogpath, kitchen, bench; row 4 = music, stone, desk. The core beds are therefore <strong>visibly grouped at the front</strong> and the bonus beds fill in behind them — which is exactly the Valheim biome-unlock rhythm the research asks for, "each new plot is a new visual region of the same world" <strong>[SOURCED 1]</strong>.</p>
+<p><strong>The layout uses the responsive grid of §11.1 — three columns at the reference phone width and two at the 320 px floor — in plot-id order, with the six core beds filling exactly the first two rows at three columns (the first three rows at two) and the six bonus beds after them.</strong> At three columns the order reads: row 1 = read, exercise, hydrate; row 2 = cook, house, paint; row 3 = greenhouse, kitchen, bench; row 4 = music, stone, desk. The core beds are therefore <strong>visibly grouped at the front</strong>, ending on a full row and the bonus beds fill in behind them — which is exactly the Valheim biome-unlock rhythm the research asks for, "each new plot is a new visual region of the same world" <strong>[SOURCED 1]</strong>.</p>
 <p><strong>The grid is by plot id, not by unlock order.</strong> A bed's <em>position</em> never changes when it unlocks; only its appearance changes from <code>locked</code> to <code>empty</code> to <code>planted</code>. <strong>[INFERENCE]</strong> This is a deliberate choice against "the new plot appears at the end of the row", which would make the garden's shape change every time she completes a bonus habit, and a garden whose layout reshuffles is a garden she has to re-learn.</p>
 <p><strong>How the three bed states differ.</strong> They must be distinguishable at a glance, without colour, and without any of them looking like a failure:</p>
 <div class="scroll"><table><thead><tr>
@@ -3560,7 +3566,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
   # 3. The fallback is FIXED and NEUTRAL, never random.
   #    FRD R-10 requires this and it is what keeps the §6.2 check true.
   return HYBRID_FALLBACK              # a single neutral olive, one value for the whole system</code></pre>
-<p><strong>And <code>HYBRID_TABLE[key]</code> is itself computed by the OKLCH midpoint rule</strong> — which is what makes the table <em>publishable</em> rather than 30 hand-picked colours:</p>
+<p><strong>And <code>HYBRID_TABLE[key]</code> is itself computed by the OKLCH midpoint rule</strong> — which is what makes the table <em>publishable</em> rather than 36 hand-picked colours:</p>
 <pre><code>hybridColour(a, b):
   (L_a, C_a, H_a) = oklch(VARIETY_COLOUR[a])
   (L_b, C_b, H_b) = oklch(VARIETY_COLOUR[b])
@@ -3571,8 +3577,8 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 
   return oklch_to_hex(L, C, H)</code></pre>
 <p><strong>Why the midpoint, and why the chroma bump.</strong> A hybrid must be <strong>visibly distinct from both parents</strong> — the whole point of the mechanic is that a cross gives you a plant you have never had. A midpoint in lightness and hue is distinct from both parents by construction, and the <strong>+0.045 chroma bump</strong> is what makes it read as <em>new</em> rather than as <em>between</em>: a hybrid is the only plant in the game whose colour is deliberately more saturated than its parents'. <strong>[INFERENCE]</strong> And the bump is bounded — <code>min(C_MAX, …)</code> — so a hybrid of two already-vivid parents cannot exceed the accent's chroma and start competing with the new-growth accent for the "brightest thing on screen" claim. <strong>The accent must remain the brightest thing on screen; a hybrid must never be.</strong></p>
-<p><strong>The shortest-arc hue mean</strong> handles the wrap-around: for <code>purple</code> (H ≈ 330°) and <code>pink</code> (H ≈ 350°) the mean is 340°; but for two hues either side of 0° the arithmetic mean would be wrong, so the mean is taken along the shorter arc. <strong>[INFERENCE]</strong> This is the same rule used for circular statistics and it is stated here because the six families' hues do include pairs that wrap.</p>
-<p><strong>The 30 hybrids, and the completeness property.</strong> FRD R-12: with three varieties per family there are <strong>six</strong> unordered pairs per family, including the same-variety pairs, and <strong>30 across the five core families</strong>. The bonus family is excluded (FRD R-17). So:</p>
+<p><strong>The shortest-arc hue mean</strong> handles the wrap-around: for <code>purple</code> (H ≈ 330°) and <code>pink</code> (H ≈ 350°) the mean is 340°; but for two hues either side of 0° the arithmetic mean would be wrong, so the mean is taken along the shorter arc. <strong>[INFERENCE]</strong> This is the same rule used for circular statistics and it is stated here because the seven families' hues do include pairs that wrap.</p>
+<p><strong>The 36 hybrids, and the completeness property.</strong> FRD R-12: with three varieties per family there are <strong>six</strong> unordered pairs per family, including the same-variety pairs, and <strong>36 across the six core families</strong>. The bonus family is excluded (FRD R-17). So:</p>
 <div class="scroll"><table><thead><tr>
 <th>Family</th>
 <th>Pairs</th>
@@ -3597,9 +3603,13 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><code>marigold</code></td>
 <td>french×french, french×african, french×signet, african×african, african×signet, signet×signet</td>
 </tr>
+<tr>
+<td><code>iris</code></td>
+<td>violet×violet, violet×yellow, violet×white, yellow×yellow, yellow×white, white×white</td>
+</tr>
 </tbody></table></div>
-<p><strong>Total: 30.</strong> The variety names in a hybrid's name are the <em>parent varieties</em>, hyphenated and sorted — FRD R-10's own example, "purple-white" — and the display name is <strong>"Purple-white foxglove"</strong>, with the parents in the sheet's order.</p>
-<p><strong>The hybrid's sprite is the family's own art, tinted.</strong> A hybrid is drawn as the family's <code>bloom</code> sprite with the hybrid's colour applied to its flower pixels, and the <code>seedling</code>/<code>sprout</code>/<code>bud</code> frames are the family's frames in the family's own colours, with the hybrid's colour applied to the bud. <strong>[INFERENCE]</strong> This means <strong>no hybrid needs its own hand-drawn sheet</strong>, which is what keeps the asset budget inside 2 MB (§11.6) — 30 hand-drawn hybrid sheets would have cost more than the entire rest of the game. The art brief therefore requires each family's frames to have a <strong>colour-keyed flower region</strong>: the petals are drawn in a single flat colour, so the renderer can recolour them per variety. That is one constraint on the art, and it is the difference between fitting the budget and not.</p>
+<p><strong>Total: 36.</strong> The variety names in a hybrid's name are the <em>parent varieties</em>, hyphenated and sorted — FRD R-10's own example, "purple-white" — and the display name is <strong>"Purple-white foxglove"</strong>, with the parents in the sheet's order; an iris example is "violet-white", displayed <strong>"Violet-white iris"</strong>.</p>
+<p><strong>The hybrid's sprite is the family's own art, tinted.</strong> A hybrid is drawn as the family's <code>bloom</code> sprite with the hybrid's colour applied to its flower pixels, and the <code>seedling</code>/<code>sprout</code>/<code>bud</code> frames are the family's frames in the family's own colours, with the hybrid's colour applied to the bud. <strong>[INFERENCE]</strong> This means <strong>no hybrid needs its own hand-drawn sheet</strong>, which is what keeps the asset budget inside 2 MB (§11.6) — 36 hand-drawn hybrid sheets would have cost more than the entire rest of the game. The art brief therefore requires each family's frames to have a <strong>colour-keyed flower region</strong>: the petals are drawn in a single flat colour, so the renderer can recolour them per variety. That is one constraint on the art, and it is the difference between fitting the budget and not.</p>
 <h3 id="11-6-the-asset-budget">11.6 The asset budget</h3>
 <p><strong>NFR-006: all sprite sheets and audio together ≤ 2 MB, each individual asset ≤ 200 KB.</strong> NFR-005: the app shell's JavaScript ≤ 300 KB gzipped, excluding lazily-loaded sprite and audio assets.</p>
 <p><strong>The arithmetic.</strong></p>
@@ -3612,16 +3622,16 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr></thead><tbody>
 <tr>
 <td>Family × variety sheets</td>
-<td>18</td>
+<td>21</td>
 <td>~2.4 KB</td>
-<td><strong>43 KB</strong></td>
+<td><strong>50 KB</strong></td>
 <td>—</td>
 </tr>
 <tr>
 <td>Hybrid sheets</td>
-<td>30</td>
+<td>36</td>
 <td>~2.4 KB</td>
-<td><strong>72 KB</strong></td>
+<td><strong>86 KB</strong></td>
 <td>—</td>
 </tr>
 <tr>
@@ -3654,10 +3664,10 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><strong>Sprite subtotal</strong></td>
-<td><strong>52</strong></td>
+<td><strong>61</strong></td>
 <td>—</td>
-<td><strong>≈ 119 KB</strong></td>
-<td><strong>5.8 % of 2 MB</strong></td>
+<td><strong>≈ 140 KB</strong></td>
+<td><strong>6.9 % of 2 MB</strong></td>
 </tr>
 <tr>
 <td>Audio: planting, watering, blooming</td>
@@ -3668,10 +3678,10 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><strong>Total sprites + audio</strong></td>
-<td><strong>55</strong></td>
+<td><strong>64</strong></td>
 <td>—</td>
-<td><strong>≈ 131 KB</strong></td>
-<td><strong>6.4 % of 2 MB</strong></td>
+<td><strong>≈ 152 KB</strong></td>
+<td><strong>7.4 % of 2 MB</strong></td>
 </tr>
 <tr>
 <td>Largest single asset</td>
@@ -3688,19 +3698,19 @@ with large flat regions compresses such a sheet to roughly 0.6 bytes/pixel,
 which is 2 458 bytes ≈ 2.4 KB. The bed strip, the font atlas and the ring are
 smaller sheets on the same basis.
 
-  18 × 2.4 KB  =  43.2 KB   (family × variety)
-  30 × 2.4 KB  =  72.0 KB   (hybrids)
+  21 × 2.4 KB  =  50.4 KB   (family × variety)
+  36 × 2.4 KB  =  86.4 KB   (hybrids)
    1 × 1.8 KB  =   1.8 KB   (the bed strip)
    1 × 0.6 KB  =   0.6 KB   (the font atlas)
    1 × 0.3 KB  =   0.3 KB   (the ground strip)
    1 × 0.9 KB  =   0.9 KB   (the cross ring)
   ─────────────────────────
-   52 sheets   = 118.8 KB
+   61 sheets   = 140.4 KB
    3 × 4.0 KB  =  12.0 KB   (audio)
   ─────────────────────────
-   TOTAL       = 130.8 KB   against 2 048 KB   → 6.4 % of the ceiling</code></pre>
-<p><strong>The headroom is enormous, and that is a finding, not an accident.</strong> <strong>131 KB against a 2 MB ceiling means the art can be <em>better</em> than the arithmetic assumed</strong> — the sheets can be 4× larger, or carry more frames, or be drawn at 64 px instead of 32 px, and still fit. <strong>[INFERENCE]</strong> This is worth stating plainly, because habit research §11 calls the pixel art the highest-cost risk <strong>[SOURCED 1]</strong> and the arithmetic says the <em>budget</em> is not the risk; <strong>the risk is that the art is not charming enough</strong>, and that risk is not measurable in kilobytes. The recommendation that follows: <strong>spend the headroom on more frames and finer detail rather than on a bigger canvas</strong>, because the thing that makes a plant read as a plant is the four-stage silhouette and the variety's colour, not the resolution.</p>
-<p><strong>The sprite PNG palette constraint (NFR-009).</strong> Every sprite sheet is palette-indexed with a <strong>16-colour palette</strong>, and <strong>that palette is the same 16 colours for every sheet</strong> — the eight ramp families' mid-steps plus their near-blacks and near-whites. This is what makes the whole garden one hand: every plant is drawn from the same 16 crayons. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> A 16-colour shared palette also means the <em>total</em> palette cost across 52 sheets is 16 colours, not 52 × 16.</p>
+   TOTAL       = 152.4 KB   against 2 048 KB   → 7.4 % of the ceiling</code></pre>
+<p><strong>The headroom is enormous, and that is a finding, not an accident.</strong> <strong>152 KB against a 2 MB ceiling means the art can be <em>better</em> than the arithmetic assumed</strong> — the sheets can be 4× larger, or carry more frames, or be drawn at 64 px instead of 32 px, and still fit. <strong>[INFERENCE]</strong> This is worth stating plainly, because habit research §11 calls the pixel art the highest-cost risk <strong>[SOURCED 1]</strong> and the arithmetic says the <em>budget</em> is not the risk; <strong>the risk is that the art is not charming enough</strong>, and that risk is not measurable in kilobytes. The recommendation that follows: <strong>spend the headroom on more frames and finer detail rather than on a bigger canvas</strong>, because the thing that makes a plant read as a plant is the four-stage silhouette and the variety's colour, not the resolution.</p>
+<p><strong>The sprite PNG palette constraint (NFR-009).</strong> Every sprite sheet is palette-indexed with a <strong>16-colour palette</strong>, and <strong>that palette is the same 16 colours for every sheet</strong> — the eight ramp families' mid-steps plus their near-blacks and near-whites. This is what makes the whole garden one hand: every plant is drawn from the same 16 crayons. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> A 16-colour shared palette also means the <em>total</em> palette cost across 61 sheets is 16 colours, not 61 × 16.</p>
 <p><strong>The 16-colour shared palette</strong> is drawn from the ramps in §3.4:</p>
 <div class="scroll"><table><thead><tr>
 <th>Role</th>
@@ -3914,10 +3924,10 @@ smaller sheets on the same basis.
 </tr>
 <tr>
 <td><strong>Q8</strong></td>
-<td><strong>Should the garden show the five core beds in the plot-id order (read, move, hydrate, cook, house)?</strong></td>
+<td><strong>Should the garden show the six core beds in the plot-id order (read, exercise, hydrate, cook, house, paint)?</strong></td>
 <td>(a) Yes, as specified; (b) reorder by family or by unlock</td>
 <td><strong>(a) Yes.</strong></td>
-<td>FRD R-07 fixes the plot set but not the order, so this is the design's call. The plot-id order puts the five core habits in the FRD's own order, which matches the habit list she will see in the setup sheet and the settings sheet, so the mapping is learnable in one place. (b) would break that correspondence for no gain.</td>
+<td>FRD R-07 fixes the plot set but not the order, so this is the design's call. The plot-id order puts the six core habits in the FRD's own order, which matches the habit list she will see in the setup sheet and the settings sheet, so the mapping is learnable in one place. (b) would break that correspondence for no gain.</td>
 </tr>
 </tbody></table></div>
 <p><strong>Questions the FRD already answered, which this document does not re-open.</strong> FRD §10's seven owner questions (the KDF, the passphrase strength, the export salt, the repository's visibility, the evening hour, the hybrid colour table, and the owner-token rotation) were <strong>answered by the owner on 20 December 2026</strong>: Q1, Q2, Q5 and Q7 as recommended; Q3 salt withheld (the export carries no KDF salt — FR-065 governs); Q4 private export repository; and <strong>Q6, the hybrid colour table, answered by this document</strong> (§3.8, §11.5). FRD §10's <strong>Q5</strong> — the evening hour, 21:00, adjustable 18:00–23:00 — is honoured exactly by §6.18's stepper row.</p>
@@ -3925,7 +3935,7 @@ smaller sheets on the same basis.
 <h2 id="s14"><span class="n">14</span> Bibliography</h2>
 <p>All URLs accessed <strong>20 December 2026</strong>.</p>
 <ol>
-<li><strong>HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.</strong> &lt;research/habit-research/HABIT-RESEARCH.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the five core habits, the seven bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles, the palette and material direction), §8 (the two-player feature), §10 (the daily loop), §11 (the risk register).</li>
+<li><strong>HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.</strong> &lt;research/habit-research/HABIT-RESEARCH.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the six core habits, the six bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles, the palette and material direction), §8 (the two-player feature), §10 (the daily loop), §11 (the risk register).</li>
 <li><strong>STACK-RECOMMENDATION.html — Dogwood Grove tech stack recommendation.</strong> &lt;research/stack-research/STACK-RECOMMENDATION.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (requirements C1–C18), §6 (the final stack), §11 (the decisions D1–D13, and D-11's explicit provisionality for the canvas).</li>
 <li><strong>FRD.html — Dogwood Grove Functional Requirements Document (MVP).</strong> &lt;research/frd/FRD.html&gt; — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the seven owner questions), §11 (the proposed additions).</li>
 <li><strong>Google — Material Design 3: Colour roles / the colour system.</strong> <a href="https://m3.material.io/styles/color/roles" target="_blank" rel="noopener">https://m3.material.io/styles/color/roles</a> and <a href="https://m3.material.io/styles/color/system/overview" target="_blank" rel="noopener">https://m3.material.io/styles/color/system/overview</a></li>

@@ -42,7 +42,7 @@ EXPECTED_SECTIONS = [
     ("s1", "The brief, and the one sentence that decides the design"),
     ("s2", "What the evidence says about habit formation itself"),
     ("s3", "Why the clicker loop fails, and what to do instead"),
-    ("s4", "Habit selection: the five core habits and the bonus set"),
+    ("s4", "Habit selection: the six core habits and the bonus set"),
     ("s5", "The reward system: garden, dog, and plants"),
     ("s6", "The anti-patterns this design must not commit"),
     ("s7", "Cozy aesthetics: what Valheim and Stardew Valley actually contribute"),
@@ -499,13 +499,13 @@ for a in anti:
             % (a[:60], len(blk.strip()))
         )
 
-# 3h. §4 habit selection. The five core habits and the bonus set must be
+# 3h. §4 habit selection. The six core habits and the bonus set must be
 # present with targets and one-tap confirmation.
 habit_body = sections[4]["body"]
 core_rows = re.findall(r"^\|\s*\*\*H(\d)\*\*\s*\|", habit_body, re.M)
-if sorted(core_rows) != ["1", "2", "3", "4", "5"]:
+if sorted(core_rows) != ["1", "2", "3", "4", "5", "6"]:
     raise SystemExit(
-        "BUILD FAILED — §4.2 must define exactly H1..H5, found %s" % core_rows
+        "BUILD FAILED — §4.2 must define exactly H1..H6, found %s" % core_rows
     )
 if "### 4.4" not in habit_body:
     raise SystemExit("BUILD FAILED — §4 must have a §4.4 bonus set")
@@ -728,16 +728,16 @@ for sid, title in EXPECTED_SECTIONS:
 reward_body = sections[5]["body"]
 fam_section = reward_body[reward_body.find("### 5.2"): reward_body.find("### 5.3")]
 families = re.findall(
-    r"^\|\s*(Read|Move|Hydrate|Cook|House task)\s*\|\s*\*\*", fam_section, re.M
+    r"^\|\s*(Read|Exercise|Hydrate|Cook|House task|Paint)\s*\|\s*\*\*", fam_section, re.M
 )
-if sorted(families) != sorted(["Read", "Move", "Hydrate", "Cook", "House task"]):
+if sorted(families) != sorted(["Read", "Exercise", "Hydrate", "Cook", "House task", "Paint"]):
     raise SystemExit(
-        "BUILD FAILED — §5.2 must map exactly the five core habits to plant "
+        "BUILD FAILED — §5.2 must map exactly the six core habits to plant "
         "families, found %s" % families
     )
 # Each habit must name a concrete plant family.
 for line in fam_section.split("\n"):
-    m = re.match(r"^\|\s*(Read|Move|Hydrate|Cook|House task)\s*\|\s*\*\*(.+?)\*\*", line)
+    m = re.match(r"^\|\s*(Read|Exercise|Hydrate|Cook|House task|Paint)\s*\|\s*\*\*(.+?)\*\*", line)
     if m and len(m.group(2)) < 3:
         raise SystemExit(
             "BUILD FAILED — habit %r has no named plant family" % m.group(1)
@@ -782,15 +782,15 @@ for must in ("not a reward for performance", "not a mechanic",
             "BUILD FAILED — §5.4 must state the %r rule for the people" % must
         )
 
-# 3r3. §5.5 seasons must not gate the core habit set. §4.2's core five are
+# 3r3. §5.5 seasons must not gate the core habit set. §4.2's core six are
 # always available; the seasons change which plants are in flower and which
 # bonus plots are open. An earlier draft said "spring is the tutorial (only
 # the core five)" and "summer opens the movement and cooking plots", which
 # contradicted §4.2 by implying the core set grows over the year.
 seasons_section = reward_body[reward_body.find("### 5.5"):]
-if "All five core habits are available from the first day" not in seasons_section:
+if "All six core habits are available from the first day" not in seasons_section:
     raise SystemExit(
-        "BUILD FAILED — §5.5 must state that all five core habits are "
+        "BUILD FAILED — §5.5 must state that all six core habits are "
         "available from the first day. Seasons change what is in flower, "
         "not which habits exist."
     )
@@ -1151,7 +1151,7 @@ NAV_SUBS = {
     1: "The design thesis",
     2: "66 days, if-then plans, motivation",
     3: "Why the clicker fails",
-    4: "The five, and the bonuses",
+    4: "The six, and the bonuses",
     5: "Plants, the dog, the people",
     6: "Seven things not to build",
     7: "Valheim, Stardew, sorting games",

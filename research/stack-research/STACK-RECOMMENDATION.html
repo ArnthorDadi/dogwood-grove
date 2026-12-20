@@ -434,7 +434,7 @@ td strong{color:var(--t1)}
 <ol>
 <li><strong>A1 — I have a Cloudflare account and can create a Worker and a D1 database on the free plan without a credit card.</strong> Cloudflare's Workers Free plan is the default and requires no card; "By default, users have access to the Workers Free plan" <a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank">[source]</a>. <em>This is the single assumption most worth verifying first — do it before writing any code.</em></li>
 <li><strong>A2 — "Two people, one garden" means exactly one garden in the MVP, not a multi-tenant product.</strong> The scale target C16 (50 gardens) is a safety margin against the free tier's limits, not a forecast. There is no user-facing notion of "your account" or "my gardens".</li>
-<li><strong>A3 — The garden's history is a few thousand rows, not millions.</strong> Five core habits plus seven bonus habits, one row per check-in, one row per plant. At 12 check-ins/day for ten years, that is roughly 44,000 check-in rows — trivial against a 5 GB storage limit and a 5M rows/day read quota.</li>
+<li><strong>A3 — The garden's history is a few thousand rows, not millions.</strong> Six core habits plus six bonus habits, one row per check-in, one row per plant. At 12 check-ins/day for ten years, that is roughly 44,000 check-in rows — trivial against a 5 GB storage limit and a 5M rows/day read quota.</li>
 <li><strong>A4 — "Recoverable" (C10) means a periodic export that a human can read and a human can restore from.</strong> It does not mean a backup-and-restore service, a replica, or a point-in-time-recovery feature. The intended mechanism is a plain file in a repository, committed on a schedule.</li>
 <li><strong>A5 — The MVP's read traffic is dominated by the partner's garden loads, not by the player's own taps.</strong> She opens the app once a day; he opens it occasionally. The traffic profile is a handful of requests per day, not hundreds.</li>
 <li><strong>A6 — "Online-first" means the write path requires the network, and the UI must fail loudly and safely when the network is absent (habit research §9.3: "A habit that appears to be recorded but is not is far worse than a tap that says 'no connection, try again'").</strong> The MVP does not queue writes for later.</li>
@@ -931,7 +931,7 @@ CREATE TABLE access (
 <thead><tr><th>Endpoint</th><th>Token</th><th>Queries</th><th>Returns</th></tr></thead>
 <tbody>
 <tr><td><code>GET /api/garden</code></td><td>viewer or owner</td><td><code>plants</code>, and a season/date computation</td><td><strong>The garden projection only.</strong> No habit ids. No counts. No dates of completion. No rolling windows.</td></tr>
-<tr><td><code>GET /api/habits</code></td><td><strong>owner only</strong></td><td><code>checkins</code> + <code>habit_family</code></td><td>Her five core habits, their 7-day rolling windows, and the full history. <strong>Returns 403 for a viewer token, always, on every path.</strong></td></tr>
+<tr><td><code>GET /api/habits</code></td><td><strong>owner only</strong></td><td><code>checkins</code> + <code>habit_family</code></td><td>Her six core habits, their 7-day rolling windows, and the full history. <strong>Returns 403 for a viewer token, always, on every path.</strong></td></tr>
 </tbody>
 </table>
 </div>
@@ -1913,7 +1913,7 @@ CREATE TABLE access (
 
 <h3>Source of the product requirements</h3>
 <ol class="src" start="27">
-<li>Local inspection of <code>~/Documents/projects/dogwood-grove/research/habit-research/HABIT-RESEARCH.html</code> — §4 (the five core habits, the bonus set, the plant families), §5 (the reward system, the seasons, the cross-pollination mechanic), §6 (the seven anti-patterns, including no currency, no variable-ratio rewards, and the 7-day rolling window), §8.2 (what the partner can and cannot see), §8.3 (R1–R8), §9 (MVP scope, the online-first decision, the distribution note), §10 (the one-tap loop and the ~2-second feedback bound), §12 (the open questions, including Q1, Q3, Q8 and Q10). Also <code>~/Documents/projects/dogwood-grove/README.md</code> (the seven project constraints). All product requirements in §2 and the R-numbers in §8 are traced to these.</li>
+<li>Local inspection of <code>~/Documents/projects/dogwood-grove/research/habit-research/HABIT-RESEARCH.html</code> — §4 (the six core habits, the bonus set, the plant families), §5 (the reward system, the seasons, the cross-pollination mechanic), §6 (the seven anti-patterns, including no currency, no variable-ratio rewards, and the 7-day rolling window), §8.2 (what the partner can and cannot see), §8.3 (R1–R8), §9 (MVP scope, the online-first decision, the distribution note), §10 (the one-tap loop and the ~2-second feedback bound), §12 (the open questions, including Q1, Q3, Q8 and Q10). Also <code>~/Documents/projects/dogwood-grove/README.md</code> (the seven project constraints). All product requirements in §2 and the R-numbers in §8 are traced to these.</li>
 </ol>
 
 <hr>

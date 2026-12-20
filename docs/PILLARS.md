@@ -108,6 +108,6 @@ Morrison's Game Design Canvas (2011) boxes, filled in from existing decisions.
 ## How we'll know
 
 The measure that matters is the number of days in the first 66 on which she does at
-least three of the five core habits (habit research §9.5, §11). The experience goals
+least three of the six core habits (habit research §9.5, §11). The experience goals
 are checked in the loop gate ([`LOOP-PROTOTYPE.md`](LOOP-PROTOTYPE.md)) and in the
 66-day trial ([`MILESTONES.md`](MILESTONES.md) M5).

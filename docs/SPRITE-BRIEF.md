@@ -8,7 +8,7 @@ draws them; the design document
 
 **Why this is written down.** The research calls the pixel art the highest-cost
 risk in the project (habit research §11). The arithmetic in design §11.6 says
-the *budget* is not the risk — 131 KB against a 2 MB ceiling — so the risk is
+the *budget* is not the risk — 152 KB against a 2 MB ceiling — so the risk is
 that the art is not charming enough, and that risk is not measurable in
 kilobytes. The only way to find out cheaply is the **real-art prototype gate**
 (§6). No production run of the remaining real sheets starts until that gate passes.
@@ -26,16 +26,16 @@ comes in M5.
 
 ## 1. What is being made
 
-**52 sprite sheets and 3 sounds.** Every sheet is a palette-indexed PNG,
+**61 sprite sheets and 3 sounds.** Every sheet is a palette-indexed PNG,
 4-bit or 8-bit, with a transparent background, authored on a **32 × 32 px tile**.
 
-### 1.1 Plant sheets — 48
+### 1.1 Plant sheets — 57
 
 Each plant sheet is a **4 × 1 horizontal strip**: 128 × 32 px, frames left to
 right in the fixed order **`seedling`, `sprout`, `bud`, `bloom`**. The frame
 index is the stage index (FRD R-01).
 
-**15 core family-variety sheets** (five core families × three varieties):
+**18 core family-variety sheets** (six core families × three varieties):
 
 | Family | Variety order (FRD R-08) | Files |
 |---|---|---|
@@ -44,12 +44,13 @@ index is the stage index (FRD R-01).
 | `bluebell` | english, spanish, hybrid | `bluebell-english.png`, `bluebell-spanish.png`, `bluebell-hybrid.png` |
 | `tomato` | beefsteak, cherry, brandywine | `tomato-beefsteak.png`, `tomato-cherry.png`, `tomato-brandywine.png` |
 | `marigold` | french, african, signet | `marigold-french.png`, `marigold-african.png`, `marigold-signet.png` |
+| `iris` | violet, yellow, white | `iris-violet.png`, `iris-yellow.png`, `iris-white.png` |
 
 **3 perennial sheets** (the bonus family):
 
 `perennial-lavender.png`, `perennial-foxglove.png`, `perennial-cosmos.png`
 
-**30 hybrid sheets** — one per unordered pair of varieties within a core
+**36 hybrid sheets** — one per unordered pair of varieties within a core
 family (FRD R-12), including the same-variety pairs. Naming:
 `<family>-hybrid-<first>-<second>.png`, the two varieties in the family's own
 order (the same order as the FRD table above).
@@ -75,14 +76,17 @@ order (the same order as the FRD table above).
   `marigold-hybrid-french-african.png`, `marigold-hybrid-french-signet.png`,
   `marigold-hybrid-african-african.png`,
   `marigold-hybrid-african-signet.png`, `marigold-hybrid-signet-signet.png`
+- **iris** — `iris-hybrid-violet-violet.png`, `iris-hybrid-violet-yellow.png`,
+  `iris-hybrid-violet-white.png`, `iris-hybrid-yellow-yellow.png`,
+  `iris-hybrid-yellow-white.png`, `iris-hybrid-white-white.png`
 
 **Hybrids are derived art, not hand-drawn art.** No hybrid is drawn separately:
 each hybrid sheet applies the family's own four frames with the hybrid's colour
 on the flower pixels (design §11.5). This is why the brief requires a
 **colour-keyed flower region** — the petals of each family's art are a single
 flat palette colour, so the build/render can remap them to the hybrid colour.
-If the tint rule works, the 30 hybrid sheets are generated; see §3.4 for the
-formula. The 30 files still exist in the manifest and the asset budget
+If the tint rule works, the 36 hybrid sheets are generated; see §3.4 for the
+formula. The 36 files still exist in the manifest and the asset budget
 (their measured size counts toward NFR-006).
 
 ### 1.2 Utility sheets — 4
@@ -183,6 +187,7 @@ must map to palette entries):
 | `bluebell` | english `#4a7fb5` · spanish `#3f96b8` · hybrid `#5f86c0` |
 | `tomato` | beefsteak `#b8452f` · cherry `#c9543f` · brandywine `#8e4a2c` |
 | `marigold` | french `#d18a20` · african `#e0a52c` · signet `#c98a2e` |
+| `iris` | violet `#6e56b1` · yellow `#d1bf53` · white `#dddcec` |
 | `perennial` | lavender `#8e74b4` · foxglove `#7a4a86` · cosmos `#a86a94` |
 
 Variety is **never signalled** by anything but the colour: no banner, no
@@ -192,7 +197,7 @@ sparkle, no "new!", no different border, no sound. (FRD R-08 / design §3.8.)
 
 ## 3. Per-asset briefs
 
-### 3.1 Plant sheets (`<family>-<variety>.png`, 15 + 3; and hybrids, 30)
+### 3.1 Plant sheets (`<family>-<variety>.png`, 18 + 3; and hybrids, 36)
 
 - 128 × 32 px, 4 frames, frame order fixed.
 - Stage heights 8 / 14 / 20 / 26 px; stem base on the bottom 2 px row; centred.
@@ -265,7 +270,7 @@ colour(a, b):
   the accent stays the brightest thing on screen.
 - The hybrid's display name in the sheet is "Purple-white foxglove" — parents
   in the family's order, hyphenated.
-- The 30 files are generated; no hybrid is hand-drawn.
+- The 36 files are generated; no hybrid is hand-drawn.
 
 ### 3.5 `ground.png` (1 × 64) and the season tint
 
@@ -308,12 +313,12 @@ The design's computed estimate (design §11.6):
 
 | Class | Count | Est. each | Total |
 |---|---|---|---|
-| Family × variety sheets | 18 | ~2.4 KB | ~43 KB |
-| Hybrid sheets | 30 | ~2.4 KB | ~72 KB |
+| Family × variety sheets | 21 | ~2.4 KB | ~50 KB |
+| Hybrid sheets | 36 | ~2.4 KB | ~86 KB |
 | The four utility sheets | 4 | 1.8 + 0.6 + 0.3 + 0.9 KB | ~3.6 KB |
-| **Sprite subtotal** | **52** | — | **≈ 119 KB** |
+| **Sprite subtotal** | **61** | — | **≈ 140 KB** |
 | Audio | 3 | ~4 KB | ~12 KB |
-| **Total** | **55** | — | **≈ 131 KB — 6.4 % of 2 MB** |
+| **Total** | **64** | — | **≈ 152 KB — 7.4 % of 2 MB** |
 | Largest single asset | — | — | **~4 KB — 2 % of the 200 KB cap** |
 
 **Spend the headroom on more frames and finer detail, not on a bigger canvas**
@@ -390,12 +395,12 @@ away.
 
 ### 6.3 What happens with the verdict
 
-- **Pass** — record it in `DECISION.md`; Stage 1 produces the remaining 15
-  family-variety sheets, 24 remaining hybrids, the three remaining utility
+- **Pass** — record it in `DECISION.md`; Stage 1 produces the remaining 18
+  family-variety sheets, 30 remaining hybrids, the three remaining utility
   sheets and the three sounds.
 - **Fail / iterate** — do not begin the production run of the remaining
   sheets. Revise the foxglove prototype and re-run the gate. Iterating on eleven
-  sheets is cheap; iterating on 52 is not.
+  sheets is cheap; iterating on 61 is not.
 - The art direction (silhouette, scale, palette) is explicitly the subject of
   this gate — a change of art direction that stays within the design document's
   constraints needs only a new decision record; a change that breaks a design
@@ -409,9 +414,9 @@ away.
    during M1. The app is built and tested against these.
 1. **Stage 0** — real foxglove prototype + bed + ground; gate (§6), at the end
    of M4.
-2. **Stage 1** — the other 12 core family-variety sheets
-   (sunflower, bluebell, tomato, marigold), then the 24 remaining hybrid sheets
-   generated from the tint rule, then the 3 perennial sheets.
+2. **Stage 1** — the other 15 core family-variety sheets
+   (sunflower, bluebell, tomato, marigold, iris), then the 30 remaining hybrid
+   sheets generated from the tint rule, then the 3 perennial sheets.
 3. **Stage 2** — the remaining utility sheets: `pixel-font.png`,
    `cross-ring.png`.
 4. **Stage 3** — the three sounds.

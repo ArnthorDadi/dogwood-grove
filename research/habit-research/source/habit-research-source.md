@@ -140,27 +140,30 @@ The garden is the nesting. Without it, layer 1 is a slot machine. With it, layer
 
 ---
 
-## 4. Habit selection: the five core habits and the bonus set
+## 4. Habit selection: the six core habits and the bonus set
 
 ### 4.1 The criteria
 
 From §2: a habit belongs in the core set if it is **(a)** something she genuinely wants to change, **(b)** countable in one tap, and **(c)** connected to a habit type from §2.4 so we know what reward shape suits it. From §2.5, the target must be low enough that early wins are frequent.
 
-### 4.2 The core five
+### 4.2 The core six
 
 | # | Habit | Type | Target | One-tap? | Why this target |
 |---|---|---|---|---|---|
 | **H1** | **Read** | Joy | 20 minutes | Yes | The longevity-linked study used 3.5 hours/week = **30 min/day** as its benchmark. **[SOURCED 15]** A clinical psychologist quoted on goal-setting argues time beats volume: "Whether you get through five pages or 15 pages is less important... think about reading goals not so much about volume, but about the time you allot to reading." **[SOURCED 16]** 20 min is a reachable floor below that benchmark. |
-| **H2** | **Move** | Joy/Chore mix | 20 minutes of movement | Yes | Walking counts. Evidence for gamified physical-activity interventions is the strongest of any health domain in the review literature. **[SOURCED 17]** A 20-minute floor is achievable on a bad day and still counts as "the day happened". |
+| **H2** | **Exercise** | Joy/Chore mix | 20 minutes of movement | Yes | Walking counts. Evidence for gamified physical-activity interventions is the strongest of any health domain in the review literature. **[SOURCED 17]** A 20-minute floor is achievable on a bad day and still counts as "the day happened". |
 | **H3** | **Hydrate** | Chore | 6 glasses | Yes | The National Academies set adequate intake at ~2.7 L/day for women, ~3.7 L for men, **including water from food**. **[SOURCED 18]** NHS guidance for adults is 6–8 cups of fluid daily. **[SOURCED 19]** Six glasses is the conservative end of the NHS range and is therefore the safe daily floor; it counts *all* fluids, not just water. |
 | **H4** | **Cook a meal** | Chore | 1 meal | Yes | Highest-leverage chore in the set — it produces the other three (cooking implies water, movement, and often a read of a recipe). It is also the habit most likely to be skipped, so the garden must make it feel like the good one. |
 | **H5** | **One house task** | Chore | 1 task | Yes | Deliberately vague. "Dishes", "laundry", "vacuum" are all valid. Naming the task is not part of the tap — the *category* is the thing the garden records. |
+| **H6** | **Paint** | Joy | 15 minutes | Yes | Owner decision, 2026-12-20. No study is cited for this target. 15 minutes is short enough to clear on a bad day, the same floor the joy-type bonus habits use (§4.4). **[INFERENCE]** |
+
+**Change note (2026-12-20, owner decision).** H2 was named *Move*; it is now *Exercise*, with the same target and evidence. H6 *Paint* was added to the core set. The bonus habit *Walk the dog* and its Dog Path plot were removed. The set is now six core and six bonus habits, twelve in all.
 
 **On the reading target specifically.** A qualitative study of 19 users of digital reading trackers found that goal setting, progress tracking, statistics and social exchange all had *positive* effects on reading intention — but "in cases of too much pressure reading trackers were shown to have negative effects," and streaks produced more motivation codes (12) than pressure codes (6). **[SOURCED 35]** This is a direct read on the design: the tracker should make reading *visible and goal-shaped* and must not apply pressure. It is also why the reading target is a floor she can always clear, and why the 7-day rolling window (§6.4) is the right tracker rather than a rigid streak.
 
 **On hydration, because the target is a floor and not a prescription.** Rodger et al. (2024), studying 213 UK adults across 10 everyday situations, found that water intake was driven by *habitualness*, *self-relevance* and *immediate feedback* — and that the influence of those factors varied significantly between individuals and situations. **[SOURCED 37]** The practical reading: the six-glass target must be a floor she can clear on a bad day, not a quota she can fail, and the *times* she drinks matter as much as the count. The garden records the count; it must not judge it.
 
-### 4.3 Why these five, and what was rejected
+### 4.3 Why these six, and what was rejected
 
 **Sleep was rejected from the core set.** It is arguably the highest-leverage health habit, but it is the hardest to self-report honestly (she cannot know she was asleep), it has a delayed and indirect payoff, and getting it wrong in either direction teaches her that the tracker is unreliable. **[INFERENCE]** It is better as a bonus habit with a gentler target than as a core one with a brittle target.
 
@@ -172,7 +175,7 @@ From §2: a habit belongs in the core set if it is **(a)** something she genuine
 
 ### 4.4 The bonus set
 
-Bonuses are the *secondary* habits, and they are where the game's variety comes from without endangering the core five. They are worth fewer seeds and unlock extra *plot types* rather than new plants.
+Bonuses are the *secondary* habits, and they are where the game's variety comes from without endangering the core six. They are worth fewer seeds and unlock extra *plot types* rather than new plants.
 
 **The unlock condition.** A bonus plot opens when its bonus habit has been completed **at least once**. That is the whole rule: no counter, no streak, no threshold to cross. **[INFERENCE]** It has to be this simple, because §6.4's rolling window is the only progress measure in the game and adding a second progress counter would reintroduce exactly the scoreboard the design refuses. One tap, the plot is there, and it stays there.
 
@@ -181,14 +184,13 @@ Bonuses are the *secondary* habits, and they are where the game's variety comes 
 | Habit | Type | Target | Unlock |
 |---|---|---|---|
 | Tidy up | Chore | 1 session | The Greenhouse plot |
-| Walk the dog (real dog, if any) | Joy | 15 min | The Dog Path plot |
 | Cook something new | Chore | 1 new recipe | The Kitchen Garden plot |
 | Call a friend | Joy | 1 call | The Bench plot |
 | Music practice | Joy | 15 min | The Music Grove plot |
 | Stretch / yoga | Joy | 10 min | The Stone Circle plot |
 | Journal | Joy | 1 entry | The Writing Desk plot |
 
-The mapping is deliberately **thematic rather than mechanical**: unlocking the Bench plot because you called a friend gives the garden a *narrative* of her life, which is what makes a garden worth returning to. **[INFERENCE]** The dog is also functional here — see §5.3.
+The mapping is deliberately **thematic rather than mechanical**: unlocking the Bench plot because you called a friend gives the garden a *narrative* of her life, which is what makes a garden worth returning to. **[INFERENCE]**
 
 ### 4.5 What we are explicitly not going to do
 
@@ -208,15 +210,16 @@ The garden solves the overjustification problem (§2.4) by making the reward **n
 
 ### 5.2 How habits map to plants
 
-Each of the five core habits and each bonus has a **signature plant family**. Completing that habit seeds a plant from that family. Different completions of the same habit produce *different varieties*, so repetition produces variety rather than identical rows — which is what makes the garden worth looking at.
+Each of the six core habits and each bonus has a **signature plant family**. Completing that habit seeds a plant from that family. Different completions of the same habit produce *different varieties*, so repetition produces variety rather than identical rows — which is what makes the garden worth looking at.
 
 | Habit | Plant family | Example varieties | Season |
 |---|---|---|---|
 | Read | **Foxglove** | Purple, white, pink | Spring |
-| Move | **Sunflower** | Giant, dwarf, chocolate | Summer |
+| Exercise | **Sunflower** | Giant, dwarf, chocolate | Summer |
 | Hydrate | **Bluebell** | English, Spanish, hybrids | Spring |
 | Cook | **Tomato / Sunflower bed** | Beefsteak, cherry, brandywine | Summer |
 | House task | **Marigold** | French, African, signet | Autumn |
+| Paint | **Iris** | Violet, yellow, white | Spring |
 | Bonus set | Mixed perennials | Lavender, foxglove, cosmos | Varies |
 
 **The cross-pollination mechanic.** Once she has two mature plants in the same family, the game offers a **cross** — a hybrid variety with a new colour, available only from those two parents. This is the single best mechanic in the design because it is:
@@ -277,14 +280,14 @@ punishment. If she is simply *not yet there*, it is anticipation.
 
 The garden runs on a slow seasonal cycle, roughly **one in-game week per real week**, with a 28-day year.
 
-**All five core habits are available from the first day.** Seasons do not gate which habits exist — §4.2's core set is fixed and always active, and gating it would mean the game withholds the thing she came for. **[INFERENCE]** This is the rule, and it corrects an earlier draft of this section that read "spring is the tutorial (only the core five)" and "summer opens the movement and cooking plots", which contradicted §4.2 by implying the core set grows over the year.
+**All six core habits are available from the first day.** Seasons do not gate which habits exist — §4.2's core set is fixed and always active, and gating it would mean the game withholds the thing she came for. **[INFERENCE]** This is the rule, and it corrects an earlier draft of this section that read "spring is the tutorial (only the core five)" and "summer opens the movement and cooking plots", which contradicted §4.2 by implying the core set grows over the year.
 
 What the seasons change is **which plants are in flower, and what the bonus plots offer**:
 
 | Season | The garden | Bonus plots |
 |---|---|---|
-| **Spring** | Read (foxglove) and Hydrate (bluebell) are in flower. The rest are seedlings. | None yet. Spring is the core five only. |
-| **Summer** | Move (sunflower) and Cook (tomato) come into flower. The garden is at its fullest. | Greenhouse, Kitchen Garden, Dog Path open. |
+| **Spring** | Read (foxglove), Hydrate (bluebell) and Paint (iris) are in flower. The rest are seedlings. | None yet. Spring is the core six only. |
+| **Summer** | Exercise (sunflower) and Cook (tomato) come into flower. The garden is at its fullest. | Greenhouse, Kitchen Garden open. |
 | **Autumn** | House task (marigold) flowers. The first harvest — mature plants can be harvested for seed. | Bench, Music Grove, Stone Circle, Writing Desk open. |
 | **Winter** | Everything is dormant. Growth slows; nothing dies. The garden is quiet. | All plots remain open. |
 
@@ -542,11 +545,11 @@ not the other way round.
 **The player.** One adult, on a phone, in a browser, installing it to the home
 screen so it behaves like an app.
 
-**The garden.** A single garden with five core plots and, as they are earned,
+**The garden.** A single garden with six core plots and, as they are earned,
 the bonus plots. A 28-day season cycle. Plants grow in real time and never
 die.
 
-**The habit log.** Five core habits (§4.2) plus seven bonus habits (§4.4). One
+**The habit log.** Six core habits (§4.2) plus six bonus habits (§4.4). One
 tap each. Self-reported, no verification.
 
 **The reward system.** Plant families per habit, varieties per repetition, and
@@ -640,7 +643,7 @@ scope decision above serves it.
 
 | Measure | Why it is the right one |
 |---|---|
-| **Days in the first 66 with 3 of 5 core habits done** | The single metric that matters. §11. It is the actual behaviour, not a proxy for it. |
+| **Days in the first 66 with 3 of 6 core habits done** | The single metric that matters. §11. It is the actual behaviour, not a proxy for it. |
 | **Days between consecutive opens** | The engagement signal. The design targets roughly one open per day with a real ritual around it. |
 | **Whether she ever opens it "off-schedule"** | If she opens it only to tick boxes, the loop is a chore and the art is not doing its job. |
 | **Whether he opens it at all** | The two-player feature is only worth its cost if it gets looked at. |
@@ -658,7 +661,7 @@ plant. Adding mechanics to a failing loop makes it worse.
 
 ```
 OPEN  →  the garden, at her current season
-      →  today's five core plots, each a single button showing its plant state
+      →  today's six core plots, each a single button showing its plant state
       →  tap a plot →  immediate feedback (sound, sprout animation)
       →  that plot now shows a seedling for today
       →  optional: the plot's "bonus" line (a second tap for a bonus habit)
@@ -697,7 +700,7 @@ replacing anything.
 
 **On gamification wearing off.** The systematic review evidence is clear that gamified interventions produce modest and often non-sustained benefits. **[SOURCED 17]** **[SOURCED 32]** **[SOURCED 33]** This is not a failure of the design; it is the expected shape of the phenomenon. The game's job is to carry her through the ~66-day window when habits become automatic **[SOURCED 1]** and then gracefully become a garden she enjoys tending. Designing for permanent engagement with the *game* is the wrong goal, and chasing it would push us straight into the extrinsic-reward-take-over failure the cozy literature warns about. **[SOURCED 27]**
 
-**The one metric that matters.** Not streaks. Not plants. **Days in the first 66 during which she did at least three of the five core habits.** Everything else in the design serves that number.
+**The one metric that matters.** Not streaks. Not plants. **Days in the first 66 during which she did at least three of the six core habits.** Everything else in the design serves that number.
 
 ---
 
@@ -715,7 +718,7 @@ needs her answer rather than yours, it says so.
 | **Q2** | Should he be able to leave things in the garden (gnome, note)? | **Yes, and they must not affect her habits.** | Gives him participation without control. SDT autonomy. |
 | **Q3** | Do we need notifications at all in v1? | **Yes for the partner only (new plant / cross). No for her in v1.** | Her reminder cadence is unknown; the partner's delight moment is well-defined and low-volume. Revisit after 2 weeks of real use. |
 | **Q4** | Is the dog allowed to be *named* by her? | **No. The dog is called Lady.** | Decided. §5.3. A named, specific dog is a character rather than a widget, and a fixed name gives the partner something familiar to greet him with. |
-| **Q5** | Are the five core habits right, and what are the targets? | **As proposed in §4.2, pending her input.** | She must own the targets. A target she did not choose is a goal she will not pursue. |
+| **Q5** | Are the six core habits right, and what are the targets? | **As proposed in §4.2, pending her input.** Move was renamed Exercise and Paint added on 2026-12-20 (owner decision). | She must own the targets. A target she did not choose is a goal she will not pursue. |
 | **Q6** | Is 20 minutes the right reading target? | **Yes, floor not ceiling.** | §4.2. |
 | **Q7** | Does the core set need an explicit rest day? | **No. There is no rest day.** | §6.3. The rolling window already handles irregularity; adding a scheduled rest day implies missing it is a failure. |
 | **Q8** | Should the garden be shared as a URL with a capability token, or with a login? | **Capability token in the URL.** | Two people, no accounts, no passwords, no email. |
@@ -785,7 +788,7 @@ Every item below is **this document's reasoning**, not a finding. They are the p
 4. That the two-layer immediate/growing reward satisfies the timing research (§3.4).
 5. That the 28-day season is the right rhythm (§5.5).
 6. That crossings are the right "set to complete" for a sorting-game lover (§5.2).
-7. That the core/bonus split at 5+7 is the right burden (§4.2, §4.4).
+7. That the core/bonus split at 6+6 is the right burden (§4.2, §4.4).
 8. That online-first is the right MVP simplification, and that the cost it incurs (a habit not recorded when there is no signal) is acceptable (§9.3).
 9. That deferring the dog and the people until after the loop is stable is the right order (§9.2, §5.3, §5.4).
 10. That per-day last-write-wins reconciliation will be sufficient when offline support is added (§9.3, §8.3 R3).
