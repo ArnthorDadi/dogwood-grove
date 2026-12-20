@@ -75,6 +75,20 @@ architecture-protecting gates in place from the start.
   §6.0, Stage P).
 - Deploy to `workers.dev` (ENGINEERING §7.1), in two environments: `staging` and
   `production`, each with its own D1 database.
+- Agent workflow, in the scaffold ticket (decisions in
+  [`CLAUDE-WORKFLOW-RESEARCH.md`](../research/claude-workflow-research/CLAUDE-WORKFLOW-RESEARCH.md) §0):
+  - `pnpm gates` (`scripts/gates.mjs`): G1–G5, the NFR-009 hex scan, the NFR-010
+    copy regex, the NFR-011 viewer scan and the effect-hook ban. One script for CI,
+    husky and the Claude `Stop` hook.
+  - `.claude/settings.json` hooks: a `PreToolUse` guard (generated HTML,
+    `setInterval`/`EventSource`/`WebSocket`/`sendBeacon`, `DROP TABLE`, effect
+    hooks), `PostToolUse` Prettier, and a `Stop` hook running typecheck, lint and
+    gates, which also blocks new `.skip`/`.only`/`todo` tests.
+  - ESLint bans `useEffect`, `useLayoutEffect` and `useInsertionEffect`
+    (AGENTS.md invariant 14, D15).
+  - `@playwright/test` + `@axe-core/playwright` as dev dependencies (D14).
+  - Project agents and skills: `invariants-reviewer`, `ui-qa`, `frd-tickets`,
+    `playtest`.
 
 **Exit criteria.**
 - [ ] CI runs G10, G1, G3, G4, G5, G7 and G8, and is green. (G6 lands with the
@@ -87,6 +101,10 @@ architecture-protecting gates in place from the start.
 - [ ] The placeholder sheets pass the NFR-006 budget and NFR-009 palette checks.
 - [ ] A forced write failure rolls the bed back and shows the §7.5 write-failed banner.
 - [ ] A deploy and a rollback have each been done once (ENGINEERING §7.2).
+- [ ] `pnpm gates` fails on a planted `useEffect`, `setInterval` and `#FFFFFF`,
+      and the Claude hooks block the same edits.
+- [ ] One Playwright + axe run passes against SC-01 at 320 and 390 px in both
+      themes.
 
 ---
 

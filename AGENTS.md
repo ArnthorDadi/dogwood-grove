@@ -20,7 +20,7 @@ no dog, no figures, no accounts, no realtime, no spendable reward, no cost.
 | [`research/frd/FRD.html`](research/frd/FRD.html) | **The contract.** 30 product rules, 149 requirements, 4 screens / 27 states, the six-table data model, the API, the NFRs. Every ticket cites an FR-## / NFR-## / R-##. |
 | [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 22 components, motion, copy, layout, accessibility limits, the sprite model. |
 | [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 240 design tokens. The single source of colour, type, spacing, radius, motion. |
-| [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D13, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
+| [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D15, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
 | [`research/habit-research/HABIT-RESEARCH.html`](research/habit-research/HABIT-RESEARCH.html) | The product thesis and the anti-patterns the product exists to avoid. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Toolchain, CI pipeline, testing strategy, deploy and runbook. |
 | [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) | Art brief, the sprite manifest, the prototype exit criteria. |
@@ -87,6 +87,12 @@ These are the rules that make the product what it is. Most are also CI gates
     must pass the gate and be added to that table.
 13. **NFR-011.** No string, accessible name, route bundle or payload reachable
     with a viewer token may name a habit.
+14. **No React effect hooks.** `useEffect`, `useLayoutEffect` and
+    `useInsertionEffect` are banned in this repository's code (D15). Read
+    external state with `useSyncExternalStore`; do DOM work in event handlers or
+    ref callbacks; start the initial fetch in the store module, outside React.
+    Enforced by ESLint, `pnpm gates` and a Claude Code hook. An exception needs
+    a recorded decision first — never an `eslint-disable`.
 
 ## Stack and dependency rules
 
@@ -109,13 +115,15 @@ yet; the scaffold ticket creates it. The approved stack:
   are plain `.sql` files. The schema is **exactly six tables** (NFR-027).
   Never write `DROP TABLE` in a migration (G2).
 - **State**: hand-written store module + `useSyncExternalStore`. **No** zustand,
-  redux, react-query, jotai, mobx or valtio (NFR-015, G5).
+  redux, react-query, jotai, mobx or valtio (NFR-015, G5). No effect hooks
+  (invariant 14).
 - **Push**: standard Web Push (VAPID) via `web-push`; service worker `onpush`.
 - **PWA**: `vite-plugin-pwa` for manifest + app-shell service worker only.
   **Never cache `/api/*` or intercept a POST** (FR-125, G9). Cache names are
   versioned and old caches deleted on activate (FR-127).
 - **Tooling**: pnpm, ESLint 9 flat config, Prettier 3, husky/lint-staged,
-  Vitest + `@cloudflare/vitest-pool-workers`.
+  Vitest + `@cloudflare/vitest-pool-workers`; browser checks with
+  `@playwright/test` + `@axe-core/playwright`, dev dependencies only (D14).
 - **No auth library** (`next-auth`, `@clerk/*`, `@supabase/*`, `firebase`,
   Auth.js, …) — FR-057, G4. **No realtime library** — see invariant 1.
 - **One vendor only.** No second hosted service, no paid tier, no billing flag
@@ -245,6 +253,7 @@ cd research/habit-research && python3 build_report.py
 - Reaching for an auth library, an ORM, a state library, a component library or
   a second host because the pattern is familiar. None of them are allowed.
 - Adding polling "to keep the garden fresh" (invariant 1).
+- Reaching for `useEffect` to sync, fetch or subscribe (invariant 14).
 - Storing or transmitting the passphrase, or logging a token.
 - Putting the owner token in a URL. Only the viewer link carries a token.
 - Adding a habit field to the projection "just for the partner's tooltip".

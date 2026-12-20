@@ -1105,6 +1105,7 @@ CREATE TABLE access (
 <tr><td><strong>Linting</strong></td><td>ESLint 9 (flat config) + typescript-eslint</td><td>Flat config is the current standard. <strong>Add <code>@typescript-eslint/no-unnecessary-type-assertion</code></strong> — directly targets the agent's most common type-safety failure mode.</td></tr>
 <tr><td><strong>Formatting</strong></td><td>Prettier 3</td><td>Deterministic formatting removes an entire class of review noise, which matters more when a machine wrote the diff.</td></tr>
 <tr><td><strong>Git hooks</strong></td><td>husky + lint-staged</td><td>Runs fast checks pre-commit.</td></tr>
+<tr><td><strong>Browser tests</strong></td><td><code>@playwright/test</code> + <code>@axe-core/playwright</code> (dev dependencies only)</td><td>Added by D14. Drives the built app at 320/390/768/1024 px in both themes, measures tap targets, emulates reduced motion and offline, and runs axe-core for WCAG AA. Never shipped to the client; Vitest stays the unit and Worker test runner.</td></tr>
 </tbody>
 </table>
 </div>
@@ -1381,7 +1382,7 @@ CREATE TABLE access (
 <tr><td><strong>Export / backup</strong></td><td>Daily Cloudflare Cron Trigger → CSV + <code>manifest.json</code> in a Git repository</td><td>—</td></tr>
 <tr><td><strong>Hosting</strong></td><td>One Cloudflare Worker on <code>workers.dev</code></td><td>—</td></tr>
 <tr><td><strong>CI/CD</strong></td><td>GitHub Actions on <code>ubuntu-latest</code> → <code>wrangler deploy</code>; <code>tsc</code>/<code>eslint</code>/<code>vitest</code> from day one, plus the nine content gates (§3.12) once there is code to gate</td><td>—</td></tr>
-<tr><td><strong>Testing</strong></td><td>Vitest + <code>@cloudflare/vitest-pool-workers</code></td><td>Vitest <code>5.1.2</code></td></tr>
+<tr><td><strong>Testing</strong></td><td>Vitest + <code>@cloudflare/vitest-pool-workers</code>; browser checks with <code>@playwright/test</code> + <code>@axe-core/playwright</code> (dev only, D14)</td><td>Vitest <code>5.1.2</code></td></tr>
 <tr><td><strong>Lint / format</strong></td><td>ESLint 9 (flat config, typescript-eslint) + Prettier 3 + husky/lint-staged</td><td>ESLint <code>9.x</code></td></tr>
 <tr><td><strong>PWA</strong></td><td><code>vite-plugin-pwa</code> — manifest + app-shell service worker only; <code>/api/*</code> never cached</td><td><code>1.2+</code></td></tr>
 </tbody>
@@ -1644,6 +1645,18 @@ CREATE TABLE access (
 <td><strong>No live view, ever.</strong> The partner's garden page never updates while it is open. <em>Decided by the owner, who has confirmed the live view is not on the roadmap.</em></td>
 <td>The partner opens a link and sees the garden as of page load. A push notification tells him when something appears. There is no live behaviour anywhere, and no mechanism for the garden to change under his eyes.</td>
 <td><strong>Forecloses a live-updating garden page, permanently.</strong> <strong>What it buys:</strong> the $0.00/month guarantee becomes trivial rather than tight, because nothing in the stack bills for time elapsed or for an open connection (§4) — and, more usefully, the system has exactly one transport, one error-handling model and one quota to reason about. <strong>Revisit if:</strong> someone establishes that a partner wants to watch the garden change — but note that would be a new product rather than a feature. It would change the transport layer and the cost model, and would need its own research pass rather than an edit to this one.</td>
+</tr>
+<tr>
+<td><strong>D14</strong></td>
+<td><strong>Browser tests use <code>@playwright/test</code> and <code>@axe-core/playwright</code>, as dev dependencies.</strong> <em>Decided by the owner, 20 December 2026.</em></td>
+<td>The automatable manual-inspection rows (viewports, 44 px targets, both themes, keyboard traversal, reduced motion, offline and error states, WCAG AA via axe-core) run as a committed e2e suite, locally and in CI. Neither package is bundled into the app shell, so NFR-005 is untouched.</td>
+<td>Forecloses nothing in the product. It is a test-only tool on the existing CI runner, not a second hosted service, so NFR-020/NFR-028's one-vendor rule is unaffected. VoiceOver, iOS push and "is it pleasant" stay human checks.</td>
+</tr>
+<tr>
+<td><strong>D15</strong></td>
+<td><strong>No React effect hooks: <code>useEffect</code>, <code>useLayoutEffect</code> and <code>useInsertionEffect</code> are banned in app code.</strong> <em>Decided by the owner, 20 December 2026.</em></td>
+<td>External state is read through <code>useSyncExternalStore</code> (the store, online status, media queries); DOM work happens in event handlers or ref callbacks (with React 19 ref cleanup); the initial fetch starts in the store module, outside React. Enforced by ESLint (<code>no-restricted-imports</code> and <code>no-restricted-syntax</code> for <code>React.useEffect</code>-style access), the gate script and a Claude Code hook.</td>
+<td>Forecloses effect-based synchronisation, the usual home of polling and stale-closure bugs. An exception needs a recorded decision first. Libraries may use effects internally; the ban covers this repository's code.</td>
 </tr>
 </tbody>
 </table>
