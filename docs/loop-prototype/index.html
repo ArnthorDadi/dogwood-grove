@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04121e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grove">
+<meta name="robots" content="noindex">
+<title>Dogwood Grove</title>
+<!--
+  M0 loop prototype — THROWAWAY. docs/LOOP-PROTOTYPE.md is the spec.
+  Not the start of the app: nothing in M1+ is built from this file.
+
+  Allowed deviations (LOOP-PROTOTYPE §4): check-ins live in localStorage,
+  no passphrase/token, no partner view. Everything else holds: NFR-007,
+  NFR-009, NFR-010, no setInterval, no network, reduced motion honoured.
+
+  Colours: values copied from research/design/design-tokens.css (dark
+  theme) under the same token names; plant placeholder colours are each
+  family's first variety from design §3.8. No other colour appears.
+-->
+<style>
+  :root {
+    /* Primitive and semantic token values, dark theme, copied verbatim. */
+    --c-surface-page: #04121e;
+    --c-surface-raised: #062034;
+    --c-surface-sunken: #093351;
+    --c-border-default: #008c74;
+    --c-text-primary: #fcede2;
+    --c-text-secondary: #efc099;
+    --c-text-tertiary: #c58549;
+    --c-brand: #63a86e;
+    --c-brand-subtle: #061408;
+    --c-field-moss: #448a48;
+    --c-field-wood: #a9651b;
+    --c-field-clay: #cf7c63;
+    --c-field-sky: #569cd4;
+    --c-mark-present: #63a86e;
+    --c-mark-absent: #008c74;
+
+    /* Plant placeholder colours: design §3.8, first variety per family. */
+    --c-family-foxglove: #7a4a86;
+    --c-family-sunflower: #d8a328;
+    --c-family-bluebell: #4a7fb5;
+    --c-family-tomato: #b8452f;
+    --c-family-marigold: #d18a20;
+    --c-family-iris: #6e56b1;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --text-2xs: 0.6875rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.25rem;
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-6: 24px;
+    --radius-xs: 3px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+    --tile: 32px;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background-color: var(--c-surface-page);
+    color: var(--c-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--spacing-6)) var(--spacing-4)
+             calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
+  }
+
+  main {
+    max-width: 24rem;
+    margin: 0 auto;
+    container-type: inline-size;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--c-brand);
+    outline-offset: 2px;
+  }
+
+  /* The grove: GardenCanvas (design §6.1). Not a scroll container. */
+  .garden-canvas {
+    --scale: 2;
+    --tile-scaled: calc(var(--tile) * var(--scale));
+    display: grid;
+    grid-template-columns: repeat(3, var(--tile-scaled));
+    justify-content: center;
+    gap: var(--spacing-3) var(--spacing-2);
+    padding: var(--spacing-3) var(--spacing-2);
+    border: 2px solid var(--c-field-wood);
+    border-radius: var(--radius-lg);
+    background-image: linear-gradient(
+      to bottom,
+      var(--c-field-sky) 0%,
+      color-mix(in oklab, var(--c-field-sky) 45%, var(--c-field-moss)) 38%,
+      var(--c-field-moss) 100%
+    );
+  }
+  /* Integer scale ladder only: 2x on narrow screens, 3x when it fits. */
+  @container (min-width: 330px) {
+    .garden-canvas { --scale: 3; }
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-1);
+  }
+
+  /* Plot (design §6.2). The whole button is the tap target. */
+  .plot {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: var(--tile-scaled);
+    min-height: 44px;
+    border: 2px solid var(--c-border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--c-surface-sunken);
+    transition: background-color 100ms var(--ease-standard);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .plot--empty {
+    background-color: color-mix(in oklab, var(--c-surface-sunken) 85%, var(--c-field-clay) 15%);
+  }
+  .plot--done {
+    background-color: color-mix(in oklab, var(--c-surface-sunken) 82%, var(--c-brand-subtle) 18%);
+  }
+  .plot:active {
+    background-color: color-mix(in oklab, var(--c-surface-sunken) 94%, var(--c-surface-page) 6%);
+  }
+
+  .plot__soil {
+    position: relative;
+    height: calc(var(--tile-scaled) - 4px);
+    overflow: hidden;
+  }
+
+  /* Placeholder plant: a flat block at the stage height on a 32px tile. */
+  .plant {
+    position: absolute;
+    left: 50%;
+    bottom: calc(2px * var(--scale));
+    margin-left: calc(var(--w) * var(--scale) / -2);
+    width: calc(var(--w) * var(--scale));
+    height: calc(var(--h) * var(--scale));
+    background-color: var(--plant-colour);
+    image-rendering: pixelated;
+  }
+  .plant[data-stage="0"] { --w: 8px;  --h: 8px; }
+  .plant[data-stage="1"] { --w: 8px;  --h: 14px; }
+  .plant[data-stage="2"] { --w: 10px; --h: 20px; }
+  .plant[data-stage="3"] { --w: 14px; --h: 26px; }
+
+  /* Cross-fade on stage change (design §8.2). Opacity only: no transform
+     on the sprite layer (NFR-012). All under 2 s (NFR-001). */
+  .plant--in  { animation: fade-in  var(--dur, 300ms) var(--ease, var(--ease-standard)) both; }
+  .plant--out { animation: fade-out var(--dur, 300ms) var(--ease, var(--ease-standard)) both; }
+  .plant--to-0 { --dur: 420ms; --ease: var(--ease-emphasized); }
+  .plant--to-1, .plant--to-2 { --dur: 300ms; }
+  .plant--to-3 { --dur: 900ms; --ease: var(--ease-emphasized); }
+  @keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+  .plot__caption {
+    display: block;
+    padding: 2px var(--spacing-1) var(--spacing-1);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--c-text-primary);
+    background-color: var(--c-surface-raised);
+    border-radius: 0 0 4px 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The bed's info affordance (design §6.9): opens the habit sheet. */
+  .info {
+    appearance: none;
+    margin: 0;
+    min-height: 44px;
+    width: var(--tile-scaled);
+    padding: 0 var(--spacing-1);
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--c-text-primary);
+    background-color: var(--c-surface-raised);
+    border: 1px solid var(--c-border-default);
+    border-radius: var(--radius-md);
+    line-height: 1.15;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .info__mark {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.25em;
+    line-height: 1.1em;
+    font-size: var(--text-2xs);
+    font-weight: 600;
+    text-align: center;
+    vertical-align: 0.1em;
+    border: 1px solid var(--c-text-secondary);
+    border-radius: 50%;
+    color: var(--c-text-secondary);
+  }
+
+  .hint {
+    margin: var(--spacing-4) 0 0;
+    text-align: center;
+    color: var(--c-text-secondary);
+  }
+  .hint[hidden] { display: none; }
+
+  /* Sheet (design §6.12) for SC-02, minimal. */
+  dialog.sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 30rem;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: var(--spacing-6) var(--spacing-4)
+             calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
+    color: var(--c-text-primary);
+    background-color: var(--c-surface-raised);
+    border: 1px solid var(--c-border-default);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  dialog.sheet[open] { animation: sheet-up 350ms var(--ease-emphasized) both; }
+  dialog.sheet::backdrop {
+    background-color: color-mix(in oklab, var(--c-surface-page) 70%, transparent);
+  }
+  @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .sheet__title {
+    margin: 0 0 var(--spacing-4);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .sheet__title:focus { outline: none; }
+
+  /* RollingWindowIndicator, full variant (design §6.5): seven identical marks. */
+  .mark-row {
+    display: flex;
+    gap: var(--spacing-2);
+  }
+  .mark {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-xs);
+    border: 2px solid var(--c-mark-absent);
+  }
+  .mark--present {
+    border-color: var(--c-mark-present);
+    background-color: var(--c-mark-present);
+  }
+  .window {
+    margin: var(--spacing-3) 0 var(--spacing-6);
+    font-size: var(--text-sm);
+    color: var(--c-text-secondary);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--spacing-3);
+    flex-wrap: wrap;
+  }
+  .btn {
+    appearance: none;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--spacing-4);
+    font: inherit;
+    color: var(--c-text-primary);
+    background-color: var(--c-surface-sunken);
+    border: 1px solid var(--c-border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn--quiet {
+    color: var(--c-text-tertiary);
+    background-color: transparent;
+    font-size: var(--text-sm);
+  }
+  .btn--quiet[data-copied] {
+    border-color: var(--c-brand);
+    color: var(--c-brand);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* prefers-reduced-motion (design §8.5): the end state is the information;
+     the plant and the sheet appear at once, with no movement. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="grove" class="garden-canvas" role="group" aria-label="The grove"></div>
+  <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
+</main>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <h2 id="sheet-title" class="sheet__title" tabindex="-1"></h2>
+  <div id="sheet-marks" class="mark-row" role="img"></div>
+  <p id="sheet-window" class="window"></p>
+  <div class="actions">
+    <button id="sheet-close" type="button" class="btn">Close</button>
+    <button id="copy-log" type="button" class="btn btn--quiet">Copy log</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+(function () {
+  // ── Definitions (FRD FR-011: habit → family) ────────────────────────────
+  var HABITS = [
+    { id: "read",     name: "Read",       family: "foxglove"  },
+    { id: "exercise", name: "Exercise",   family: "sunflower" },
+    { id: "hydrate",  name: "Hydrate",    family: "bluebell"  },
+    { id: "cook",     name: "Cook",       family: "tomato"    },
+    { id: "house",    name: "House task", family: "marigold"  },
+    { id: "paint",    name: "Paint",      family: "iris"      }
+  ];
+  var STAGES = ["seedling", "sprout", "bud", "bloom"]; // R-01
+  var STATE_KEY = "dg-loop-v1";
+  var LOG_KEY = "dg-loop-log-v1";
+  var CLOCK_KEY = "dg-loop-debug-days"; // prototype-only debug clock
+
+  // ── Storage (LOOP-PROTOTYPE §4: localStorage is an allowed deviation) ───
+  function read(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or blocked */ }
+  }
+
+  var state = read(STATE_KEY, null);
+  if (!state || typeof state !== "object") state = {};
+  if (!state.checkins) state.checkins = {};
+  if (!state.stages) state.stages = {};
+  HABITS.forEach(function (h) {
+    if (!Array.isArray(state.checkins[h.id])) state.checkins[h.id] = [];
+    if (typeof state.stages[h.id] !== "number") state.stages[h.id] = -1; // -1 = no plant yet
+  });
+
+  // ── Clock ───────────────────────────────────────────────────────────────
+  // Debug clock: a whole-day offset, set only from the console with
+  // dgDebug.addDays(n). It is 0 on the stand-in's phone.
+  function debugDays() {
+    var n = read(CLOCK_KEY, 0);
+    return typeof n === "number" ? n : 0;
+  }
+  function now() {
+    var d = new Date();
+    var off = debugDays();
+    if (off) d.setDate(d.getDate() + off); // calendar days, DST-safe
+    return d;
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  // R-24 (prototype form): the device's local date, as YYYY-MM-DD.
+  function dayOf(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function localStamp(d) {
+    var tz = -d.getTimezoneOffset();
+    var sign = tz >= 0 ? "+" : "-";
+    tz = Math.abs(tz);
+    return dayOf(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" +
+      pad(d.getSeconds()) + sign + pad(Math.floor(tz / 60)) + ":" + pad(tz % 60);
+  }
+  // Calendar arithmetic on YYYY-MM-DD strings, in UTC so DST cannot skew it.
+  function shiftDay(day, delta) {
+    var p = day.split("-");
+    var t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + delta));
+    return t.getUTCFullYear() + "-" + pad(t.getUTCMonth() + 1) + "-" + pad(t.getUTCDate());
+  }
+  function lastSeven(today) {
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(shiftDay(today, -i));
+    return days; // oldest first
+  }
+
+  // ── Rules ───────────────────────────────────────────────────────────────
+  // R-06: distinct days recorded in the 7 days ending today, inclusive.
+  function windowOf(id, today) {
+    var span = lastSeven(today);
+    var set = state.checkins[id];
+    var n = 0;
+    span.forEach(function (d) { if (set.indexOf(d) !== -1) n++; });
+    return n;
+  }
+  // R-01, R-05: thresholds 1 / 3 / 5 / 7. Returns -1 for a window of 0.
+  function stageFor(win) {
+    if (win >= 7) return 3;
+    if (win >= 5) return 2;
+    if (win >= 3) return 1;
+    if (win >= 1) return 0;
+    return -1;
+  }
+
+  // ── Usage log (LOOP-PROTOTYPE §5) ───────────────────────────────────────
+  var log = read(LOG_KEY, []);
+  if (!Array.isArray(log)) log = [];
+  function record(entry) {
+    var d = now();
+    // One open, not two, when load and a visibility change arrive together.
+    var last = log[log.length - 1];
+    if (entry.type === "open" && last && last.type === "open" &&
+        Date.now() - (last.ms || 0) < 3000) return;
+    entry.ms = Date.now();
+    entry.at = localStamp(new Date()); // the real wall clock
+    if (debugDays()) entry.debugDays = debugDays();
+    entry.day = entry.day || dayOf(d);
+    log.push(entry);
+    write(LOG_KEY, log);
+  }
+
+  // ── DOM ─────────────────────────────────────────────────────────────────
+  var grove = document.getElementById("grove");
+  var hint = document.getElementById("hint");
+  var beds = {};
+
+  HABITS.forEach(function (h) {
+    var cell = document.createElement("div");
+    cell.className = "cell";
+
+    var plot = document.createElement("button");
+    plot.type = "button";
+    plot.className = "plot";
+    plot.dataset.plot = "plot." + h.id;
+    plot.style.setProperty("--plant-colour", "var(--c-family-" + h.family + ")");
+
+    var soil = document.createElement("span");
+    soil.className = "plot__soil";
+    soil.setAttribute("aria-hidden", "true");
+
+    var caption = document.createElement("span");
+    caption.className = "plot__caption";
+    caption.setAttribute("aria-hidden", "true");
+
+    plot.appendChild(soil);
+    plot.appendChild(caption);
+    plot.addEventListener("click", function () { tap(h.id); });
+
+    var info = document.createElement("button");
+    info.type = "button";
+    info.className = "info";
+    var mark = document.createElement("span");
+    mark.className = "info__mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "i";
+    info.appendChild(mark);
+    info.appendChild(document.createTextNode(h.name));
+    info.addEventListener("click", function () { openSheet(h.id, info); });
+
+    cell.appendChild(plot);
+    cell.appendChild(info);
+    grove.appendChild(cell);
+    beds[h.id] = { plot: plot, soil: soil, caption: caption, habit: h, shown: null };
+  });
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function setPlant(bed, stage, animate) {
+    var soil = bed.soil;
+    var prev = bed.shown;
+    if (prev === stage) return;
+    bed.shown = stage;
+
+    if (!animate) {
+      soil.textContent = "";
+      if (stage >= 0) soil.appendChild(makePlant(stage));
+      return;
+    }
+    // Cross-fade: the old block fades out while the new one fades in.
+    // Only the newest block is kept for the fade; anything older (a fade
+    // whose animationend never fired, e.g. in a background tab) goes now.
+    while (soil.children.length > 1) soil.firstElementChild.remove();
+    var old = soil.firstElementChild;
+    if (old) {
+      old.className = "plant plant--out plant--to-" + stage;
+      old.addEventListener("animationend", function () { old.remove(); }, { once: true });
+    }
+    if (stage >= 0) {
+      var el = makePlant(stage);
+      el.className = "plant plant--in plant--to-" + stage;
+      el.addEventListener("animationend", function () { el.className = "plant"; }, { once: true });
+      soil.appendChild(el);
+    }
+  }
+  function makePlant(stage) {
+    var el = document.createElement("span");
+    el.className = "plant";
+    el.dataset.stage = String(stage);
+    return el;
+  }
+
+  function render(animateId) {
+    var today = dayOf(now());
+    var anyPlant = false;
+    HABITS.forEach(function (h) {
+      var bed = beds[h.id];
+      var stage = state.stages[h.id];
+      var done = state.checkins[h.id].indexOf(today) !== -1;
+      if (stage >= 0) anyPlant = true;
+
+      setPlant(bed, stage, animateId === h.id);
+      bed.plot.classList.toggle("plot--empty", stage < 0);
+      bed.plot.classList.toggle("plot--done", done);
+
+      // Captions: design §7.5 — `today`, `ready`, or the family name.
+      bed.caption.textContent = done ? "today" : stage < 0 ? "ready" : h.family;
+
+      // Accessible name (design §6.2): habit, plant state, today.
+      var label = h.name + ".";
+      if (stage >= 0) label += " " + cap(h.family) + ", " + STAGES[stage] + ".";
+      if (done) label += " Today is done.";
+      bed.plot.setAttribute("aria-label", label);
+      bed.plot.dataset.stage = stage >= 0 ? STAGES[stage] : "";
+    });
+    hint.hidden = anyPlant; // SC-01/empty only
+  }
+
+  // ── The tap (R-23 step 3; R-03 idempotent second tap; no undo) ──────────
+  function tap(id) {
+    var day = dayOf(now()); // computed once, at the tap (R-24)
+    var days = state.checkins[id];
+    if (days.indexOf(day) !== -1) {
+      record({ type: "tap", habit: id, result: "no-op", day: day });
+      return; // no second animation
+    }
+    days.push(day);
+    var before = state.stages[id];
+    var win = windowOf(id, day);
+    // R-04: the stage only ever goes up.
+    var after = Math.max(before, stageFor(win));
+    state.stages[id] = after;
+    write(STATE_KEY, state);
+    record({
+      type: "tap", habit: id, result: "recorded", day: day,
+      window: win, stage: STAGES[after], stageChanged: after !== before
+    });
+    render(after !== before ? id : null);
+  }
+
+  // ── Sheet (SC-02, minimal) ──────────────────────────────────────────────
+  var sheet = document.getElementById("sheet");
+  var sheetTitle = document.getElementById("sheet-title");
+  var sheetMarks = document.getElementById("sheet-marks");
+  var sheetWindow = document.getElementById("sheet-window");
+  var copyBtn = document.getElementById("copy-log");
+  var opener = null;
+
+  function openSheet(id, from) {
+    var h = beds[id].habit;
+    var today = dayOf(now());
+    var set = state.checkins[id];
+    var win = windowOf(id, today);
+    sheetTitle.textContent = h.name;
+    sheetMarks.textContent = "";
+    lastSeven(today).forEach(function (d) {
+      var m = document.createElement("span");
+      m.className = "mark" + (set.indexOf(d) !== -1 ? " mark--present" : "");
+      m.setAttribute("aria-hidden", "true");
+      sheetMarks.appendChild(m);
+    });
+    sheetMarks.setAttribute("aria-label", win + " of the last 7 days");
+    sheetWindow.textContent = win + " of the last 7"; // never animated
+    copyBtn.removeAttribute("data-copied");
+    opener = from;
+    sheet.showModal();
+    sheetTitle.focus();
+  }
+  function closeSheet() { if (sheet.open) sheet.close(); }
+  sheet.addEventListener("close", function () { if (opener) opener.focus(); });
+  document.getElementById("sheet-close").addEventListener("click", closeSheet);
+  sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); }); // scrim
+
+  // ── Copy log ────────────────────────────────────────────────────────────
+  function logText() {
+    return JSON.stringify({
+      prototype: "dogwood-grove loop prototype (M0)",
+      copiedAt: localStamp(new Date()),
+      timeZone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
+      state: state,
+      log: log
+    }, null, 2);
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    sheet.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  copyBtn.addEventListener("click", function () {
+    var text = logText();
+    var mark = function () { copyBtn.setAttribute("data-copied", ""); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(mark, function () { if (legacyCopy(text)) mark(); });
+    } else if (legacyCopy(text)) {
+      mark();
+    }
+  });
+
+  // ── Opens (LOOP-PROTOTYPE §5) ───────────────────────────────────────────
+  record({ type: "open", via: "load" });
+  render(null);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      record({ type: "open", via: "visible" });
+      render(null); // the day may have rolled over while hidden
+    }
+  });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { record({ type: "open", via: "pageshow" }); render(null); }
+  });
+
+  // ── Prototype-only debug clock, console only. Never shown in the UI. ────
+  window.dgDebug = {
+    addDays: function (n) { write(CLOCK_KEY, debugDays() + (n | 0)); render(null); return dayOf(now()); },
+    resetClock: function () { write(CLOCK_KEY, 0); render(null); return dayOf(now()); },
+    today: function () { return dayOf(now()); },
+    state: function () { return JSON.parse(JSON.stringify(state)); },
+    log: function () { return log.slice(); }
+  };
+})();
+</script>
+</body>
+</html>
