@@ -95,8 +95,9 @@ The exact binding names are fixed by the scaffold ticket and recorded in
   - Hybrid colour table: design §3.8 / §11.5 (OKLCH midpoint, +0.045 chroma
     bump bounded by `C_MAX`, fixed neutral fallback).
   - Owner-token rotation: yes in principle, not in the MVP.
-  - Design §12 conflict resolutions accepted; 320 px layout is two columns with
-    a 12 px gap (design §6.1 / §11.1).
+  - Design §12 conflict resolutions accepted. The yard is a 120 art px column at
+    2× below 360 px, 3× to 767 px and 4× from 768 px, with six rows of two plots
+    either side of a path, scrolling vertically (design §6.1 / §11.1).
 
 ## 4. CI pipeline
 
@@ -255,9 +256,9 @@ before calling the MVP done and record the result on the ticket:
 
 | Check | How | Requirements |
 |---|---|---|
-| Viewports | 320, 390, 768, 1024 px; no horizontal scroll at 320; garden not a scroll container | NFR-025, FR-025, design §11.1 |
+| Viewports | 320, 390, 768, 1024 px; no horizontal scroll at 320; the yard scrolls vertically only; sprite scale is 2× below 360 px, 3× to 767 px, 4× from 768 px | NFR-025, FR-025, design §11.1 |
 | Tap targets | every `[role="button"]`, `<button>`, `<a>` ≥ 44 × 44 at 390 px; 320 px bed uses the `::after` extension | NFR-007, design §9.3 |
-| Themes | dark (default) and light; all tokens resolve; contrast computed by the token build | NFR-008, design §3.6 |
+| Themes and light bands | light (morning, day) and dark (golden hour, night), chosen once on load from the clock or the Lighting setting; all four bands via the dev-mode band picker; all tokens resolve; contrast computed by the token build, including scene text over the tint in every band | NFR-008, design §3.6 / §3.10 |
 | Keyboard-only | every screen and state reachable; visible focus; Escape closes sheets; focus returns | NFR-024, design §9.4 |
 | Screen reader | plot accessible names exact ("Read. Foxglove, bud. Today is done." on SC-01; "Foxglove, in flower." on SC-04); mark row announces once | NFR-024, design §6.2, §6.5 |
 | Automated a11y | axe-core zero AA violations on the four screens | NFR-023 |

@@ -86,7 +86,7 @@ mechanics answer to.
 | **Submission** (pastime, ritual) | **Primary** | One-tap record; fixed plots; 7-day window; four discrete stages | A short daily visit; the garden a little further along each morning |
 | **Discovery** | Secondary | Varieties in a fixed order (R-08); crosses offered at maturity (R-09–R-12); seasons (R-13); bonus plots unlocked by first completion (R-16) | Something new to notice every few days, without chance |
 | **Fellowship** | Secondary, for him | Garden projection (R-19); notification when a hybrid is made or an in-season plant blooms (R-12, R-22) | He opens the link, and they talk about the garden, not the habits |
-| **Sensation** | Supporting | Pixel art at integer scale; cross-fades; optional planting sound | Pleasant to look at in the dark, never loud |
+| **Sensation** | Supporting | Pixel art at integer scale; cross-fades; optional planting sound | Pleasant to look at in any light, never loud |
 | **Expression** | Watch, don't build | Nothing in the MVP (placement is FRD §11) | If she names, arranges or shows off plants anyway, the garden is being tended (habit research §9.5) |
 
 **Not targeted:** *Challenge* (there is no fail state, by pillar 2). *Fantasy* and
@@ -103,7 +103,7 @@ Morrison's Game Design Canvas (2011) boxes, filled in from existing decisions.
 | Base mechanics | Tap a plot → seedling → sprout → bud → bloom over a 7-day window |
 | Reward and punishment | Reward: growth, varieties, hybrids, new plots. Punishment: none |
 | Long-term incentive | Carry her through the ~66 days in which habits become automatic, then stay a garden she likes. Not permanent engagement (habit research §11) |
-| Aesthetic layout | Dark by default, a lit window at night; muted palette, no red; 32 px pixel art (design §1–§3) |
+| Aesthetic layout | A golden-hour farmyard lit by the clock; warm palette, no red; refined 32 px pixel art with soil plots set into the grass (design §1–§3, §11) |
 
 ## How we'll know
 

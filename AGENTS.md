@@ -11,7 +11,9 @@ file should be fixed in the same change.
 
 A cozy garden-and-dog habit tracker for two people. She taps a habit; a plant
 grows. He sees the garden and never the habits. The MVP is **only the garden** —
-no dog, no figures, no accounts, no realtime, no spendable reward, no cost.
+no dog, no accounts, no realtime, no spendable reward, no cost. Two avatars are
+drawn (her as the player, him on the porch); they carry no data and never react
+to habits (FRD R-28, FR-090). No other figures.
 
 ## The canonical documents
 
@@ -173,25 +175,31 @@ a detail. Do not add one silently.
   hard-code hexes in components. No token names change between themes — only
   values behind them. Never re-declare a semantic token locally to "fix" a
   colour.
-- **Theme.** Dark is the default: the app writes `data-theme="dark"` on `<html>`
-  unless the stored preference says otherwise. The token file's bare `:root`
-  holds the light values and `[data-theme="dark"]` overrides them, so set the
-  attribute on boot — never rely on the OS media query. Light is built and
-  contrast-checked too; do not fork the token file.
-- **Garden rendering.** 32 px tile, integer scale ladder 1× / 2× / 3× only,
-  `image-rendering: pixelated`. DOM elements with sprites, **not** a `<canvas>`
+- **Theme.** The theme follows the clock band, read once on page load: light
+  in morning and day (05–17), dark in golden hour and night (17–05), unless the
+  stored Lighting preference (follow the clock / always day / always night,
+  `localStorage` only) says otherwise. No timer re-reads the clock. The token
+  file's bare `:root` holds the light values and `[data-theme="dark"]`
+  overrides them, so set the attribute on boot — never rely on the OS media
+  query. Both themes are built and contrast-checked; do not fork the token
+  file.
+- **Garden rendering.** 32 px plant tile; integer scale only, chosen by
+  viewport width — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 —
+  with `image-rendering: pixelated`. Colour outlines, never black; one shared
+  sprite palette (design §11). DOM elements with sprites, **not** a `<canvas>`
   (design §11.7). No `filter`, `blur`, `backdrop-filter` or sub-pixel transform
   on the sprite layer (NFR-012). Do not use a CSS framework for the sprite
   layer.
 - **Shapes and layout** follow design §6–§7: accessible names are exact
   (e.g. `"Read. Foxglove, bud. Today is done."` on the owner's plot;
-  `"Foxglove, in flower."` on the partner's); the garden is not a scroll
-  container; every interactive control is at least 44 × 44 CSS px (NFR-007).
+  `"Foxglove, in flower."` on the partner's); the yard scrolls vertically,
+  never horizontally; plots have no box, border or halo; every interactive control is at least 44 × 44 CSS px (NFR-007).
 - **Motion.** Every animation has a duration, an easing and a reduced-motion
   fallback from design §8. `prefers-reduced-motion` is honoured. No confetti,
   sparkle, burst, shake, flash or celebratory sting.
-- **No web fonts.** System font stack only. The pixel font is a bitmap atlas
-  with a real-text accessible alternative, and it is `aria-hidden`.
+- **No web fonts, no pixel font.** All text, including signs and plot name
+  planks in the scene, is real DOM text in the system stack, `ui-rounded`
+  first. Never draw text into a sprite.
 - **No red.** The palette has no red; do not introduce an alarm colour.
 - **Assets.** `docs/SPRITE-BRIEF.md` is the art brief. Sheet budget: all sprites
   + audio ≤ 2 MB, each file ≤ 200 KB (NFR-006); app shell JS ≤ 300 KB gzipped

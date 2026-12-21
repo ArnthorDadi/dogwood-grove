@@ -70,7 +70,7 @@ desirable, it appears in §11 (Proposed additions) and nowhere else.
 | Excluded | Note |
 |---|---|
 | The dog (Lady) | Its rules are fixed by R-28; its character is deferred. |
-| Grandma, grandpa and the other figures | Their rules are fixed by R-28; their characters are deferred. |
+| Grandma, grandpa and the other figures | Their rules are fixed by R-28; their characters are deferred. The two avatars — the owner's figure and the partner's figure — are in the MVP under R-28 and are not figures in this sense. |
 | Decorations — anything the partner may leave in the garden | Stack D12 / C17. The partner writes nothing at all in the MVP. |
 | A live-updating garden page for the partner | Stack D13 / C18. Closed permanently, not deferred. |
 | Offline recording, an outbox, background sync, CRDTs | Stack C5 / D5. The MVP requires a connection. |
@@ -803,9 +803,11 @@ because the failure mode is invisible in local development).
    `foxglove`, `bluebell` and `iris` in spring; `sunflower` and `tomato` in summer;
    `marigold` in autumn; **none** in winter. This matches the research's table
    exactly.
-2. **The seasonal backdrop** — the world's lighting and the visible season label.
-   The visual treatment itself belongs to the UI/UX pass (D11); the FRD fixes only
-   that there is a season label and that the backdrop is permitted to change.
+2. **The seasonal backdrop** — the ground, the seasonal props and the visible
+   season label. The visual treatment itself belongs to the UI/UX pass (D11); the
+   FRD fixes only that there is a season label and that the backdrop is permitted
+   to change. The light follows the time of day, not the season, and is a local
+   presentation choice with no data behind it.
 
 **The correction.** The research's §5.5 table also lists which bonus plots open per
 season (spring: none; summer: Greenhouse, Kitchen Garden; autumn: Bench,
@@ -1327,10 +1329,12 @@ show an install prompt *before* the subscribe button (D7 / C11). Implementation 
 
 **Approved: B.** The daily sequence is:
 
-1. **Open.** The garden loads at the current season, showing every plot. No
-   onboarding, no modal, no interstitial.
-2. **Look.** The garden shows each core plot's plant and the habit's window count
-   ("4 of the last 7").
+1. **Open.** The garden loads at the current season with every plot in its fixed
+   place; the yard scrolls vertically and never horizontally. No onboarding, no
+   modal, no interstitial.
+2. **Look.** The garden shows each core plot's plant and the habit's name. The
+   habit's rolling window is not on the garden: it is in the habit detail sheet
+   (SC-02) and, as the habit's seven day marks, on its card in the collection.
 3. **Tap.** Tapping a core plot **records that habit for today in one tap**. The
    sound and the sprout animation start **immediately and locally** — they do not
    wait for the server (C9).
@@ -1571,6 +1575,27 @@ it rolls the transition back and raises a visible error state. Implementation co
 points and their binding rules are specified here so that a future implementation
 cannot violate them.
 
+**Amended by the owner on 21 December 2026 (§10 Q8).** Two avatars are in the MVP:
+the **owner's figure**, who walks the yard as the player, and the **partner's
+figure**, who sits on the porch as scenery. They are not the figures of the rules
+below and they are not the dog; the dog and every other figure stay deferred.
+
+**The avatars' rules (binding in the MVP).**
+
+1. They are **always present**. Neither avatar is ever absent, tired, sad,
+   neglected or unavailable, on either page.
+2. They **never react to performance**. Nothing about a habit, a check-in, a
+   rolling window, a missed day or a season's outcome changes how they look or
+   behave. The owner's figure walks to a plot she taps and waters it; that is the
+   same animation for every tap and is not a reward.
+3. They **carry no data**. Their position and pose are local presentation state
+   only: never persisted, never sent to the server, never exported.
+4. They are **not in the projection**. The projection has no `figure`, `avatar`
+   or `dog` key (FR-090), and the partner's page draws both avatars from its own
+   client code, not from anything the server sends.
+5. They are **not per-habit**. Neither avatar belongs to a habit or a plot, so the
+   critical constraint below (no per-habit figure) holds.
+
 **The dog's rules (binding on any future implementation).**
 
 1. The dog has **no losable state**. There is no hunger, no cleanliness, no mood
@@ -1607,7 +1632,7 @@ land.
 | Extension point | Where it lives | State in the MVP |
 |---|---|---|
 | The dog's presence and pose | A position in the garden surface + a sprite set | **Absent.** No rows, no columns, no endpoints. |
-| The figures' presence | A position in the garden surface + a sprite set | **Absent.** |
+| The figures' presence | A position in the garden surface + a sprite set | **Absent.** The two avatars are present (see the amendment above); they are client-side scenery and add nothing to the projection. |
 | A narrative schedule | A function of the garden's age (days since setup) | **Absent.** |
 | The partner's decorations | The `decorations` table | **Specified, unwritten** (see R-29). |
 | The season's own events | The season function (R-15) | Present. |
@@ -1628,8 +1653,9 @@ Option B is rejected because a rule that is not written down is a rule that gets
 invented by whoever writes the feature, and the Tamagotchi template is the default
 that gets reinvented. The five rules above are the answer to that risk.
 
-**Runtime/constraint implication.** **No runtime cost in the MVP.** The `plants`
-table is the garden's surface; a future dog or figure would be rendered from the
+**Runtime/constraint implication.** **No runtime cost in the MVP.** The two
+avatars are client-side sprites with no server state, so they cost nothing here
+either. The `plants` table is the garden's surface; a future dog or figure would be rendered from the
 same projection with an additional element type, and the projection's schema would
 gain a field with no habit field — the separation (R-19) would be preserved by
 construction. No table is added. The `decorations` table is the one place where a
@@ -1782,14 +1808,14 @@ navigation.
 
 | State | Rendered when | Required content |
 |---|---|---|
-| `SC-01/empty` | The garden has no plants yet and the owner has never recorded a habit. | The season label; the six core plots as empty slots; the six bonus plots as locked slots; a single line inviting the first tap. **No empty-state shame.** No "0 of 7", no tutorial gate. |
+| `SC-01/empty` | The garden has no plants yet and the owner has never recorded a habit. | The season label; the six core plots as empty slots; the six bonus plots as locked slots; the two avatars (R-28); a single line inviting the first tap. **No empty-state shame.** No "0 of 7", no tutorial gate. |
 | `SC-01/loading` | The garden projection is in flight. | A skeleton of the plots with the season label. No partial plant data. The app shell is already painted. |
-| `SC-01/populated` | The projection has loaded and the garden has at least one plant. | The season label; every core plot with its plant, its stage, and the habit's window count ("4 of the last 7"); every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot. The tap targets. |
+| `SC-01/populated` | The projection has loaded and the garden has at least one plant. | The season label; every core plot with its plant, its stage and the habit's name; every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot; the two avatars (R-28). The tap targets. The yard scrolls vertically, never horizontally. **No window count on the garden** — the rolling window is in SC-02 and on the habit's collection card. The **collection entry**, which opens the collection: one card per variety found, in the fixed order of R-08, each showing the variety and the habit it stands for, with that habit's 7 day marks (FR-039). No collected-of-total count, no silhouettes for varieties not yet found, no per-card count. |
 | `SC-01/tapped` | A tap has been applied optimistically and the write is still pending. | The plot shows the new plant **immediately**. The plot's affordance shows a pending indicator. The animation is running. The rest of the garden is unchanged. |
 | `SC-01/write-failed` | An optimistic write was rolled back. | The affected plot shows its **prior** state. A visible, non-shaming message naming the cause, with a single "Try again" action. No apology, no "you failed". |
 | `SC-01/offline` | `navigator.onLine === false`, or the last projection fetch failed for a network reason. | The garden still renders from the cached shell with the last known projection; a banner reading "You're offline. The garden can't be updated right now." The tap targets are **disabled**, because a tap cannot be recorded (R-27). |
 | `SC-01/error` | An unexpected server error (5xx, or a malformed response). | An inline message naming the cause + a "Try again" action that refetches the projection. The garden's last known content is retained. |
-| `SC-01/wind-down` | The local time in the owner's timezone is at or after the configured evening hour (default 21:00). | The primary focus becomes **"today in the garden"** — the plants that grew today, as a small row. The core plots remain tappable. **No counts, no totals, no "what was missed".** |
+| `SC-01/wind-down` | The local time in the owner's timezone is at or after the configured evening hour (default 21:00). | The collection entry becomes **"Today in the garden"** and opens the plants that grew today, one card each, with a last card leading to the full collection; if nothing grew today the entry stays as it is. The core plots remain tappable. **No counts, no totals, no "what was missed".** |
 
 #### SC-02 — Habit detail sheet
 
@@ -1818,8 +1844,8 @@ navigation.
 | State | Rendered when | Required content |
 |---|---|---|
 | `SC-04/loading` | The projection request is in flight. | A skeleton of the garden with the season label. |
-| `SC-04/populated` | The projection has loaded. | The season label; every plot with its plant, its stage, and whether it is in flower; the varieties found; any cross invitations, **as information only**. No counts, no windows, no habit names, no per-habit anything. |
-| `SC-04/empty` | The projection has loaded and the garden has no plants. | The season label and the empty plots, rendered exactly as the owner would see them. A neutral line. |
+| `SC-04/populated` | The projection has loaded. | The season label; every plot with its plant, its stage, and whether it is in flower; the two avatars (R-28); the varieties found, through the same collection entry as SC-01 but with variety names only — no habit, no marks, no counts; any cross invitations, **as information only**. No counts, no windows, no habit names, no per-habit anything. |
+| `SC-04/empty` | The projection has loaded and the garden has no plants. | The season label, the empty plots and the two avatars, rendered exactly as the owner would see them. A neutral line. |
 | `SC-04/install-prompt` | The app is running in a browser tab (not installed) and push is available. | A plain, non-nagging line above the garden: "Add this to your Home Screen to get notified when something blooms." With an install action where the platform offers one. |
 | `SC-04/push-denied` | The partner declined the notification permission. | A single line: "Notifications are off." with no further prompting and no repeat request. The garden is unaffected. |
 | `SC-04/invalid-token` | The token in the URL is unknown, revoked, or malformed. | "This garden link doesn't work any more." + a plain line. **No** hint about whether the garden exists. |
@@ -1942,8 +1968,8 @@ the requirement table itself.
 | **FR-035** | The system SHALL record a check-in as `(habit_id, day, created_at)` with `day` as a `YYYY-MM-DD` string in the owner's configured timezone. | MUST | R-24 | — | integration test (record a check-in with a known day; assert the stored `day` string is exactly that value) |
 | **FR-036** | The system SHALL store the owner's timezone as an IANA zone name and SHALL compute the day boundary from it, so that a tap at 00:02 local belongs to the new day and a tap at 23:58 belongs to the old. | MUST | R-24 | SC-03/setup | unit test (assert the day computed for a set of instants across a DST transition in `Europe/Berlin` matches the specified dates) |
 | **FR-037** | The system SHALL compute the `day` value once, at the moment of the tap, and SHALL send that value with the write, so that a request crossing midnight still records the day the tap occurred on. | MUST | R-24 | SC-01/tapped | integration test (send a write whose `day` is the previous date; assert the stored day is that date and not the server's current date) |
-| **FR-038** | The system SHALL display a habit's rolling window as "N of the last 7", with N between 0 and 7, and SHALL NOT render it with deficit framing. | MUST | R-06 | SC-01/populated, SC-02/default | manual inspection (render a habit at window 2; assert the copy contains "2 of the last 7" and no "5 missing" or "behind") |
-| **FR-039** | The system SHALL render the last 7 days as one mark per calendar day — present or absent — and SHALL NOT render a countdown to a target, a quota bar, or a "remaining" count. | MUST | R-06, R-23 | SC-02/default | manual inspection (open the habit detail; assert seven marks are shown and no progress bar toward a target) |
+| **FR-038** | The system SHALL display a habit's rolling window as "N of the last 7", with N between 0 and 7, and SHALL NOT render it with deficit framing. | MUST | R-06 | SC-02/default | manual inspection (render a habit at window 2; assert the copy contains "2 of the last 7" and no "5 missing" or "behind") |
+| **FR-039** | The system SHALL render the last 7 days as one mark per calendar day — present or absent — and SHALL NOT render a countdown to a target, a quota bar, or a "remaining" count. | MUST | R-06, R-23 | SC-01/populated, SC-02/default | manual inspection (open the habit detail and the habit's collection card; assert seven marks are shown in each and no progress bar toward a target) |
 | **FR-040** | The system SHALL NOT display, in any owner-facing surface, a per-habit count that is not the 7-day rolling window. | MUST | R-06 | SC-01/populated, SC-02/default | deterministic check (grep the owner-facing serialisers for a lifetime total field) |
 | **FR-041** | The system SHALL show, in the habit detail sheet, the plants that habit has produced, listed by variety, and SHALL NOT show a completion-date timeline beyond the 7-day mark row. | MUST | R-06 | SC-02/default | manual inspection (open a habit with 9 completions; assert the mark row shows 7 days and the plant list shows the varieties) |
 | **FR-042** | The system SHALL respond `403` to a request for the habit log made with a viewer token, on every path and for every method. | MUST | R-19, D3 | — | integration test (GET `/api/habits` with the viewer token; assert 403 and an empty body) |
@@ -2035,7 +2061,7 @@ the requirement table itself.
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-090** | The system SHALL NOT render the dog, any figure, or any decoration in the MVP, and the projection schema SHALL contain no field for them. | MUST | R-28, R-29 | SC-01/populated, SC-04/populated | integration test (assert the projection contains no `dog`, `figure` or `decoration` key) |
+| **FR-090** | The system SHALL NOT render the dog, any figure other than the owner's and the partner's avatars, or any decoration in the MVP; the projection schema SHALL contain no field for any of them or for the avatars; the avatars SHALL NOT react to any habit, check-in, rolling window or missed day, and SHALL NOT persist or send any state. | MUST | R-28, R-29 | SC-01/populated, SC-04/populated | integration test (assert the projection contains no `dog`, `figure`, `avatar` or `decoration` key); manual inspection (render SC-01 and SC-04 for an empty garden and a full one; assert both avatars are present and drawn the same way) |
 | **FR-091** | The system SHALL create the `decorations` table in the initial migration, with the columns specified in R-29, and SHALL leave it empty. | MUST | R-29 | — | integration test (assert the table exists after the migration and that its row count is 0) |
 | **FR-092** | The system SHALL NOT implement any state that can be lost, any shame state, any per-habit figure, or any write path for the partner in the MVP. | MUST | R-28, R-29 | — | deterministic check (grep the schema and the serialisers for `mood`, `happiness`, `hunger`, `neglect`, `decoration`) |
 | **FR-093** | The system SHALL keep the garden surface extensible to a dog and to figures without a schema change, by reserving a single element-type discriminator on the projection's plot and plant entries. | MUST | R-28 | SC-04/populated | deterministic check (assert the projection schema has a discriminated element union with a `kind` field whose closed member set the implementation can extend) |
@@ -2624,6 +2650,17 @@ recommendation (Q3) that is stated explicitly. Everything else in §3 is decided
 | **Q6** | **The hybrid colour table.** R-10 requires a deterministic colour per unordered parent-variety pair; the rule is fixed, the specific colours are an aesthetic decision. | Design pass decides / fixed here | **Confirmed: decided by the design pass** — answered in the design document §3.8 and §11.5: OKLCH midpoint with a +0.045 chroma bump bounded by `C_MAX`, shortest-arc hue mean, and a single fixed neutral fallback. | The rule makes the collection a set; the design's published constants make the colours pretty and deterministic. |
 | **Q7** | **Should the owner be able to rotate the *owner* token?** Rotating it means changing her passphrase: a re-derivation and an update to the `access` row. | Yes / no | **Confirmed: yes in principle, not in the MVP.** | The salt lives only in the `access` row, never in the export (Q3). The change is a small endpoint and is the first proposed addition (§11); nothing in the MVP depends on it. |
 
+**Answered by the product owner on 21 December 2026 — the art-style redesign.**
+The look changed from a garden at dusk through a lit window to a golden-hour
+farmyard drawn as refined pixel art (design §3, §6–§8, §11). Three of the changes
+reach this document.
+
+| # | Question | Options | Decision (21 December 2026) | What it means |
+|---|---|---|---|---|
+| **Q8** | **Are any people drawn in the MVP?** R-28 kept the dog and the figures out. | No one / the owner's figure only / the owner's and the partner's figures | **The owner's and the partner's figures — two avatars.** The owner's figure walks the yard and waters the plot she taps; the partner's figure sits on the porch. The dog and every other figure stay deferred. | FR-090 is amended and R-28 gains the avatars' rules: always present, never reacting to performance, carrying no data, absent from the projection. FR-093's discriminator and FR-092 are unchanged. |
+| **Q9** | **Where does "N of the last 7" live?** The garden showed it under every core plot. | On the garden / in the habit sheet only / in the habit sheet and a collection | **In the habit detail sheet (SC-02) and, as the 7 day marks, on the habit's card in a new collection.** The garden shows the plant and the habit's name only. | The collection is one card per variety found, opened from a single entry on SC-01 and SC-04; the partner's cards carry variety names only. FR-038 leaves SC-01; FR-039 joins it. FR-040 is unchanged: no other per-habit count appears anywhere. |
+| **Q10** | **May the garden scroll?** The earlier design fitted every plot on one screen. | No scroll / vertical scroll / free scroll | **Vertical scroll; never horizontal.** | Plots keep fixed positions by plot id. NFR-025 (no horizontal scroll at 320 px) is unchanged. |
+
 
 ---
 
@@ -2651,7 +2688,8 @@ line each, with the rule that would have to be written for it.
 - **The dog (Lady)** — with the five rules of R-28 already binding. She needs a
   position in the garden surface, a small set of poses, and no state.
 - **The figures who are not there** — grandma, grandpa, and the others, with the
-  four rules of R-28 already binding. They need a narrative schedule that is a
+  four rules of R-28 already binding. The two avatars already in the MVP are not
+  these figures. They need a narrative schedule that is a
   function of the garden's age.
 - **Naming and arranging plants** — a name per plant, and free placement on the
   garden surface. The research's §9.5 treats naming and arranging as the
@@ -2663,8 +2701,10 @@ line each, with the rule that would have to be written for it.
   tolerates gaps". The growth thresholds would need rescaling, but the *shape* of
   the curve (four monotone stages) survives.
 - **A catalogue screen** — the full set of hybrids, showing what has been found and
-  what has not. The projection already carries `varieties_found`, so the data is
-  there; only the presentation is missing.
+  what has not. The MVP's collection (SC-01, SC-04) already shows the varieties
+  found, from `varieties_found`; the owner chose on 21 December 2026 to show
+  nothing for the varieties not yet found, so this addition would need that
+  decision reopened.
 - **A passphrase change** — Q7's recommended first addition.
 - **Offline recording** — the single most likely v2 change. The schema is already
   shaped for it (the composite primary key makes per-day last-write-wins correct
@@ -2712,7 +2752,7 @@ requirement with no owner and no verification is a placeholder.
 
 | Screen | Requirements | Requirement IDs |
 |---|---|---|
-| SC-01 The garden | 62 | FR-001 – FR-007, FR-009 – FR-011, FR-015 – FR-019, FR-019a, FR-019b, FR-019c, FR-019d, FR-019e, FR-019f, FR-020 – FR-023, FR-025 – FR-028, FR-037, FR-038, FR-040, FR-070, FR-072, FR-090, FR-107, FR-109, FR-110, FR-120 – FR-124, FR-126 – FR-128, NFR-001, NFR-002, NFR-004, NFR-006 – NFR-010, NFR-012 – NFR-014, NFR-018, NFR-023 – NFR-026 |
+| SC-01 The garden | 62 | FR-001 – FR-007, FR-009 – FR-011, FR-015 – FR-019, FR-019a, FR-019b, FR-019c, FR-019d, FR-019e, FR-019f, FR-020 – FR-023, FR-025 – FR-028, FR-037, FR-039, FR-040, FR-070, FR-072, FR-090, FR-107, FR-109, FR-110, FR-120 – FR-124, FR-126 – FR-128, NFR-001, NFR-002, NFR-004, NFR-006 – NFR-010, NFR-012 – NFR-014, NFR-018, NFR-023 – NFR-026 |
 | SC-02 Habit detail sheet | 14 | FR-002, FR-003, FR-007, FR-019, FR-019e, FR-038 – FR-041, FR-110, FR-114, NFR-007, NFR-010, NFR-023 |
 | SC-03 Settings & about | 27 | FR-036, FR-043, FR-044, FR-046 – FR-050, FR-050a, FR-050b, FR-051, FR-053 – FR-055, FR-057 – FR-059, FR-061, FR-064, FR-068 – FR-070, FR-115, FR-116, NFR-007, NFR-023, NFR-025 |
 | SC-04 The partner's garden | 31 | FR-001, FR-011, FR-016, FR-052, FR-071, FR-073, FR-075, FR-076, FR-076b, FR-077, FR-080 – FR-083, FR-085 – FR-088, FR-090, FR-093, FR-102, FR-103, FR-108, FR-110 – FR-113, NFR-003, NFR-008, NFR-011, NFR-017 |

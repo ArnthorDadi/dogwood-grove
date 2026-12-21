@@ -1,15 +1,22 @@
 # Sprite brief — Dogwood Grove
 
-The art brief for the pixel sprites, the pixel font, the bed strips and the
-three sounds. This document is the production contract for whoever (or whatever)
-draws them; the design document
+The art brief for the pixel sprites, the ground tiles, the scene props, the two
+avatars and the three sounds. This document is the production contract for
+whoever (or whatever) draws them; the design document
 ([`research/design/UI-UX-DESIGN.html`](../research/design/UI-UX-DESIGN.html),
-§11, §3.8, §8.6, §9) is the authority for the look and the numbers.
+§11, §3, §8, §9) is the authority for the look and the numbers.
+
+**The look (owner decision, 2026-12-21).** A **golden-hour farmyard** in refined
+pixel art, in the register of Stardew Valley: warm, soft, lit by the clock. It
+replaces the earlier "garden at dusk through a lit window". Plots are tilled
+soil set into the grass, not boxes on top of it; there is no border, no halo
+and no pixel font. All text in the scene — the season sign, the plot name
+planks, the collection note — is real DOM text laid over a sprite.
 
 **Why this is written down.** The research calls the pixel art the highest-cost
-risk in the project (habit research §11). The arithmetic in design §11.6 says
-the *budget* is not the risk — 152 KB against a 2 MB ceiling — so the risk is
-that the art is not charming enough, and that risk is not measurable in
+risk in the project (habit research §11). The arithmetic in §5 says the
+*budget* is not the risk — roughly 275 KB against a 2 MB ceiling — so the risk
+is that the art is not charming enough, and that risk is not measurable in
 kilobytes. The only way to find out cheaply is the **real-art prototype gate**
 (§6). No production run of the remaining real sheets starts until that gate passes.
 
@@ -26,8 +33,10 @@ comes in M5.
 
 ## 1. What is being made
 
-**61 sprite sheets and 3 sounds.** Every sheet is a palette-indexed PNG,
-4-bit or 8-bit, with a transparent background, authored on a **32 × 32 px tile**.
+**74 sprite sheets and 3 sounds**: 57 plant sheets and 17 scene and utility
+sheets. Every sheet is a palette-indexed PNG (8-bit) with a transparent
+background. Plants are authored on a **32 × 32 px tile**; scene sheets use the
+frame sizes in §1.2.
 
 ### 1.1 Plant sheets — 57
 
@@ -83,24 +92,42 @@ order (the same order as the FRD table above).
 **Hybrids are derived art, not hand-drawn art.** No hybrid is drawn separately:
 each hybrid sheet applies the family's own four frames with the hybrid's colour
 on the flower pixels (design §11.5). This is why the brief requires a
-**colour-keyed flower region** — the petals of each family's art are a single
-flat palette colour, so the build/render can remap them to the hybrid colour.
-If the tint rule works, the 36 hybrid sheets are generated; see §3.4 for the
-formula. The 36 files still exist in the manifest and the asset budget
-(their measured size counts toward NFR-006).
+**colour-keyed flower region** — the petals of each family's art use a fixed set
+of palette entries, so the build can remap them to the hybrid colour and its
+outline shade. The 36 files are generated; see §3.3 for the formula. They still
+exist in the manifest and the asset budget (their measured size counts toward
+NFR-006).
 
-### 1.2 Utility sheets — 4
+### 1.2 Scene and utility sheets — 17
 
-| File | Size | Frames | Notes |
-|---|---|---|---|
-| `plot-bed.png` | 160 × 32 | 5 × 32 × 32 | The bed strip. Order: `empty`, `locked`, `done-today`, `pending`, `in-flower` (design §11.2). |
-| `pixel-font.png` | atlas | 5 × 7 cells | The bitmap face: `A–Z`, `a–z`, `0–9`, space, `.`, `,` (design §11.4). |
-| `ground.png` | 1 × 64 | vertical strip | The sky-to-moss ground gradient, tinted per season. |
-| `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The invitation ring in its three states (design §11.2, §6.10). |
+| # | File | Size | Frames | Notes |
+|---|---|---|---|---|
+| 1 | `plot-soil.png` | 160 × 32 | 4 × 40 × 32 | Order: `tilled`, `watered`, `wild`, `wildflower-ring` (§3.4). |
+| 2 | `ground-spring.png` | 256 × 32 | 8 × 32 × 32 | 4 seamless grass tiles, then 4 path tiles (§3.5). |
+| 3 | `ground-summer.png` | 256 × 32 | 8 × 32 × 32 | As above. |
+| 4 | `ground-autumn.png` | 256 × 32 | 8 × 32 × 32 | As above. |
+| 5 | `ground-winter.png` | 256 × 32 | 8 × 32 × 32 | As above. |
+| 6 | `house.png` | 256 × 80 | 2 × 128 × 80 | `day`, `windows-lit`. The door opens Settings. |
+| 7 | `porch.png` | 96 × 48 | 2 × 48 × 48 | `day`, `lamp-lit`. Bench included. |
+| 8 | `doghouse.png` | 48 × 32 | 1 | Cozy scenery (§3.6). |
+| 9 | `lantern-post.png` | 48 × 48 | 3 × 16 × 48 | `unlit`, `lit`, `lit-pulse`. |
+| 10 | `name-plank.png` | 32 × 16 | 1 | Low wooden plank in front of a plot; the habit name is DOM text. |
+| 11 | `season-sign.png` | 32 × 32 | 1 | Small sign on the house; the season word is DOM text. |
+| 12 | `collection-note.png` | 32 × 32 | 1 | Paper note on the porch; "View collection" / "Today in the garden" is DOM text. |
+| 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
+| 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied between two plots' lantern posts, in three states (design §6.10). |
+| 15 | `owner-avatar.png` | 272 × 32 | 17 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3 (§3.7). |
+| 16 | `owner-avatar-lantern.png` | 224 × 32 | 14 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern. |
+| 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
 
-> Working filenames for the four utility sheets are fixed here; the sprite
-> implementation ticket may rename them only with a matching update here and in
-> the manifest.
+The side walk is drawn facing one way and mirrored in CSS for the other
+(`scale(-1, 1)` is an integer transform, so NFR-012 holds).
+
+**Dropped from the earlier manifest:** `pixel-font.png`, `plot-bed.png` and the
+1 × 64 `ground.png` gradient strip.
+
+> Filenames are fixed here; the sprite implementation ticket may rename them
+> only with a matching update here and in the manifest.
 
 ### 1.3 Sounds — 3
 
@@ -122,9 +149,11 @@ ever the only channel for an event.
 
 ## 2. Hard art rules — every sheet, no exceptions
 
-1. **Tile**: 32 × 32 px. No sheet is authored at another size.
-2. **Frame order**: `seedling`, `sprout`, `bud`, `bloom`, left to right. Fixed
-   by FRD R-01.
+1. **Plant tile**: 32 × 32 px, unchanged. **Plot frame**: 40 × 32 px, the plant
+   tile overhanging a soil patch of about 34 × 26 px. **Avatar frame**:
+   16 × 32 px. Ground tiles: 32 × 32 px. Other scene sheets use the sizes in §1.2.
+2. **Frame order** for plants: `seedling`, `sprout`, `bud`, `bloom`, left to
+   right. Fixed by FRD R-01. Every other sheet uses the order in §1.2.
 3. **Stage heights** (design §11.1, measured): the four stages of a plant are
    **8, 14, 20 and 26 px tall** at 32 px — each stage at least 6 px taller than
    the last, so the stage reads as a silhouette change and not only a colour
@@ -133,52 +162,82 @@ ever the only channel for an event.
    (design §11.2). Exactly the same pixel row in every sheet and every frame —
    the plants must not look like they stand at different depths.
 5. **Horizontal centre**: every plant is horizontally centred in its tile.
-6. **Palette-indexed PNG, 16 colours, the same 16 for every sheet** (design
-   §11.6). One shared palette is what makes the garden look like one hand.
-   Colours are drawn from the eight token ramps (`research/design/design-tokens.css`).
+6. **Colour outlines, never black.** Every outline is a darker shade of the
+   shape's own hue. No `#000000` outline, no near-black keyline around
+   everything.
+7. **One light**: fixed from the **top left** on every sheet. Highlights on the
+   top-left edges, shade on the bottom-right.
+8. **One shared master palette of at most 64 colours**, drawn from the token
+   ramps (`research/design/design-tokens.css`), used by every sheet; **plus the
+   36 computed hybrid petal colours** (§3.3), which appear only in their own
+   hybrid sheets. One shared palette is what makes the yard look like one hand.
    **No `#000000`, `#FFFFFF` or `#FF0000` anywhere in the palette or the pixels
-   — NFR-009 is absolute.**
-7. **Transparent background**, no anti-aliasing, no soft gradients inside a
-   sprite — flat palette colours only. **No red**: the palette has none.
-8. **No CSS effects restore detail**: the renderer applies `image-rendering:
-   pixelated` and no filter, blur or non-integer scale (NFR-012). Art must look
-   right at **1×, 2× and 3×** with crisp pixels.
-9. **Lazy loading**: sheets are loaded on demand — the owner never downloads a
-   hybrid's sheet until the hybrid exists, nor the perennial sheets until she
-   has a bonus plant.
-10. **Do not draw** a padlock, a grave, a withered/dead stem, a red mark, a
+   — NFR-009 is absolute, and the build scans every PNG's palette.**
+9. **Transparent background**, no anti-aliasing, no soft gradients inside a
+   sprite — flat palette colours and hand-placed dithering only. **No red**: the
+   palette has none.
+10. **No text in any sprite.** No pixel font, no letters, no numbers. Signs,
+    planks and the note are blank surfaces; the words are DOM text in the system
+    stack (`ui-rounded` first) laid over them.
+11. **No CSS effects restore detail**: the renderer applies `image-rendering:
+    pixelated` and no filter, blur or non-integer scale (NFR-012). Art must look
+    right at **2×, 3× and 4×** — the integer scales the yard uses by viewport
+    width — with crisp pixels. Lighting is one multiply tint layer and one glow
+    layer over the scene, never a filter on a sprite, so draw the art in
+    daylight colours.
+12. **Lazy loading**: sheets are loaded on demand — the owner never downloads a
+    hybrid's sheet until the hybrid exists, nor the perennial sheets until she
+    has a bonus plant. Only the current season's ground sheet is loaded, and
+    `owner-avatar-lantern.png` only in the night band.
+13. **Do not draw** a padlock, a grave, a withered or dead stem, a red mark, a
     count, a number, a badge, a sparkle, a confetti, or a "rare" marker
-    anywhere. The locked bed is a low fence + marker post, not a padlock
-    (design §11.3).
+    anywhere. **No bowl, name or lead at the dog house** — nothing that implies
+    a missing dog. The locked plot is wild grass and a small wooden stake: no
+    fence, no padlock, no dashed border.
 
-### 2.1 The 16-colour palette
+### 2.1 The master palette
 
-Design §11.6 names the palette roles: the plant-family colours from the ramps
-(moss/sage/wood/clay/sky 400), the accent (`sprout 400` and `sprout 500`), the
-field's three, the near-blacks (`wood 950`, `sky 950`, `moss 900`), the
-near-whites (`wood 50`, `sky 50`), and the variety hues. **The prototype
-(Stage 0) locks the exact 16 entries** in a `palette.json` beside the sprite
-source (or the PNG's own PLTE), and every production sheet uses exactly those
-16 colours. The palette is recorded with its hexes in the decision record so
-the build can scan it:
+The palette is built from **eight colour families**, each a token ramp:
 
-- 16 entries, no more, no fewer;
+| Family | Used for |
+|---|---|
+| `grass` | Lawn, leaves, stems, wild plots |
+| `soil` | Tilled and watered soil |
+| `wood` | House, porch, planks, posts, the dog house |
+| `sand` | The path |
+| `clay` | Roof tiles, pots, warm accents |
+| `teal` | The UI accent; a few scene details |
+| `lantern` | Lantern and window light only — never a text colour |
+| `dusk` | Night shade, quiet and dormant tones |
+
+The exact hex values come from `research/design/design-tokens.css`; this brief
+does not restate them. Each family contributes its outline shade, its base and
+its highlight, plus the plant variety colours (§2.3), the skin, hair and
+clothing tones of the two avatars, and the near-darks and near-lights for
+outlines and glints. **The prototype (Stage 0) locks the exact entries** in a
+`palette.json` beside the sprite source (or the PNG's own PLTE), and every
+production sheet uses only those entries plus, for a hybrid, its own petal
+colour. The palette is recorded with its hexes in the decision record so the
+build can scan it:
+
+- at most 64 entries in the master palette;
 - every entry drawn from the token ramps;
+- the 36 hybrid petal colours computed by §3.3, never hand-picked;
 - no `#000000`, `#FFFFFF`, `#FF0000`.
 
 ### 2.2 The colour-keyed flower region
 
-The hybrid tint rule (§3.4) only works if each family's flower pixels are a
-**single flat colour**. So every plant frame that has petals (bloom, and the
-bud where the flower shows) paints its petals in one palette entry — the
-family's flower colour — and the seedling/sprout frames use the family's leaf
-and stem colours. The prototype proves the remap on the foxglove family.
+The hybrid tint rule (§3.3) only works if each family's flower pixels use a
+**fixed set of palette entries**: the petal colour and its outline shade. Every
+plant frame that has petals (bloom, and the bud where the flower shows) paints
+its petals in those entries, and the seedling and sprout frames use the
+family's leaf and stem colours. The prototype proves the remap on the foxglove
+family.
 
 ### 2.3 Variety colours
 
-From design §3.8 (these are the sheet's own art colours; the shared 16-entry
-palette must contain the entries needed to produce them, or the hybrid tint
-must map to palette entries):
+From design §3.8 (these are the sheet's own art colours; the shared master
+palette must contain the entries needed to produce them):
 
 | Family | Varieties and colours |
 |---|---|
@@ -193,6 +252,22 @@ must map to palette entries):
 Variety is **never signalled** by anything but the colour: no banner, no
 sparkle, no "new!", no different border, no sound. (FRD R-08 / design §3.8.)
 
+### 2.4 Seasons
+
+A season changes the **ground and the props, never the plants** — a plant is
+never affected by a season's art and never dies. Each season has its own ground
+sheet and a few props from `season-props.png`:
+
+| Season | Ground | Props |
+|---|---|---|
+| Spring | Fresh grass with small wildflowers in the lawn | Spring flowers × 2 |
+| Summer | Lush, deep grass | — |
+| Autumn | Golden grass | Leaves on the path × 2 |
+| Winter | Frost-pale grass | Snow caps on the roof edge, post caps, planks and bench |
+
+Light is not seasonal: it follows the clock (morning, day, golden hour, night)
+and is applied as a tint over the whole scene (design §3, §8).
+
 ---
 
 ## 3. Per-asset briefs
@@ -201,53 +276,25 @@ sparkle, no "new!", no different border, no sound. (FRD R-08 / design §3.8.)
 
 - 128 × 32 px, 4 frames, frame order fixed.
 - Stage heights 8 / 14 / 20 / 26 px; stem base on the bottom 2 px row; centred.
+- One plant per plot: the plant tile sits over the plot's soil patch with some
+  soil showing around it.
 - Each plant must read as **the same plant** across its three varieties — only
   the flower/variety colour changes. A variety must not look like a different
   species.
 - Each family has its own silhouette: foxglove spikes, sunflower tall/flat
   head, bluebell bells, tomato fruit, marigold clusters, perennial lavender/
   foxglove/cosmos shapes.
-- The four stages must be distinguishable at 1× (32 px) in a 3-bed grid, and
-  at 2× and 3×.
+- The four stages must be distinguishable at 2× in a two-column yard, and at
+  3× and 4×.
 - No frame is a "dead" or "withering" state — the plant never regresses.
 
-### 3.2 `plot-bed.png` (160 × 32; 5 frames of 32 × 32)
+### 3.2 The collection
 
-Frames in order: `empty`, `locked`, `done-today`, `pending`, `in-flower`
-(design §11.2). Per §11.3:
+The collection carousel shows each variety found as its **bloom frame at a
+larger integer scale**. No extra sheet is drawn for it; the bloom frame must
+hold up at the largest scale the card uses.
 
-- **empty** — turned furrow / turned soil (clay-tinted at render time); the bed
-  already exists and is waiting.
-- **locked** — a **low fence and a marker post/stone**, a place that exists and
-  is simply not planted yet. **No padlock.** The dashed border is CSS, not a
-  pixel — the sprite provides the fence/marker look.
-- **done-today** — a flat turned bed; the accent tint for the day is applied as
-  a colour-mix in CSS, not baked in, so it tracks the theme.
-- **pending** — the done-today bed; the caption "sending" marks the in-flight
-  write (design §6.2). Keep it visually close to done-today so the optimistic
-  state does not jump.
-- **in-flower** — a small ring of grass around the bed; the halo for a plant in
-  flower is CSS.
-
-Bed states must be distinguishable without colour; none may look like a
-failure.
-
-### 3.3 `pixel-font.png` (bitmap atlas)
-
-From design §11.4:
-
-- **Glyph set**: `A–Z`, `a–z`, `0–9`, space, `.`, `,`. Nothing else.
-- **Cell**: 5 × 7 grid; capitals 5 × 7; lowercase 5 × 7 (reserved — variety
-  names are set in caps); digits 3 × 7; space 3 × 7.
-- Integer scales only: 1× (5 × 7 px), 2× (10 × 14), 3× (15 × 21).
-- Used for **exactly two strings**: the season word in the `SeasonBanner` and
-  the plant's variety name under a bed on SC-01. Everything else is system
-  sans, not this font.
-- The pixel word is `aria-hidden="true"` and **never the only carrier** of the
-  fact: the season and variety are in the accessible name / real text.
-- Not a web font, cannot be selected as text.
-
-### 3.4 Hybrid sheets — the derivation
+### 3.3 Hybrid sheets — the derivation
 
 From design §11.5 and FRD R-10. For a pair `(a, b)`:
 
@@ -265,28 +312,86 @@ colour(a, b):
 
 - A hybrid's sheet is the family's own frames: the **bloom** frame's petals
   are the hybrid colour; the **bud** gets the hybrid colour; the seedling and
-  sprout stay in the family's own colours.
+  sprout stay in the family's own colours. The petal outline is a darker shade
+  of the hybrid colour, computed the same way for every hybrid.
 - The chroma bump is bounded so **no hybrid is brighter than the accent** —
   the accent stays the brightest thing on screen.
-- The hybrid's display name in the sheet is "Purple-white foxglove" — parents
-  in the family's order, hyphenated.
+- The hybrid's display name is "Purple-white foxglove" — parents in the
+  family's order, hyphenated.
 - The 36 files are generated; no hybrid is hand-drawn.
 
-### 3.5 `ground.png` (1 × 64) and the season tint
+### 3.4 `plot-soil.png` (160 × 32; 4 frames of 40 × 32)
 
-The ground is a sky-to-moss vertical strip (1 × 64), tinted per season by the
-season tokens (design §3.7, §6.1). The canvas's rendered ground is a three-stop
-gradient: the season's sky at the top, a mix of sky and field moss at 38 %, and
-the field moss at the bottom. Author the strip so that tinting produces that
-three-stop look for all four seasons. Both gradient ends must clear 3 : 1
-against the page surface (design §6.1).
+A plot is **soil set into the grass**, Stardew-style: the soil patch's edge
+blends into the surrounding ground tile with a ragged grass fringe. No box, no
+border, no frame line, no halo.
 
-### 3.6 `cross-ring.png` (96 × 32; 3 frames)
+- **tilled** — turned soil, the empty plot waiting for a plant.
+- **watered** — the same soil in a darker shade of its own colour, with a few
+  light glints. This is "done today".
+- **wild** — the locked bonus plot: wild grass and a small wooden stake. A
+  place that exists and is simply not planted yet. **No fence, no padlock.**
+- **wildflower-ring** — an overlay of small wildflowers around the plant's
+  base, for a plant in flower. It sits on top of `tilled` or `watered`.
 
-Three frames for the invitation ring's three states (design §11.2, §6.10). It
-is a **soft accent ring**, not a badge, not a rarity marker. The ring never
-contains a number, a percentage, or a "rare" mark. On SC-04 the ring is
-present but not focusable; there is no action attached.
+A planted plot is `tilled` or `watered` with the plant tile on top. The
+in-flight write shows the `watered` frame; any pending mark is DOM (design §6).
+Plot states must be distinguishable without colour; none may look like a
+failure.
+
+### 3.5 Ground sheets (`ground-<season>.png`, 256 × 32 each)
+
+Four **seamless grass tiles** (any tile beside any other, in any order, with no
+visible seam) then four **path tiles** for the sand path that runs down the
+centre of the yard. The yard column is 120 art px wide; the ground repeats to
+fill any viewport width. Tiles are background images, not DOM sprites, and must
+tile cleanly at every integer scale.
+
+### 3.6 The farmhouse, porch, dog house and props
+
+- **`house.png`** — the farmhouse at the top of the yard, `day` and
+  `windows-lit` frames. The door is the Settings entry; leave a clear patch for
+  `season-sign.png`.
+- **`porch.png`** — the porch to the house's front left, with a bench, `day`
+  and `lamp-lit` frames. The partner's figure sits on the bench; leave room for
+  `collection-note.png`.
+- **`doghouse.png`** — to the house's right. Cozy and lived-in: a flower box, a
+  warm window. **No bowl, no name, no lead** — nothing that reads as a dog who
+  is missing.
+- **`lantern-post.png`** — one post per plot on the path side: `unlit`, `lit`,
+  `lit-pulse` (the night glow pulse alternates the last two).
+- **`name-plank.png`**, **`season-sign.png`**, **`collection-note.png`** —
+  blank wood or paper surfaces sized for one or two words of DOM text.
+- **`season-props.png`** — the seasonal props in §2.4.
+
+### 3.7 `owner-avatar.png` and `owner-avatar-lantern.png` — the player
+
+The owner's figure: **long brown hair, a dark red-brown sweater, dark trousers,
+boots.** A friendly, simple Stardew-scale character in a 16 × 32 frame.
+
+- Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
+  blink; a 3-frame watering pose (a small watering can, a few drops onto the
+  soil).
+- The lantern sheet repeats the walks and the idle with a **hand lantern** held
+  out; she carries it in the night band only.
+- She is always present and always calm. **No tired, sad, idle-bored or
+  waiting pose.** Nothing about her reacts to habits, missed days or
+  performance (FRD R-28).
+
+### 3.8 `partner-avatar.png` — the porch
+
+The partner's figure: **wine-red hair, a short trimmed beard, a green shirt,
+holding a mug**, seated on the porch bench in a 16 × 32 frame.
+
+- Seated idle of 2 frames with a blink; a 3-frame sip.
+- Scenery only: he never moves from the bench and never reacts to anything.
+
+### 3.9 `cross-ring.png` (96 × 32; 3 frames)
+
+Three frames of a twine loop tied between the two invited plots' lantern posts
+(design §6.10). It is **twine**, not a badge, not a glow and not a rarity
+marker. It never contains a number, a percentage, or a "rare" mark. On SC-04
+the twine is present but not focusable; there is no action attached.
 
 ---
 
@@ -295,10 +400,10 @@ present but not focusable; there is no action attached.
 - **Production sprites**: `public/sprites/<name>.png` → URL `/sprites/<name>.png`.
 - **Production audio**: `public/audio/<name>.<ext>` → URL `/audio/<name>.<ext>`.
 - Filenames are exact and lowercase: `<family>-<variety>.png`,
-  `<family>-hybrid-<a>-<b>.png`, the three perennial files, and
-  `plot-bed.png`, `pixel-font.png`, `ground.png`, `cross-ring.png`.
-- Sheet frame order is not encoded in the filename — the frame index is the
-  stage index.
+  `<family>-hybrid-<a>-<b>.png`, the three perennial files, and the 17 scene
+  and utility files in §1.2.
+- Sheet frame order is not encoded in the filename — for a plant the frame
+  index is the stage index; for every other sheet the order is the one in §1.2.
 - The three sounds: `planting`, `watering`, `blooming`.
 
 ---
@@ -309,22 +414,28 @@ NFR-006: **all sprite sheets and audio together ≤ 2 MB; each individual asset
 ≤ 200 KB.** NFR-005: app-shell JavaScript ≤ 300 KB gzipped, excluding lazily
 loaded sprite/audio assets.
 
-The design's computed estimate (design §11.6):
+Estimate for 8-bit palette-indexed PNGs at the richer detail of the new look
+(textured grass, colour outlines, dithering). These are estimates; the measured
+sizes are what the CI gate checks.
 
 | Class | Count | Est. each | Total |
 |---|---|---|---|
-| Family × variety sheets | 21 | ~2.4 KB | ~50 KB |
-| Hybrid sheets | 36 | ~2.4 KB | ~86 KB |
-| The four utility sheets | 4 | 1.8 + 0.6 + 0.3 + 0.9 KB | ~3.6 KB |
-| **Sprite subtotal** | **61** | — | **≈ 140 KB** |
+| Family × variety sheets | 21 | ~3.5 KB | ~74 KB |
+| Hybrid sheets | 36 | ~3.5 KB | ~126 KB |
+| Ground sheets | 4 | ~6 KB | ~24 KB |
+| `house.png` | 1 | ~10 KB | ~10 KB |
+| Avatar sheets (owner, owner with lantern, partner) | 3 | 5 + 4.5 + 2 KB | ~11.5 KB |
+| `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | ~10 KB |
+| Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6–1.5 KB | ~6.6 KB |
+| **Sprite subtotal** | **74** | — | **≈ 262 KB** |
 | Audio | 3 | ~4 KB | ~12 KB |
-| **Total** | **64** | — | **≈ 152 KB — 7.4 % of 2 MB** |
-| Largest single asset | — | — | **~4 KB — 2 % of the 200 KB cap** |
+| **Total** | **77** | — | **≈ 274 KB — about 13 % of 2 MB** |
+| Largest single asset | — | — | **`house.png`, ~10 KB — 5 % of the 200 KB cap** |
 
-**Spend the headroom on more frames and finer detail, not on a bigger canvas**
-(design §11.6): the budget is not the risk. Still, the budget check is a CI
-gate (NFR-006), and the build must scan every PNG's palette for `#000000`,
-`#FFFFFF` and `#FF0000` (NFR-009).
+**Spend the headroom on more frames and finer detail, not on a bigger canvas.**
+The budget is not the risk. Still, the budget check is a CI gate (NFR-006), and
+the build must scan every PNG's palette for `#000000`, `#FFFFFF` and `#FF0000`
+(NFR-009).
 
 ---
 
@@ -334,33 +445,37 @@ gate (NFR-006), and the build must scan every PNG's palette for `#000000`,
 
 A script (`scripts/placeholder-sprites.*`, written in M1) generates **every sheet
 in the manifest** as a placeholder: correct file name, size and frame count; each
-stage a flat silhouette at its exact height (8 / 14 / 20 / 26 px) on the bottom
-2 px row; colours only from the 16-colour palette (§2.1); no `#000000` /
+plant stage a flat silhouette at its exact height (8 / 14 / 20 / 26 px) on the
+bottom 2 px row; plot, ground, prop and avatar frames as flat shapes at their
+exact frame sizes; colours only from the token ramps (§2.1); no `#000000` /
 `#FFFFFF` / `#FF0000`. The placeholders must pass the §2 rules and the NFR-006
 and NFR-009 checks like real art. They need not be pretty, only correct. The
 generator needs no new dependency unless the stack research records one.
 
-**The real-art gate (Stage 0, at the end of M4).** The first real family is authored and judged **before the rest of the real art is
-produced**. This is that gate. It runs once the app is otherwise complete, so the
-sprites are judged inside the real garden, not only on a contact sheet.
+**The real-art gate (Stage 0, at the end of M4).** The first real art is
+authored and judged **before the rest of the real art is produced**. This is
+that gate. It runs once the app is otherwise complete, so the sprites are
+judged inside the real yard, not only on a contact sheet.
 
 ### 6.1 Prototype scope
 
-- **`foxglove`** — the first core plot's family (plot.read), the first family
-  in FRD R-07/R-08 — in all three varieties: `foxglove-purple.png`,
-  `foxglove-white.png`, `foxglove-pink.png` (12 frames total).
-- **Its six hybrid sheets**, generated from the tint rule: `foxglove-hybrid-
-  purple-purple.png`, `-purple-white.png`, `-purple-pink.png`,
-  `-white-white.png`, `-white-pink.png`, `-pink-pink.png`.
-- **`plot-bed.png`** (all five bed states).
-- **`ground.png`** (so the garden preview has a ground; tinted for one season
-  in the preview, ideally spring — foxglove's season).
+- **One plant family: `foxglove`** — the first core plot's family (plot.read),
+  the first family in FRD R-07/R-08 — in all three varieties:
+  `foxglove-purple.png`, `foxglove-white.png`, `foxglove-pink.png` (12 frames
+  total), and **its six hybrid sheets**, generated from the tint rule:
+  `foxglove-hybrid-purple-purple.png`, `-purple-white.png`,
+  `-purple-pink.png`, `-white-white.png`, `-white-pink.png`, `-pink-pink.png`.
+- **`plot-soil.png`** (all four frames).
+- **One ground tile set: `ground-spring.png`** — foxglove's season.
+- **The owner's figure: `owner-avatar.png`**, at least its walk cycles and
+  idle.
 - A **preview contact sheet** at `docs/sprite-prototype/preview.png` (or an
-  HTML preview beside it) showing: the four stages at 1×, 2× and 3×; the three
-  varieties side by side; the six hybrids side by side; the bed states; and a
-  small 3-bed garden mock in **dark and light** themes.
+  HTML preview beside it) showing: the four stages at 2×, 3× and 4×; the three
+  varieties side by side; the six hybrids side by side; the plot frames set into
+  the spring grass; the walk cycle; and a small two-column yard mock in each of
+  the four light bands (morning, day, golden hour, night).
 - A **`docs/sprite-prototype/DECISION.md`** recording the verdict and the
-  locked 16-colour palette (with its hexes). Do not commit anything secret;
+  locked master palette (with its hexes). Do not commit anything secret;
   palette hexes are not secrets.
 
 The exact prototype PNGs are committed to `public/sprites/` as the first real
@@ -370,41 +485,48 @@ away.
 ### 6.2 Exit criteria — all must be true
 
 - [ ] The four growth stages read as four **distinct plants at a glance at
-      1×** (32 px) in a 3-bed grid; heights are 8 / 14 / 20 / 26 px.
+      2×** in the two-column yard; heights are 8 / 14 / 20 / 26 px.
 - [ ] The three foxglove varieties read as the **same plant in three colours**,
       not three different plants.
 - [ ] The six hybrids are **visibly distinct from both parents and from each
       other**; none is more vivid than the accent.
 - [ ] The stem base lands on the **bottom 2 px row**, horizontally centred, in
       every frame and every sheet — no drift.
-- [ ] The palette is **exactly 16 shared colours**, all from the token ramps,
-      no `#000000`/`#FFFFFF`/`#FF0000`; PNG is palette-indexed with a
-      transparent background; no anti-aliasing.
-- [ ] The four bed states are distinguishable without colour; the locked bed
-      is a fence/marker, **no padlock**; none reads as a failure.
-- [ ] The sprites are crisp at 1×, 2× and 3× with `image-rendering: pixelated`
-      and no filter/blur.
-- [ ] The files are within budget (each ≤ 200 KB, target ~2.4 KB; total
-      within the 2 MB ceiling).
-- [ ] **The developer, looking at it in the real garden on a phone at night,
-      finds it charming,** and judges it against the four pillars
+- [ ] The plots read as **soil in the grass**, not boxes on top of it: no
+      border, no frame line, no visible seam between plot and ground, and the
+      grass tiles repeat without a visible seam.
+- [ ] The four plot frames are distinguishable without colour; the locked plot
+      is wild grass and a stake, **no padlock, no fence**; none reads as a
+      failure.
+- [ ] The owner's walk cycle reads as walking at 2×, faces the right way in
+      each direction, and stays calm — no pose reads as tired or sad.
+- [ ] The palette is **at most 64 shared colours**, all from the token ramps,
+      plus the computed hybrid petal colours; outlines are coloured, never
+      black; light comes from the top left; no `#000000`/`#FFFFFF`/`#FF0000`;
+      PNG is palette-indexed with a transparent background; no anti-aliasing.
+- [ ] The sprites are crisp at 2×, 3× and 4× with `image-rendering: pixelated`
+      and no filter/blur, and hold up under the tint in all four light bands.
+- [ ] The files are within budget (each ≤ 200 KB, target ~3.5 KB per plant
+      sheet; total within the 2 MB ceiling).
+- [ ] **The developer, looking at it in the real yard on a phone in each light
+      band, finds it charming,** and judges it against the four pillars
       ([`PILLARS.md`](PILLARS.md)). This is the real gate before the reveal — the
-      other eight are necessary, not sufficient. Record the verdict, the date and
-      any notes in `DECISION.md`. Her own reaction is the M5 check after the
+      other criteria are necessary, not sufficient. Record the verdict, the date
+      and any notes in `DECISION.md`. Her own reaction is the M5 check after the
       reveal; she is never shown a sprite before it.
 
 ### 6.3 What happens with the verdict
 
-- **Pass** — record it in `DECISION.md`; Stage 1 produces the remaining 18
-  family-variety sheets, 30 remaining hybrids, the three remaining utility
-  sheets and the three sounds.
+- **Pass** — record it in `DECISION.md`; Stage 1 produces the remaining 15
+  core family-variety sheets, the 30 remaining hybrids, the 3 perennial sheets,
+  the remaining scene and utility sheets and the three sounds.
 - **Fail / iterate** — do not begin the production run of the remaining
-  sheets. Revise the foxglove prototype and re-run the gate. Iterating on eleven
-  sheets is cheap; iterating on 61 is not.
-- The art direction (silhouette, scale, palette) is explicitly the subject of
-  this gate — a change of art direction that stays within the design document's
-  constraints needs only a new decision record; a change that breaks a design
-  constraint is a design-document change first.
+  sheets. Revise the prototype and re-run the gate. Iterating on twelve sheets
+  is cheap; iterating on 74 is not.
+- The art direction (silhouette, scale, palette, the farmyard look) is
+  explicitly the subject of this gate — a change of art direction that stays
+  within the design document's constraints needs only a new decision record; a
+  change that breaks a design constraint is a design-document change first.
 
 ---
 
@@ -412,32 +534,42 @@ away.
 
 0. **Stage P** — placeholder sheets for the whole manifest, generated (§6.0),
    during M1. The app is built and tested against these.
-1. **Stage 0** — real foxglove prototype + bed + ground; gate (§6), at the end
-   of M4.
+1. **Stage 0** — real foxglove family + plot soil + spring ground + the owner's
+   walk cycle; gate (§6), at the end of M4.
 2. **Stage 1** — the other 15 core family-variety sheets
    (sunflower, bluebell, tomato, marigold, iris), then the 30 remaining hybrid
    sheets generated from the tint rule, then the 3 perennial sheets.
-3. **Stage 2** — the remaining utility sheets: `pixel-font.png`,
-   `cross-ring.png`.
+3. **Stage 2** — the scene: the three remaining ground sheets, `house.png`,
+   `porch.png`, `doghouse.png`, `lantern-post.png`, `name-plank.png`,
+   `season-sign.png`, `collection-note.png`, `season-props.png`,
+   `cross-ring.png`, the rest of `owner-avatar.png`,
+   `owner-avatar-lantern.png` and `partner-avatar.png`.
 4. **Stage 3** — the three sounds.
 5. **Gate check** — run the NFR-006 asset-budget check, the NFR-009 palette
-   scan, and the sprite/tint visual check; update this brief's manifest if
-   anything was renamed.
+   scan, and the sprite/tint visual check in all four light bands; update this
+   brief's manifest if anything was renamed.
 
 ---
 
 ## 8. Checklist for every production sheet
 
 - [ ] Correct file name and location (`public/sprites/`; audio `public/audio/`).
-- [ ] 32 × 32 px tile; plant sheets are 128 × 32 (4 × 1 strip); utility sheets
-      match §1.2.
-- [ ] Frame order `seedling`, `sprout`, `bud`, `bloom`.
-- [ ] Stage heights 8 / 14 / 20 / 26 px; base on the bottom 2 px row; centred.
-- [ ] Palette-indexed, 16 shared colours, transparent background, no
-      anti-aliasing, no forbidden hexes, no red.
+- [ ] Correct size and frame size: plant sheets 128 × 32 (4 × 32 × 32); plot
+      frames 40 × 32; avatar frames 16 × 32; everything else as in §1.2.
+- [ ] Frame order as fixed (`seedling`, `sprout`, `bud`, `bloom` for plants;
+      §1.2 for the rest).
+- [ ] Plants: stage heights 8 / 14 / 20 / 26 px; base on the bottom 2 px row;
+      centred.
+- [ ] Palette-indexed, master palette only (plus its own petal colour for a
+      hybrid), transparent background, no anti-aliasing, no forbidden hexes, no
+      red.
+- [ ] Coloured outlines, never black; light from the top left.
+- [ ] No text, letters or numbers drawn in.
 - [ ] Colour-keyed flower region on every flower frame.
-- [ ] No padlock, withering, death, count, badge, sparkle, confetti or "rare"
-      marker.
-- [ ] Crisp at 1×, 2× and 3× with `image-rendering: pixelated`.
-- [ ] Under budget (≤ 200 KB; target ~2.4 KB).
-- [ ] Manually looked at in dark **and** light themes.
+- [ ] No padlock, fence on a locked plot, withering, death, count, badge,
+      sparkle, confetti or "rare" marker; no bowl, name or lead at the dog
+      house.
+- [ ] Crisp at 2×, 3× and 4× with `image-rendering: pixelated`.
+- [ ] Under budget (≤ 200 KB).
+- [ ] Looked at under all four light bands and in all four seasons where the
+      sheet appears in more than one.
