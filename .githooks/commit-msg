@@ -1,0 +1,5 @@
+#!/bin/sh
+# Removes attribution lines that name the assistant, then refuses a message
+# that still names it. Rule and reasons: .claude/hooks/no_claude.py.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/.claude/hooks/no_claude.py" commit-msg "$1"

@@ -227,6 +227,17 @@ pnpm build          # production bundle
 pnpm deploy         # wrangler deploy
 ```
 
+Once per clone, enable the commit-message hook. It strips attribution lines and
+refuses a message that names the AI assistant (see `docs/ENGINEERING.md` §5):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Commit messages, PR titles and PR bodies never name the AI assistant and carry no
+attribution trailers. The repository is public and its history reads as the
+project's own.
+
 Documentation builds — edit the source, then rebuild:
 
 ```bash

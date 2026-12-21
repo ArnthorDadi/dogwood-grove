@@ -199,6 +199,15 @@ pnpm deploy       # wrangler deploy
 - **Seed data**: the reference garden is 12 habits, 400 check-ins, 120 plants and
   30 hybrids (FRD §6 "Reference garden"); the test helper builds it.
 - **Timezone tests**: use a fixed IANA zone across a DST transition (FR-036).
+- **Commit and PR text hooks** (owner decision, 2026-12-21): commit messages, PR
+  titles and PR bodies never name the AI assistant, because the repository is
+  public. `.githooks/commit-msg` removes attribution lines (`Co-Authored-By: …`,
+  `Generated with …`) and refuses a message that still names it. Enable it once
+  per clone with `git config core.hooksPath .githooks`. The project's Claude Code
+  settings add a `PreToolUse` hook that applies the same rule to `gh pr create`,
+  `gh pr edit` and `gh pr comment`. Both run `.claude/hooks/no_claude.py`. When
+  husky arrives (M1), it takes over `core.hooksPath`: move the `commit-msg` line
+  into `.husky/commit-msg` in the same change.
 
 ## 6. Testing strategy
 
