@@ -1015,7 +1015,7 @@ The board is `season-sign.png` (32 × 32 art px, one frame per season, with the 
 
 **She follows the scroll, never in real time.** While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. **When she taps a plot**, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.
 
-**When she is off screen, the yard shows she is coming.** If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small `.figure__coming` element is pinned to the viewport's top or bottom edge, on the path, on the side she is walking in from. It shows her head peeking in from that edge (her hair and face from the top, the crown of her head from the bottom) and two pairs of footprints in the sand stepping toward the middle in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her; it is not an arrow, a badge or a glow, and it carries no text. Under reduced motion she is `placed`, so she is never off screen walking and the indicator never shows.
+**When she is off screen, the yard shows she is coming.** If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small `.figure__coming` element is pinned to the viewport's top or bottom edge, on the path, on the side she is walking in from. It shows a round paper bubble (`--color-sand-50` paper, a `--color-wood-700` rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two pairs of footprints in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is `placed`, so she is never off screen walking and the indicator never shows.
 
 **She never reacts to performance.** The figure has no happy, sad, tired, proud or waiting pose. She looks the same on a full day and on an empty one, after a week away and after a week of every habit. She carries no data, she is not in the projection (FRD FR-090), and nothing about her changes with a habit's state.
 
@@ -1692,7 +1692,7 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 | `collection-note.png` | 1 | 1 frame | 32 × 32 | Paper, pin, twine |
 | `season-props.png` | 1 | 8 props, 32 × 32 | 256 × 32 | Wildflowers, leaf piles, snow caps |
 | `cross-ring.png` | 1 | 3 frames, 32 × 32 | 96 × 32 | The twine loop between two lanterns |
-| `owner-avatar.png` | 1 | 20 frames, 16 × 32 | 320 × 32 | Idle, blink, walk in three directions, watering, the three coming frames |
+| `owner-avatar.png` | 1 | 20 frames, 16 × 32 | 320 × 32 | Idle, blink, walk in three directions, watering, the three coming frames (bubble with tail up, bubble with tail down, footprints) |
 | `owner-avatar-lantern.png` | 1 | 14 frames, 16 × 32 | 224 × 32 | The same moves with a hand lantern |
 | `partner-avatar.png` | 1 | 5 frames, 16 × 32 | 80 × 32 | Seated, blink, mug lift, sip |
 
