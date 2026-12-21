@@ -61,7 +61,16 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   build, no dependency. Nothing is added to `package.json`.
 - **SC-01 only, simplified:** the six core plots (`plot.read`, `plot.exercise`,
   `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`), in fixed positions,
-  on one screen at 390 px, dark theme.
+  on one screen at 390 px, dark theme. **Layout (owner decision, 2026-12-21):** a
+  garden scene rather than a framed grid. An evening lawn with a dirt path down the
+  middle and static vines down both screen edges. The beds are raised wooden beds of
+  turned soil down the left and right, each with a plank sign bearing the habit's
+  name. A notice board stands on the path. Tapping a bed still records the habit in
+  one tap (R-23). The sign opens the habit sheet. The board is scenery: it carries
+  the empty-garden line and is not a way to record. A board or menu where habits are
+  ticked off was considered and rejected, because R-23 rejects a form, a checklist
+  and a separate log, and pillar 1 rules out a ledger. A bed done today shows
+  darker, watered soil.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
