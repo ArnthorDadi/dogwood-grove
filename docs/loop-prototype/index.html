@@ -42,13 +42,9 @@
     --c-mark-present: #63a86e;
     --c-mark-absent: #008c74;
 
-    /* Plant placeholder colours: design §3.8, first variety per family. */
-    --c-family-foxglove: #7a4a86;
-    --c-family-sunflower: #d8a328;
-    --c-family-bluebell: #4a7fb5;
-    --c-family-tomato: #b8452f;
-    --c-family-marigold: #d18a20;
-    --c-family-iris: #6e56b1;
+    /* Plant sprite colours live in the SPRITE palette in the script:
+       moss / clay / sky / wood ramp values from the token file, and the
+       family variety colours from design §3.8. */
 
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --text-2xs: 0.6875rem;
@@ -142,7 +138,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    width: var(--tile-scaled);
+    width: calc(var(--tile-scaled) + 4px); /* 2px border each side: inner = whole tile */
     min-height: 44px;
     border: 2px solid var(--c-border-default);
     border-radius: var(--radius-sm);
@@ -163,25 +159,22 @@
 
   .plot__soil {
     position: relative;
-    height: calc(var(--tile-scaled) - 4px);
+    height: var(--tile-scaled);
     overflow: hidden;
   }
 
-  /* Placeholder plant: a flat block at the stage height on a 32px tile. */
+  /* Pixel-art plant: one 32x32 sprite drawn as SVG rects, scaled by the
+     integer --scale. crispEdges keeps every pixel square; no filter, no
+     transform on the sprite layer (NFR-012). */
   .plant {
     position: absolute;
-    left: 50%;
-    bottom: calc(2px * var(--scale));
-    margin-left: calc(var(--w) * var(--scale) / -2);
-    width: calc(var(--w) * var(--scale));
-    height: calc(var(--h) * var(--scale));
-    background-color: var(--plant-colour);
-    image-rendering: pixelated;
+    inset: 0;
+    display: block;
+    width: var(--tile-scaled);
+    height: var(--tile-scaled);
+    shape-rendering: crispEdges;
+    pointer-events: none;
   }
-  .plant[data-stage="0"] { --w: 8px;  --h: 8px; }
-  .plant[data-stage="1"] { --w: 8px;  --h: 14px; }
-  .plant[data-stage="2"] { --w: 10px; --h: 20px; }
-  .plant[data-stage="3"] { --w: 14px; --h: 26px; }
 
   /* Cross-fade on stage change (design §8.2). Opacity only: no transform
      on the sprite layer (NFR-012). All under 2 s (NFR-001). */
@@ -213,7 +206,7 @@
     appearance: none;
     margin: 0;
     min-height: 44px;
-    width: var(--tile-scaled);
+    width: calc(var(--tile-scaled) + 4px);
     padding: 0 var(--spacing-1);
     font: inherit;
     font-size: var(--text-sm);
@@ -510,6 +503,204 @@
     write(LOG_KEY, log);
   }
 
+  // ── Pixel-art sprites (prototype art, not the M4 sheets) ────────────────
+  // Every sprite is a 32x32 grid. The plant stands on a clay mound (rows
+  // 30-31), its stem on column 15, and its top row is at 30 - H, with
+  // H = 8 / 14 / 20 / 26 for seedling / sprout / bud / bloom (design §6.3).
+  // Stamps are ASCII: "." is empty; lower-case keys are shared colours,
+  // upper-case keys are the family's own (design §3.8 variety colours).
+  var SHARED = {
+    l: "#8bc18c", // moss-300  leaf light
+    m: "#68a76a", // moss-400  leaf mid
+    g: "#448a48", // moss-500  leaf
+    s: "#2d6c32", // moss-600  stem
+    d: "#1f5123", // moss-700  leaf shadow
+    o: "#8f432b", // clay-600  soil
+    O: "#6d301d"  // clay-700  soil shadow
+  };
+  var FAMILY = {
+    foxglove:  { A: "#7a4a86", B: "#c76a92", C: "#e8e2d0", D: "#a86a94" },
+    sunflower: { A: "#d8a328", B: "#e0a52c", C: "#6b4423", D: "#c08a26", E: "#8e4a2c" },
+    bluebell:  { A: "#4a7fb5", B: "#5f86c0", C: "#3f96b8", D: "#2d7db9" },
+    tomato:    { A: "#b8452f", B: "#c9543f", C: "#d1bf53", D: "#8e4a2c" },
+    marigold:  { A: "#d18a20", B: "#e0a52c", C: "#c98a2e", D: "#a9651b" },
+    iris:      { A: "#6e56b1", B: "#8e74b4", C: "#d1bf53", D: "#7a4a86" }
+  };
+  var HEIGHT = [8, 14, 20, 26];
+
+  var SEED_DICOT = ["ll...ll", "lgg.ggd", ".ggsgd."];
+  var SEED_MONOCOT = ["..l..", "..g.l", "l.g.g", "g.g.g", "g.gg.", ".ggd.", ".dgd.", "..d.."];
+  var SPROUT_TIP = ["..l..", ".lgl.", "lgsgd"];
+
+  // Bud and bloom heads, centred on the stem column.
+  var HEADS = {
+    sunflower: [
+      ["...g...", "..gAg..", ".gAAAg.", "dgADAgd", ".dgggd."],
+      ["...A.B.A...", "..BAABAAB..", ".AACCCCCAA.", "BACCECECCAB", ".ACECCCECA.",
+       "BACCECECCAB", ".AACCCCCAA.", "..BAADAAB..", "...A.D.A..."]
+    ],
+    foxglove: [
+      ["..l..", ".gsg.", ".gsD.", ".DsA.", "AAs..", "..sAA", "..s.."],
+      ["....l....", "...gsg...", "...BsB...", "..BAsAB..", ".BAAs....", ".ACAs....",
+       "..A.s....", "....sBAA.", "....sACA.", "....s.A..", ".BAAs....", ".ACAs....",
+       "..A.s....", "....sBA..", "....sAC.."]
+    ],
+    bluebell: [
+      [".....sss...", ".....s..s..", ".....s..D..", ".....s.DAD.", ".....ss....",
+       ".....sD....", ".....s....."],
+      [".....sss...", ".....s..s..", ".....s..B..", ".....s.BAB.", ".....s.AAA.",
+       ".....s.C.C.", ".....ss....", ".....sBAB..", ".....sAAA..", ".....sC.C..",
+       "....ss.....", "..BABs.....", "..AAAs.....", "..C.Cs....."]
+    ],
+    tomato: [
+      ["...C...", "..CsC..", ".s.s.s.", "s..s..s", "ll.s.ll", "ll.s.ll"],
+      ["......C......", ".....CsC.....", "...C..s..C...", "...sssssss...",
+       "..BAB.s.BAB..", "..AAA.s.AAA..", "..DAD.s.DAD..", "......sss....",
+       "......s.BA...", "......s.AA..."]
+    ],
+    marigold: [
+      [".BAB.", "gAAAg", ".ggg."],
+      ["..B.B.B..", ".BABABAB.", "BAADDDAAB", "ACADDDACA", "BAADDDAAB", ".BACACAB.",
+       "..A.A.A.."]
+    ],
+    iris: [
+      [".B.", ".A.", "gAg", "dAg", ".g."],
+      [".....B.....", "....BAB....", "....AAA....", "..B..A..B..", ".BAA.A.AAB.",
+       "BAAACCCAAAB", "AAD..s..DAA", ".AD..s..DA.", "..D..s..D.."]
+    ]
+  };
+
+  // Leaf stamps: [rows, x of the left column]. Left ones touch column 14,
+  // right ones column 16, so the stem on 15 stays visible.
+  var LEAF = {
+    L:    [[".lg", "lgg", "gd."], 12],
+    R:    [["gl.", "ggl", ".dg"], 16],
+    bigL: [["..lg.", ".lggg", "lgggg", ".ddg."], 10],
+    bigR: [[".gl..", "gggl.", "ggggl", ".gdd."], 16],
+    tomL: [["l.l", "ggg", "dgd"], 12],
+    tomR: [["l.l", "ggg", "dgd"], 16],
+    feaL: [["l.", "lg", ".g"], 13],
+    feaR: [[".l", "gl", "g."], 16],
+    miniR: [[".B.", "BAB", ".A.", "s.."], 16] // a second, smaller marigold
+  };
+  // Where the leaves go, per family and stage (index 1..3): [stamp, top row].
+  var LEAVES = {
+    sunflower: [null, [["bigL", 23], ["R", 20]], [["bigL", 24], ["bigR", 19]],
+                [["bigL", 24], ["bigR", 19], ["L", 15]]],
+    tomato:    [null, [["tomL", 24], ["tomR", 21]], [["tomL", 25], ["tomR", 22], ["tomL", 19]],
+                [["tomL", 25], ["tomR", 22], ["tomL", 19], ["tomR", 16]]],
+    marigold:  [null, [["feaL", 24], ["feaR", 21]],
+                [["feaL", 25], ["feaR", 22], ["feaL", 19], ["feaR", 17]],
+                [["feaL", 26], ["feaR", 23], ["feaL", 20], ["miniR", 15], ["feaL", 14]]],
+    foxglove:  [null, [["R", 22]], [["L", 23], ["R", 20]], [["L", 23], ["R", 20]]],
+    bluebell:  [null, [], [], []],
+    iris:      [null, [], [], []]
+  };
+  var ROSETTE = [".lm.......ml.", "lggm.....mggl", "dgggm.s.mgggd"]; // foxglove base
+  var STRAP_OUT = [[14, 29], [14, 28], [13, 27], [13, 26], [12, 25], [12, 24], [11, 23]];
+  var STRAP_IN = [[14, 27], [14, 26], [14, 25], [13, 24], [13, 23], [13, 22]];
+  // Iris blades: column → length, per stage 1..3 (column 15 is the stem
+  // from the bud on; at the sprout the middle blade stands in for it).
+  var BLADES = [null,
+    { 12: 6, 13: 10, 15: 14, 17: 9 },
+    { 12: 8, 13: 12, 17: 11, 18: 7 },
+    { 12: 10, 13: 15, 17: 14, 18: 9 }];
+
+  var spriteCache = {};
+  function spriteSvg(family, stage) {
+    var key = family + stage;
+    if (spriteCache[key]) return spriteCache[key];
+
+    var grid = [];
+    for (var i = 0; i < 32 * 32; i++) grid.push(".");
+    function put(x, y, c) {
+      if (c !== "." && x >= 0 && x < 32 && y >= 0 && y < 32) grid[y * 32 + x] = c;
+    }
+    function stamp(rows, x0, y0) {
+      rows.forEach(function (row, r) {
+        for (var c = 0; c < row.length; c++) put(x0 + c, y0 + r, row.charAt(c));
+      });
+    }
+    function centred(rows, y0) { stamp(rows, 15 - (rows[0].length - 1) / 2, y0); }
+
+    var top = 30 - HEIGHT[stage];
+    var monocot = family === "iris" || family === "bluebell";
+    var head;
+    if (stage === 0) head = monocot ? SEED_MONOCOT : SEED_DICOT;
+    else if (stage === 1) head = family === "iris" ? null : SPROUT_TIP;
+    else head = HEADS[family][stage - 2];
+
+    // Stem, from under the head down to the soil.
+    var stemTop = top + (head ? head.length : 0);
+    var hasStem = !(stage === 0 && monocot) && !(stage === 1 && family === "iris");
+    if (hasStem) {
+      for (var y = stemTop; y <= 29; y++) {
+        put(15, y, "s");
+        if (family === "sunflower" && stage >= 2) put(16, y, "d"); // a thick stalk
+      }
+    }
+
+    // Leaves.
+    if (stage >= 1) {
+      (LEAVES[family][stage] || []).forEach(function (l) {
+        stamp(LEAF[l[0]][0], LEAF[l[0]][1], l[1]);
+      });
+      if (family === "foxglove") stamp(ROSETTE, 9, 27);
+      if (family === "bluebell") {
+        var nOut = stage + 4, nIn = stage + 3;
+        [STRAP_OUT, STRAP_IN].forEach(function (pts, k) {
+          var n = k ? nIn : nOut;
+          pts.slice(0, n).forEach(function (p, j) {
+            var c = j === n - 1 ? "l" : k ? "m" : "g";
+            put(p[0], p[1], c);
+            put(30 - p[0], p[1], c);
+          });
+        });
+      }
+      if (family === "iris") {
+        var blades = BLADES[stage];
+        Object.keys(blades).forEach(function (k) {
+          var x = +k, len = blades[k];
+          var col = x === 13 || x === 17 ? "m" : "g";
+          for (var j = 0; j < len; j++) {
+            var yy = 29 - j;
+            // Outer blades lean out over their top third.
+            var xx = (x <= 12 || x >= 18) && j > len * 0.66 ? x + (x <= 12 ? -1 : 1) : x;
+            put(xx, yy, j === len - 1 ? "l" : col);
+          }
+        });
+      }
+    }
+
+    if (head) centred(head, top);
+
+    // The clay mound.
+    for (var x = 12; x <= 18; x++) put(x, 30, "o");
+    for (x = 10; x <= 20; x++) put(x, 31, "O");
+
+    // Draw: one rect per horizontal run of one colour.
+    var pal = FAMILY[family];
+    var rects = "";
+    for (var ry = 0; ry < 32; ry++) {
+      var rx = 0;
+      while (rx < 32) {
+        var ch = grid[ry * 32 + rx];
+        var run = 1;
+        while (rx + run < 32 && grid[ry * 32 + rx + run] === ch) run++;
+        if (ch !== ".") {
+          rects += '<rect x="' + rx + '" y="' + ry + '" width="' + run +
+            '" height="1" fill="' + (pal[ch] || SHARED[ch]) + '"/>';
+        }
+        rx += run;
+      }
+    }
+    var svg = '<svg class="plant" viewBox="0 0 32 32" ' +
+      'aria-hidden="true" focusable="false">' + rects + "</svg>";
+    spriteCache[key] = svg;
+    return svg;
+  }
+  window.dgSprite = spriteSvg; // for the dev contact sheet check
+
   // ── DOM ─────────────────────────────────────────────────────────────────
   var grove = document.getElementById("grove");
   var hint = document.getElementById("hint");
@@ -523,7 +714,6 @@
     plot.type = "button";
     plot.className = "plot";
     plot.dataset.plot = "plot." + h.id;
-    plot.style.setProperty("--plant-colour", "var(--c-family-" + h.family + ")");
 
     var soil = document.createElement("span");
     soil.className = "plot__soil";
@@ -564,7 +754,7 @@
 
     if (!animate) {
       soil.textContent = "";
-      if (stage >= 0) soil.appendChild(makePlant(stage));
+      if (stage >= 0) soil.appendChild(makePlant(bed.habit.family, stage));
       return;
     }
     // Cross-fade: the old block fades out while the new one fades in.
@@ -573,19 +763,20 @@
     while (soil.children.length > 1) soil.firstElementChild.remove();
     var old = soil.firstElementChild;
     if (old) {
-      old.className = "plant plant--out plant--to-" + stage;
+      old.setAttribute("class", "plant plant--out plant--to-" + stage);
       old.addEventListener("animationend", function () { old.remove(); }, { once: true });
     }
     if (stage >= 0) {
-      var el = makePlant(stage);
-      el.className = "plant plant--in plant--to-" + stage;
-      el.addEventListener("animationend", function () { el.className = "plant"; }, { once: true });
+      var el = makePlant(bed.habit.family, stage);
+      el.setAttribute("class", "plant plant--in plant--to-" + stage);
+      el.addEventListener("animationend", function () { el.setAttribute("class", "plant"); }, { once: true });
       soil.appendChild(el);
     }
   }
-  function makePlant(stage) {
-    var el = document.createElement("span");
-    el.className = "plant";
+  function makePlant(family, stage) {
+    var tpl = document.createElement("template");
+    tpl.innerHTML = spriteSvg(family, stage);
+    var el = tpl.content.firstElementChild;
     el.dataset.stage = String(stage);
     return el;
   }

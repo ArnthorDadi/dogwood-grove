@@ -55,8 +55,9 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
   CSS. It copies the dark-theme values it needs from
   `research/design/design-tokens.css`, under the same token names, because GitHub
-  Pages serves only `docs/` and cannot reach `research/`. Placeholder plants use
-  each family's first variety colour from design §3.8. No framework, no
+  Pages serves only `docs/` and cannot reach `research/`. The plant sprites use
+  moss and clay ramp values from the token file and each family's variety colours
+  from design §3.8. No framework, no
   build, no dependency. Nothing is added to `package.json`.
 - **SC-01 only, simplified:** the six core plots (`plot.read`, `plot.exercise`,
   `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`), in fixed positions,
@@ -71,9 +72,14 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
 - **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
   showing the habit's name and `N of the last 7`, with `Close`.
-- **Placeholder plants:** every bed uses a flat block in its family's token colour, at
-  the stage heights 8 / 14 / 20 / 26 px on a 32 px tile, `image-rendering:
-  pixelated`. The art is judged separately; do not polish it here.
+- **Prototype pixel art** (owner decision, 2026-12-21; this replaces the flat
+  placeholder blocks): each family has its own simple sprite for each of the four
+  stages, drawn in the page as a 32 × 32 grid (inline SVG, `crispEdges`, integer
+  scale), with the stage heights 8 / 14 / 20 / 26 px and the stem on a clay mound.
+  The stages stay the FRD's four (R-01); there is no extra growth step. This is
+  not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets,
+  and nothing here becomes a sprite sheet. The debrief should note that the art may
+  have coloured the verdict on the loop.
 - **A local usage log** (§5) for the debrief.
 
 ## 4. Scope — what it is not
