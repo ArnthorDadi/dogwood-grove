@@ -112,7 +112,15 @@ The prototype stores, on the stand-in's device only:
 
 The info sheet has a small `Copy log` action. It is a prototype-only debug control,
 not product copy, so it is not added to design §7.5; it still passes the NFR-010
-regex. The stand-in copies the log into `DECISION.md` on day 8. Nothing is sent
+regex. The stand-in copies the log into `DECISION.md` on day 8.
+
+For building and checking the prototype, a **developer menu** (a dashed `Dev`
+button: move the clock by days, tap every bed, reset the clock, clear all data)
+renders only when the page is served from `localhost`, `127.0.0.1` or `file://`.
+A static page cannot read `.env`, so the local origin is the dev switch. The
+published HTTPS page never shows it. It is not product copy and is not added to
+design §7.5; its strings still pass the NFR-010 regex. Moving the clock tags
+every log entry with `debugDays`. Nothing is sent
 anywhere automatically.
 
 This doubles as a test of research finding 3 (PROJECT-DOCS-RESEARCH §7.2): whether

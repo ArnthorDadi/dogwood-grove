@@ -338,6 +338,39 @@
     border: 0;
   }
 
+  /* Developer menu — prototype-only, rendered only on localhost / file://.
+     Never present on the published page. */
+  .dev {
+    position: fixed;
+    right: calc(env(safe-area-inset-right, 0px) + var(--spacing-3));
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--spacing-3));
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--spacing-2);
+    font-size: var(--text-sm);
+  }
+  .dev__panel {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: var(--spacing-2);
+    padding: var(--spacing-3);
+    background-color: var(--c-surface-raised);
+    border: 1px dashed var(--c-text-tertiary);
+    border-radius: var(--radius-md);
+  }
+  .dev__panel[hidden] { display: none; }
+  .dev__date {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--c-text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .dev .btn { font-size: var(--text-sm); padding: 0 var(--spacing-3); }
+  .dev__wide { grid-column: span 3; }
+  .dev__toggle { border-style: dashed; color: var(--c-text-tertiary); }
+
   /* prefers-reduced-motion (design §8.5): the end state is the information;
      the plant and the sheet appear at once, with no movement. */
   @media (prefers-reduced-motion: reduce) {
@@ -406,8 +439,8 @@
   });
 
   // ── Clock ───────────────────────────────────────────────────────────────
-  // Debug clock: a whole-day offset, set only from the console with
-  // dgDebug.addDays(n). It is 0 on the stand-in's phone.
+  // Debug clock: a whole-day offset, set from the console (dgDebug.addDays)
+  // or the localhost-only dev menu. It is 0 on the stand-in's phone.
   function debugDays() {
     var n = read(CLOCK_KEY, 0);
     return typeof n === "number" ? n : 0;
@@ -685,7 +718,7 @@
     if (e.persisted) { record({ type: "open", via: "pageshow" }); render(null); }
   });
 
-  // ── Prototype-only debug clock, console only. Never shown in the UI. ────
+  // ── Prototype-only debug clock: console, plus the localhost dev menu. ──
   window.dgDebug = {
     addDays: function (n) { write(CLOCK_KEY, debugDays() + (n | 0)); render(null); return dayOf(now()); },
     resetClock: function () { write(CLOCK_KEY, 0); render(null); return dayOf(now()); },
@@ -693,6 +726,59 @@
     state: function () { return JSON.parse(JSON.stringify(state)); },
     log: function () { return log.slice(); }
   };
+
+  // ── Developer menu: localhost and file:// only ──────────────────────────
+  // A static page cannot read .env, so "dev mode" is the local origin. The
+  // published Pages URL never matches, so the stand-in's phone never shows it.
+  var host = location.hostname;
+  var devMode = location.protocol === "file:" ||
+    host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1";
+  if (!devMode) return;
+
+  var dev = document.createElement("div");
+  dev.className = "dev";
+  dev.innerHTML =
+    '<div class="dev__panel" id="dev-panel" hidden>' +
+      '<p class="dev__date" id="dev-date" aria-live="polite"></p>' +
+      '<button type="button" class="btn" data-days="-1">\u2212 1 day</button>' +
+      '<button type="button" class="btn" data-days="1">+ 1 day</button>' +
+      '<button type="button" class="btn" data-days="7">+ 7 days</button>' +
+      '<button type="button" class="btn dev__wide" data-act="tapall">Tap every bed</button>' +
+      '<button type="button" class="btn dev__wide" data-act="reset">Reset clock</button>' +
+      '<button type="button" class="btn dev__wide" data-act="clear">Clear all data</button>' +
+    '</div>' +
+    '<button type="button" class="btn dev__toggle" id="dev-toggle" aria-expanded="false" aria-controls="dev-panel">Dev</button>';
+  document.body.appendChild(dev);
+
+  var panel = document.getElementById("dev-panel");
+  var toggle = document.getElementById("dev-toggle");
+  var dateEl = document.getElementById("dev-date");
+  function showDate() {
+    var n = debugDays();
+    dateEl.textContent = dayOf(now()) + (n ? "  (" + (n > 0 ? "+" : "") + n + "d)" : "  (real)");
+  }
+  toggle.addEventListener("click", function () {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    showDate();
+  });
+  panel.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.days) {
+      window.dgDebug.addDays(+b.dataset.days);
+    } else if (b.dataset.act === "reset") {
+      window.dgDebug.resetClock();
+    } else if (b.dataset.act === "tapall") {
+      HABITS.forEach(function (h) { tap(h.id); });
+    } else if (b.dataset.act === "clear") {
+      if (!window.confirm("Clear every check-in, stage, log entry and the debug clock?")) return;
+      [STATE_KEY, LOG_KEY, CLOCK_KEY].forEach(function (k) { localStorage.removeItem(k); });
+      location.reload();
+      return;
+    }
+    showDate();
+  });
 })();
 </script>
 </body>
