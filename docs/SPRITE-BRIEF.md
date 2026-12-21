@@ -149,7 +149,21 @@ ever the only channel for an event.
 10. **Do not draw** a padlock, a grave, a withered/dead stem, a red mark, a
     count, a number, a badge, a sparkle, a confetti, or a "rare" marker
     anywhere. The locked bed is a low fence + marker post, not a padlock
-    (design §11.3).
+    (design §11.3). Also no **idle sway**, no **harvest-ready glint** and no
+    **pest or decline frame**: artists who know farming games add these by
+    habit. Idle motion is wanted later, but not in the MVP (owner decision,
+    2026-12-21); it would need a design decision against §8.4 first, and a
+    reduced-motion fallback.
+11. **Light comes from the top-left**, on every sheet. Lit top and left edges,
+    darker bottom and right edges, on planks, posts, stems and petals alike.
+    One light direction is what makes separate sheets read as one scene
+    ([art research](../research/art-research/ART-RESEARCH.md) §2.4, R3).
+12. **Outlines are coloured, never black.** A stem or leaf takes a darker
+    shade of its own ramp on the shadow side, and the lit side has no outline.
+    **Petals get a dark edge on the shadow side** (owner decision, 2026-12-21),
+    drawn in **one shared palette entry** that the hybrid remap does not touch,
+    so the petal region itself stays one flat colour (§2.2). The prototype uses
+    `wood 900` for it (R4).
 
 ### 2.1 The 16-colour palette
 
@@ -172,7 +186,9 @@ The hybrid tint rule (§3.4) only works if each family's flower pixels are a
 **single flat colour**. So every plant frame that has petals (bloom, and the
 bud where the flower shows) paints its petals in one palette entry — the
 family's flower colour — and the seedling/sprout frames use the family's leaf
-and stem colours. The prototype proves the remap on the foxglove family.
+and stem colours. The flower colour arrives late: **none** in seedling and
+sprout, **a few pixels at the tip** in the bud, the full petal region only in
+bloom (art research R2). The prototype proves the remap on the foxglove family.
 
 ### 2.3 Variety colours
 
@@ -222,7 +238,13 @@ Frames in order: `empty`, `locked`, `done-today`, `pending`, `in-flower`
   is simply not planted yet. **No padlock.** The dashed border is CSS, not a
   pixel — the sprite provides the fence/marker look.
 - **done-today** — a flat turned bed; the accent tint for the day is applied as
-  a colour-mix in CSS, not baked in, so it tracks the theme.
+  a colour-mix in CSS, not baked in, so it tracks the theme. The watered soil is
+  one ramp step darker (`clay 900` in the prototype; never a near-black) **plus
+  three or four single-pixel light glints** on the furrow tops, so it reads as
+  wet and not as a hole, and differs from `empty` by texture as well as value
+  (art research R5). Revisit `clay 900` on the phone at night during the gate.
+- **All frames**: one row of the darkest soil value along the top inside edge,
+  the shadow of the plank rim, so the soil sits inside the bed (R6).
 - **pending** — the done-today bed; the caption "sending" marks the in-flight
   write (design §6.2). Keep it visually close to done-today so the optimistic
   state does not jump.
@@ -289,6 +311,29 @@ contains a number, a percentage, or a "rare" mark. On SC-04 the ring is
 present but not focusable; there is no action attached.
 
 ---
+
+### 3.7 Scenery and warm light (owner decisions, 2026-12-21)
+
+The loop prototype's evening scene (lawn, path, edge vines, notice board) is
+prototype-only today: the design document has no entry for it yet. The owner's
+decisions for when it does:
+
+- **Evening only in the MVP.** A day/night cycle is wanted later. When it comes,
+  each time band is a set of token values swapped at once (ground, foliage, sky,
+  warm light), chosen and contrast-checked in advance, never a filter or overlay
+  (NFR-012; art research R9).
+- **Warm light points:** a small lantern on the notice board and lamp posts along
+  the path. Static pixels in `wood 200`/`wood 300` with a `wood 900` frame: no
+  glow, no flicker, and dimmer than the notice paper so the accent and the bloom
+  petals stay the brightest things on screen (R8, R10).
+- **Tile variants** (the owner left this to the developer): ground as **two
+  16 × 16 grass tiles** composed with a mirror into one 32 × 32 repeat, and the
+  edge vine as **three 8 × 32 variants stacked in one 8 × 96 strip**, each
+  starting and ending on the same stem column so they join without a seam. One
+  utility sheet per texture, so the manifest grows by at most two files of a few
+  hundred bytes each; the budget in §5 is not affected.
+
+Each of these needs a design §11 entry before it is produced as a sheet.
 
 ## 4. Where files live and how they are named
 
@@ -436,8 +481,12 @@ away.
 - [ ] Palette-indexed, 16 shared colours, transparent background, no
       anti-aliasing, no forbidden hexes, no red.
 - [ ] Colour-keyed flower region on every flower frame.
-- [ ] No padlock, withering, death, count, badge, sparkle, confetti or "rare"
-      marker.
+- [ ] **Greyscale check:** desaturated (in an editor, never in the app), the
+      four stages still read as four different plants at 1×.
+- [ ] Light from the top-left; outlines coloured, never black; petal edge in
+      the shared entry.
+- [ ] No padlock, withering, death, count, badge, sparkle, confetti, "rare"
+      marker, idle sway or harvest-ready glint.
 - [ ] Crisp at 1×, 2× and 3× with `image-rendering: pixelated`.
 - [ ] Under budget (≤ 200 KB; target ~2.4 KB).
 - [ ] Manually looked at in dark **and** light themes.

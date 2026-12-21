@@ -88,7 +88,12 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   The stages stay the FRD's four (R-01); there is no extra growth step. This is
   not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets,
   and nothing here becomes a sprite sheet. The debrief should note that the art may
-  have coloured the verdict on the loop.
+  have coloured the verdict on the loop. After the art research
+  ([`ART-RESEARCH.md`](../research/art-research/ART-RESEARCH.md)) the scene also
+  has light from the top-left on the beds, a plank-rim shadow and wet-soil glints,
+  petal edges, varied grass and vine tiles, and static warm lights: a lantern on
+  the board and two lamp posts on the path (owner decisions, 2026-12-21;
+  SPRITE-BRIEF §3.7). None of it moves.
 - **A local usage log** (§5) for the debrief.
 
 ## 4. Scope — what it is not

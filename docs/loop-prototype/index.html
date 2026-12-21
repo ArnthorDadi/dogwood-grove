@@ -113,7 +113,7 @@
        set from the script (a generated pixel tile). */
     background-color: var(--c-grass);
     background-image: var(--grass-tile, none);
-    background-size: calc(16px * var(--scale)) calc(16px * var(--scale));
+    background-size: calc(32px * var(--scale)) calc(32px * var(--scale));
     background-attachment: fixed;
     image-rendering: pixelated; /* keeps the grass tile's pixels square */
   }
@@ -144,13 +144,17 @@
     bottom: 0;
     width: var(--vine-w);
     background-repeat: repeat-y;
-    background-size: var(--vine-w) calc(32px * var(--scale));
+    background-size: var(--vine-w) calc(96px * var(--scale));
     image-rendering: pixelated;
     pointer-events: none;
     z-index: 1;
   }
   .vine--l { left: 0; background-image: var(--vine-l, none); }
-  .vine--r { right: 0; background-image: var(--vine-r, none); }
+  .vine--r {
+    right: 0;
+    background-image: var(--vine-r, none);
+    background-position: 0 calc(-48px * var(--scale));
+  }
 
   main {
     position: relative; /* above the path */
@@ -201,7 +205,10 @@
     align-items: stretch;
     width: var(--plot-w); /* 2px frame each side: the soil is one whole tile */
     min-height: 44px;
-    border: 2px solid var(--c-plank-edge);
+    /* Light from the top-left: lit top and left plank, dark bottom and right. */
+    border: 2px solid var(--c-plank-dark);
+    border-top-color: var(--c-plank-edge);
+    border-left-color: var(--c-plank-edge);
     border-radius: var(--radius-xs);
     background-color: var(--c-plank);
     -webkit-tap-highlight-color: transparent;
@@ -212,21 +219,25 @@
     position: relative;
     height: var(--tile-scaled);
     overflow: hidden;
-    /* Furrows: one soil pixel row in every four. */
+    /* Furrows (a generated pixel tile) under a one-pixel shadow cast by
+       the plank rim, so the soil sits inside the bed. */
     background-color: var(--c-soil);
-    background-image: repeating-linear-gradient(to bottom,
-      transparent 0, transparent calc(3px * var(--scale)),
-      var(--c-soil-furrow) calc(3px * var(--scale)),
-      var(--c-soil-furrow) calc(4px * var(--scale)));
+    background-image:
+      linear-gradient(to bottom, var(--c-plank-dark) 0,
+        var(--c-plank-dark) calc(1px * var(--scale)), transparent 0),
+      var(--soil-dry, none);
+    background-size: 100% 100%, calc(32px * var(--scale)) calc(16px * var(--scale));
+    image-rendering: pixelated;
     transition: background-color 100ms var(--ease-standard);
   }
-  /* Done today: the bed has been watered, so the soil is darker. */
+  /* Done today: the bed has been watered. Darker soil plus a few light
+     glints on the furrow tops, so it reads as wet, not as a hole. */
   .plot--done .plot__soil {
     background-color: var(--c-soil-wet);
-    background-image: repeating-linear-gradient(to bottom,
-      transparent 0, transparent calc(3px * var(--scale)),
-      var(--c-soil) calc(3px * var(--scale)),
-      var(--c-soil) calc(4px * var(--scale)));
+    background-image:
+      linear-gradient(to bottom, var(--c-plank-dark) 0,
+        var(--c-plank-dark) calc(1px * var(--scale)), transparent 0),
+      var(--soil-wet, none);
   }
   .plot:active .plot__soil {
     background-color: color-mix(in oklab, var(--c-soil) 94%, var(--c-surface-page) 6%);
@@ -341,6 +352,33 @@
   }
   .board::before { left: 22%; }
   .board::after { right: 22%; }
+  /* A small lantern standing on the board's top-right corner: static warm
+     pixels, no glow, no flicker. */
+  .board__lantern {
+    position: absolute;
+    top: calc(-6px * var(--scale));
+    right: calc(1px * var(--scale));
+    width: calc(5px * var(--scale));
+    height: calc(6px * var(--scale));
+    background-image: var(--lantern, none);
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  /* Lamp posts on the path between the lower beds: scenery, static. */
+  .lamp {
+    grid-column: 2;
+    align-self: center;
+    justify-self: center;
+    width: calc(9px * var(--scale));
+    height: calc(32px * var(--scale));
+    background-image: var(--lamp, none);
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  .lamp--a { grid-row: 2; margin-left: calc(-8px * var(--scale)); }
+  .lamp--b { grid-row: 3; margin-right: calc(-8px * var(--scale)); }
   .hint {
     position: relative;
     margin: calc(1px * var(--scale)) auto 0;
@@ -363,6 +401,9 @@
     background-color: var(--c-plank-edge);
   }
   .hint[hidden] { display: none; }
+  @media (max-width: 359px) {
+    .hint { padding: var(--spacing-1); font-size: var(--text-xs, 0.75rem); }
+  }
 
   /* Sheet (design §6.12) for SC-02, minimal. */
   dialog.sheet {
@@ -507,10 +548,13 @@
 <main>
   <div id="grove" class="garden" role="group" aria-label="The grove">
     <div class="board">
+      <div class="board__lantern" aria-hidden="true"></div>
       <div class="board__frame">
         <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
       </div>
     </div>
+    <div class="lamp lamp--a" aria-hidden="true"></div>
+    <div class="lamp lamp--b" aria-hidden="true"></div>
   </div>
 </main>
 
@@ -648,7 +692,8 @@
     s: "#2d6c32", // moss-600  stem
     d: "#1f5123", // moss-700  leaf shadow
     o: "#8f432b", // clay-600  soil
-    O: "#6d301d"  // clay-700  soil shadow
+    O: "#6d301d", // clay-700  soil shadow
+    e: "#2e1802"  // wood-900  petal edge: shared, so a hybrid tint leaves it alone
   };
   var FAMILY = {
     foxglove:  { A: "#7a4a86", B: "#c76a92", C: "#e8e2d0", D: "#a86a94" },
@@ -806,6 +851,23 @@
 
     if (head) centred(head, top);
 
+    // Petal edge (owner decision, 2026-12-21): light comes from the top-left,
+    // so an empty pixel just below or right of a flower pixel takes the
+    // shared dark edge. Upper-case keys are the family's flower colours.
+    if (stage >= 2) {
+      var isFlower = function (c) { return c >= "A" && c <= "Z" && c !== "O"; };
+      var edge = [];
+      for (var ey = 0; ey < 30; ey++) {
+        for (var ex = 0; ex < 32; ex++) {
+          if (grid[ey * 32 + ex] !== ".") continue;
+          var up = ey > 0 && isFlower(grid[(ey - 1) * 32 + ex]);
+          var left = ex > 0 && isFlower(grid[ey * 32 + ex - 1]);
+          if (up || left) edge.push(ey * 32 + ex);
+        }
+      }
+      edge.forEach(function (i) { grid[i] = "e"; });
+    }
+
     // The clay mound.
     for (var x = 12; x <= 18; x++) put(x, 30, "o");
     for (x = 10; x <= 20; x++) put(x, 31, "O");
@@ -848,7 +910,14 @@
     x: "#2e1802", // wood-900  path pebble shadow
     y: "#663800", // wood-700  path pebble
     P: "#8e74b4", // perennial lavender (design §3.8)
-    K: "#c76a92"  // foxglove pink (design §3.8)
+    K: "#c76a92", // foxglove pink (design §3.8)
+    c: "#6d301d", // clay-700  furrow, wet-soil glint
+    r: "#4d2214", // clay-800  wet furrow
+    n: "#2e1802", // wood-900  lamp frame, shadow side
+    w: "#874b00", // wood-600  lamp post, lit side
+    v: "#663800", // wood-700  lamp cap
+    L: "#dda471", // wood-300  lamp glass
+    W: "#efc099"  // wood-200  lamp light (stays below the notice paper)
   };
   var GRASS = [
     "................", "..a.........b...", ".aba............", "................",
@@ -863,6 +932,49 @@
     "d..b....", "d..bg...", "d..bgm..", "d..b....", "d..b....", "d..b....", "d...b...",
     "d...bK..", "d...b...", "d..b....", "d..b...."
   ];
+  // A second grass tile; the lawn tile is the two composed with a mirror,
+  // so the repeat is 32 px and harder to spot.
+  var GRASS_B = [
+    "................", "......b.........", ".....aba........", "................",
+    ".a..............", "a.a.........a...", "...........a.a..", "................",
+    "........b.......", "................", "..a.............", ".aba........a...",
+    "...........a.a..", "................", "......a.........", ".....a.a........"
+  ];
+  function mirrorRows(rows) {
+    return rows.map(function (r) { return r.split("").reverse().join(""); });
+  }
+  var LAWN = GRASS.map(function (r, i) { return r + mirrorRows(GRASS_B)[i]; })
+    .concat(GRASS_B.map(function (r, i) { return r + mirrorRows(GRASS)[i]; }));
+  // Three vine variants stacked. Each starts and ends with the stem on
+  // column 3, so they join without a seam.
+  function vineVariant(start, flowers) {
+    var rows = VINE.slice(start).concat(VINE.slice(0, start))
+      .map(function (r) { return r.replace(/[PK]/g, "."); });
+    flowers.forEach(function (f) {
+      var r = rows[f[0]].split(""); r[f[1]] = f[2]; rows[f[0]] = r.join("");
+    });
+    return rows;
+  }
+  var VINES = VINE
+    .concat(vineVariant(12, [[6, 5, "K"], [6, 6, "P"]]))
+    .concat(vineVariant(24, [[9, 1, "P"], [10, 1, "K"], [10, 2, "P"], [11, 1, "P"]]));
+  // Soil, 32x16: furrow rows every fourth pixel; the wet tile adds four
+  // light glints on the furrow tops (four per bed).
+  var SOIL_DRY = [], SOIL_WET = [];
+  for (var sy = 0; sy < 16; sy++) {
+    var furrow = sy % 4 === 3;
+    SOIL_DRY.push(furrow ? new Array(33).join("c") : new Array(33).join("."));
+    SOIL_WET.push(furrow ? new Array(33).join("r") : new Array(33).join("."));
+  }
+  [[2, 6], [2, 23], [10, 14], [10, 28]].forEach(function (g) {
+    var r = SOIL_WET[g[0]].split(""); r[g[1]] = "c"; r[g[1] + 1] = "c"; SOIL_WET[g[0]] = r.join("");
+  });
+  // Warm lights: a lantern for the board, a lamp post for the path.
+  var LANTERN = ["..n..", ".nvn.", "nLWLn", "nWWWn", "nLWLn", ".nnn."];
+  var LAMP = ["...nnn...", "..nvvvn..", ".nvvvvvn.", "..nLWLn..", "..nWWWn..", "..nLWLn..",
+    "..nnnnn..", "...nwn..."];
+  for (var ly = 0; ly < 22; ly++) LAMP.push("...wwn...");
+  LAMP.push("..nwwwn..", ".nnwwwnn.");
   var PATH = ["........", ".y......", ".x...y..", "......x.", "...y....", "........", "y.....y.", "x....x.."];
   function tileUrl(rows, mirror) {
     var c = document.createElement("canvas");
@@ -881,10 +993,14 @@
     return 'url("' + c.toDataURL("image/png") + '")';
   }
   var rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--grass-tile", tileUrl(GRASS, false));
+  rootStyle.setProperty("--grass-tile", tileUrl(LAWN, false));
   rootStyle.setProperty("--path-tile", tileUrl(PATH, false));
-  rootStyle.setProperty("--vine-l", tileUrl(VINE, false));
-  rootStyle.setProperty("--vine-r", tileUrl(VINE, true));
+  rootStyle.setProperty("--vine-l", tileUrl(VINES, false));
+  rootStyle.setProperty("--vine-r", tileUrl(VINES, true));
+  rootStyle.setProperty("--soil-dry", tileUrl(SOIL_DRY, false));
+  rootStyle.setProperty("--soil-wet", tileUrl(SOIL_WET, false));
+  rootStyle.setProperty("--lantern", tileUrl(LANTERN, false));
+  rootStyle.setProperty("--lamp", tileUrl(LAMP, false));
 
   HABITS.forEach(function (h, index) {
     var cell = document.createElement("div");
