@@ -1007,7 +1007,7 @@ The board is `season-sign.png` (32 × 32 art px, one frame per season, with the 
 
 **Purpose.** Her own figure in the yard: the player, who walks the path and waters what she tends.
 **Used by.** SC-01 in every state but `loading`; SC-04 in every state but `loading` and `invalid-token`.
-**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (14 frames, the same moves with a hand lantern). Brown hair growing out, ending just above the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
+**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (17 frames, the same moves with a hand lantern, and the night coming frames). Brown hair growing out, ending just above the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
 
 **Variants.** `day` (the morning, day and golden bands) · `lantern` (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).
 
@@ -1016,6 +1016,8 @@ The board is `season-sign.png` (32 × 32 art px, one frame per season, with the 
 **She follows the scroll, never in real time.** While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. **When she taps a plot**, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.
 
 **When she is off screen, the yard shows she is coming.** If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small `.figure__coming` element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It shows a round paper bubble (`--color-sand-50` paper, a `--color-wood-700` rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two pairs of footprints in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is `placed`, so she is never off screen walking and the indicator never shows.
+
+**At night the bubble carries her lantern.** In the night band the frames come from her lantern sheet: the paper is `--color-lantern-100`, warm as if lamplit; her lit hand lantern sits in the bubble's lower right beside her face; and the footprints are `--color-lantern-300` so they read on the dark path. The bubble lives outside the yard's tint layer, so it is never darkened, and a soft pool of `--color-glow` sits behind it as a background gradient on the element — the same light her lantern throws on the path when she is in view. No filter touches the sprite (NFR-012).
 
 **She never reacts to performance.** The figure has no happy, sad, tired, proud or waiting pose. She looks the same on a full day and on an empty one, after a week away and after a week of every habit. She carries no data, she is not in the projection (FRD FR-090), and nothing about her changes with a habit's state.
 
@@ -1693,7 +1695,7 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 | `season-props.png` | 1 | 8 props, 32 × 32 | 256 × 32 | Wildflowers, leaf piles, snow caps |
 | `cross-ring.png` | 1 | 3 frames, 32 × 32 | 96 × 32 | The twine loop between two lanterns |
 | `owner-avatar.png` | 1 | 20 frames, 16 × 32 | 320 × 32 | Idle, blink, walk in three directions, watering, the three coming frames (bubble with tail up, bubble with tail down, footprints) |
-| `owner-avatar-lantern.png` | 1 | 14 frames, 16 × 32 | 224 × 32 | The same moves with a hand lantern |
+| `owner-avatar-lantern.png` | 1 | 17 frames, 16 × 32 | 272 × 32 | The same moves with a hand lantern, and the three night coming frames |
 | `partner-avatar.png` | 1 | 5 frames, 16 × 32 | 80 × 32 | Seated, blink, mug lift, sip |
 
 **Total: 74 sprite sheets** (57 plant sheets and 17 scene sheets). Each is a palette-indexed PNG and each plant sheet is loaded **lazily** — the owner never downloads a perennial sheet until she has a bonus plant, and never a hybrid's sheet until the hybrid exists. The scene sheets load with the yard.
@@ -1818,7 +1820,7 @@ hybridColour(a, b):
 | Hybrid sheets | 36 | ~3.5 KB | **126 KB** | — |
 | Ground sheets | 4 | ~6 KB | **24 KB** | — |
 | `house.png` | 1 | ~10 KB | **10 KB** | — |
-| Figure sheets (owner, owner with lantern, partner) | 3 | 5.5 + 4.5 + 2 KB | **12 KB** | — |
+| Figure sheets (owner, owner with lantern, partner) | 3 | 5.5 + 5 + 2 KB | **12.5 KB** | — |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | **10 KB** | — |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6 – 1.5 KB | **6.6 KB** | — |
 | **Sprite subtotal** | **74** | — | **≈ 263 KB** | **12.8 % of 2 MB** |
@@ -1837,7 +1839,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
   ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
-  figures       320/224/80 × 32       →  12 KB     ×  3  =  12 KB
+  figures       320/272/80 × 32       →  12.5 KB   ×  3  =  12.5 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────

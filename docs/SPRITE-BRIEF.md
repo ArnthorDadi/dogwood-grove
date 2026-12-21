@@ -117,7 +117,7 @@ NFR-006).
 | 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
 | 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied between two plots' lantern posts, in three states (design §6.10). |
 | 15 | `owner-avatar.png` | 320 × 32 | 20 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 3 (face bubble with tail up, face bubble with tail down, footprints) (§3.7). |
-| 16 | `owner-avatar-lantern.png` | 224 × 32 | 14 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern. |
+| 16 | `owner-avatar-lantern.png` | 272 × 32 | 17 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern; coming × 3 at night (lantern bubble with tail up, with tail down, lantern-lit footprints). |
 | 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
 
 The side walk is drawn facing one way and mirrored in CSS for the other
@@ -381,6 +381,12 @@ footprints sit between the bubble and the middle of the screen and alternate
 with her walk cycle. Nothing else: no arrow, no glow, no text. In the app the bubble sits 4 art px
 in from the screen edge, never touching the frame.
 
+**At night** the coming frames come from `owner-avatar-lantern.png`: the
+bubble's paper is lantern-100 (warm, lamplit), her lit hand lantern sits in the
+bubble's lower right beside her face, and the footprints are lantern-300 so they
+show on the night path. The app adds a soft warm pool behind the bubble as a
+background gradient on the element, never a filter on the sprite.
+
 - Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
   blink; a 3-frame watering pose (a small watering can, a few drops onto the
   soil).
@@ -436,7 +442,7 @@ sizes are what the CI gate checks.
 | Hybrid sheets | 36 | ~3.5 KB | ~126 KB |
 | Ground sheets | 4 | ~6 KB | ~24 KB |
 | `house.png` | 1 | ~10 KB | ~10 KB |
-| Avatar sheets (owner, owner with lantern, partner) | 3 | 5.5 + 4.5 + 2 KB | ~12 KB |
+| Avatar sheets (owner, owner with lantern, partner) | 3 | 5.5 + 5 + 2 KB | ~12.5 KB |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | ~10 KB |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6–1.5 KB | ~6.6 KB |
 | **Sprite subtotal** | **74** | — | **≈ 263 KB** |
