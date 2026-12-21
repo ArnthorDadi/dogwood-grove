@@ -79,17 +79,83 @@
     text-size-adjust: 100%;
   }
 
+  /* Scene scale: integer ladder only (2x narrow, 3x when it fits). */
+  :root {
+    --scale: 2;
+    --tile-scaled: calc(var(--tile) * var(--scale));
+    --vine-w: calc(8px * var(--scale));
+    --plot-w: calc(var(--tile-scaled) + 4px);
+    --path-w: calc(20px * var(--scale));
+    /* Scene colours: token ramp values (design-tokens.css). */
+    --c-grass: #163918;      /* moss-800 */
+    --c-path: #492701;       /* wood-800 */
+    --c-path-edge: #2e1802;  /* wood-900 */
+    --c-soil: #4d2214;       /* clay-800 */
+    --c-soil-furrow: #6d301d;/* clay-700 */
+    --c-soil-wet: #32150c;   /* clay-900 */
+    --c-plank: #663800;      /* wood-700 */
+    --c-plank-edge: #a9651b; /* wood-500 */
+    --c-plank-dark: #2e1802; /* wood-900 */
+    --c-paper: #fcede2;      /* text-primary (dark) */
+    --c-ink: #1b0d02;        /* text-primary (light) */
+  }
+  @media (min-width: 360px) {
+    :root { --scale: 3; }
+  }
+
   body {
     min-height: 100vh;
     min-height: 100dvh;
-    padding: calc(env(safe-area-inset-top, 0px) + var(--spacing-6)) var(--spacing-4)
+    padding: calc(env(safe-area-inset-top, 0px) + var(--spacing-4))
+             calc(var(--vine-w) + var(--spacing-1))
              calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
+    /* The evening lawn, with a dirt path down the middle. The grass tile is
+       set from the script (a generated pixel tile). */
+    background-color: var(--c-grass);
+    background-image: var(--grass-tile, none);
+    background-size: calc(16px * var(--scale)) calc(16px * var(--scale));
+    background-attachment: fixed;
+    image-rendering: pixelated; /* keeps the grass tile's pixels square */
+  }
+  html { background-color: var(--c-grass); }
+
+  /* The dirt path down the middle of the lawn. */
+  .path {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--path-w);
+    margin-left: calc(var(--path-w) / -2);
+    background-color: var(--c-path);
+    background-image: var(--path-tile, none);
+    background-size: calc(8px * var(--scale)) calc(8px * var(--scale));
+    border-left: calc(1px * var(--scale)) solid var(--c-path-edge);
+    border-right: calc(1px * var(--scale)) solid var(--c-path-edge);
+    image-rendering: pixelated;
+    pointer-events: none;
   }
 
+  /* Vines down both edges of the screen: decoration, static (design §8.4
+     allows no third looping animation). */
+  .vine {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: var(--vine-w);
+    background-repeat: repeat-y;
+    background-size: var(--vine-w) calc(32px * var(--scale));
+    image-rendering: pixelated;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .vine--l { left: 0; background-image: var(--vine-l, none); }
+  .vine--r { right: 0; background-image: var(--vine-r, none); }
+
   main {
+    position: relative; /* above the path */
     max-width: 24rem;
     margin: 0 auto;
-    container-type: inline-size;
   }
 
   :focus-visible {
@@ -97,27 +163,21 @@
     outline-offset: 2px;
   }
 
-  /* The grove: GardenCanvas (design §6.1). Not a scroll container. */
-  .garden-canvas {
-    --scale: 2;
-    --tile-scaled: calc(var(--tile) * var(--scale));
+  /* The grove (design §6.1, as a scene): beds down the left and right,
+     the path and the notice board between them. Not a scroll container. */
+  .garden {
     display: grid;
-    grid-template-columns: repeat(3, var(--tile-scaled));
-    justify-content: center;
-    gap: var(--spacing-3) var(--spacing-2);
-    padding: var(--spacing-3) var(--spacing-2);
-    border: 2px solid var(--c-field-wood);
-    border-radius: var(--radius-lg);
-    background-image: linear-gradient(
-      to bottom,
-      var(--c-field-sky) 0%,
-      color-mix(in oklab, var(--c-field-sky) 45%, var(--c-field-moss)) 38%,
-      var(--c-field-moss) 100%
-    );
-  }
-  /* Integer scale ladder only: 2x on narrow screens, 3x when it fits. */
-  @container (min-width: 330px) {
-    .garden-canvas { --scale: 3; }
+    grid-template-columns: var(--plot-w) 1fr var(--plot-w);
+    grid-auto-rows: auto;
+    grid-template-rows: repeat(3, auto);
+    column-gap: var(--spacing-2);
+    row-gap: var(--spacing-4);
+    align-items: start;
+    /* Spread the three rows of beds over the screen instead of leaving the
+       bottom third empty; never taller than the screen. */
+    align-content: space-evenly;
+    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+                - var(--spacing-4) - var(--spacing-6));
   }
 
   .cell {
@@ -127,7 +187,8 @@
     gap: var(--spacing-1);
   }
 
-  /* Plot (design §6.2). The whole button is the tap target. */
+  /* Plot (design §6.2): a raised wooden bed of turned soil. The whole bed
+     is the tap target. */
   .plot {
     appearance: none;
     margin: 0;
@@ -138,29 +199,37 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    width: calc(var(--tile-scaled) + 4px); /* 2px border each side: inner = whole tile */
+    width: var(--plot-w); /* 2px frame each side: the soil is one whole tile */
     min-height: 44px;
-    border: 2px solid var(--c-border-default);
-    border-radius: var(--radius-sm);
-    background-color: var(--c-surface-sunken);
-    transition: background-color 100ms var(--ease-standard);
+    border: 2px solid var(--c-plank-edge);
+    border-radius: var(--radius-xs);
+    background-color: var(--c-plank);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-  }
-  .plot--empty {
-    background-color: color-mix(in oklab, var(--c-surface-sunken) 85%, var(--c-field-clay) 15%);
-  }
-  .plot--done {
-    background-color: color-mix(in oklab, var(--c-surface-sunken) 82%, var(--c-brand-subtle) 18%);
-  }
-  .plot:active {
-    background-color: color-mix(in oklab, var(--c-surface-sunken) 94%, var(--c-surface-page) 6%);
   }
 
   .plot__soil {
     position: relative;
     height: var(--tile-scaled);
     overflow: hidden;
+    /* Furrows: one soil pixel row in every four. */
+    background-color: var(--c-soil);
+    background-image: repeating-linear-gradient(to bottom,
+      transparent 0, transparent calc(3px * var(--scale)),
+      var(--c-soil-furrow) calc(3px * var(--scale)),
+      var(--c-soil-furrow) calc(4px * var(--scale)));
+    transition: background-color 100ms var(--ease-standard);
+  }
+  /* Done today: the bed has been watered, so the soil is darker. */
+  .plot--done .plot__soil {
+    background-color: var(--c-soil-wet);
+    background-image: repeating-linear-gradient(to bottom,
+      transparent 0, transparent calc(3px * var(--scale)),
+      var(--c-soil) calc(3px * var(--scale)),
+      var(--c-soil) calc(4px * var(--scale)));
+  }
+  .plot:active .plot__soil {
+    background-color: color-mix(in oklab, var(--c-soil) 94%, var(--c-surface-page) 6%);
   }
 
   /* Pixel-art plant: one 32x32 sprite drawn as SVG rects, scaled by the
@@ -186,34 +255,39 @@
   @keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 
+  @media (max-width: 359px) { /* 2x beds: the family name must fit */
+    .plot .plot__caption { letter-spacing: 0; text-transform: none; }
+  }
   .plot__caption {
     display: block;
-    padding: 2px var(--spacing-1) var(--spacing-1);
+    padding: 2px var(--spacing-1) 3px;
     font-size: var(--text-2xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     text-align: center;
-    color: var(--c-text-primary);
-    background-color: var(--c-surface-raised);
-    border-radius: 0 0 4px 4px;
+    color: var(--c-paper);
+    background-color: var(--c-plank-dark);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* The bed's info affordance (design §6.9): opens the habit sheet. */
+  /* The bed's sign (design §6.9, the info affordance): a wooden plank with
+     the habit's name. It opens the habit sheet. */
   .info {
     appearance: none;
     margin: 0;
     min-height: 44px;
-    width: calc(var(--tile-scaled) + 4px);
+    width: var(--plot-w);
     padding: 0 var(--spacing-1);
     font: inherit;
     font-size: var(--text-sm);
-    color: var(--c-text-primary);
-    background-color: var(--c-surface-raised);
-    border: 1px solid var(--c-border-default);
-    border-radius: var(--radius-md);
+    font-weight: 600;
+    color: var(--c-paper);
+    background-color: var(--c-plank);
+    border: 2px solid var(--c-plank-dark);
+    border-top-color: var(--c-plank-edge);
+    border-radius: var(--radius-xs);
     line-height: 1.15;
     cursor: pointer;
     touch-action: manipulation;
@@ -233,10 +307,60 @@
     color: var(--c-text-secondary);
   }
 
+  /* The notice board, on the path between the first two beds. Scenery:
+     it carries the empty-garden line and nothing else. */
+  .board {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    width: 100%;
+    max-width: calc(40px * var(--scale));
+    margin-top: var(--spacing-2);
+    position: relative;
+  }
+  .board__frame {
+    padding: calc(2px * var(--scale));
+    background-color: var(--c-plank);
+    border: calc(1px * var(--scale)) solid var(--c-plank-dark);
+    border-top-color: var(--c-plank-edge);
+    border-radius: var(--radius-xs);
+    min-height: calc(26px * var(--scale));
+    /* Plank seams, so the board reads as wood with or without a note. */
+    background-image: repeating-linear-gradient(to bottom,
+      transparent 0, transparent calc(5px * var(--scale)),
+      var(--c-plank-dark) calc(5px * var(--scale)),
+      var(--c-plank-dark) calc(6px * var(--scale)));
+  }
+  .board::before, .board::after { /* the two posts */
+    content: "";
+    position: absolute;
+    bottom: calc(-10px * var(--scale));
+    width: calc(2px * var(--scale));
+    height: calc(10px * var(--scale));
+    background-color: var(--c-plank-dark);
+  }
+  .board::before { left: 22%; }
+  .board::after { right: 22%; }
   .hint {
-    margin: var(--spacing-4) 0 0;
+    position: relative;
+    margin: calc(1px * var(--scale)) auto 0;
+    padding: var(--spacing-2);
+    font-size: var(--text-sm);
+    line-height: 1.25;
     text-align: center;
-    color: var(--c-text-secondary);
+    color: var(--c-ink);
+    background-color: var(--c-paper);
+    border-radius: 2px;
+  }
+  .hint::before { /* the pin */
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: calc(2px * var(--scale));
+    height: calc(2px * var(--scale));
+    margin-left: calc(-1px * var(--scale));
+    background-color: var(--c-plank-edge);
   }
   .hint[hidden] { display: none; }
 
@@ -377,9 +501,17 @@
 </style>
 </head>
 <body>
+<div class="path" aria-hidden="true"></div>
+<div class="vine vine--l" aria-hidden="true"></div>
+<div class="vine vine--r" aria-hidden="true"></div>
 <main>
-  <div id="grove" class="garden-canvas" role="group" aria-label="The grove"></div>
-  <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
+  <div id="grove" class="garden" role="group" aria-label="The grove">
+    <div class="board">
+      <div class="board__frame">
+        <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
+      </div>
+    </div>
+  </div>
 </main>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
@@ -706,9 +838,61 @@
   var hint = document.getElementById("hint");
   var beds = {};
 
-  HABITS.forEach(function (h) {
+  // ── Scenery tiles: grass and vines, drawn once to a canvas ──────────────
+  var SCENE = {
+    a: "#1f5123", // moss-700  grass tuft
+    b: "#2d6c32", // moss-600  grass tuft, vine stem
+    g: "#448a48", // moss-500  vine leaf
+    m: "#68a76a", // moss-400  vine leaf light
+    d: "#0d240e", // moss-900  vine shadow
+    x: "#2e1802", // wood-900  path pebble shadow
+    y: "#663800", // wood-700  path pebble
+    P: "#8e74b4", // perennial lavender (design §3.8)
+    K: "#c76a92"  // foxglove pink (design §3.8)
+  };
+  var GRASS = [
+    "................", "..a.........b...", ".aba............", "................",
+    "........a.......", ".......a.a......", "................", "...b............",
+    "..............a.", ".............a.a", "................", ".....a..........",
+    "....a.b.........", "................", "..........b.....", ".........a.a...."
+  ];
+  var VINE = [
+    "d..b....", "d.mb....", "dmgb....", "d.gb....", "d..b....", "d...b...", "d...bg..",
+    "d...bgm.", "d...bg..", "d...b...", "d..b....", "dP.b....", "PKPb....", "dP.b....",
+    "d..b....", "d...b...", "d...b...", "d.mgb...", "d.gdb...", "d...b...", "d...b...",
+    "d..b....", "d..bg...", "d..bgm..", "d..b....", "d..b....", "d..b....", "d...b...",
+    "d...bK..", "d...b...", "d..b....", "d..b...."
+  ];
+  var PATH = ["........", ".y......", ".x...y..", "......x.", "...y....", "........", "y.....y.", "x....x.."];
+  function tileUrl(rows, mirror) {
+    var c = document.createElement("canvas");
+    c.width = rows[0].length;
+    c.height = rows.length;
+    var ctx = c.getContext("2d");
+    if (!ctx) return "none";
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        var ch = row.charAt(mirror ? row.length - 1 - x : x);
+        if (ch === ".") continue;
+        ctx.fillStyle = SCENE[ch];
+        ctx.fillRect(x, y, 1, 1);
+      }
+    });
+    return 'url("' + c.toDataURL("image/png") + '")';
+  }
+  var rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--grass-tile", tileUrl(GRASS, false));
+  rootStyle.setProperty("--path-tile", tileUrl(PATH, false));
+  rootStyle.setProperty("--vine-l", tileUrl(VINE, false));
+  rootStyle.setProperty("--vine-r", tileUrl(VINE, true));
+
+  HABITS.forEach(function (h, index) {
     var cell = document.createElement("div");
     cell.className = "cell";
+    // Beds down the left and right; DOM order is row by row, so focus
+    // order follows the picture.
+    cell.style.gridColumn = index % 2 ? "3" : "1";
+    cell.style.gridRow = String(Math.floor(index / 2) + 1);
 
     var plot = document.createElement("button");
     plot.type = "button";
