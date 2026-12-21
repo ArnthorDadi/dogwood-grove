@@ -384,8 +384,10 @@ in from the screen edge, never touching the frame.
 **At night** the coming frames come from `owner-avatar-lantern.png`: the
 bubble's paper is lantern-100 (warm, lamplit), her lit hand lantern sits in the
 bubble's lower right beside her face, and the footprints are lantern-300 so they
-show on the night path. The app adds a soft warm pool behind the bubble as a
-background gradient on the element, never a filter on the sprite.
+show on the night path. The app lights the bubble from that lantern exactly as
+it lights the lamp posts — a bright core at the flame and a pool falling
+downward — on a separate blended layer, never a filter on the sprite. Draw the
+lantern's flame as a clear bright pixel cluster so the light has a source.
 
 - Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
   blink; a 3-frame watering pose (a small watering can, a few drops onto the
