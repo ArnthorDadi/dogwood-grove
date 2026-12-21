@@ -490,7 +490,8 @@ Durations are deliberately longer than a typical app's. A garden should feel lik
 | `--duration-spinner` | 1000ms | One rotation of the loading spinner |
 | `--duration-breathe` | 6000ms | The pending marker |
 | `--duration-step` | 160ms | One frame of her walk cycle |
-| `--duration-sway` | 600ms | A plant's sway as she passes |
+| `--duration-sway` | 600ms | The "she is coming" peek, while she walks off screen | the peek's visibility, and the footprint frame swapping with her walk cycle | `--duration-step` per frame, for as long as she is off screen | `steps()` | **Never shown.** She is placed, so she is never walking off screen |
+| A plant's sway as she passes |
 | `--duration-water` | 1000ms | Her watering pose |
 | `--duration-lantern` | 4000ms | One cycle of the night lantern's pulse |
 
@@ -1006,13 +1007,15 @@ The board is `season-sign.png` (32 × 32 art px, one frame per season, with the 
 
 **Purpose.** Her own figure in the yard: the player, who walks the path and waters what she tends.
 **Used by.** SC-01 in every state but `loading`; SC-04 in every state but `loading` and `invalid-token`.
-**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (17 frames: idle, blink, walk down, walk up, walk sideways, watering) or, in the night band, `owner-avatar-lantern.png` (14 frames, the same moves with a hand lantern). Brown hair growing out, ending just above the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
+**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (14 frames, the same moves with a hand lantern). Brown hair growing out, ending just above the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
 
 **Variants.** `day` (the morning, day and golden bands) · `lantern` (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).
 
-**States.** `idle` (standing on the path, blinking now and then) · `walking` (a four-frame walk cycle at `--duration-step` per frame, moving in whole art pixels) · `watering` (a watering-can pose held for `--duration-water`) · `placed` (reduced motion: she appears at her destination without walking).
+**States.** `idle` (standing on the path, blinking now and then) · `walking` (a four-frame walk cycle at `--duration-step` per frame, moving in whole art pixels) · `coming` (walking while off screen: see below) · `watering` (a watering-can pose held for `--duration-water`) · `placed` (reduced motion: she appears at her destination without walking).
 
 **She follows the scroll, never in real time.** While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. **When she taps a plot**, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.
+
+**When she is off screen, the yard shows she is coming.** If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small `.figure__coming` element is pinned to the viewport's top or bottom edge, on the path, on the side she is walking in from. It shows her head peeking in from that edge (her hair and face from the top, the crown of her head from the bottom) and two pairs of footprints in the sand stepping toward the middle in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her; it is not an arrow, a badge or a glow, and it carries no text. Under reduced motion she is `placed`, so she is never off screen walking and the indicator never shows.
 
 **She never reacts to performance.** The figure has no happy, sad, tired, proud or waiting pose. She looks the same on a full day and on an empty one, after a week away and after a week of every habit. She carries no data, she is not in the projection (FRD FR-090), and nothing about her changes with a habit's state.
 
@@ -1390,6 +1393,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | The season change | the ground layer's `opacity`, cross-fading two tile sets | 1200 ms | `--ease-linear` | **Instant.** The season's colours change at once (EXCEPTION 3) |
 | Her walk after a scroll | `top` and `left` in whole art pixels, and a four-frame walk cycle | `--duration-step` per frame; about 40 art px per second | `steps()` | **She is placed.** She appears at her destination, standing, with no walk |
 | Her walk to a tapped plot, and watering | the same walk, then the watering pose | the walk, then `--duration-water` | `steps()` | **She is placed beside the plot, in the watering pose for one frame, then idle.** The plant's own change has already happened |
+| The "she is coming" peek, while she walks off screen | the peek's visibility, and the footprint frame swapping with her walk cycle | `--duration-step` per frame, for as long as she is off screen | `steps()` | **Never shown.** She is placed, so she is never walking off screen |
 | A plant's sway as she passes | `translate` by one whole art pixel and back | `--duration-sway` | `steps(1, end)` | **Removed.** The plant stands still |
 | The figures' idle: a blink, his sip | a sprite-frame swap | one frame (~160 ms) every few seconds | `steps()` | **Removed.** Each figure holds its idle frame |
 | The night lanterns | the glow disc's opacity between two steps | `--duration-lantern`, infinite | `steps(2, jump-none)` | **Removed.** The lanterns stay lit at the brighter step |
@@ -1688,7 +1692,7 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 | `collection-note.png` | 1 | 1 frame | 32 × 32 | Paper, pin, twine |
 | `season-props.png` | 1 | 8 props, 32 × 32 | 256 × 32 | Wildflowers, leaf piles, snow caps |
 | `cross-ring.png` | 1 | 3 frames, 32 × 32 | 96 × 32 | The twine loop between two lanterns |
-| `owner-avatar.png` | 1 | 17 frames, 16 × 32 | 272 × 32 | Idle, blink, walk in three directions, watering |
+| `owner-avatar.png` | 1 | 20 frames, 16 × 32 | 320 × 32 | Idle, blink, walk in three directions, watering, the three coming frames |
 | `owner-avatar-lantern.png` | 1 | 14 frames, 16 × 32 | 224 × 32 | The same moves with a hand lantern |
 | `partner-avatar.png` | 1 | 5 frames, 16 × 32 | 80 × 32 | Seated, blink, mug lift, sip |
 
@@ -1814,15 +1818,15 @@ hybridColour(a, b):
 | Hybrid sheets | 36 | ~3.5 KB | **126 KB** | — |
 | Ground sheets | 4 | ~6 KB | **24 KB** | — |
 | `house.png` | 1 | ~10 KB | **10 KB** | — |
-| Figure sheets (owner, owner with lantern, partner) | 3 | 5 + 4.5 + 2 KB | **11.5 KB** | — |
+| Figure sheets (owner, owner with lantern, partner) | 3 | 5.5 + 4.5 + 2 KB | **12 KB** | — |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | **10 KB** | — |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6 – 1.5 KB | **6.6 KB** | — |
-| **Sprite subtotal** | **74** | — | **≈ 262 KB** | **12.8 % of 2 MB** |
+| **Sprite subtotal** | **74** | — | **≈ 263 KB** | **12.8 % of 2 MB** |
 | Audio: planting, watering, blooming | 3 | ~4 KB | **12 KB** | — |
-| **Total sprites + audio** | **77** | — | **≈ 274 KB** | **13.4 % of 2 MB** |
+| **Total sprites + audio** | **77** | — | **≈ 275 KB** | **13.4 % of 2 MB** |
 | Largest single asset | — | — | **`house.png`, ~10 KB** | **5 % of the 200 KB per-file cap** |
 
-**Projected total: 274 KB**
+**Projected total: 275 KB**
 
 **[INFERENCE]** The estimates are computed from pixel counts, and the build checks the sum and the ceiling:
 
@@ -1833,14 +1837,14 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
   ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
-  figures       272/224/80 × 32       →  11.5 KB   ×  3  =  11.5 KB
+  figures       320/224/80 × 32       →  12 KB     ×  3  =  12 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────
-  74 sheets                                              ≈ 262 KB
+  74 sheets                                              ≈ 263 KB
   3 sounds × 4 KB                                        =  12 KB
   ─────────────────────────────────────────────────────────────
-  TOTAL                               ≈ 274 KB of 2 048 KB → 13.4 %
+  TOTAL                               ≈ 275 KB of 2 048 KB → 13.4 %
 ```
 
 **The headroom is still large, and the redesign spent some of it.** The first pass projected 152 KB; the farmyard's house, ground sets, figures and props roughly double that, and it is still under a seventh of the ceiling. **[INFERENCE]** Habit research §11 calls the pixel art the highest-cost risk **[SOURCED 1]**, and the arithmetic says again that the *budget* is not the risk; **the risk is that the art is not charming enough**. Spend any further headroom on frames and detail, not on a bigger canvas.

@@ -116,7 +116,7 @@ NFR-006).
 | 12 | `collection-note.png` | 32 × 32 | 1 | Paper note on the porch; "View collection" / "Today in the garden" is DOM text. |
 | 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
 | 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied between two plots' lantern posts, in three states (design §6.10). |
-| 15 | `owner-avatar.png` | 272 × 32 | 17 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3 (§3.7). |
+| 15 | `owner-avatar.png` | 320 × 32 | 20 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 3 (peek from the top, peek from the bottom, footprints) (§3.7). |
 | 16 | `owner-avatar-lantern.png` | 224 × 32 | 14 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern. |
 | 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
 
@@ -372,6 +372,13 @@ Her face is clear: **no beard and no shading along the jaw**. The hair
 falls in strands outside the face, never framing the chin, and the mouth is a
 small rose mark, not a dark one, so she cannot read as bearded at 16 px.
 
+**Coming frames.** When she is walking and off screen, the yard shows that she
+is on her way: three 16 × 32 frames — her head and hair peeking in from the top
+edge (she is coming down the path), the crown of her head rising from the
+bottom edge (she is coming up), and two pairs of footprints in sand colours.
+The footprints alternate with her walk cycle. Nothing else: no arrow, no
+glow, no text.
+
 - Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
   blink; a 3-frame watering pose (a small watering can, a few drops onto the
   soil).
@@ -427,12 +434,12 @@ sizes are what the CI gate checks.
 | Hybrid sheets | 36 | ~3.5 KB | ~126 KB |
 | Ground sheets | 4 | ~6 KB | ~24 KB |
 | `house.png` | 1 | ~10 KB | ~10 KB |
-| Avatar sheets (owner, owner with lantern, partner) | 3 | 5 + 4.5 + 2 KB | ~11.5 KB |
+| Avatar sheets (owner, owner with lantern, partner) | 3 | 5.5 + 4.5 + 2 KB | ~12 KB |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | ~10 KB |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6–1.5 KB | ~6.6 KB |
-| **Sprite subtotal** | **74** | — | **≈ 262 KB** |
+| **Sprite subtotal** | **74** | — | **≈ 263 KB** |
 | Audio | 3 | ~4 KB | ~12 KB |
-| **Total** | **77** | — | **≈ 274 KB — about 13 % of 2 MB** |
+| **Total** | **77** | — | **≈ 275 KB — about 13 % of 2 MB** |
 | Largest single asset | — | — | **`house.png`, ~10 KB — 5 % of the 200 KB cap** |
 
 **Spend the headroom on more frames and finer detail, not on a bigger canvas.**
