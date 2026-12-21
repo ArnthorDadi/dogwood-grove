@@ -368,6 +368,9 @@ tile cleanly at every integer scale.
 
 The owner's figure: **long brown hair, a dark red-brown sweater, dark trousers,
 boots.** A friendly, simple Stardew-scale character in a 16 × 32 frame.
+Her face is clear: **no beard and no shading along the jaw**. The long hair
+falls in strands outside the face, never framing the chin, and the mouth is a
+small rose mark, not a dark one, so she cannot read as bearded at 16 px.
 
 - Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
   blink; a 3-frame watering pose (a small watering can, a few drops onto the
