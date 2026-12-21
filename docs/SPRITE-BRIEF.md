@@ -378,7 +378,8 @@ wood-700 rim) with her face in it and a short tail pointing up (she is coming
 down the path from above), the same bubble with the tail pointing down (she is
 coming up from below), and two pairs of footprints in sand colours. The
 footprints sit between the bubble and the middle of the screen and alternate
-with her walk cycle. Nothing else: no arrow, no glow, no text.
+with her walk cycle. Nothing else: no arrow, no glow, no text. In the app the bubble sits 4 art px
+in from the screen edge, never touching the frame.
 
 - Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
   blink; a 3-frame watering pose (a small watering can, a few drops onto the
