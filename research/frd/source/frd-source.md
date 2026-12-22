@@ -1218,7 +1218,7 @@ offers "Make a new link" instead. That is a rotation, so any earlier link stops 
 garden that does not carry the token. That address is `<base>/g/`: it reads the token from
 the partner's `localStorage`, and with none stored it shows SC-04/invalid-token. A token in
 the link replaces the stored one once the garden has loaded with it. The partner's pages
-link a web app manifest of their own with **no `start_url`**, so the Home Screen icon opens
+link a web app manifest of their own with `display: standalone` and **no `start_url`**, so the Home Screen icon opens
 the link he added it from. This matters on iOS, where an installed app does not share
 storage with Safari and must receive the token from its own first page.
 
@@ -1329,12 +1329,17 @@ the owner's device at setup, from 16 bytes of `crypto.getRandomValues()`. Setup 
 derived token with the KDF identifier, the salt and the cost parameters. A new phone has
 none of these, and without them the right passphrase gives the wrong token. So
 `GET /api/setup` returns them to anyone who asks, with no token. With no owner token
-stored, the client asks it once when the app opens: an answer of `null` means SC-03/setup,
-anything else means SC-03/recovery with those exact parameters.
+stored, the client asks it once when the app opens: an answer of `{ kdf: null }` means SC-03/setup,
+anything else means SC-03/recovery with those exact parameters. A stored owner token that
+gets a `401`, as after a restore, leads to the same question and the same two screens; the
+old token is replaced only when the new one works. The settings sheet's check of the copied
+link (R-20) is not part of this: its `401` only deletes the copy. If `GET /api/setup` itself
+cannot be reached, the client shows SC-01/error or SC-01/offline, never a passphrase field.
 
 **What that reveals.** Anyone who has the app's address can tell that a garden exists, and
 can read a salt. A salt is not a secret: it opens nothing without the passphrase, and the
-token's hash never leaves the server. No other response says whether a garden exists.
+token's hash never leaves the server. Apart from the `409` below, no other
+response says whether a garden exists.
 
 **Setup works once.** `POST /api/setup` has no token to check, so it MUST refuse with `409`
 when an owner row exists, in the same statement that inserts the row. Otherwise anyone with
@@ -1400,8 +1405,12 @@ the partner's phone, which holds only the viewer token. So that token may save a
 **one** thing: the sign-up made with it. There is one sign-up per link; a new one replaces
 the one before. The owner token cannot save one, because she gets no notifications (R-26).
 The sign-up holds a push address and two keys, and touches no garden or habit table. The
-page offers "Notify me" until he turns notifications on, then "Turn off". The browser's own
-permission and the link the sign-up was made with, both known on his phone, decide which.
+page offers "Notify me" until he turns notifications on, then "Turn off". What his phone
+knows decides which: the browser's permission, its live subscription, and the link the
+sign-up was saved with, which is kept in `localStorage`. The page does not ask the server.
+A sign-up replaced from another device therefore still reads as on until he turns it off
+and on again. When saving or turning off does not go through, the page keeps the state it
+had and says so in one line.
 
 ---
 
@@ -1907,7 +1916,7 @@ navigation.
 | **SC-01** | `/` | The garden | The one screen she uses. Six core plots, up to six bonus plots, the current season, and today's tap targets. | FR-001 – FR-034, FR-060 – FR-070, FR-120 – FR-124 |
 | **SC-02** | *(sheet over SC-01)* | Habit detail sheet | The per-habit history and rolling window. Reached by tapping a plot's info affordance. | FR-035 – FR-042 |
 | **SC-03** | *(sheet over SC-01)* | Settings & about | The passphrase, the viewer link, the export status, the audio toggle, and the evening hour. Also the first-run setup. | FR-043 – FR-059, FR-071 – FR-075 |
-| **SC-04** | `/g/:token` | The partner's garden | The read-only, fetch-on-load projection. A different client build from SC-01. | FR-076 – FR-088, FR-125 – FR-128 |
+| **SC-04** | `/g/:token`, `/g/` (R-20) | The partner's garden | The read-only, fetch-on-load projection. A different client build from SC-01. | FR-076 – FR-088, FR-125 – FR-128 |
 
 ### 4.2 Screen states
 
@@ -1937,10 +1946,10 @@ navigation.
 | State | Rendered when | Required content |
 |---|---|---|
 | `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, masked, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action; on a device with no copy of the link, one "Make a new link" action and a line saying it replaces any earlier link); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle; the lighting: follow the clock, always day or always night); **About** (the product name, the version, and the stack summary). |
-| `SC-03/setup` | First run: `GET /api/setup` returned `null`, so no garden exists yet. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
+| `SC-03/setup` | First run: `GET /api/setup` returned `{ kdf: null }`, so no garden exists yet. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
 | `SC-03/passphrase-weak` | The entered passphrase does not meet the minimum. | A plain message naming the specific shortfall ("12 characters or more", "or use a 20-character phrase"). The "Create my garden" action remains disabled. |
 | `SC-03/setup-error` | The setup request failed. | An inline message naming the cause + a "Try again" action. The passphrase field retains its value. |
-| `SC-03/recovery` | The device holds no owner token and `GET /api/setup` returned the KDF parameters (a new phone). | A passphrase field; the statement that this passphrase is the only way back in; the statement that the garden's data is safe and only the access is not. On success the owner enters SC-01. |
+| `SC-03/recovery` | The device holds no owner token, or one the server refuses, and `GET /api/setup` returned the KDF parameters (a new phone, or a newly installed Home Screen app, which does not share storage with Safari on iOS). | A passphrase field; the statement that this passphrase is the only way back in; the statement that the garden's data is safe and only the access is not. On success the owner enters SC-01. |
 | `SC-03/recovery-failed` | The submitted passphrase did not match. | "That passphrase doesn't match." with no further detail. The field retains its value. |
 | `SC-03/rotating` | A viewer-link rotation is in flight. | The Rotate action in a loading state; the link row dimmed. |
 | `SC-03/link-rotated` | A rotation has just succeeded. | The new capability link, shown in full **once** and kept on this device for "Copy link", with a "Copy link" action and, when it replaced one, the warning that the old link no longer works. |
@@ -1955,7 +1964,7 @@ navigation.
 | `SC-04/empty` | The projection has loaded and the garden has no plants. | The season label, the empty plots and the two avatars, rendered exactly as the owner would see them. A neutral line. |
 | `SC-04/install-prompt` | Push is not on for this phone and has not been declined. | A plain, non-nagging line above the garden. In a browser tab that cannot receive push until it is installed (iOS): "Add this to your Home Screen to get notified when something blooms.", with an install action where the platform offers one. Where push already works, the installed app included: "Get notified when something blooms." and the "Notify me" action. |
 | `SC-04/push-denied` | The partner declined the notification permission. | A single line: "Notifications are off." with no further prompting and no repeat request. The garden is unaffected. |
-| `SC-04/invalid-token` | The token in the URL is unknown, revoked, or malformed. | "This garden link doesn't work any more." + a plain line. **No** hint about whether the garden exists. |
+| `SC-04/invalid-token` | The token in the URL is unknown, revoked, or malformed, or `/g/` was opened with no token stored. | "This garden link doesn't work any more." + a plain line. **No** hint about whether the garden exists. |
 | `SC-04/error` | The projection request failed for a reason other than an invalid token. | An inline message + a "Try again" action. |
 
 ### 4.3 Navigation flow
@@ -2119,7 +2128,7 @@ the requirement table itself.
 | **FR-056** | The system SHALL NOT send the owner token to any host other than the application's own origin. | MUST | R-21, D4 | — | deterministic check (assert the token appears only in an `Authorization` header sent to a same-origin path) |
 | **FR-057** | The system SHALL NOT implement an account, a session, a login, a registration, or a third-party identity, and the dependency list SHALL NOT contain an auth library. | MUST | R-21, C4 | SC-03/setup | deterministic check (assert `package.json` contains none of `next-auth`, `auth.js`, `@clerk/*`, `@supabase/*`, `firebase`) |
 | **FR-058** | The system SHALL enable the owner to recover access to an existing garden by entering the passphrase on a new device, fetching the garden's KDF identifier, salt and cost parameters from `GET /api/setup`, deriving the same owner token, and authenticating with it. | MUST | R-21, D4 | SC-03/recovery | integration test (in a fresh context, fetch the parameters, derive the token and authenticate; assert 200 on `/api/habits`) |
-| **FR-059** | The system SHALL respond with a generic failure message when a submitted passphrase does not match. `GET /api/setup` SHALL be the only response that shows whether a garden exists, and SHALL return nothing but the KDF identifier, salt and cost parameters, or `null` before setup. | MUST | R-21 | SC-03/recovery-failed | integration test (submit a wrong passphrase; assert the error body is identical to the body's shape for any other rejection; assert the response of `GET /api/setup` holds no token, hash or timezone) |
+| **FR-059** | The system SHALL respond with a generic failure message when a submitted passphrase does not match. Only `GET /api/setup`, and the `409` to a second setup (FR-046), SHALL show whether a garden exists. `GET /api/setup` SHALL return nothing but the KDF identifier, salt and cost parameters, or `{ kdf: null }` before setup. | MUST | R-21 | SC-03/recovery-failed | integration test (submit a wrong passphrase; assert the error body is identical to the body's shape for any other rejection; assert the response of `GET /api/setup` holds no token, hash or timezone) |
 
 ### 5.6 Notifications
 
@@ -2129,9 +2138,9 @@ the requirement table itself.
 | **FR-072** | The system SHALL send the push only after the check-in write has succeeded, and a push failure SHALL NOT fail, roll back, or delay the write. | MUST | R-12, D7 | SC-01/tapped | integration test (stub the push send to throw; assert the check-in returns 200 and the plant exists) |
 | **FR-073** | The system SHALL construct the notification payload from the plant row and the projection's display names only, with `<base>/g/` as its address, and the payload SHALL NOT contain the viewer token, a habit id, a habit name, a target, a count, a window, or a date of completion. | MUST | R-22, D3 | SC-04/populated | integration test (capture the push payload; assert no field or value matches a habit identifier or a completion date) |
 | **FR-074** | The system SHALL delete a push subscription whose endpoint returns `404` or `410`, and SHALL NOT retry it. | MUST | R-22, D7 | — | integration test (stub the push service to return 410; assert the subscription row is deleted and the next send skips it) |
-| **FR-075** | Where the browser can receive push only once the app is installed, the system SHALL show the partner the install prompt before the push-subscribe action. The partner's pages SHALL link a web app manifest with no `start_url`, so the installed app opens his link. The system SHALL NOT request push permission from a page load without a direct user gesture. | MUST | R-20, R-22, D7, C11 | SC-04/install-prompt | manual inspection (on an iPhone, open the link, add it to the Home Screen and open it from there; assert the garden loads, "Notify me" is offered, and no permission dialog appears unprompted; tap a notification; assert the garden opens) |
+| **FR-075** | Where the browser can receive push only once the app is installed, the system SHALL show the partner the install prompt before the push-subscribe action. The partner's pages SHALL link a web app manifest with `display: standalone` and no `start_url`, so the installed app can receive push and opens his link. That manifest SHALL be a static file, because the PWA plugin adds a `start_url` by default. The system SHALL NOT request push permission from a page load without a direct user gesture. | MUST | R-20, R-22, D7, C11 | SC-04/install-prompt | manual inspection (on an iPhone, open the link, add it to the Home Screen and open it from there; assert the garden loads, "Notify me" is offered, and no permission dialog appears unprompted; tap a notification; assert the garden opens) |
 | **FR-076a** | The system SHALL NOT send any notification to the owner in the MVP. | MUST | R-26, D7 | — | deterministic check (grep the Worker source for a notification path that selects the owner role; assert zero hits) |
-| **FR-076b** | The system SHALL request the push subscription inside a direct user gesture, using `PushManager.subscribe()` with the application's VAPID public key, and SHALL save it with the viewer token. Each viewer token SHALL hold at most one subscription: a new one replaces it, and "Turn off" SHALL delete it. An owner token SHALL get `403`. | MUST | R-22, D7 | SC-04/install-prompt, SC-04/populated | deterministic check (assert the `subscribe` call is inside an event handler for a click); integration test (subscribe twice; assert one row holding the second address; turn off; assert none; subscribe with the owner token; assert 403) |
+| **FR-076b** | The system SHALL request the push subscription inside a direct user gesture, using `PushManager.subscribe()` with the application's VAPID public key, and SHALL save it with the viewer token. Each viewer token SHALL hold at most one subscription: a new one replaces it, and "Turn off" SHALL delete it. The insert SHALL itself require the token's access row to be live, so a sign-up racing a rotation saves nothing. An owner token SHALL get `403`. | MUST | R-22, D7 | SC-04/install-prompt, SC-04/populated | deterministic check (assert the `subscribe` call is inside an event handler for a click); integration test (subscribe twice; assert one row holding the second address; turn off; assert none; subscribe with the owner token; assert 403) |
 
 ### 5.7 The daily loop & offline
 
@@ -2170,7 +2179,7 @@ the requirement table itself.
 |---|---|---|---|---|---|
 | **FR-090** | The system SHALL NOT render the dog, any figure other than the owner's and the partner's avatars, or any decoration in the MVP; the projection schema SHALL contain no field for any of them or for the avatars; the avatars SHALL NOT react to any habit, check-in, rolling window or missed day, and SHALL NOT persist or send any state. | MUST | R-28, R-29 | SC-01/populated, SC-04/populated | integration test (assert the projection contains no `dog`, `figure`, `avatar` or `decoration` key); manual inspection (render SC-01 and SC-04 for an empty garden and a full one; assert both avatars are present and drawn the same way) |
 | **FR-091** | The system SHALL create the `decorations` table in the initial migration, with the columns specified in R-29, and SHALL leave it empty. | MUST | R-29 | — | integration test (assert the table exists after the migration and that its row count is 0) |
-| **FR-092** | The system SHALL NOT implement any state that can be lost, any shame state, any per-habit figure, or any write path for the partner in the MVP. | MUST | R-28, R-29 | — | deterministic check (grep the schema and the serialisers for `mood`, `happiness`, `hunger`, `neglect`, `decoration`) |
+| **FR-092** | The system SHALL NOT implement any state that can be lost, any shame state, any per-habit figure, or any write path for the partner into the garden or the habit log in the MVP. | MUST | R-28, R-29 | — | deterministic check (grep the schema and the serialisers for `mood`, `happiness`, `hunger`, `neglect`, `decoration`) |
 | **FR-093** | The system SHALL keep the garden surface extensible to a dog and to figures without a schema change, by reserving a single element-type discriminator on the projection's plot and plant entries. | MUST | R-28 | SC-04/populated | deterministic check (assert the projection schema has a discriminated element union with a `kind` field whose closed member set the implementation can extend) |
 
 ### 5.10 Error handling & edge states
@@ -2180,7 +2189,7 @@ the requirement table itself.
 | **FR-100** | The system SHALL validate every request body and query parameter with a shared Zod schema before any handler logic runs, and SHALL reject an invalid payload with `400` and no state change. | MUST | R-19 | — | integration test (POST a malformed check-in; assert 400 and no row written) |
 | **FR-101** | The system SHALL use one shared schema module for the request and response shapes of every endpoint in §8, imported by both the client and the Worker. | MUST | R-19 | — | deterministic check (assert the shared schema module is the only file declaring the endpoint contracts, and that both sides import it) |
 | **FR-102** | The system SHALL respond `401` to a request carrying no token or an unknown token, and `403` to a request carrying a valid viewer token for an owner-only endpoint, or a valid owner token for a viewer-only one. | MUST | R-19, R-21 | SC-04/invalid-token | integration test (assert 401 with no token, 401 with an unknown token, and 403 with a viewer token on `/api/habits`) |
-| **FR-103** | The system SHALL respond `404` to a request for an unknown endpoint, and SHALL NOT disclose whether a garden exists in any error body. | MUST | R-20 | SC-04/invalid-token | integration test (request an unknown path and an unknown token; assert the two bodies are identical) |
+| **FR-103** | The system SHALL respond `404` to a request for an unknown endpoint, and SHALL NOT disclose whether a garden exists in any error body, the `409` to a second setup excepted (FR-046). | MUST | R-20 | SC-04/invalid-token | integration test (request an unknown path and an unknown token; assert the two bodies are identical) |
 | **FR-104** | The system SHALL respond `405` to a method that is not supported on an existing path, and SHALL NOT treat it as an authentication failure. | MUST | R-19 | — | integration test (POST to `/api/garden`; assert 405) |
 | **FR-105** | The system SHALL include a machine-readable error code in every error response body, drawn from a fixed enum. | MUST | R-19 | — | integration test (assert every error response body carries a `code` in the declared enum) |
 | **FR-106** | The system SHALL NOT include a stack trace, an SQL fragment, or an internal identifier in any error response body. | MUST | R-19 | — | deterministic check (grep the error-mapping code for the strings `trace`, `sqlite`, `SQLITE`, `at Object.` and assert the response builder does not include them) |
@@ -2472,6 +2481,7 @@ six-table model for no benefit.
 | Data | Where | Lifetime | Persisted to the server? |
 |---|---|---|---|
 | The owner token | `localStorage` | Until the user clears it | No — the server holds only its hash |
+| The link the notification sign-up was saved with | `localStorage` on the partner's device | Until he turns notifications off | No |
 | The viewer token | `localStorage` on the partner's device, and a copy of the link on the owner's | Until the user clears it; the owner's copy goes when the link is replaced or revoked | No — the server holds only its hash |
 | The garden projection snapshot | Client memory | Until the next fetch | No |
 | Pending writes | Client memory | Until the write is confirmed or rolled back | No — and **never queued** |
@@ -2532,10 +2542,10 @@ and delete his own notification sign-up (FR-076, §10 Q14).
 |---|---|---|
 | `GET /api/setup` | `{ kdf: null }` before setup; after it `{ kdf: string, kdf_salt: string, kdf_iterations: integer, kdf_memory_cost: integer \| null, kdf_parallelism: integer \| null }` | When the owner's app opens on a device with no owner token. Sent `no-store`. |
 | `POST /api/setup` | `{ ok: true }` | On a successful setup. |
-| `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, growth, is_cross, planted_on }] }], crosses: [{ family, parent_a: { id, variety }, parent_b: { id, variety } }] }` | On the owner's garden load. **`window` is an integer 0–7. `marks` is seven booleans, oldest day first, today last** (FR-039); `window` is how many are true. `plants` is in the order they were added, so the last one is the plant on show. `growth` and `is_cross` let the client work out at once what a tap will do (FR-004, FR-019, FR-021); `growth` is never displayed (FR-040). A true last mark, or a `planted_on` of today, tells the wind-down which plots grew today (FR-122). `crosses` lists the invitations open to her (FR-019b), with the plant ids that `POST /api/cross` takes. Owner token only: none of this is in the projection. |
+| `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, growth, is_cross, planted_on, matured_on }] }], crosses: [{ family, parent_a: { id, variety }, parent_b: { id, variety } }] }` | On the owner's garden load. **`window` is an integer 0–7. `marks` is seven booleans, oldest day first, today last** (FR-039); `window` is how many are true. `plants` is in the order they were added, so the last one is the plant on show. `growth` and `is_cross` let the client work out at once what a tap will do (FR-004, FR-019, FR-021); `growth` is never displayed (FR-040). `matured_on` lets it work out a stage again when the date changes (R-24). A true last mark, or a `planted_on` of today, tells the wind-down which plots grew today (FR-122). `crosses` lists the invitations open to her (FR-019b), with the plant ids that `POST /api/cross` takes. Owner token only: none of this is in the projection. |
 | `GET /api/garden` | The projection, exactly as specified in R-19. | On any garden load. Owner **or** viewer token. |
-| `POST /api/checkin` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, in_flower }, window: integer, crosses }` | On a successful write. `plant` is the one on the plot after it: grown by a day, or newly planted. `window` is the habit's updated rolling-window count. `crosses` is the full list as `GET /api/habits` gives it, so an invitation earned by this tap appears at once, and one that must wait goes (R-09). |
-| `POST /api/cross` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, in_flower }, crosses }` | On a successful cross. `plant` is the hybrid. `crosses` is the full, updated list. |
+| `POST /api/checkin` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, matured_on, in_flower }, window: integer, crosses }` | On a successful write. `plant` is the one on the plot after it: grown by a day, or newly planted. `window` is the habit's updated rolling-window count. `crosses` is the full list as `GET /api/habits` gives it, so an invitation earned by this tap appears at once, and one that must wait goes (R-09). |
+| `POST /api/cross` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, matured_on, in_flower }, crosses }` | On a successful cross. `plant` is the hybrid. `crosses` is the full, updated list. |
 | `POST /api/access/viewer/rotate` | `{ link: string }` | On a successful rotation. **Returned exactly once** (FR-053). |
 | `POST` / `DELETE /api/push/subscribe` | `{ ok: true }` | On success. Deleting a sign-up that is already gone succeeds too. |
 | `GET /api/export/status` | `{ exported_at: string, row_counts: { plants: integer, checkins: integer, habit_family: integer } }` | On the settings sheet's export section. |
@@ -2590,7 +2600,7 @@ Every error response has the same shape:
 | HTTP | `code` | When | What the client shows |
 |---|---|---|---|
 | `400` | `invalid_request` | The body or query failed schema validation. | A neutral message; the client does not retry automatically. |
-| `401` | `unauthorized` | No token, an unknown token, or a revoked token. | For the owner: the recovery screen (SC-03/recovery). For the partner: SC-04/invalid-token. |
+| `401` | `unauthorized` | No token, an unknown token, or a revoked token. | For the owner: ask `GET /api/setup`, then the recovery or the setup screen (R-21). For the partner: SC-04/invalid-token. |
 | `403` | `forbidden` | A viewer token on an owner-only endpoint, or an owner token on a viewer-only one. | Nothing — neither build calls one. |
 | `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103). |
 | `405` | `method_not_allowed` | A method the path does not support. | A neutral message. |
@@ -2617,8 +2627,8 @@ exception is the `409` to a second setup, which says no more than `GET /api/setu
 5. **Every request carries its token in an `Authorization: Bearer <token>` header**,
    never in a query string, so that the owner token cannot leak through a
    referrer, a proxy log, or a shared URL (FR-055, FR-056). The **viewer** token is
-   the exception, because it is *designed* to be in a URL — it is a read-only
-   capability whose holder gains nothing a URL-sharer would not already have.
+   the exception, because it is *designed* to be in a URL. Its holder can see the garden and
+   can replace or delete the partner's notification sign-up, and nothing else.
 6. **Every request body is validated with the shared Zod schema before any handler
    logic runs** (FR-100), and every query is parameterised — no interpolation.
 7. **The projection is never cached** (`Cache-Control: no-store`), and the static

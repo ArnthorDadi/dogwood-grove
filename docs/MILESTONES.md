@@ -190,8 +190,9 @@ stored, sent or recoverable (FRD R-21), so her garden cannot be set up in advanc
 - [ ] Production smoke check without creating a garden: the shell loads over HTTPS,
       the setup screen shows, and `/api/*` answers with the expected error shape.
 - [ ] The latest export ran, and the recovery drill passed.
-- [ ] On the day: she opens the link on her iPhone, chooses her passphrase and
-      creates her garden, then adds it to the Home Screen. The viewer link is copied
+- [ ] On the day: she opens the link on her iPhone, adds it to the Home Screen, opens
+      it from the icon, then chooses her passphrase and creates her garden. (On iOS the
+      installed app does not share storage with Safari, so installing comes first.) The viewer link is copied
       to the partner's phone together.
 - [ ] Nothing about her first session is written into this repository; notes go in
       `private/`.

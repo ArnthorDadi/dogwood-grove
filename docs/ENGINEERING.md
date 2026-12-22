@@ -310,7 +310,8 @@ before calling the MVP done and record the result on the ticket:
    per account; one request/day is spent whether or not the garden changed
    (D8).
 6. **Deploy**: `wrangler deploy`; verify `GET /api/health` returns `{"ok":true}`.
-7. **First run**: open the app, set the passphrase (strength rule FR-047) and
+7. **First run**: on an iPhone, add the app to the Home Screen and open it from the
+   icon first, because it does not share storage with Safari. Set the passphrase (strength rule FR-047) and
    the owner's timezone. The passphrase is derived on the device; only the
    derived token and the KDF parameters are sent. Confirm the `access` row carries
    them. Until this is done, anyone with the address can create the garden.

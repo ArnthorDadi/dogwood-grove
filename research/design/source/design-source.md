@@ -858,7 +858,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
   <button class="btn btn--ghost">Rotate</button>
 </div>
 ```
-**Variants.** `default` (the link is masked; only the last four characters are shown) · `rotating` (the Rotate action is disabled and shows a spinner; the row dims) · `rotated` (the **new** link is shown in full, **once**, with a Copy action and, when it replaced one, the warning that the old link no longer works) · `no-copy` (this device holds no copy of the link: no masked link, the hint **"A new link replaces any earlier one."** and one action, **"Make a new link"**, which runs the rotation).
+**Variants.** `default` (the link is masked) · `rotating` (the Rotate action is disabled and shows a spinner; the row dims) · `rotated` (the **new** link is shown in full, **once**, with a Copy action and, when it replaced one, the warning that the old link no longer works) · `no-copy` (this device holds no copy of the link: no masked link, the hint **"A new link replaces any earlier one."** and one action, **"Make a new link"**, which runs the rotation).
 **States.** `default` · `rotating` · `rotated` · `copied` (the label reads "Copied" for 2 s).
 **The link is masked by default and shown in full exactly once.** FRD FR-050b requires the link to be shown in full only when it is made, and FRD FR-053 requires the server to return it exactly once. **Copy link** still works later, because this device keeps its own copy (FRD FR-050a). The masked form shows **"…/g/••••••••••••"** — the length, so she can tell a link from a link, and not the secret.
 **The hint says what the link grants and nothing more.** "Anyone with this link can see the garden." It does not say "and nothing else", it does not mention habits, and it does not warn. The warning on the **rotated** row is different and factual: **"The old link no longer works."** — one sentence, no apology.
@@ -881,6 +881,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 **Variants.** `install` (a browser tab that cannot receive push until the app is installed, as on iOS): **"Add this to your Home Screen to get notified when something blooms."** with **"Add to Home Screen"**, only where the platform offers it · `subscribe` (push works here, the installed app included): **"Get notified when something blooms."** with **"Notify me"**, the `PushManager.subscribe()` call, which FRD FR-076b requires to be inside a direct user gesture · `on` (this phone is signed up with the current link): **"Notifications are on."** with **"Turn off"**, which brings back `subscribe` · `push-denied` (the partner declined) · `hidden` (push unavailable even when installed).
 **States.** `default` · `dismissed` (the partner dismissed it; it does not return for the session) · `denied`.
 **The ordering is the design.** FRD FR-075 requires the install prompt to precede the push-subscribe control, because on iOS web push requires the app to be on the Home Screen **[SOURCED 10]**. The `install` variant therefore comes first there, and `subscribe` appears when he opens the garden from the Home Screen icon. Both belong to SC-04/install-prompt.
+**A save or a "Turn off" that does not go through** keeps the variant and adds one line: **"Notifications couldn't be changed just now."**
 **The denied state is one line and no more.** **"Notifications are off."** FRD FR-113 requires no repeat request and no degradation of the garden. The card does not disappear in a way that reads as the garden being wrong; it stays, saying one neutral thing.
 **Accessibility.** The strip is `role="region"` with `aria-label="Notifications"`. The install action's accessible name is "Add Dogwood Grove to your Home Screen"; the off action's is "Turn off notifications".
 
@@ -1269,6 +1270,8 @@ That sentence is the reason SC-03 exists in its own right. It is the least pleas
 
 ### 7.4 SC-04 — The partner's garden (`/g/:token`)
 
+A notification opens the same screen at `/g/`, which uses the token stored on his phone (FRD R-20).
+
 **Layout intent.** The same farmyard, in the same scroll: the same house and season sign, him on the porch, her on the path, the same plots — and **almost no words**. The planks name the flowers, not the habits.
 
 ```
@@ -1364,6 +1367,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Partner, install | `Add this to your Home Screen to get notified when something blooms.` | SC-04/install-prompt |
 | Partner, notify | `Get notified when something blooms.` | SC-04/install-prompt |
 | Partner, notify | `Notifications are on.` | SC-04/populated |
+| Partner, notify | `Notifications couldn't be changed just now.` | SC-04/install-prompt, SC-04/populated |
 | Partner, cross | `A purple foxglove and a white foxglove could cross.` | SC-04/populated |
 | Accessible name, bed | `Read. Foxglove, bud. Today is done.` | SC-01 |
 | Accessible name, bed (partner) | `Foxglove, in flower.` | SC-04 |
@@ -1371,6 +1375,8 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Accessible name, action | `Cross the purple foxglove and the white foxglove` | SC-01 |
 | Accessible name, plank | `Read. Details.` | SC-01 |
 | Accessible name, door | `Settings` | SC-01 |
+| Accessible name, link | `Copy the view link` · `Rotate the view link` · `Make a new view link` | SC-03 |
+| Accessible name, notifications | `Add Dogwood Grove to your Home Screen` · `Turn off notifications` | SC-04 |
 | Accessible name, collection card | `Purple foxglove. Read.` | SC-01 |
 | Accessible name, collection card (partner) | `Purple foxglove.` | SC-04 |
 | Accessible name, collection | `Collection` | SC-01, SC-04 |
