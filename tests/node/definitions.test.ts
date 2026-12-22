@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { familyOf, HABITS } from "../../src/shared/definitions/habits";
 import { PLOTS, VARIETY_ORDER } from "../../src/shared/definitions/plots";
@@ -71,21 +72,28 @@ describe("the shared definitions (FR-001, FR-011, FR-013, R-08)", () => {
     });
   });
 
-  it("seeds habit_family in the migrations from exactly these definitions", () => {
-    const sql = readdirSync(join(root, "migrations"))
+  it("seeds habit_family, as the migrations leave it, from exactly these definitions", () => {
+    const db = new DatabaseSync(":memory:");
+    for (const f of readdirSync(join(root, "migrations"))
       .filter((f) => f.endsWith(".sql"))
-      .sort()
-      .map((f) => read(`migrations/${f}`))
-      .join("\n");
-    const seeded = [...sql.matchAll(/\('([a-z.-]+)', '([a-z]+)'\)/g)].map((m) => `${m[1]} ${m[2]}`);
-    expect(seeded).toEqual(HABITS.map((h) => `${h.id} ${familyOf(h)}`));
+      .sort()) {
+      db.exec(read(`migrations/${f}`));
+    }
+    const rows = db
+      .prepare("SELECT habit_id, family FROM habit_family ORDER BY rowid")
+      .all()
+      .map((r) => `${String(r.habit_id)} ${String(r.family)}`);
+    db.close();
+    expect(rows).toEqual(HABITS.map((h) => `${h.id} ${familyOf(h)}`));
   });
 
   it("is the only source file that declares a habit or a plot (FR-013)", () => {
     // A habit id, a plot id (literal or built), or a habit's name as a string.
     const names = HABITS.map((h) => h.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    // Ids as a literal, built (`plot.${n}`, "plot." + n) or prefixed; names as
+    // a string or as JSX text, even across lines.
     const declares = new RegExp(
-      `["'\`](?:core|bonus)\\.[a-z]|["'\`]plot\\.(?:\\d\\d|\\$\\{)|["'\`>](?:${names})["'\`<]`,
+      `["'\`](?:core|bonus|plot)\\.|["'\`]\\s*(?:${names})\\s*["'\`]|>\\s*(?:${names})\\s*<`,
     );
     // The pattern itself catches what it is for.
     for (const planted of [

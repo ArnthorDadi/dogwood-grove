@@ -10,12 +10,12 @@ import { fileURLToPath } from "node:url";
 import {
   checkPackageJson,
   checkPng,
-  checkMigrations,
   checkSecrets,
   checkText,
   formatViolation,
   isMigration,
 } from "./gate-rules.mjs";
+import { checkMigrations } from "./schema-gate.mjs";
 
 const SKIP_DIRS = new Set(["node_modules", ".git", ".wrangler", ".claude", "private", "coverage"]);
 const NOT_SECRET_SCANNED = /^(pnpm-lock\.yaml|dist\/)/;

@@ -198,14 +198,48 @@ describe("pnpm gates", () => {
       ["ADD COLUMN", "ALTER TABLE access ADD COLUMN email TEXT;", "access.email"],
       ["a quoted column", 'ALTER TABLE access ADD COLUMN "userEmail" TEXT;', "access.userEmail"],
       ["a rename", "ALTER TABLE access RENAME COLUMN role TO first_name;", "access.first_name"],
+      ["a name word", "ALTER TABLE access ADD COLUMN owner_name TEXT;", "access.owner_name"],
+      ["an IP address", "ALTER TABLE access ADD COLUMN ip_address TEXT;", "access.ip_address"],
+      ["a birth date", "ALTER TABLE access ADD COLUMN date_of_birth TEXT;", "access.date_of_birth"],
+      ["a numbered phone", "ALTER TABLE access ADD COLUMN phone1 TEXT;", "access.phone1"],
+      [
+        "one run-together word",
+        "ALTER TABLE access ADD COLUMN emailaddress TEXT;",
+        "access.emailaddress",
+      ],
+      ["tel", "ALTER TABLE access ADD COLUMN tel TEXT;", "access.tel"],
+      ["a profile word", "ALTER TABLE access ADD COLUMN profile_json TEXT;", "access.profile_json"],
     ])("fails on a personal-data column by %s", (_name, sql, column) => {
       expect(found(sql)).toEqual([`NFR-022 personal data: ${column}`]);
     });
 
-    it("allows column names that only contain a personal-data word", () => {
-      const sql =
-        "ALTER TABLE access ADD COLUMN endpoint_name TEXT; ALTER TABLE access ADD COLUMN profile_id TEXT;";
+    it("names the migration that added a personal-data column", () => {
+      const v = runGates(
+        tree({
+          ...CLEAN,
+          "migrations/0001_initial.sql": initial,
+          "migrations/0002_x.sql": "ALTER TABLE access ADD COLUMN email TEXT;",
+        }),
+      );
+      expect(v.map((x) => x.path)).toEqual(["migrations/0002_x.sql"]);
+    });
+
+    it("allows names that only look like personal data", () => {
+      const sql = ["endpoint_name", "profile_id", "mobile_layout", "mail_sent_at"]
+        .map((c) => `ALTER TABLE access ADD COLUMN ${c} TEXT;`)
+        .join(" ");
       expect(found(sql)).toEqual([]);
+    });
+
+    it.each([
+      ["ATTACH", "ATTACH DATABASE ':memory:' AS x; CREATE TABLE x.streaks (email TEXT);"],
+      ["VACUUM INTO", "VACUUM INTO 'copy.db';"],
+    ])("refuses %s, which D1 refuses and which reaches past the database", (_name, sql) => {
+      expect(found(sql)).toEqual([`NFR-027 migration: ${sql.split(" ")[0]}`]);
+    });
+
+    it("does not read ATTACH inside a string or a comment as a statement", () => {
+      expect(found("-- never ATTACH\nSELECT 'ATTACH';")).toEqual([]);
     });
 
     it("reports a migration SQLite refuses", () => {

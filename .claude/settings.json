@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --disable-warning=ExperimentalWarning \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-edit.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-edit.mjs\"",
             "timeout": 30
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --disable-warning=ExperimentalWarning \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-bash.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-bash.mjs\"",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --disable-warning=ExperimentalWarning \"$CLAUDE_PROJECT_DIR/scripts/hooks/post-edit.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/post-edit.mjs\"",
             "timeout": 30
           }
         ]
@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node --disable-warning=ExperimentalWarning \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop.mjs\"",
             "timeout": 300
           }
         ]

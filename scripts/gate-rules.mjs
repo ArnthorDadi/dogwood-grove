@@ -2,7 +2,6 @@
 // (path, text). `scripts/gates.mjs` walks the repo with them; the Claude Code
 // PreToolUse hook (`scripts/hooks/pre-edit.mjs`) runs the same rules on the
 // text an edit is about to write. One definition, three callers.
-import { DatabaseSync } from "node:sqlite";
 import { inflateSync } from "node:zlib";
 import ts from "typescript";
 
@@ -355,110 +354,6 @@ export function checkPng(path, buf) {
     row.copy(prev);
   }
   return [];
-}
-
-// ── NFR-027 / NFR-022: the schema the migrations build ────────────────────
-// The migrations are applied, in order, to an in-memory SQLite (D1 is SQLite),
-// and the real schema is read back. No SQL is parsed by regex, so table
-// options, quoting, comments, AS SELECT and RENAME all count as SQLite counts
-// them.
-
-export const SCHEMA_TABLES = [
-  "access",
-  "checkins",
-  "decorations",
-  "habit_family",
-  "plants",
-  "push_subscriptions",
-];
-
-// A column is personal data when its words (snake_case or camelCase) include
-// one of these, or are exactly one of the name or address forms.
-const PII_WORDS = new Set(["email", "mail", "phone", "mobile", "birthday", "birthdate", "dob"]);
-const PII_EXACT = new Set([
-  "name",
-  "first name",
-  "last name",
-  "full name",
-  "user name",
-  "display name",
-  "username",
-  "firstname",
-  "lastname",
-  "fullname",
-  "address",
-  "home address",
-  "postal address",
-  "street address",
-  "profile",
-]);
-const words = (column) =>
-  column
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean);
-export const isPersonalDataColumn = (column) => {
-  const w = words(column);
-  return w.some((x) => PII_WORDS.has(x)) || PII_EXACT.has(w.join(" "));
-};
-const PII_WHY =
-  "The database stores no personal data: no email, name, phone, profile, address or birthday column (NFR-022).";
-
-/**
- * Across all migrations, in order: exactly the six FRD §7 tables (NFR-027) and
- * no personal-data column (NFR-022). A migration SQLite refuses is reported.
- * @param {{ path: string, text: string }[]} migrations
- * @returns {Violation[]}
- */
-export function checkMigrations(migrations) {
-  if (migrations.length === 0) return [];
-  /** @type {Violation[]} */
-  const found = [];
-  const db = new DatabaseSync(":memory:");
-  for (const { path, text } of [...migrations].sort((a, b) => a.path.localeCompare(b.path))) {
-    try {
-      db.exec(text);
-    } catch (e) {
-      found.push({
-        rule: "NFR-027 migration",
-        path,
-        line: 0,
-        found: e instanceof Error ? e.message : String(e),
-        why: "Every migration must apply to SQLite so the schema can be checked (NFR-027).",
-      });
-      return found;
-    }
-  }
-  const tables = ["sqlite_master", "sqlite_temp_master"].flatMap((master) =>
-    db
-      .prepare(`SELECT name FROM ${master} WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
-      .all()
-      .map((r) => String(r.name)),
-  );
-  for (const table of tables) {
-    for (const col of db.prepare("SELECT name FROM pragma_table_info(?)").all(table)) {
-      if (isPersonalDataColumn(String(col.name)))
-        found.push({
-          rule: "NFR-022 personal data",
-          path: "migrations/",
-          line: 0,
-          found: `${table}.${String(col.name)}`,
-          why: PII_WHY,
-        });
-    }
-  }
-  const got = [...new Set(tables)].sort();
-  if (got.join() !== SCHEMA_TABLES.join())
-    found.push({
-      rule: "NFR-027 six tables",
-      path: "migrations/",
-      line: 0,
-      found: got.join(", "),
-      why: `The schema is exactly ${SCHEMA_TABLES.join(", ")} (FRD §7, NFR-027). A new table is a decision in the FRD first.`,
-    });
-  db.close();
-  return found;
 }
 
 /** @param {Violation} v */
