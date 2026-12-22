@@ -366,8 +366,9 @@ tile cleanly at every integer scale.
 
 ### 3.7 `owner-avatar.png` and `owner-avatar-lantern.png` — the player
 
-The owner's figure: **long brown hair that falls past the shoulders, a dark red-brown sweater, dark trousers,
-boots.** A friendly, simple Stardew-scale character in a 16 × 32 frame.
+The owner's figure: **long brown hair that falls past the shoulders, a raspberry sweater, dark trousers,
+boots.** The sweater is `#a13a5c`, with `#782a45` shade and `#bf5577` light:
+a pink-leaning berry, not a red, chosen so it stands clear of her brown hair. A friendly, simple Stardew-scale character in a 16 × 32 frame.
 Her face is clear: **no beard and no shading along the jaw**. The hair
 falls in strands outside the face, never framing the chin, and the mouth is a
 small rose mark, not a dark one, so she cannot read as bearded at 16 px.

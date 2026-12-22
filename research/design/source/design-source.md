@@ -132,7 +132,7 @@ Hue never changes between themes. Only lightness and chroma move, and they move 
 This is a hard gate, enforced in three places:
 
 1. **The token file.** The darkest ink in the system is `--color-wood-950` = `#190e03` (a warm near-black). The lightest is `--color-sand-50` = `#f4f0e6` (a warm near-white paper). Neither is pure. There is no red family at all: the "something went wrong" tone is a deep step of the **clay** ramp — weathered terracotta, the colour of the roof tiles — `--color-clay-700` = `#6d311b` in the light theme. It reads as an old roof, not as an alarm.
-2. **The sprite palettes.** The build decodes every PNG under the sprite directory and scans its palette for the three forbidden values. Her sweater is a dark red-brown drawn from the clay and soil ramps; nothing in any sheet is a pure red.
+2. **The sprite palettes.** The build decodes every PNG under the sprite directory and scans its palette for the three forbidden values. Her sweater is a raspberry (`#a13a5c`, a clothing entry in the master palette) that leans pink so it stands clear of her brown hair and never reads as an alarm; nothing in any sheet is a pure red.
 3. **The emitted document.** The build scans the generated HTML for the same three hexes, so a future edit that pastes one in fails.
 
 ### 3.4 The eight primitive families
@@ -1007,7 +1007,7 @@ The board is `season-sign.png` (32 × 32 art px, one frame per season, with the 
 
 **Purpose.** Her own figure in the yard: the player, who walks the path and waters what she tends.
 **Used by.** SC-01 in every state but `loading`; SC-04 in every state but `loading` and `invalid-token`.
-**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (17 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
+**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (17 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
 
 **Variants.** `day` (the morning, day and golden bands) · `lantern` (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).
 
