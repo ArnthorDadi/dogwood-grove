@@ -2180,9 +2180,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>cross-invited</code></td>
-<td>soil, with a twine loop from <code>cross-ring.png</code> joining the two plots' lanterns</td>
+<td>soil, with a twine loop from <code>cross-ring.png</code> on the plot's lantern post</td>
 <td>the habit's name</td>
-<td>Two mature plants of one family could cross</td>
+<td>Two mature plants this plot has grown could cross</td>
 </tr>
 <tr>
 <td><code>disabled</code></td>
@@ -2294,7 +2294,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <h3 id="6-9-gardeninfoaffordance">6.9 <code>GardenInfoAffordance</code></h3>
 <p><strong>Purpose.</strong> The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank. <strong>Used by.</strong> SC-01/populated (SC-02 is reached only from here). <strong>Anatomy.</strong> A second <code>&lt;button&gt;</code> (<code>.plot__info</code>), a sibling of the plot button in the same <code>.plot-slot</code>, that <strong>contains</strong> the <code>PlotCaption</code> (§6.4) plank, so its hit area is always as wide as the name on it, with transparent padding out to at least 44 × 44 CSS px. On SC-04 the same element is a plain <code>&lt;div&gt;</code>. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet. <strong>Variants.</strong> <code>default</code> · <code>hover</code> (the name is underlined, pointer only; the ink never changes) · <code>focus-visible</code> (the yard's two-band ring, §9.1, around the plank). <strong>States.</strong> <code>default</code> · <code>hidden</code> (SC-04, SC-01/loading and locked plots, which have no habit to inspect). <strong>Why the plank and not a glyph.</strong> The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. <strong>[INFERENCE]</strong> <strong>Tap target.</strong> At 3× the shortest plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. <strong>[MEASURED]</strong> The build computes both from the token file's <code>.plot__info</code> rule at 2×, 3× and 4×, and fails if either is under 44 px. <strong>Accessibility.</strong> Its accessible name is the habit's name and what the button opens: <strong>"Read. Details."</strong> The name comes first because it is the text on the plank, and it tells the twelve planks apart. On SC-01 naming the habit is allowed. The plank is inside the button, so a tap anywhere on it opens the sheet in every band. While the plot has the keyboard's focus ring its plank's button rises with it, so the plot never covers the plank.</p>
 <h3 id="6-10-crossinvitation">6.10 <code>CrossInvitation</code></h3>
-<p><strong>Purpose.</strong> The invitation to cross-pollinate two mature plants of one family — offered, one tap, accepted (FRD R-09). <strong>Used by.</strong> SC-01/populated (on the two plots it names); SC-04/populated (as <strong>information only</strong> — no action, no control). <strong>Anatomy.</strong> A loop of twine (<code>cross-ring.png</code>) tied between the two plots' lantern posts, and a small paper note pinned at the top of the screen:</p>
+<p><strong>Purpose.</strong> The invitation to cross-pollinate two mature plants that one plot has grown — offered, one tap, accepted (FRD R-09). <strong>Used by.</strong> SC-01/populated (on the plot the two plants grew on; at most one of them is the plant on show, FRD R-09); SC-04/populated (as <strong>information only</strong> — no action, no control). <strong>Anatomy.</strong> A loop of twine (<code>cross-ring.png</code>) tied around the plot's own lantern post, and a small paper note pinned at the top of the screen:</p>
 <pre><code>┌──────────────────────────────────────────┐
 │  A purple foxglove and a white foxglove  │
 │  could cross.                     [Cross] │
@@ -2306,7 +2306,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Accessibility.</strong> The note is <code>role="status"</code> with <code>aria-live="polite"</code>, announced once: <strong>"A purple foxglove and a white foxglove could cross."</strong> The action's accessible name is <strong>"Cross the purple foxglove and the white foxglove"</strong>. The twine is <code>aria-hidden="true"</code>.</p>
 <p><strong>On SC-04 the note is present but has no action.</strong> It is a picture of an invitation, which is what "the garden's state, not a write path" means.</p>
 <h3 id="6-11-crossbloom">6.11 <code>CrossBloom</code></h3>
-<p><strong>Purpose.</strong> The moment a hybrid opens — the rarest and most delightful event in the game, and the one that triggers the partner's notification. <strong>Used by.</strong> SC-01/populated (the cross write succeeds); SC-04/populated (the hybrid is simply there). <strong>Anatomy.</strong> The hybrid's sprite, opening with <code>--animate-bloom</code> over 900 ms, on its plot; her figure walks over and waters it, as for any tap; a ring of wildflowers grows in at its base if its family is in flower.</p>
+<p><strong>Purpose.</strong> The moment a hybrid opens — the rarest and most delightful event in the game, and the one that triggers the partner's notification. <strong>Used by.</strong> SC-01/populated (the cross write succeeds); SC-04/populated (the hybrid is simply there). <strong>Anatomy.</strong> The hybrid's sprite, opening with <code>--animate-bloom</code> over 900 ms, on its parents' plot, in place of the plant that was on show; her figure walks over and waters it, as for any tap; a ring of wildflowers grows in at its base if its family is in flower.</p>
 <p><strong>Variants.</strong> <code>bloom</code> (the owner, on the successful cross) · <code>shown</code> (the partner, where the hybrid is simply present, with no animation — his page is fetch-on-load, so there is nothing to animate).</p>
 <p><strong>States.</strong> <code>default</code> · <code>hidden</code>.</p>
 <p><strong>What it is not.</strong> No confetti, no sparkle, no burst, no shake, no flash, no sound sting. Habit research §6.2 forbids variable-ratio reward theatrics, and the research's own list of what a cozy game must not do includes "shiny, jingly, confetti" <strong>[SOURCED 1]</strong>. What the cross gets instead is <strong>a colour that has never been in the yard before</strong>: the hybrid's petals are a midpoint of its parents with a lift in chroma (§3.8), so a new colour opens in a spot she knows. That is the celebration. <strong>[INFERENCE]</strong></p>
@@ -2564,7 +2564,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-01/populated</code></td>
-<td><strong>Every</strong> plot with its plant and its stage, on soil, watered soil or lawn as its state says; every locked bonus plot as wild grass with a stake; the name planks, which are also the way to each habit's sheet (<code>GardenInfoAffordance</code>, §6.9); both figures; and the <code>CollectionNote</code> (§6.25) on the porch railing. <strong>The window count is not on the yard</strong>: it lives on the habit's collection card as seven marks, and in its sheet in words (FRD SC-01/populated, owner decision Q9). Any cross invitation shows as twine between two lanterns and a paper note (<code>CrossInvitation</code>, §6.10); a successful cross opens with the <code>CrossBloom</code> (§6.11).</td>
+<td><strong>Every</strong> plot with its plant and its stage, on soil, watered soil or lawn as its state says; every locked bonus plot as wild grass with a stake; the name planks, which are also the way to each habit's sheet (<code>GardenInfoAffordance</code>, §6.9); both figures; and the <code>CollectionNote</code> (§6.25) on the porch railing. <strong>The window count is not on the yard</strong>: it lives on the habit's collection card as seven marks, and in its sheet in words (FRD SC-01/populated, owner decision Q9). Any cross invitation shows as twine on the plot's lantern post and a paper note (<code>CrossInvitation</code>, §6.10); a successful cross opens with the <code>CrossBloom</code> (§6.11).</td>
 </tr>
 <tr>
 <td><code>SC-01/tapped</code></td>
@@ -3730,7 +3730,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>1</td>
 <td>3 frames, 32 × 32</td>
 <td>96 × 32</td>
-<td>The twine loop between two lanterns</td>
+<td>The twine loop on a plot's lantern post</td>
 </tr>
 <tr>
 <td><code>owner-avatar.png</code></td>
@@ -4133,7 +4133,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <p><strong>DPR.</strong> A sprite is drawn at its art size and scaled by an integer factor, so on a DPR-3 phone at 3× each art pixel is a crisp 9 × 9 block of device pixels. There is no sub-pixel resampling anywhere in the chain, which is what NFR-012's "renders at a device-pixel-ratio of at least 2 without smoothing" requires.</p>
 <h3 id="11-8-the-cross-bloom-moment">11.8 The cross-bloom moment</h3>
 <p><strong>The rarest and most delightful event in the game, and the one that triggers the partner's notification (FRD R-12, FRD FR-071).</strong></p>
-<p><strong>What the owner sees.</strong> The hybrid is created by the cross write (FRD FR-019c). FRD R-11 keeps both parents and <em>adds</em> the hybrid, so it goes onto an empty plot of the same family. The <code>CrossBloom</code> (§6.11) plays: the hybrid's <code>PlantSprite</code> (§6.3) opens with <code>--animate-bloom</code> over 900 ms, and her figure walks over and waters it.</p>
+<p><strong>What the owner sees.</strong> The hybrid is created by the cross write (FRD FR-019c). FRD R-11 keeps both parents and <em>adds</em> the hybrid, so it opens on its parents' own plot and takes the place of the plant on show there, as any new plant does (FRD R-10, FR-009). Her next tap on that plot seeds a new plant; the hybrid keeps its card in the collection. The <code>CrossBloom</code> (§6.11) plays: the hybrid's <code>PlantSprite</code> (§6.3) opens with <code>--animate-bloom</code> over 900 ms, and her figure walks over and waters it.</p>
 <p><strong>What it is not.</strong> No confetti, no sparkle, no burst, no shake, no sound sting beyond the ordinary blooming sound, no banner, no "Achievement unlocked". (§8.4, §10.)</p>
 <p><strong>What makes it feel rare without being a rarity tier.</strong> Three things, and only three:</p>
 <ol>
@@ -4249,10 +4249,10 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 </tr>
 <tr>
 <td><strong>Q5</strong></td>
-<td><strong>Should the cross invitation's card be a note, or only the two plots' twine?</strong></td>
+<td><strong>Should the cross invitation's card be a note, or only the plot's twine?</strong></td>
 <td>(a) A paper note pinned at the top, plus the twine; (b) only the twine</td>
 <td><strong>(a) A note and the twine.</strong></td>
-<td>The note is what makes the invitation <em>actionable</em> and it is where the one-tap "Cross" lives. (b) would leave two plots joined by twine and the user with no idea what it means.</td>
+<td>The note is what makes the invitation <em>actionable</em> and it is where the one-tap "Cross" lives. (b) would leave a plot with a loop of twine and the user with no idea what it means.</td>
 </tr>
 <tr>
 <td><strong>Q6</strong></td>
@@ -4283,7 +4283,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <ol>
 <li><strong>HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.</strong> &lt;research/habit-research/HABIT-RESEARCH.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the six core habits, the six bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles, the palette and material direction), §8 (the two-player feature), §10 (the daily loop), §11 (the risk register).</li>
 <li><strong>STACK-RECOMMENDATION.html — Dogwood Grove tech stack recommendation.</strong> &lt;research/stack-research/STACK-RECOMMENDATION.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (requirements C1–C18), §6 (the final stack), §11 (the decisions D1–D13, and D-11's explicit provisionality for the canvas).</li>
-<li><strong>FRD.html — Dogwood Grove Functional Requirements Document (MVP).</strong> &lt;research/frd/FRD.html&gt; — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the eleven owner questions), §11 (the proposed additions).</li>
+<li><strong>FRD.html — Dogwood Grove Functional Requirements Document (MVP).</strong> &lt;research/frd/FRD.html&gt; — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the twelve owner questions), §11 (the proposed additions).</li>
 <li><strong>Google — Material Design 3: Colour roles / the colour system.</strong> <a href="https://m3.material.io/styles/color/roles" target="_blank" rel="noopener">https://m3.material.io/styles/color/roles</a> and <a href="https://m3.material.io/styles/color/system/overview" target="_blank" rel="noopener">https://m3.material.io/styles/color/system/overview</a></li>
 <li><strong>W3C — WCAG 2.2, Success Criteria 1.4.1 Use of Color, 1.4.3 Contrast (Minimum), 1.4.4 Resize Text, 1.4.11 Non-text Contrast, 2.1.1 Keyboard, 2.1.2 No Keyboard Trap, 2.3.3 Animation from Interactions, 3.2.1 On Focus, 3.3.1 Error Identification, 3.3.2 Labels or Instructions, 4.1.2 Name, Role, Value.</strong> <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">https://www.w3.org/TR/WCAG22/</a></li>
 <li><strong>Tailwind CSS v4.3 — Theme variables (the <code>@theme</code> directive and its namespaces) and Dark mode.</strong> <a href="https://tailwindcss.com/docs/theme" target="_blank" rel="noopener">https://tailwindcss.com/docs/theme</a> and <a href="https://tailwindcss.com/docs/dark-mode" target="_blank" rel="noopener">https://tailwindcss.com/docs/dark-mode</a></li>

@@ -52,8 +52,8 @@ generated placeholder sheets stand in until the real art lands.
 A habit tracker rewards the *act of recording*. A habit game must reward the
 *act itself*, or it becomes a ledger with a skin on it. So there is no
 currency, no points, no spendable reward. Each habit completion seeds a plant
-from that habit's family; the plant grows over days; two mature plants of the
-same family can be cross-pollinated into a hybrid variety that is unique and
+from that habit's family; the plant grows over days; two mature plants from
+the same plot can be cross-pollinated into a hybrid variety that is unique and
 collectible. Growth is **not spendable**, so there is nothing to optimise —
 which is what keeps the game from calcifying into a spreadsheet. The garden
 never dies, nothing is ever lost, and there are no rigid streaks: each habit
@@ -335,8 +335,8 @@ The most consequential decisions:
   appears.
 - **The cross is offered and accepted with one tap; both parents survive.**
   A consuming cross would remove a plant she grew for two weeks, which is
-  loss. There are 30 possible hybrids, one per unordered pair of varieties
-  within a family.
+  loss. There are 36 possible hybrids, one per unordered pair of varieties
+  within each core family. Both parents are plants the same plot has grown.
 - **The season is derived from the real date**, and bonus plots are **not**
   season-gated — which resolves a contradiction in the research document
   (§9 CC-2).
@@ -438,7 +438,7 @@ break.
 
 ## Open work
 
-**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q11 are
+**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q12 are
 answered in the FRD, design §13's eight questions are confirmed, and design
 §12's four FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:

@@ -112,10 +112,10 @@ normative.
 | **Variety** | A specific form within a family, e.g. `purple` foxglove, `giant` sunflower, `beefsteak` tomato. Varieties are chosen by rule, not by chance (R-08). |
 | **Hybrid** | A cross-pollinated plant. Its variety is a deterministic function of its two parents, so it is a collectible with a real "complete the set" property (R-12). |
 | **Growth stage** | One of the four named states a plant passes through: `seedling`, `sprout`, `bud`, `bloom`. A stage is a function of the habit's rolling window, not of elapsed time (R-01). |
-| **Mature** | A plant that has reached the `bloom` stage. Maturity is defined by a rolling-window value, and is recorded once in `plants.matured_on` (R-02). |
+| **Mature** | A plant whose habit's rolling window has reached 5 or more. Maturity comes one stage before `bloom`, and is recorded once in `plants.matured_on` (R-02). |
 | **Season** | One of `spring`, `summer`, `autumn`, `winter`. The season is a **world clock** derived from the real date (R-15). Seasons change what is in flower and how fast growth advances — never which habits exist. |
 | **In flower** | A plant is in flower when it has reached the `bloom` stage **and** its family is one of the families currently in flower in the current season (R-14). |
-| **Cross-pollination** | The action that consumes two mature plants of one family and produces one hybrid plant of that family (R-12). |
+| **Cross-pollination** | The action that takes two mature plants grown on one plot, keeps both, and adds one hybrid plant of their family to that plot (R-09, R-11). |
 | **Plot set** | The fixed set of twelve plots — six core, six bonus — and their ids, kinds and unlock sources. A constant, not user data (R-02, R-16). |
 | **Owner** | The single adult who records habits. Holds the **owner token**, derived on her device from her passphrase. One garden, one owner (C4 / D4). |
 | **Partner** | The second person. Holds the **viewer token** and reads the garden projection. He writes nothing in the MVP (D12 / C17). |
@@ -601,9 +601,9 @@ means no `Math.random()` can be introduced here by accident. Implementation cost
 | **C.** A multi-step ritual — select two plants, confirm, name the hybrid | Breaks the one-tap discipline (C12) and adds a modal to the one screen that must never interrupt. |
 | **D.** Offered only in a settings menu | Buried. The cross is the research's "single best mechanic" (§5.2) and would be nearly invisible. |
 
-**Approved: B.** When **two mature plants of the same family** exist and have not
-already been crossed together, the garden shows a **cross invitation** on those two
-plots. The owner accepts with **one tap** on the invitation; the hybrid appears. (sub-decision OQ-G)
+**Approved: B.** When **two mature plants of the same family** exist whose pair of
+varieties has not been crossed yet (R-12), the garden shows a **cross invitation** on
+**the plot they grew on**. The owner accepts with **one tap** on the invitation; the hybrid appears. (sub-decision OQ-G)
 
 **Reasoning.** B is the only option that preserves both the one-tap discipline and
 the owner's agency over what enters her garden. The research calls the cross
@@ -617,17 +617,26 @@ she was not looking, which is the notification channel's job, not the garden's �
 the research reserves notifications for the *partner* (Q3, D7). Option C is rejected
 on C12. Option D is rejected because it hides the mechanic.
 
+**Both parents come from one plot (owner decision, 2026-12-22, §10 Q12).** Each core
+family has exactly one plot (R-07), so two plants of one family are always two plants
+that plot has grown, one after the other. A plot shows the plant most recently added to
+it, and every earlier one stays in the `plants` table (FR-009, R-11), so a parent
+need not be the plant on show. The research says a cross proves "two habits"; with one
+plot per family it proves that one habit has been kept up, which is the same praise
+for the same behaviour.
+
 **Which pair is offered when three or more mature plants of one family exist?** The
-rule is deterministic: the **two oldest mature, un-crossed plants of that family by
-`matured_on`, then by `id`**. Once that pair has been crossed, the next invitation
-is formed from the two oldest remaining mature plants of that family. This avoids a
+rule is deterministic. Take that family's mature plants, hybrids left out, ordered
+by `matured_on`, then by `id`. Offer the **first pair in that order whose two varieties
+have not been crossed yet**: the oldest plant that has such a partner, with its oldest
+such partner. There is at most one invitation per plot at a time. This avoids a
 choice UI and keeps the rule testable. The owner does not choose the parents — she
 chooses whether to cross.
 
 **Runtime/constraint implication.** The invitation is computed on the write path
 after a plant matures and on read for the garden, using an indexed query on
-`plants(family, matured_on)` and a check that no existing hybrid has the same parent
-pair. The accept action is `POST /api/cross` with `{ parent_a, parent_b }` — one
+`plants(family, matured_on)` and a check that no hybrid of that family already has the
+variety name the pair would make. The accept action is `POST /api/cross` with `{ parent_a, parent_b }` — one
 owner-only endpoint. The hybrid row is written with `is_cross = 1`, `parent_a`,
 `parent_b` (R-11). Implementation cost: **easy**.
 
@@ -647,6 +656,12 @@ owner-only endpoint. The hybrid row is written with `is_cross = 1`, `parent_a`,
 **Approved: A.** A cross produces **one new plant** of the parents' family, with
 `is_cross = 1`, `parent_a` and `parent_b` set, and a **hybrid variety name derived
 deterministically from the unordered pair of parent varieties**.
+
+The hybrid goes on **its parents' plot** and takes the place of the plant shown there, as
+any new plant does; that plant is kept (R-11). It is created at stage `bloom`, with
+`planted_on` and `matured_on` set to the day of the cross, in every season: winter holds
+back a plant's *advance* to `bloom` (R-14), and a hybrid does not advance. Her next
+completion of the habit seeds a new plant there, and the hybrid stays in her collection.
 
 The derivation rule is fixed and total:
 
@@ -719,8 +734,8 @@ from the number of distinct parent pairs (R-12), not from parents being spent. S
 **Runtime/constraint implication.** `POST /api/cross` performs an **insert only**.
 No `UPDATE` and no `DELETE` on the `plants` table exists anywhere in the API. The
 parent rows keep their `matured_on` and their stage. The idempotency of the cross
-is handled by the pair check in R-09 (a pair that has already been crossed is not
-offered and is rejected on write). Implementation cost: **easy**.
+is handled by the variety check in R-09 (a pair of varieties that has already been
+crossed is not offered and is rejected on write). Implementation cost: **easy**.
 
 ---
 
@@ -740,7 +755,9 @@ offered and is rejected on write). Implementation cost: **easy**.
 (`purple×white`, `purple×pink`, `white×pink`, `purple×purple`, `white×white`,
 `pink×pink`). The six core families give **36 distinct hybrid varieties**, plus
 whatever the bonus family adds (the bonus family is excluded from crossing — OQ-K),
-so **36 hybrids is the complete set**. (sub-decision OQ-I)
+so **36 hybrids is the complete set**. (sub-decision OQ-I) **A hybrid is never a
+parent**: its variety is not one of the family's three, so letting it cross would make the
+set endless.
 
 The notification rule: **the partner is notified when a hybrid is created, and
 when a plant of a family that is currently in flower reaches the `bloom` stage.**
@@ -779,8 +796,9 @@ than a log. Sending on every seedling would make it a status feed, which is the
 surveillance-adjacent outcome the two-player design exists to avoid.
 
 **Runtime/constraint implication.** The cross uniqueness check is a query on
-`plants(parent_a, parent_b)` normalised so that `parent_a < parent_b` — so the
-parent pair is stored in sorted order and the check is a single indexed lookup.
+`plants(family, variety)`: the hybrid's name is derived from the sorted pair of parent
+varieties (R-10), so if a row with that family and name and `is_cross = 1` exists, the
+pair has been crossed. It is a single indexed lookup.
 The notification is a Web Push send from the Worker using the `web-push` package
 with a VAPID keypair in a Wrangler secret (D7). The send is wrapped so that a
 throw is caught and logged, never propagated: the ordering rule is **write first,
@@ -1939,7 +1957,7 @@ the requirement table itself.
 | **FR-006** | The system SHALL NOT delete, withhold, or reset any plant as a consequence of a missed day, a low rolling-window count, or a change of season. | MUST | R-04 | SC-01/populated, SC-01/empty | integration test (record a habit on day 1, advance 30 days without recording, assert the plant row is byte-identical) |
 | **FR-007** | The system SHALL mark a plant mature when its habit's rolling-window count first reaches 5, SHALL record that date in `plants.matured_on`, and SHALL leave `matured_on` NULL until then. | MUST | R-02 | SC-01/populated, SC-02/default | integration test (assert `matured_on` is NULL at window 4 and set at window 5) |
 | **FR-008** | The system SHALL NEVER reduce or clear `plants.matured_on` once set. | MUST | R-02 | — | integration test (mature a plant, drop the window to 0, assert `matured_on` is unchanged) |
-| **FR-009** | The system SHALL NOT place a plant in a plot that already holds a plant. | MUST | R-11 | SC-01/populated | integration test (record the same habit twice on different days; assert the second plant replaced the first in the plot and the first still exists) |
+| **FR-009** | The system SHALL show exactly one plant in a plot, the one most recently added to it. A new plant, a hybrid included, SHALL take the place of the plant shown, and the replaced plant SHALL remain in the `plants` table unchanged. | MUST | R-11 | SC-01/populated | integration test (record the same habit twice on different days; assert the second plant replaced the first in the plot and the first still exists) |
 | **FR-010** | The system SHALL seed exactly one plant per completed core habit on the habit's core plot, and exactly one plant per completed bonus habit on its bonus plot. | MUST | R-07, R-16 | SC-01/populated | integration test (record each of the twelve habits once; assert twelve plants, one per plot) |
 | **FR-011** | The system SHALL assign a core plant's family from the fixed mapping — `read`→`foxglove`, `exercise`→`sunflower`, `hydrate`→`bluebell`, `cook`→`tomato`, `house task`→`marigold`, `paint`→`iris` — and SHALL assign every bonus plant the family `perennial`. | MUST | R-07, R-17 | SC-01/populated, SC-04/populated | unit test (assert the mapping constant equals the six specified pairs) |
 | **FR-012** | The system SHALL store the habit-to-family mapping in the `habit_family` table and SHALL NOT embed a habit identifier in any row of the `plants` table. | MUST | R-19, D3 | — | deterministic check (parse the migration DDL; assert `plants` has no column matching a habit identifier and that `habit_family` exists) |
@@ -1951,9 +1969,9 @@ the requirement table itself.
 | **FR-018** | The system SHALL NOT advance a plant to the `bloom` stage while the current season is `winter`, and SHALL advance it to `bloom` when the season permits and its habit's rolling-window count is 7. | MUST | R-14, R-05 | SC-01/populated | unit test (assert the advance function at window 7 returns `bud` in winter and `bloom` in spring, and that a plant already at `bloom` stays at `bloom` in winter) |
 | **FR-019** | The system SHALL assign a plant's variety from the fixed per-family order, cycling, with the index equal to the number of plants already recorded for that family. | MUST | R-08, R-10 | SC-01/populated, SC-02/default | integration test (record a family four times; assert the varieties are the first, second, third and first entries of that family's order) |
 | **FR-019a** | The system SHALL NOT derive a plant's variety from a random number generator, and SHALL NOT implement any rarity tier, drop rate, or critical-harvest mechanic. | MUST | R-08 | SC-01/populated | deterministic check (grep the domain module for `Math.random` and for `rarity`, `drop`, `chance`, `weight`; assert zero hits) |
-| **FR-019b** | The system SHALL offer a cross invitation on the two mature plants of one family when such a pair exists and has not already been crossed, and SHALL offer no cross control until such a pair exists. | MUST | R-09 | SC-01/populated | integration test (mature two plants of one family; assert one invitation naming both plants is offered; assert none is offered with only one mature plant) |
-| **FR-019c** | The system SHALL create one hybrid plant when the owner accepts a cross invitation, with the parents' family, `is_cross` set, both parent references set in sorted order, and a variety name derived from the sorted pair of parent variety names. | MUST | R-10, R-12 | SC-01/populated | integration test (cross a purple and a white foxglove; assert the hybrid is `foxglove`, `is_cross = 1`, and its variety is the sorted hyphenation of the two parent varieties) |
-| **FR-019d** | The system SHALL reject a cross whose parents are not both mature, are of different families, are of the `perennial` family, or have already been crossed together, and SHALL NOT create a plant in any of those cases. | MUST | R-12, R-17 | SC-01/populated | integration test (attempt each of the four invalid crosses; assert 409 and no new plant row) |
+| **FR-019b** | The system SHALL offer a cross invitation on a core plot when two mature, non-hybrid plants grown on it have a pair of varieties that has not been crossed, choosing the pair by the order in R-09, and SHALL offer no cross control until such a pair exists. | MUST | R-09 | SC-01/populated | integration test (mature two plants on one plot; assert one invitation naming both is offered on that plot although only the newer one is shown; assert none is offered with only one mature plant; cross them, mature a second purple and a second white, and assert purple with white is not offered again) |
+| **FR-019c** | The system SHALL create one hybrid plant when the owner accepts a cross invitation, with the parents' family, `is_cross` set, both parent references set in sorted order, a variety name derived from the sorted pair of parent variety names, the parents' plot, and stage `bloom`. | MUST | R-10, R-12 | SC-01/populated | integration test (cross a purple and a white foxglove; assert the hybrid is `foxglove`, `is_cross = 1`, its variety is the sorted hyphenation of the two parent varieties, its plot is theirs, its stage is `bloom`, and it is the plant now shown there) |
+| **FR-019d** | The system SHALL reject a cross whose parents are not both mature, are of different families, are of the `perennial` family, include a hybrid, or have a pair of varieties that has already been crossed, and SHALL NOT create a plant in any of those cases. | MUST | R-12, R-17 | SC-01/populated | integration test (attempt each of the five invalid crosses; assert 409 and no new plant row) |
 | **FR-019e** | The system SHALL retain both parent plants after a cross, unaltered in stage, family, variety and `matured_on`. | MUST | R-11 | SC-01/populated, SC-02/default | integration test (cross two plants; assert both parent rows are byte-identical before and after) |
 | **FR-019f** | The system SHALL produce exactly one plant of the same kind for a bonus-habit completion as for a core-habit completion, and SHALL NOT apply a size, count, or grade reduction to a bonus plant. | MUST | R-18 | SC-01/populated | unit test (assert the seed function produces one plant of one stage for a bonus habit, identical in kind to a core habit's) |
 
@@ -2213,9 +2231,9 @@ CREATE TABLE plants (
   §6.3 forbids. Storing the achieved stage is what makes the monotone property
   structural rather than aspirational, and it is testable with one unit test.
 - **`parent_a` / `parent_b`** carry the parent identities for a hybrid. They are
-  stored **in sorted order** (`parent_a < parent_b`) so that the uniqueness check
-  for "this pair has already crossed" is a single indexed lookup on
-  `(parent_a, parent_b)` (R-12). They are integers into `plants`, not habit
+  stored **in sorted order** (`parent_a < parent_b`), so the same two plants are always
+  recorded the same way. Whether a pair has been crossed is decided by the hybrid's
+  variety name, not by these ids (R-12). They are integers into `plants`, not habit
   references, and the projection converts them to the parents' **variety names**
   before it leaves the server.
 
@@ -2229,7 +2247,7 @@ whole of what the partner needs to recognise the hybrid.
 the cross endpoint. Nothing else writes it. No row is ever deleted from it (R-11).
 
 **Indexes.** `plants` is read by `plot_id` (the garden render) and by
-`(family, matured_on)` (the cross-invitation query), and by `(parent_a, parent_b)`
+`(family, matured_on)` (the cross-invitation query), and by `(family, variety)`
 (the cross uniqueness check). Add indexes on all three.
 
 ### 7.3 The remaining tables
@@ -2363,7 +2381,7 @@ by both the client and the Worker (FR-101).
 | `POST` | `/api/setup` | none | Create the garden: set the passphrase-derived owner token and the owner's timezone. |
 | `GET` | `/api/habits` | owner | The owner's habit log: the twelve habits, their targets, their rolling windows, and their history. |
 | `POST` | `/api/checkin` | owner | Record one habit's completion for one day. |
-| `POST` | `/api/cross` | owner | Create a hybrid from two mature plants of one family. |
+| `POST` | `/api/cross` | owner | Create a hybrid on a plot from two mature plants that plot has grown. |
 | `GET` | `/api/garden` | owner **or** viewer | The garden projection. **The only endpoint reachable with a viewer token.** |
 | `POST` | `/api/access/viewer/rotate` | owner | Revoke the current viewer token and issue a new one. Returns the new link once. |
 | `POST` | `/api/access/viewer/revoke` | owner | Revoke the viewer token without issuing a new one. |
@@ -2381,7 +2399,7 @@ viewer-reachable set is exactly one GET (FR-076).
 |---|---|---|
 | `POST /api/setup` | `{ token: string, timezone: string }` | First run, after the passphrase has been derived on the device. `token` is the **derived** owner token; the passphrase is never sent. `timezone` is an IANA zone name. |
 | `POST /api/checkin` | `{ habit_id: string, day: string }` | On a tap. `day` is computed on the client in the owner's timezone (R-24). `created_at` is set by the server. |
-| `POST /api/cross` | `{ parent_a: integer, parent_b: integer }` | On accepting a cross invitation. The server validates that both parents are mature and of the same family, and that the pair has not already crossed. |
+| `POST /api/cross` | `{ parent_a: integer, parent_b: integer }` | On accepting a cross invitation. The server validates that both parents are mature, of the same core family and not hybrids, and that their pair of varieties has not already been crossed. |
 | `POST /api/access/viewer/rotate` | — | On "Rotate link". |
 | `POST /api/access/viewer/revoke` | — | On "Revoke link". |
 | `POST /api/push/subscribe` | `{ endpoint: string, p256dh: string, auth: string }` | On the partner pressing "Notify me", inside a direct user gesture. |
@@ -2451,7 +2469,7 @@ Every error response has the same shape:
 | `403` | `forbidden` | A viewer token on an owner-only endpoint. | Nothing — the partner's build never calls one. |
 | `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103). |
 | `405` | `method_not_allowed` | A method the path does not support. | A neutral message. |
-| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, or have already crossed. | A neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
+| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, include a hybrid, or have a pair of varieties already crossed. | A neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
 | `429` | `rate_limited` | The Workers daily quota has been hit (Error 1027) or the client has exceeded a local retry budget. | "The garden is busy. Try again later." — **never** "you have used your quota". |
 | `500` | `internal_error` | An unexpected server failure. | SC-01/error with a "Try again" action. |
 
@@ -2674,6 +2692,7 @@ reach this document.
 | **Q9** | **Where does "N of the last 7" live?** The garden showed it under every core plot. | On the garden / in the habit sheet only / in the habit sheet and a collection | **In the habit detail sheet (SC-02) and, as the 7 day marks, on the habit's card in a new collection.** The garden shows the plant and the habit's name only. | The collection is one card per variety found — one that has reached `bloom` — opened from a single entry on SC-01 and SC-04; a bonus flower's card lists every habit that has grown it; the partner's cards carry variety names only. `varieties_found` therefore carries each variety's family, and the evening summary opens from the same entry. FR-038 leaves SC-01; FR-039 joins it. FR-040 is unchanged: no other per-habit count appears anywhere. |
 | **Q10** | **May the garden scroll?** The earlier design fitted every plot on one screen. | No scroll / vertical scroll / free scroll | **Vertical scroll; never horizontal.** | Plots keep fixed positions by plot id. NFR-025 (no horizontal scroll at 320 px) is unchanged. |
 | **Q11** | **May a plot id name its habit?** Decided 22 December 2026. The ids were built from habit names, and the partner's projection carries them. | Keep the ids / neutral numbers | **Neutral numbers, `plot.01` to `plot.12`.** | R-07 and FR-001 list the new ids; FR-077's test checks the projection's values. The plot-to-habit table stays out of the partner's build. This closes a conflict with NFR-011. |
+| **Q12** | **Where do two plants of one family come from, when each core family has one plot?** Decided 22 December 2026. The invitation was drawn between two plots that cannot both exist. | Two plants the same plot has grown / leave crossing out of the MVP | **The same plot.** | R-09, R-10, R-12, FR-009 and FR-019b to FR-019d say so. The hybrid opens on that plot. A pair of varieties crosses once, and a hybrid is never a parent, so 36 stays the full set. |
 
 
 ---
@@ -2838,7 +2857,7 @@ path — which is where the specification deliberately spends its detail.
 | Requirements with no rule | 0 | Every requirement cites a rule. |
 | Requirements with no RFC 2119 keyword | 0 | Asserted by the build script. |
 | Duplicate requirement IDs | 0 | Asserted by the build script. |
-| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the eleven owner questions in §10 were answered between 20 and 22 December 2026. |
+| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the twelve owner questions in §10 were answered between 20 and 22 December 2026. |
 
 ---
 

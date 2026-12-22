@@ -115,7 +115,7 @@ NFR-006).
 | 11 | `season-sign.png` | 32 × 32 | 1 | Small sign on the house; the season word is DOM text. |
 | 12 | `collection-note.png` | 32 × 32 | 1 | Paper note on the porch; "View collection" / "Today in the garden" is DOM text. |
 | 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
-| 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied between two plots' lantern posts, in three states (design §6.10). |
+| 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied around a plot's lantern post, in three states (design §6.10). |
 | 15 | `owner-avatar.png` | 336 × 32 | 21 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 4 (face bubble with tail up, face bubble with tail down, footprints × 2) (§3.7). |
 | 16 | `owner-avatar-lantern.png` | 336 × 32 | 21 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, watering × 3, holding a hand lantern; coming × 4 at night (lantern bubble with tail up, with tail down, lantern-lit footprints × 2). |
 | 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
@@ -412,7 +412,7 @@ holding a mug**, seated on the porch bench in a 16 × 32 frame.
 
 ### 3.9 `cross-ring.png` (96 × 32; 3 frames)
 
-Three frames of a twine loop tied between the two invited plots' lantern posts
+Three frames of a twine loop tied around the invited plot's own lantern post
 (design §6.10). It is **twine**, not a badge, not a glow and not a rarity
 marker. It never contains a number, a percentage, or a "rare" mark. On SC-04
 the twine is present but not focusable; there is no action attached.

@@ -238,7 +238,7 @@ Every FRD requirement names one verification method. The mapping:
 - Passphrase recovery: derive the token in a fresh context and authenticate (FR-058); wrong passphrase gives the generic error (FR-059).
 - Pollen/export: the scheduled handler writes exactly four files, cumulative, with a manifest that includes the DDL; no secrets in the export (FR-062–FR-067).
 - Push ordering: a push failure never fails the check-in write (FR-072); payload carries no habit (FR-073); 404/410 subscriptions are deleted (FR-074); no owner notification path (FR-076a).
-- Setup, check-in, cross validation (four invalid cross cases → 409, no row) (FR-019d).
+- Setup, check-in, cross validation (five invalid cross cases → 409, no row) (FR-019d).
 - Malformed request → 400, no state change (FR-100); 404/401 bodies identical (FR-103); 405 (FR-104).
 - Test the service worker behaviour in a browser context where the pool cannot (G9, FR-125, FR-127).
 
@@ -402,8 +402,9 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 
 All owner decisions that touch this pipeline (FRD §10 Q1–Q7, design §13,
 design §12 conflicts, and the 320 px layout) were answered on 20 December 2026
-and are recorded in the canonical documents and in §3 above. Q8–Q11, added on
-21 and 22 December 2026, are recorded in FRD §10; Q11 fixes the neutral plot ids.
+and are recorded in the canonical documents and in §3 above. Q8–Q12, added on
+21 and 22 December 2026, are recorded in FRD §10; Q11 fixes the neutral plot ids and
+Q12 where a cross finds its parents.
 
 ---
 
