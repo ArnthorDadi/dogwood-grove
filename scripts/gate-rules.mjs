@@ -275,7 +275,6 @@ export function checkPackageJson(path, text) {
 const BANNED_RGB = new Set(["000000", "ffffff", "ff0000"]);
 const hex = (r, g, b) => [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
 
-/** @returns {Violation[]} */
 /** NFR-006: the transferred (gzipped) size limits for sprite and audio assets. */
 export const ASSET_FILE_LIMIT = 200_000;
 export const ASSET_TOTAL_LIMIT = 2_000_000;
@@ -317,6 +316,7 @@ export function checkAssetBudget(assets) {
   return found;
 }
 
+/** @returns {Violation[]} */
 export function checkPng(path, buf) {
   const fail = (
     found,

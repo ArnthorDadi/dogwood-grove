@@ -6,6 +6,7 @@ import { checkAssetBudget, checkPng } from "../../scripts/gate-rules.mjs";
 import { renderPlaceholders, writePlaceholders } from "../../scripts/placeholder-sprites.mjs";
 import {
   C_MAX,
+  CHROMA_BUMP,
   hexToOklch,
   hybridColour,
   loadRamps,
@@ -131,11 +132,26 @@ describe("plant frames (sprite brief §2 rules 2–5)", () => {
     }
   });
 
-  it("set C_MAX to the most saturated variety colour", () => {
+  it("set C_MAX one bump above the most saturated variety colour", () => {
     const chromas = Object.values(VARIETY_COLOUR).flatMap((v) =>
       Object.values(v).map((hex) => hexToOklch(hex)[1]),
     );
-    expect(C_MAX).toBe(Math.max(...chromas));
+    expect(C_MAX).toBe(Math.max(...chromas) + CHROMA_BUMP);
+  });
+
+  it("never give a hybrid the same colour as either parent (design §11.5)", () => {
+    for (const sheet of MANIFEST) {
+      if (sheet.kind !== "hybrid") continue;
+      const v = VARIETY_COLOUR[sheet.family as keyof typeof VARIETY_COLOUR] as Record<
+        string,
+        string
+      >;
+      const colour = hybridColour(v[sheet.a] ?? "", v[sheet.b] ?? "");
+      expect([sheet.name, colour === v[sheet.a] || colour === v[sheet.b]]).toEqual([
+        sheet.name,
+        false,
+      ]);
+    }
   });
 });
 

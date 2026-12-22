@@ -94,20 +94,31 @@ export function shortestArcMean(a, b) {
   return (a + d / 2 + 360) % 360;
 }
 
-/**
- * C_MAX (design §11.5): the chroma of the most saturated variety colour in the
- * yard, so a hybrid is never louder than a plant that is already there.
- */
-export const C_MAX = Math.max(
-  ...Object.values(VARIETY_COLOUR).flatMap((v) =>
-    Object.values(v).map((hex) => hexToOklch(hex)[1]),
-  ),
-);
+/** The design §11.5 chroma bump: a hybrid is a little more vivid than its parents. */
+export const CHROMA_BUMP = 0.045;
 
-/** The hybrid colour for two parent colours (design §11.5). */
-/** @param {string} a @param {string} b */
+/**
+ * C_MAX (design §11.5): the most saturated variety colour's chroma plus one
+ * bump. Every hybrid keeps its full bump, so none matches a parent, and none
+ * is more than one bump louder than the loudest plant in the yard.
+ */
+export const C_MAX =
+  Math.max(
+    ...Object.values(VARIETY_COLOUR).flatMap((v) =>
+      Object.values(v).map((hex) => hexToOklch(hex)[1]),
+    ),
+  ) + CHROMA_BUMP;
+
+/**
+ * The hybrid colour for two parent colours (design §11.5).
+ * @param {string} a @param {string} b
+ */
 export function hybridColour(a, b) {
   const [La, Ca, Ha] = hexToOklch(a);
   const [Lb, Cb, Hb] = hexToOklch(b);
-  return oklchToHex((La + Lb) / 2, Math.min(C_MAX, (Ca + Cb) / 2 + 0.045), shortestArcMean(Ha, Hb));
+  return oklchToHex(
+    (La + Lb) / 2,
+    Math.min(C_MAX, (Ca + Cb) / 2 + CHROMA_BUMP),
+    shortestArcMean(Ha, Hb),
+  );
 }

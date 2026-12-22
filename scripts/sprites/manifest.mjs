@@ -1,22 +1,13 @@
 // The sprite manifest of docs/SPRITE-BRIEF.md §1.1–§1.2: every sheet's file
 // name, size and frame count. 57 plant sheets and 17 scene and utility sheets.
 
-/**
- * Sprite brief §1.1 / FRD R-08: the families and their variety order. Kept
- * equal to src/shared/definitions/plots.ts by tests/node/sprites.test.ts.
- */
-export const VARIETIES = {
-  foxglove: ["purple", "white", "pink"],
-  sunflower: ["giant", "dwarf", "chocolate"],
-  bluebell: ["english", "spanish", "hybrid"],
-  tomato: ["beefsteak", "cherry", "brandywine"],
-  marigold: ["french", "african", "signet"],
-  iris: ["violet", "yellow", "white"],
-  perennial: ["lavender", "foxglove", "cosmos"],
-};
+import { VARIETY_ORDER } from "../../src/shared/definitions/plots.ts";
+
+/** FRD R-08: each family's variety order, from the one shared declaration (FR-013). */
+export const VARIETIES = VARIETY_ORDER;
 
 /** The six families that cross (FRD R-12, R-17: never the perennials). */
-export const CORE_FAMILIES = ["foxglove", "sunflower", "bluebell", "tomato", "marigold", "iris"];
+export const CORE_FAMILIES = Object.keys(VARIETIES).filter((f) => f !== "perennial");
 
 /**
  * @typedef {{ kind: "plant", family: string, variety: string }
