@@ -246,7 +246,10 @@ pnpm test           # vitest run: worker project (workerd) + node project
 pnpm build          # production bundle
 pnpm gates          # content gates (scripts/gates.mjs); also run by husky and the Claude hooks
 pnpm sprites        # placeholder sprites into public/sprites/; never overwrites real art
-pnpm deploy         # wrangler deploy
+pnpm e2e            # Playwright + axe on the built app in wrangler dev (D14)
+pnpm deploy:staging # build, then wrangler deploy --env staging (CI does this on main)
+pnpm deploy:production # build, then wrangler deploy --env production (CI: manual run)
+scripts/provision.sh   # first-time Cloudflare setup wizard (ENGINEERING §7.1)
 ```
 
 After changing `wrangler.jsonc`, run `pnpm types` and commit
