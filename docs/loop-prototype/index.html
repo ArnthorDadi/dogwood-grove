@@ -690,25 +690,31 @@
 
   // ── Pixel-art sprites (prototype art, not the M4 sheets) ────────────────
   // Every sprite is a 32x32 grid. The plant stands on a soil mound (rows
-  // 30-31), its three-pixel stem centred on column 15, and its top row is at
-  // 30 - H, with H = 8 / 14 / 20 / 26 for seedling / sprout / bud / bloom
-  // (design §6.3). Lower-case keys are shared colours; upper-case keys are
-  // the family's own: A petal, B its lit side, D its shaded side, C an accent.
-  var SHARED = {
-    l: "#a0bd7b", // grass-300 leaf light
+  // 30-31), its stem on column 15, and its top row is at 30 - H, with
+  // H = 8 / 14 / 20 / 26 for seedling / sprout / bud / bloom (design §6.3).
+  // The growing stages are ASCII stamps, one shape per family; the bloom is
+  // drawn fuller, with broad leaves and a large head. "." is empty,
+  // lower-case keys are shared colours, upper-case keys the family's own.
+  var GROWING = { // thin shapes need lighter greens to read on dark soil
+    l: "#bcd4a0", // grass-200 leaf light
+    m: "#a0bd7b", // grass-300 leaf mid
     g: "#82a256", // grass-400 leaf
-    d: "#63842f", // grass-500 leaf shadow
-    s: "#4a6718", // grass-600 stem
+    s: "#63842f", // grass-500 stem
+    d: "#4a6718", // grass-600 leaf shadow
     o: "#a06841", // soil-500  mound
     O: "#613a1e"  // soil-700  mound shadow
   };
-  // A and C are design §3.8 variety colours; B is §3.8 or a token; D is A darkened.
+  var BLOOM = {
+    l: "#a0bd7b", g: "#82a256", d: "#63842f", s: "#4a6718", o: "#a06841", O: "#613a1e"
+  };
+  // Design §3.8 variety colours and tokens. A petal, B lit side, C accent,
+  // D second bud colour; S, the bloom's shaded side, is A darkened.
   var FAMILY = {
-    foxglove:  { A: "#7a4a86", B: "#8e74b4", C: "#e8e2d0" },
-    sunflower: { A: "#d8a328", B: "#ecc47c", C: "#6b4423" },
-    bluebell:  { A: "#4a7fb5", B: "#9eafe2", C: "#e8e2d0" },
+    foxglove:  { A: "#7a4a86", B: "#8e74b4", C: "#e8e2d0", D: "#a86a94" },
+    sunflower: { A: "#d8a328", B: "#ecc47c", C: "#6b4423", D: "#c08a26" },
+    bluebell:  { A: "#4a7fb5", B: "#9eafe2", C: "#e8e2d0", D: "#4a7fb5" },
     tomato:    { A: "#b8452f", B: "#c9543f", C: "#d1bf53" },
-    marigold:  { A: "#d18a20", B: "#ecc47c", C: "#d1bf53" },
+    marigold:  { A: "#d18a20", B: "#ecc47c", C: "#d1bf53", D: "#e0a52c" },
     iris:      { A: "#6e56b1", B: "#8e74b4", C: "#d1bf53" }
   };
   var HEIGHT = [8, 14, 20, 26];
@@ -718,7 +724,53 @@
       return ("0" + Math.round(parseInt(hex.substr(i, 2), 16) * k).toString(16)).slice(-2);
     }).join("");
   }
-  Object.keys(FAMILY).forEach(function (f) { FAMILY[f].D = shade(FAMILY[f].A, 0.74); });
+  Object.keys(FAMILY).forEach(function (f) { FAMILY[f].S = shade(FAMILY[f].A, 0.74); });
+
+  var SEED_DICOT = ["ll...ll", "lgg.ggd", ".ggsgd."];
+  var SEED_MONOCOT = ["..l..", "..g.l", "l.g.g", "g.g.g", "g.gg.", ".ggd.", ".dgd.", "..d.."];
+  var SPROUT_TIP = ["..l..", ".lgl.", "lgsgd"];
+
+  // Bud heads, centred on the stem column.
+  var BUDS = {
+    sunflower: ["...g...", "..gAg..", ".gAAAg.", "dgADAgd", ".dgggd."],
+    foxglove: ["..l..", ".gsg.", ".gsD.", ".DsA.", "AAs..", "..sAA", "..s.."],
+    bluebell: [".....sss...", ".....s..s..", ".....s..D..", ".....s.DAD.", ".....ss....",
+               ".....sD....", ".....s....."],
+    tomato: ["...C...", "..CsC..", ".s.s.s.", "s..s..s", "ll.s.ll", "ll.s.ll"],
+    marigold: [".DAD.", "gAAAg", ".ggg."],
+    iris: [".B.", ".A.", "gAg", "dAg", ".g."]
+  };
+
+  // Leaf stamps: [rows, x of the left column]. Left ones touch column 14,
+  // right ones column 16, so the stem on 15 stays visible.
+  var LEAF = {
+    L:    [[".lg", "lgg", "gd."], 12],
+    R:    [["gl.", "ggl", ".dg"], 16],
+    bigL: [["..lg.", ".lggg", "lgggg", ".ddg."], 10],
+    bigR: [[".gl..", "gggl.", "ggggl", ".gdd."], 16],
+    tomL: [["l.l", "ggg", "dgd"], 12],
+    tomR: [["l.l", "ggg", "dgd"], 16],
+    feaL: [["l.", "lg", ".g"], 13],
+    feaR: [[".l", "gl", "g."], 16]
+  };
+  // Where the leaves go, per family and stage (index 1..2): [stamp, top row].
+  var LEAVES = {
+    sunflower: [null, [["bigL", 23], ["R", 20]], [["bigL", 24], ["bigR", 19]]],
+    tomato:    [null, [["tomL", 24], ["tomR", 21]], [["tomL", 25], ["tomR", 22], ["tomL", 19]]],
+    marigold:  [null, [["feaL", 24], ["feaR", 21]],
+                [["feaL", 25], ["feaR", 22], ["feaL", 19], ["feaR", 17]]],
+    foxglove:  [null, [["R", 22]], [["L", 23], ["R", 20]]],
+    bluebell:  [null, [], []],
+    iris:      [null, [], []]
+  };
+  var ROSETTE = [".lm.......ml.", "lggm.....mggl", "dgggm.s.mgggd"]; // foxglove base
+  var STRAP_OUT = [[14, 29], [14, 28], [13, 27], [13, 26], [12, 25], [12, 24], [11, 23]];
+  var STRAP_IN = [[14, 27], [14, 26], [14, 25], [13, 24], [13, 23], [13, 22]];
+  // Iris blades: column → length, per stage 1..2 (column 15 is the stem
+  // from the bud on; at the sprout the middle blade stands in for it).
+  var BLADES = [null,
+    { 12: 6, 13: 10, 15: 14, 17: 9 },
+    { 12: 8, 13: 12, 17: 11, 18: 7 }];
 
   var spriteCache = {};
   function spriteSvg(family, stage) {
@@ -730,118 +782,167 @@
     function put(x, y, c) {
       if (x >= 0 && x < 32 && y >= 0 && y < 32) grid[y * 32 + x] = c;
     }
-    function box(x, y, w, h, c) {
-      for (var r = 0; r < h; r++) for (var q = 0; q < w; q++) put(x + q, y + r, c);
-    }
-    function disc(x, y, r2, fn) {
-      for (var b = -8; b <= 8; b++) for (var a = -8; a <= 8; a++) {
-        if (a * a + b * b <= r2) put(x + a, y + b, fn(a * a + b * b, a, b));
-      }
-    }
-    // Two broad leaves that rise from the stem, lit on the left.
-    function leafPair(y, len) {
-      for (var i = 1; i <= len; i++) {
-        var up = y - (i >> 1);
-        put(cx - i, up, "g");
-        put(cx + i, up, "g");
-        if (i < len) {
-          put(cx - i, up - 1, "l"); put(cx - i, up + 1, "d");
-          put(cx + i, up - 1, "g"); put(cx + i, up + 1, "d");
-        }
-      }
-    }
+    var top = 30 - HEIGHT[stage];
 
-    var cx = 15, base = 30, top = base - HEIGHT[stage], iris = family === "iris";
-    // The stem stops under the head it carries; a bare shoot tapers.
-    var y, k;
-    for (y = top + (stage === 2 ? 4 : stage === 3 ? 6 : 0); y < base; y++) {
-      if (stage >= 2 || y > top + 2) { put(cx - 1, y, "l"); put(cx + 1, y, "d"); }
-      put(cx, y, stage < 2 && y < top + 2 ? "l" : "s");
-    }
+    if (stage < 3) drawGrowing(); else drawBloom();
 
-    if (iris) { // sword leaves in a fan
-      for (k = -2; k <= 2; k++) {
-        if (!k) continue;
-        var side = Math.sign(k), reach = Math.min(HEIGHT[stage] - 2, Math.abs(k) === 1 ? 16 : 11) - (stage < 2 ? Math.abs(k) : 0);
-        for (var j = 0; j < reach; j++) { // each blade leans out and ends in a point
-          var bx = cx + k * 3 + side * (Math.floor(j / reach * 3) - 1);
-          put(bx, base - 1 - j, j > reach - 3 ? "l" : "g");
-          if (j < reach - 2) put(bx + 1, base - 1 - j, "d");
-        }
-      }
-    } else {
-      leafPair(base - 3, [4, 6, 7, 7][stage]);
-      if (stage >= 1) leafPair(base - 8, stage >= 2 ? 6 : 4);
-      if (stage >= 2) leafPair(base - 13, stage === 2 ? 4 : 5);
-    }
-
-    if (stage === 2) {
-      if (family === "tomato") { // green fruit first, one just turning
-        leafPair(top + 3, 3);
-        [[cx - 6, top + 7, "l"], [cx + 3, top + 9, "l"], [cx - 5, top + 13, "A"]].forEach(function (f) {
-          box(f[0], f[1], 4, 3, f[2]); box(f[0], f[1] + 3, 4, 1, "d");
+    function drawGrowing() {
+      function stamp(rows, x0, y0) {
+        rows.forEach(function (row, r) {
+          for (var c = 0; c < row.length; c++) if (row.charAt(c) !== ".") put(x0 + c, y0 + r, row.charAt(c));
         });
-        put(cx, top, "C"); put(cx - 1, top + 1, "C"); put(cx + 1, top + 1, "C");
-      } else { // a fat closed bud in green sepals
-        box(cx - 1, top, 3, 1, "A"); box(cx - 2, top + 1, 5, 3, "A");
-        put(cx - 1, top + 1, "B"); put(cx - 1, top + 2, "B");
-        box(cx + 2, top + 1, 1, 3, "D");
-        box(cx - 2, top + 4, 5, 1, "g"); put(cx - 2, top + 3, "g"); put(cx + 2, top + 3, "d");
       }
-    }
+      function centred(rows, y0) { stamp(rows, 15 - (rows[0].length - 1) / 2, y0); }
 
-    if (stage === 3 && family === "foxglove") {
-      box(cx, top, 1, 3, "l");
-      for (k = 0; k < 6; k++) { // bells down both sides, wider lower down
-        var by = top + 1 + k * 3, bw = k < 2 ? 4 : 5, fx = k % 2 ? cx + 1 : cx - bw;
-        box(fx, by, bw, 4, "A"); box(fx, by, bw, 1, "B"); box(fx + 1, by + 3, bw - 2, 1, "D");
-        put(fx + 2, by + 2, "C");
-      }
-    } else if (stage === 3 && family === "sunflower") {
-      disc(cx, top + 7, 50, function (d, a, b) {
-        if (d <= 13) return (a + b) % 3 === 0 && d > 2 ? "D" : "C";
-        if (d > 34) return (a + b) % 2 ? "D" : "A"; // toothed petal tips
-        return a + b < 0 ? "B" : "A";
-      });
-    } else if (stage === 3 && family === "bluebell") {
-      box(cx - 1, top + 1, 3, 6, "s");
-      for (k = 0; k < 6; k++) put(cx + k, top + (k > 3 ? k - 3 : 0), "s");
-      [[cx + 3, top + 3], [cx - 5, top + 5], [cx + 2, top + 9], [cx - 5, top + 11]].forEach(function (f) {
-        box(f[0] + 1, f[1], 3, 1, "B"); box(f[0], f[1] + 1, 5, 3, "A");
-        put(f[0], f[1] + 1, "B"); put(f[0] + 1, f[1] + 1, "B"); box(f[0] + 4, f[1] + 1, 1, 3, "D");
-        put(f[0], f[1] + 4, "A"); put(f[0] + 2, f[1] + 4, "A"); put(f[0] + 4, f[1] + 4, "D");
-      });
-    } else if (stage === 3 && family === "tomato") {
-      for (y = top; y < base - 2; y++) { // a full bush
-        var half = Math.min(7, 2 + (y - top), 4 + (base - 3 - y)) - ((y - top) % 5 === 4 ? 1 : 0);
-        for (var x = -half; x <= half; x++) {
-          var v = hash((x + 40) >> 1, y >> 1); // leaf clumps, not single-pixel noise
-          put(cx + x, y, x === half || v < 0.34 ? "d" : v > 0.7 ? "l" : "g");
+      var monocot = family === "iris" || family === "bluebell";
+      var head;
+      if (stage === 0) head = monocot ? SEED_MONOCOT : SEED_DICOT;
+      else if (stage === 1) head = family === "iris" ? null : SPROUT_TIP;
+      else head = BUDS[family];
+
+      // Stem, from under the head down to the soil.
+      var stemTop = top + (head ? head.length : 0);
+      var hasStem = !(stage === 0 && monocot) && !(stage === 1 && family === "iris");
+      if (hasStem) {
+        for (var y = stemTop; y <= 29; y++) {
+          put(15, y, "s");
+          if (family === "sunflower" && stage === 2) put(16, y, "d"); // a thick stalk
         }
       }
-      [[cx - 5, top + 6], [cx + 2, top + 4], [cx - 2, top + 13], [cx + 3, top + 11], [cx - 7, top + 16]].forEach(function (f) {
-        box(f[0], f[1], 4, 4, "A"); box(f[0], f[1] + 3, 4, 1, "D");
-        put(f[0] + 1, f[1] + 1, "B"); put(f[0] + 1, f[1], "s"); put(f[0] + 2, f[1], "s");
-      });
-    } else if (stage === 3 && family === "marigold") {
-      box(cx - 1, top + 4, 3, 8, ".");
-      for (y = top + 6; y < top + 14; y++) { // a stalk to each flower
-        put(cx - 4 + Math.max(0, y - top - 10), y, "s");
-        put(cx + 5 - Math.max(0, y - top - 10), y + 2, "s");
-      }
-      [[cx - 4, top + 4], [cx + 5, top + 9]].forEach(function (f) {
-        disc(f[0], f[1], 18, function (d, a, b) {
-          return d === 0 || d === 5 || d === 13 ? "D" : a + b < -2 ? "B" : "A";
+
+      // Leaves.
+      if (stage >= 1) {
+        (LEAVES[family][stage] || []).forEach(function (l) {
+          stamp(LEAF[l[0]][0], LEAF[l[0]][1], l[1]);
         });
-      });
-    } else if (stage === 3 && iris) {
-      [ // three upright petals over two falling ones
-        "......BAD......", ".....BAAAD.....", ".....BAAAD.....", ".....BAAAD.....",
-        "..BB..AAD..BA..", ".BAAA.AAD.BAAD.", "BAAAACCACCAAAAD", "AAAAA.DAD.AAAAD",
-        "AAAD..DAD..AAAD", ".AD....D....AD."
-      ].forEach(function (row, r) {
-        for (var q = 0; q < 15; q++) if (row.charAt(q) !== ".") put(cx - 7 + q, top + r, row.charAt(q));
-      });
+        if (family === "foxglove") stamp(ROSETTE, 9, 27);
+        if (family === "bluebell") {
+          var nOut = stage + 4, nIn = stage + 3;
+          [STRAP_OUT, STRAP_IN].forEach(function (pts, k) {
+            var n = k ? nIn : nOut;
+            pts.slice(0, n).forEach(function (p, j) {
+              var c = j === n - 1 ? "l" : k ? "m" : "g";
+              put(p[0], p[1], c);
+              put(30 - p[0], p[1], c);
+            });
+          });
+        }
+        if (family === "iris") {
+          var blades = BLADES[stage];
+          Object.keys(blades).forEach(function (k) {
+            var x = +k, len = blades[k];
+            var col = x === 13 || x === 17 ? "m" : "g";
+            for (var j = 0; j < len; j++) {
+              var yy = 29 - j;
+              // Outer blades lean out over their top third.
+              var xx = (x <= 12 || x >= 18) && j > len * 0.66 ? x + (x <= 12 ? -1 : 1) : x;
+              put(xx, yy, j === len - 1 ? "l" : col);
+            }
+          });
+        }
+      }
+
+      if (head) centred(head, top);
+    }
+
+    function drawBloom() {
+      function box(x, y, w, h, c) {
+        for (var r = 0; r < h; r++) for (var q = 0; q < w; q++) put(x + q, y + r, c);
+      }
+      function disc(x, y, r2, fn) {
+        for (var b = -8; b <= 8; b++) for (var a = -8; a <= 8; a++) {
+          if (a * a + b * b <= r2) put(x + a, y + b, fn(a * a + b * b, a, b));
+        }
+      }
+      // Two broad leaves that rise from the stem, lit on the left.
+      function leafPair(y, len) {
+        for (var i = 1; i <= len; i++) {
+          var up = y - (i >> 1);
+          put(cx - i, up, "g");
+          put(cx + i, up, "g");
+          if (i < len) {
+            put(cx - i, up - 1, "l"); put(cx - i, up + 1, "d");
+            put(cx + i, up - 1, "g"); put(cx + i, up + 1, "d");
+          }
+        }
+      }
+
+      var cx = 15, base = 30, iris = family === "iris";
+      // The stem stops under the head it carries.
+      var y, k;
+      for (y = top + 6; y < base; y++) {
+        put(cx - 1, y, "l"); put(cx, y, "s"); put(cx + 1, y, "d");
+      }
+
+      if (iris) { // sword leaves in a fan
+        for (k = -2; k <= 2; k++) {
+          if (!k) continue;
+          var side = Math.sign(k), reach = Math.abs(k) === 1 ? 16 : 11;
+          for (var j = 0; j < reach; j++) { // each blade leans out and ends in a point
+            var bx = cx + k * 3 + side * (Math.floor(j / reach * 3) - 1);
+            put(bx, base - 1 - j, j > reach - 3 ? "l" : "g");
+            if (j < reach - 2) put(bx + 1, base - 1 - j, "d");
+          }
+        }
+      } else {
+        leafPair(base - 3, 7);
+        leafPair(base - 8, 6);
+        leafPair(base - 13, 5);
+      }
+
+      if (family === "foxglove") {
+        box(cx, top, 1, 3, "l");
+        for (k = 0; k < 6; k++) { // bells down both sides, wider lower down
+          var by = top + 1 + k * 3, bw = k < 2 ? 4 : 5, fx = k % 2 ? cx + 1 : cx - bw;
+          box(fx, by, bw, 4, "A"); box(fx, by, bw, 1, "B"); box(fx + 1, by + 3, bw - 2, 1, "S");
+          put(fx + 2, by + 2, "C");
+        }
+      } else if (family === "sunflower") {
+        disc(cx, top + 7, 50, function (d, a, b) {
+          if (d <= 13) return (a + b) % 3 === 0 && d > 2 ? "S" : "C";
+          if (d > 34) return (a + b) % 2 ? "S" : "A"; // toothed petal tips
+          return a + b < 0 ? "B" : "A";
+        });
+      } else if (family === "bluebell") {
+        box(cx - 1, top + 1, 3, 6, "s");
+        for (k = 0; k < 6; k++) put(cx + k, top + (k > 3 ? k - 3 : 0), "s");
+        [[cx + 3, top + 3], [cx - 5, top + 5], [cx + 2, top + 9], [cx - 5, top + 11]].forEach(function (f) {
+          box(f[0] + 1, f[1], 3, 1, "B"); box(f[0], f[1] + 1, 5, 3, "A");
+          put(f[0], f[1] + 1, "B"); put(f[0] + 1, f[1] + 1, "B"); box(f[0] + 4, f[1] + 1, 1, 3, "S");
+          put(f[0], f[1] + 4, "A"); put(f[0] + 2, f[1] + 4, "A"); put(f[0] + 4, f[1] + 4, "S");
+        });
+      } else if (family === "tomato") {
+        for (y = top; y < base - 2; y++) { // a full bush
+          var half = Math.min(7, 2 + (y - top), 4 + (base - 3 - y)) - ((y - top) % 5 === 4 ? 1 : 0);
+          for (var x = -half; x <= half; x++) {
+            var v = hash((x + 40) >> 1, y >> 1); // leaf clumps, not single-pixel noise
+            put(cx + x, y, x === half || v < 0.34 ? "d" : v > 0.7 ? "l" : "g");
+          }
+        }
+        [[cx - 5, top + 6], [cx + 2, top + 4], [cx - 2, top + 13], [cx + 3, top + 11], [cx - 7, top + 16]].forEach(function (f) {
+          box(f[0], f[1], 4, 4, "A"); box(f[0], f[1] + 3, 4, 1, "S");
+          put(f[0] + 1, f[1] + 1, "B"); put(f[0] + 1, f[1], "s"); put(f[0] + 2, f[1], "s");
+        });
+      } else if (family === "marigold") {
+        box(cx - 1, top + 4, 3, 8, ".");
+        for (y = top + 6; y < top + 14; y++) { // a stalk to each flower
+          put(cx - 4 + Math.max(0, y - top - 10), y, "s");
+          put(cx + 5 - Math.max(0, y - top - 10), y + 2, "s");
+        }
+        [[cx - 4, top + 4], [cx + 5, top + 9]].forEach(function (f) {
+          disc(f[0], f[1], 18, function (d, a, b) {
+            return d === 0 || d === 5 || d === 13 ? "S" : a + b < -2 ? "B" : "A";
+          });
+        });
+      } else if (iris) {
+        [ // three upright petals over two falling ones
+          "......BAS......", ".....BAAAS.....", ".....BAAAS.....", ".....BAAAS.....",
+          "..BB..AAS..BA..", ".BAAA.AAS.BAAS.", "BAAAACCACCAAAAS", "AAAAA.SAS.AAAAS",
+          "AAAS..SAS..AAAS", ".AS....S....AS."
+        ].forEach(function (row, r) {
+          for (var q = 0; q < 15; q++) if (row.charAt(q) !== ".") put(cx - 7 + q, top + r, row.charAt(q));
+        });
+      }
     }
 
     // Petal edge (owner decision, 2026-12-21): light comes from the top-left,
@@ -867,7 +968,7 @@
     for (x = 10; x <= 20; x++) put(x, 31, "O");
 
     // Draw: one rect per horizontal run of one colour.
-    var pal = FAMILY[family];
+    var pal = FAMILY[family], greens = stage < 3 ? GROWING : BLOOM;
     var rects = "";
     for (var ry = 0; ry < 32; ry++) {
       var rx = 0;
@@ -877,7 +978,7 @@
         while (rx + run < 32 && grid[ry * 32 + rx + run] === ch) run++;
         if (ch !== ".") {
           rects += '<rect x="' + rx + '" y="' + ry + '" width="' + run +
-            '" height="1" fill="' + (ch === "e" ? shade(pal.A, 0.58) : pal[ch] || SHARED[ch]) + '"/>';
+            '" height="1" fill="' + (ch === "e" ? shade(pal.A, 0.58) : pal[ch] || greens[ch]) + '"/>';
         }
         rx += run;
       }
