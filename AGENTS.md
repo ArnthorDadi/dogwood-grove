@@ -100,8 +100,8 @@ These are the rules that make the product what it is. Most are also CI gates
 
 ## Stack and dependency rules
 
-The stack is decided in the stack research (§6, §11). There is no `package.json`
-yet; the scaffold ticket creates it. The approved stack:
+The stack is decided in the stack research (§6, §11); `package.json` pins the
+versions. The approved stack:
 
 - **TypeScript (strict)** — `strict`, `exactOptionalPropertyTypes`,
   `noUncheckedIndexedAccess`. Do not use `as` assertions to silence errors.
@@ -126,7 +126,7 @@ yet; the scaffold ticket creates it. The approved stack:
   **Never cache `/api/*` or intercept a POST** (FR-125, G9). Cache names are
   versioned and old caches deleted on activate (FR-127).
 - **Tooling**: pnpm, ESLint 9 flat config, Prettier 3, husky/lint-staged,
-  Vitest + `@cloudflare/vitest-pool-workers`; browser checks with
+  Vitest + `@cloudflare/vitest-plugin`; browser checks with
   `@playwright/test` + `@axe-core/playwright`, dev dependencies only (D14).
 - **No auth library** (`next-auth`, `@clerk/*`, `@supabase/*`, `firebase`,
   Auth.js, …) — FR-057, G4. **No realtime library** — see invariant 1.
@@ -231,17 +231,26 @@ version:
 
 ## Commands
 
-The scaffold ticket will establish the exact scripts. The intended commands are:
+Node is pinned in `.nvmrc` (wrangler needs ≥ 22.19). The scripts:
 
 ```bash
 pnpm install
-pnpm dev            # local dev (Vite + wrangler dev / workerd)
-pnpm typecheck      # tsc --noEmit
-pnpm lint           # eslint
-pnpm test           # vitest run (unit + workers pool)
+pnpm dev            # vite build, then wrangler dev: shell + /api through workerd on :8787
+pnpm dev:ui         # Vite dev server with HMR; proxies /api to a wrangler dev on :8787
+pnpm typecheck      # wrangler types --check, then tsc --noEmit on app, worker, node configs
+pnpm lint           # eslint (effect-hook ban included) + prettier --check
+pnpm test           # vitest run: worker project (workerd) + node project
 pnpm build          # production bundle
 pnpm deploy         # wrangler deploy
 ```
+
+After changing `wrangler.jsonc`, run `pnpm types` and commit
+`worker-configuration.d.ts`. Tailwind's automatic source detection stays on
+(the token file holds the plain `@import "tailwindcss";`), so
+`src/client/index.css` keeps a deny-list of `@source not` lines for the docs,
+the Worker, the tests and the generated types. A new top-level folder that holds
+class-like text needs a `@source not` line there, or its stray CSS can carry
+banned colours into the build (NFR-009); check the built CSS.
 
 Documentation builds — edit the source, then rebuild:
 

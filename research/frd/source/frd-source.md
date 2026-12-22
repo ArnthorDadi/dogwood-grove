@@ -2022,7 +2022,7 @@ whether it is in the MVP.
 | Method | Meaning |
 |---|---|
 | `unit test` | A Vitest unit test asserting the named behaviour. |
-| `integration test` | A Vitest test in `@cloudflare/vitest-pool-workers`, exercising the real Worker with real D1 storage. |
+| `integration test` | A Vitest test in `@cloudflare/vitest-plugin` (formerly `@cloudflare/vitest-pool-workers`), exercising the real Worker with real D1 storage. |
 | `deterministic check` | A scripted assertion over the built artefact — a grep gate, a bundle-size check, a schema parse, a static assertion. |
 | `manual inspection` | A human check against a stated criterion. Used only where the requirement is inherently visual or subjective, and the criterion is stated precisely enough to fail. |
 

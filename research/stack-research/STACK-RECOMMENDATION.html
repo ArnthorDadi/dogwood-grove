@@ -1254,10 +1254,10 @@ CREATE TABLE access (
 <h4>12.1 Candidate test runners</h4>
 <div class="opts">
 <div class="opt win">
-<h5><span class="tag t-rec">Recommended</span> Vitest + <code>@cloudflare/vitest-pool-workers</code></h5>
+<h5><span class="tag t-rec">Recommended</span> Vitest + <code>@cloudflare/vitest-plugin</code></h5>
 <ul>
 <li><strong>Vitest</strong> runs on the same pipeline as the build, so there is no second test bundler to configure. Its API is nearly identical to Jest's, which means models transfer knowledge reliably — which matters when the tests are largely agent-written.</li>
-<li><strong><code>@cloudflare/vitest-pool-workers</code> is the important half.</strong> It runs the test suite <em>inside</em> <code>workerd</code> with real D1 bindings. This is the only way to verify D1 semantics locally, and it is what makes the C7 leak test (§3.8) possible — a mock database would happily allow a projection to join to the check-in table, and the test would pass while the architecture was broken.</li>
+<li><strong><code>@cloudflare/vitest-plugin</code> is the important half.</strong> It runs the test suite <em>inside</em> <code>workerd</code> with real D1 bindings. This is the only way to verify D1 semantics locally, and it is what makes the C7 leak test (§3.8) possible — a mock database would happily allow a projection to join to the check-in table, and the test would pass while the architecture was broken.</li>
 <li><strong>Why it matters here specifically:</strong> the two properties this stack cannot afford to get wrong — the projection not leaking, and the idempotent insert — are exactly the two things a mock hides. With the pool, "does a viewer token leak the habit log?" is a test, not a hope.</li>
 </ul>
 </div>
@@ -1296,7 +1296,7 @@ CREATE TABLE access (
 <tr><td><strong>Build</strong></td><td>Vite 8 + <code>@vitejs/plugin-react</code> v6</td><td>Rolldown-backed, fast builds <a href="https://vite.dev/blog/announcing-vite8" target="_blank">[source]</a>. Fast builds = fast agent iteration loops, which is the whole point of choosing a mainstream stack.</td></tr>
 <tr><td><strong>Package manager</strong></td><td>pnpm</td><td>Strict, isolated <code>node_modules</code> — good for an agent that might guess a transitive dependency's API.</td></tr>
 <tr><td><strong>Unit tests</strong></td><td>Vitest</td><td>Version <code>5.1.2</code> <a href="https://www.npmjs.com/package/vitest" target="_blank">[source]</a>. Runs on the same pipeline as the build. <strong>Test hard:</strong> the idempotent-check-in constraint, the 7-day rolling-window arithmetic, the plant-growth state machine, the season cycle, the cross-variety derivation, and the projection serialiser.</td></tr>
-<tr><td><strong>Integration tests</strong></td><td>Vitest + <code>@cloudflare/vitest-pool-workers</code></td><td>Runs tests <em>inside</em> <code>workerd</code> with real D1 bindings. This is the only way to verify D1 semantics locally, and it is what makes the C7 leak test (§3.8) possible — a mock database would happily allow a projection to join to the check-in table.</td></tr>
+<tr><td><strong>Integration tests</strong></td><td>Vitest + <code>@cloudflare/vitest-plugin</code></td><td>Runs tests <em>inside</em> <code>workerd</code> with real D1 bindings. This is the only way to verify D1 semantics locally, and it is what makes the C7 leak test (§3.8) possible — a mock database would happily allow a projection to join to the check-in table.</td></tr>
 <tr><td><strong>Linting</strong></td><td>ESLint 9 (flat config) + typescript-eslint</td><td>Flat config is the current standard. <strong>Add <code>@typescript-eslint/no-unnecessary-type-assertion</code></strong> — directly targets the agent's most common type-safety failure mode.</td></tr>
 <tr><td><strong>Formatting</strong></td><td>Prettier 3</td><td>Deterministic formatting removes an entire class of review noise, which matters more when a machine wrote the diff.</td></tr>
 <tr><td><strong>Git hooks</strong></td><td>husky + lint-staged</td><td>Runs fast checks pre-commit.</td></tr>
@@ -1334,7 +1334,7 @@ CREATE TABLE access (
 
 <div class="box rec">
 <h4>Recommendation &amp; reasoning</h4>
-<p><strong>One toolchain: Vite 8 / TypeScript strict / Vitest (unit + <code>@cloudflare/vitest-pool-workers</code> for D1 integration) / ESLint 9 flat config / Prettier 3 / pnpm, plus the ten CI gates above.</strong> The non-obvious and important part is <code>@cloudflare/vitest-pool-workers</code>: it runs the test suite in the <em>actual</em> Workers runtime with real D1 bindings. Without it, the two properties that matter most — the projection not leaking and the idempotent insert — are untestable locally, and an agent would be shipping them unverified. With it, "does a viewer token leak the habit log?" is a test, not a hope.</p>
+<p><strong>One toolchain: Vite 8 / TypeScript strict / Vitest (unit + <code>@cloudflare/vitest-plugin</code> for D1 integration) / ESLint 9 flat config / Prettier 3 / pnpm, plus the ten CI gates above.</strong> The non-obvious and important part is <code>@cloudflare/vitest-plugin</code>: it runs the test suite in the <em>actual</em> Workers runtime with real D1 bindings. Without it, the two properties that matter most — the projection not leaking and the idempotent insert — are untestable locally, and an agent would be shipping them unverified. With it, "does a viewer token leak the habit log?" is a test, not a hope.</p>
 <p><strong>The gates are cheap and specific, and they are the reason this stack scores well for an agent-built codebase.</strong> G1, G6, G7 and G8 together encode the four requirements an agent is most likely to break, in a form that fails a build rather than a conversation. <strong>They are also deferred by the owner's decision (D10): written once the code's shape is known, with G1, G6, G7 and G8 first.</strong></p>
 <p><strong>What would have to change:</strong> if the test suite becomes slow enough to annoy, split the integration tests into a separate CI job rather than weakening them.</p>
 </div>
@@ -1547,7 +1547,7 @@ CREATE TABLE access (
 <tr><td></td><td>Native (Capacitor / React Native)</td><td class="score s1">1</td><td class="score s1">1</td><td class="score s3">3</td><td class="score s2">2</td><td class="score s5">5</td><td class="score s3">3</td><td><span class="tag t-rej">App store</span></td></tr>
 <tr>
 <td><strong>12. Tooling</strong></td>
-<td><strong>Vite 8 / Vitest (+ pool-workers) / ESLint 9 / Prettier 3 + 10 CI gates</strong></td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td><span class="tag t-rec">WIN</span></td>
+<td><strong>Vite 8 / Vitest (+ vitest-plugin) / ESLint 9 / Prettier 3 + 10 CI gates</strong></td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td class="score s5">5</td><td><span class="tag t-rec">WIN</span></td>
 </tr>
 </tbody>
 </table>
@@ -1565,9 +1565,9 @@ CREATE TABLE access (
 <thead><tr><th>Layer</th><th>Choice</th><th>Version</th></tr></thead>
 <tbody>
 <tr><td><strong>Language</strong></td><td>TypeScript (strict) + Zod</td><td>TS 5.9+; Zod <code>4.6.7</code></td></tr>
-<tr><td><strong>Frontend framework</strong></td><td>React, client-rendered SPA</td><td>React <code>19.3.0</code></td></tr>
+<tr><td><strong>Frontend framework</strong></td><td>React, client-rendered SPA (with its <code>@types/react</code> and <code>@types/react-dom</code> type packages)</td><td>React <code>19.3.0</code></td></tr>
 <tr><td><strong>Build tool</strong></td><td>Vite + <code>@vitejs/plugin-react</code></td><td>Vite <code>8.4.2</code>; plugin-react <code>6.x</code></td></tr>
-<tr><td><strong>Styling</strong></td><td>Tailwind CSS v4 (CSS-first config) for chrome; hand-authored CSS for the sprite canvas; no component library</td><td><code>4.3.x</code></td></tr>
+<tr><td><strong>Styling</strong></td><td>Tailwind CSS v4 (CSS-first config, built through its official <code>@tailwindcss/vite</code> plugin) for chrome; hand-authored CSS for the sprite canvas; no component library</td><td><code>4.3.x</code></td></tr>
 <tr><td><strong>Client state</strong></td><td>Hand-written <code>gardenStore</code> + <code>useSyncExternalStore</code>; optimistic write with rollback</td><td>—</td></tr>
 <tr><td><strong>Transport</strong></td><td><strong>Plain HTTP request/response. No websocket, no polling, no SSE.</strong></td><td>—</td></tr>
 <tr><td><strong>Backend / runtime</strong></td><td>Cloudflare Workers (TypeScript, <code>workerd</code>), one Worker serving static assets + <code>/api/*</code></td><td>wrangler <code>4.173.1</code></td></tr>
@@ -1577,8 +1577,8 @@ CREATE TABLE access (
 <tr><td><strong>Export / backup</strong></td><td>Daily Cloudflare Cron Trigger → CSV + <code>manifest.json</code> in a Git repository</td><td>—</td></tr>
 <tr><td><strong>Hosting</strong></td><td>One Cloudflare Worker on <code>workers.dev</code></td><td>—</td></tr>
 <tr><td><strong>CI/CD</strong></td><td>GitHub Actions on <code>ubuntu-latest</code> → <code>wrangler deploy</code>; <code>tsc</code>/<code>eslint</code>/<code>vitest</code> from day one, plus the nine content gates (§3.12) once there is code to gate</td><td>—</td></tr>
-<tr><td><strong>Testing</strong></td><td>Vitest + <code>@cloudflare/vitest-pool-workers</code>; browser checks with <code>@playwright/test</code> + <code>@axe-core/playwright</code> (dev only, D14)</td><td>Vitest <code>5.1.2</code></td></tr>
-<tr><td><strong>Lint / format</strong></td><td>ESLint 9 (flat config, typescript-eslint) + Prettier 3 + husky/lint-staged</td><td>ESLint <code>9.x</code></td></tr>
+<tr><td><strong>Testing</strong></td><td>Vitest + <code>@cloudflare/vitest-plugin</code> (the renamed <code>@cloudflare/vitest-pool-workers</code>, deprecated under its old name in late 2026); browser checks with <code>@playwright/test</code> + <code>@axe-core/playwright</code> (dev only, D14)</td><td>Vitest <code>5.1.2</code></td></tr>
+<tr><td><strong>Lint / format</strong></td><td>ESLint 9 (flat config, typescript-eslint, with <code>@eslint/js</code> and <code>globals</code> that the flat config needs) + Prettier 3 + husky/lint-staged</td><td>ESLint <code>9.x</code></td></tr>
 <tr><td><strong>PWA</strong></td><td><code>vite-plugin-pwa</code> — manifest + app-shell service worker only; <code>/api/*</code> never cached</td><td><code>1.2+</code></td></tr>
 </tbody>
 </table>
