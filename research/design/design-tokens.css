@@ -11,6 +11,9 @@
        directly by a component except through a semantic token.
      • SEMANTIC tokens  --color-<role>            : the only colour tokens a
        component may reference. Each resolves to a primitive per theme.
+       The exception is a thing in the scene that looks the same in both
+       themes (the note's paper, the focus ring, the pending dot): it uses
+       a primitive, because a semantic token would change with the theme.
      • SEASON tokens    --color-season-<s>-<fam>  : the four field palettes.
      • BAND tokens      --color-band-<b>, --band-<b>-opacity : the clock
        lighting tints. SCENE tokens --color-glow, --color-sign-*.
@@ -160,9 +163,9 @@
      ones that decelerate and settle, and none of them overshoots. */
   /* The default: colour and opacity. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  /* Entering. */
-  --ease-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
   /* Leaving. */
+  --ease-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  /* Entering. */
   --ease-standard-decelerate: cubic-bezier(0, 0, 0, 1);
   /* The one emphasised curve: used for the sheet and the sprout. */
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
@@ -455,10 +458,11 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-/* The breathe: the pending marker's slow loop while a write is in flight. */
+/* The breathe: the pending marker's slow loop while a write is in flight. It
+   never fades below 3:1 on the plank. */
 @keyframes breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.75; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
 }
 /* The sway: a plant leans one art pixel each way as the owner's figure
    passes. Whole-pixel steps only (NFR-012). */
@@ -793,21 +797,23 @@
     line-height: 1;
   }
 
-  /* Hover underlines the name. The ink never changes: its contrast on the
+  /* Hover underlines the name on the owner's planks. On SC-04 .plot__info is a
+     plain <div> that opens nothing, so it must not look like a link. The ink never changes: its contrast on the
      wood is what the build checks. */
   @media (hover: hover) {
-    .plot__info:hover .plot__plank { text-decoration: underline; }
+    button.plot__info:hover .plot__plank { text-decoration: underline; }
   }
 
   /* The pending marker: a small teal dot on the plank while the write is in
-     flight. One of the two loops allowed on the yard. */
+     flight. */
   .plot--pending + .plot__info .plot__pending {
     position: absolute;
     top: calc(1 * var(--px));
     right: calc(1 * var(--px));
     width: calc(2 * var(--px));
     height: calc(2 * var(--px));
-    /* The wood is the same in both themes, so the teal is too: 3.9:1. */
+    /* The wood is the same in both themes, so the teal is too: 3.9:1,
+       and over 3:1 at the faintest point of its breathe. */
     background-color: var(--color-teal-600);
     animation: var(--animate-breathe);
   }

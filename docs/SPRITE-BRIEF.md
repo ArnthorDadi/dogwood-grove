@@ -15,7 +15,7 @@ planks, the collection note — is real DOM text laid over a sprite.
 
 **Why this is written down.** The research calls the pixel art the highest-cost
 risk in the project (habit research §11). The arithmetic in §5 says the
-*budget* is not the risk — roughly 275 KB against a 2 MB ceiling — so the risk
+*budget* is not the risk — roughly 276 KB against a 2 MB ceiling — so the risk
 is that the art is not charming enough, and that risk is not measurable in
 kilobytes. The only way to find out cheaply is the **real-art prototype gate**
 (§6). No production run of the remaining real sheets starts until that gate passes.
@@ -117,7 +117,7 @@ NFR-006).
 | 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
 | 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied between two plots' lantern posts, in three states (design §6.10). |
 | 15 | `owner-avatar.png` | 336 × 32 | 21 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 4 (face bubble with tail up, face bubble with tail down, footprints × 2) (§3.7). |
-| 16 | `owner-avatar-lantern.png` | 288 × 32 | 18 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern; coming × 4 at night (lantern bubble with tail up, with tail down, lantern-lit footprints × 2). |
+| 16 | `owner-avatar-lantern.png` | 336 × 32 | 21 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, watering × 3, holding a hand lantern; coming × 4 at night (lantern bubble with tail up, with tail down, lantern-lit footprints × 2). |
 | 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
 
 The side walk is drawn facing one way and mirrored in CSS for the other
@@ -396,8 +396,8 @@ lantern's flame as a clear bright pixel cluster so the light has a source.
 - Walk cycles of 4 frames down, up and to the side; an idle of 2 frames with a
   blink; a 3-frame watering pose (a small watering can, a few drops onto the
   soil).
-- The lantern sheet repeats the walks and the idle with a **hand lantern** held
-  out; she carries it in the night band only.
+- The lantern sheet repeats the walks, the idle and the watering pose with a
+  **hand lantern** held out (while she waters, it is in her other hand); she carries it in the night band only.
 - She is always present and always calm. **No tired, sad, idle-bored or
   waiting pose.** Nothing about her reacts to habits, missed days or
   performance (FRD R-28).
@@ -448,12 +448,12 @@ sizes are what the CI gate checks.
 | Hybrid sheets | 36 | ~3.5 KB | ~126 KB |
 | Ground sheets | 4 | ~6 KB | ~24 KB |
 | `house.png` | 1 | ~10 KB | ~10 KB |
-| Avatar sheets (owner, owner with lantern, partner) | 3 | 5.5 + 5 + 2 KB | ~12.5 KB |
+| Avatar sheets (owner, owner with lantern, partner) | 3 | 5.5 + 5.5 + 2 KB | ~13 KB |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | ~10 KB |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6–1.5 KB | ~6.6 KB |
-| **Sprite subtotal** | **74** | — | **≈ 263 KB** |
+| **Sprite subtotal** | **74** | — | **≈ 264 KB** |
 | Audio | 3 | ~4 KB | ~12 KB |
-| **Total** | **77** | — | **≈ 275 KB — about 13 % of 2 MB** |
+| **Total** | **77** | — | **≈ 276 KB — about 13 % of 2 MB** |
 | Largest single asset | — | — | **`house.png`, ~10 KB — 5 % of the 200 KB cap** |
 
 **Spend the headroom on more frames and finer detail, not on a bigger canvas.**

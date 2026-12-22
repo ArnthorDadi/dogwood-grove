@@ -1229,9 +1229,21 @@ for band in BANDS:
 _dot = re.fullmatch(r"var\((--color-[\w-]+)\)", _decls(
     ".plot--pending + .plot__info .plot__pending").get("background-color", ""))
 _dot = _dot and re.search(re.escape(_dot.group(1)) + r":\s*(#[0-9a-fA-F]{6})\s*;", tok)
-if not _dot or contrast(_dot.group(1), _sign_plank.group(1)) < 3.0:
-    raise SystemExit("BUILD FAILED — the pending dot must be a fixed colour at "
-                     "least 3:1 on the plank (§6.4, §9.1).")
+_breathe = re.search(r"@keyframes breathe\s*\{((?:[^{}]*\{[^{}]*\})*)", tok)
+_faint = [float(v) for v in re.findall(
+    r"opacity:\s*([\d.]+)", _breathe.group(1) if _breathe else "")]
+if not _dot or not _faint:
+    raise SystemExit("BUILD FAILED — the pending dot needs a fixed colour and the "
+                     "breathe keyframes (§6.4).")
+# At its faintest the plank shows through the dot.
+_seen = "#" + "".join(
+    "%02x" % round(min(_faint) * int(_dot.group(1)[i:i + 2], 16)
+                   + (1 - min(_faint)) * int(_sign_plank.group(1)[i:i + 2], 16))
+    for i in (1, 3, 5))
+if contrast(_seen, _sign_plank.group(1)) < 3.0:
+    raise SystemExit("BUILD FAILED — the pending dot falls to %.2f:1 on the plank "
+                     "as it breathes; it needs 3:1 (§6.4, §9.1)."
+                     % contrast(_seen, _sign_plank.group(1)))
 if _decls(".figure").get("pointer-events") != "none":
     raise SystemExit("BUILD FAILED — .figure must let taps through, or her figure "
                      "blocks the end of a long plank (§6.9).")
@@ -1751,7 +1763,7 @@ tbody tr:hover td{background:var(--panel)}
 @keyframes demoSprout{from{opacity:0;transform:translateY(10px) scaleY(.4)}60%{opacity:1}to{opacity:1;transform:translateY(0) scaleY(1)}}
 @keyframes demoBloom{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
 @keyframes demoSpin{to{transform:rotate(360deg)}}
-@keyframes demoBreathe{0%,100%{opacity:.55}50%{opacity:.75}}
+@keyframes demoBreathe{0%,100%{opacity:1}50%{opacity:.85}}
 
 /* ── The garden, drawn ── */
 .grove{display:grid;grid-template-columns:repeat(2,96px);gap:18px 64px;justify-content:center;

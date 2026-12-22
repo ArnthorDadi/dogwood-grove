@@ -1906,7 +1906,7 @@ stats_html = """
   <div class="stat"><div class="k">MUST</div><div class="v">%d</div><div class="d">Required for the MVP. No SHOULD and no MAY requirements — see §5.</div></div>
   <div class="stat"><div class="k">SHOULD / MAY</div><div class="v">%d / %d</div><div class="d">Every optional item is a recorded decision in §10 or an addition in §11.</div></div>
   <div class="stat"><div class="k">Rules</div><div class="v">%d</div><div class="d">All %d implemented by at least one requirement.</div></div>
-  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All %d decided; the %d owner questions were answered on 20 and 21 December 2026.</div></div>
+  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All %d decided; the %d owner questions were answered between 20 and 22 December 2026.</div></div>
   <div class="stat"><div class="k">Screens</div><div class="v">%d</div><div class="d">%d distinct states, each a buildable render state.</div></div>
   <div class="stat %s"><div class="k">Constraint collisions</div><div class="v">%d</div><div class="d">Each resolved, with the cost of the difference stated.</div></div>
   <div class="stat %s"><div class="k">Orphan requirements</div><div class="v">%d</div><div class="d">%s</div></div>

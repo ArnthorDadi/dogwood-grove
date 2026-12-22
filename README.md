@@ -404,7 +404,7 @@ The substance:
 - **Garden** — a golden-hour farmyard: 32 px plant tile, integer scale 2× / 3× /
   4× by viewport width, DOM elements with sprites rather than a `<canvas>`, a
   vertically scrolling yard, no pixel font. **74 sprite sheets + 3 sounds,
-  estimated ≈ 275 KB** against NFR-006's 2 MB ceiling (about 13 %), with the
+  estimated ≈ 276 KB** against NFR-006's 2 MB ceiling (about 13 %), with the
   largest single asset ~10 KB against the 200 KB cap
   ([`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) §5).
 - **Accessibility** — WCAG 2.1 AA targets, with §9.8 stating plainly what the

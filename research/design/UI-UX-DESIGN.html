@@ -210,7 +210,7 @@ tbody tr:hover td{background:var(--panel)}
 @keyframes demoSprout{from{opacity:0;transform:translateY(10px) scaleY(.4)}60%{opacity:1}to{opacity:1;transform:translateY(0) scaleY(1)}}
 @keyframes demoBloom{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
 @keyframes demoSpin{to{transform:rotate(360deg)}}
-@keyframes demoBreathe{0%,100%{opacity:.55}50%{opacity:.75}}
+@keyframes demoBreathe{0%,100%{opacity:1}50%{opacity:.85}}
 
 /* ── The garden, drawn ── */
 .grove{display:grid;grid-template-columns:repeat(2,96px);gap:18px 64px;justify-content:center;
@@ -358,8 +358,8 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
   <div class="stat good"><div class="k">Copy strings</div><div class="v">58</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
-  <div class="stat"><div class="k">Sprite budget</div><div class="v">275 KB</div>
-    <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.4 % used.</div></div>
+  <div class="stat"><div class="k">Sprite budget</div><div class="v">276 KB</div>
+    <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.5 % used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:#37A8A8">#37A8A8</div>
     <div class="d">The UI accent: deep teal, the painted trim. The reward is the bloom itself.</div></div>
 </div>
@@ -781,7 +781,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tbody></table></div>
 <p><strong>[MEASURED]</strong> Every hex above is the generator's output; the build re-runs the generator and fails if the CSS file disagrees.</p>
 <h3 id="3-5-the-27-semantic-tokens">3.5 The 27 semantic tokens</h3>
-<p><strong>These are the only colour tokens a component may reference</strong> (the yard's season, band and scene tokens are read by the yard's own CSS, §3.7 and §3.10). Each resolves to a primitive per theme.</p>
+<p><strong>These are the only colour tokens a component may reference</strong> (the yard's season, band and scene tokens are read by the yard's own CSS, §3.7 and §3.10). Each resolves to a primitive per theme. <strong>The one exception is a thing in the scene that looks the same in both themes</strong> — the note's paper, the yard's focus ring, the pending dot. It uses a primitive, because a semantic token would change with the theme while the wood and paper around it do not.</p>
 <div class="scroll"><table><thead><tr>
 <th>Token</th>
 <th>Light</th>
@@ -864,7 +864,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><code>--color-brand-subtle</code></td>
 <td><code>#c2e9e8</code></td>
 <td><code>#001515</code></td>
-<td>The accent's tinted wash: the pending marker, a selected row.</td>
+<td>The accent's tinted wash: a selected row.</td>
 </tr>
 <tr>
 <td><code>--color-brand-text</code></td>
@@ -876,7 +876,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><code>--color-brand-border</code></td>
 <td><code>#008989</code></td>
 <td><code>#008989</code></td>
-<td>Accent-tinted border: the focus ring's outer stroke.</td>
+<td>Accent-tinted border on paper.</td>
 </tr>
 <tr>
 <td><code>--color-field-grass</code></td>
@@ -1530,7 +1530,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>--radius-*</code></td>
-<td>9</td>
+<td>8</td>
 <td>0 through <code>2xl</code>, plus <code>full</code></td>
 </tr>
 <tr>
@@ -2024,7 +2024,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <li><strong>The words sit in the picture, so they need warmth.</strong> Every word on the yard — a plank's name, the season sign, the collection note — is real text laid over pixel art. A rounded face reads as painted lettering on wood; a neutral grotesque reads as a label stuck on a game. <code>ui-rounded</code> gives that warmth without shipping a byte. <strong>[INFERENCE]</strong></li>
 <li><strong>NFR-005's budget.</strong> The app shell's transferred JavaScript is capped at 300 KB gzipped. A self-hosted font is a separate first-load payload on a phone with one bar of signal.</li>
 <li><strong>No network request.</strong> The output must be self-contained; a font CDN is a network request.</li>
-<li><strong>Real text is accessible text.</strong> It scales with the reader's text-size setting (SC 1.4.4), it is announced by a screen reader without a separate alternative, and it stays crisp at every rung of the scale ladder.</li>
+<li><strong>Real text is accessible text.</strong> It stays sharp at any browser zoom (SC 1.4.4), and all of it but the planks follows the reader's text-size setting (§9.8), it is announced by a screen reader without a separate alternative, and it stays crisp at every rung of the scale ladder.</li>
 </ol>
 <p><strong>There is no pixel font.</strong> The first pass drew the season word and the variety names in a bitmap face; the owner's review replaced every drawn word with real text (§11.4).</p>
 <h3 id="5-2-the-scale">5.2 The scale</h3>
@@ -2066,7 +2066,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>--text-md</code></td>
 <td>1.0625rem (17px)</td>
-<td>1.5rem (26px)</td>
+<td>1.5rem (24px)</td>
 <td>500</td>
 <td>Button labels</td>
 </tr>
@@ -2233,9 +2233,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <h3 id="6-4-plotcaption">6.4 <code>PlotCaption</code></h3>
 <p><strong>Purpose.</strong> The plot's name plank: a low wooden board in front of the plot with the habit's name on it, in the picture's own register. <strong>Used by.</strong> <code>Plot</code> (§6.2) in every unlocked state, on SC-01 and SC-04. <strong>Anatomy.</strong> A <code>&lt;span class="plot__plank"&gt;</code> drawn as a nine-slice of <code>name-plank.png</code> (§11.2) in <code>--color-sign-plank</code>, with the name in real text in <code>--color-sign-ink</code>, <code>max(11px, 4 art px)</code>, weight 700. The plank sits at the front of the frame, centred on the soil, and grows sideways with its text up to 48 art px, 4 past the plot on each side (56 and 8 at 2×, where the 11 px floor makes the text larger in art pixels); a longer name wraps to a second line and the plank grows downwards.</p>
 <p><strong>Variants.</strong> <code>habit</code> (SC-01: the habit's display name, e.g. "Read") · <code>variety</code> (SC-04: the plant's variety and family, e.g. "Purple foxglove", or no plank at all on an empty plot) · <code>none</code> (a locked plot has a stake and no plank).</p>
-<p><strong>States.</strong> <code>default</code> · <code>pending</code> (a small dot in <code>--color-teal-600</code> breathes at the plank's right end, §8.2; the wood is the same in both themes, so the dot is too, at 3.9 : 1) · <code>lit</code> (the night band: the plank stacks above the tint layer, §3.10).</p>
+<p><strong>States.</strong> <code>default</code> · <code>pending</code> (a small dot in <code>--color-teal-600</code> breathes at the plank's right end, §8.2; the wood is the same in both themes, so the dot is too, at 3.9 : 1, and never under 3 : 1 as it breathes) · <code>lit</code> (the night band: the plank stacks above the tint layer, §3.10).</p>
 <p><strong>The plank is a label, not a sentence.</strong> It never says "LOCKED", "UNLOCK THIS", "today", "0 of 1" or a date. The plot's ground says the state; the plank says what the plot is.</p>
-<p><strong>Real text, always.</strong> The plank's words are DOM text in <code>--font-sans</code>, so they scale with the reader's text-size setting and are never resampled with the pixel art. The build checks the ink on the plank in all four bands (§3.10).</p>
+<p><strong>Real text, always.</strong> The plank's words are DOM text in <code>--font-sans</code>, so they stay sharp, can be read by assistive technology and are never resampled with the pixel art. Their size follows the scale ladder, not the reader's text-size setting: a plank has a fixed place in the yard's rows. The build checks the ink on the plank in all four bands (§3.10).</p>
 <p><strong>Accessibility.</strong> The plank is <code>aria-hidden="true"</code> on SC-01, because the plot's accessible name already starts with the habit's name; on SC-04 the plot's <code>aria-label</code> carries the variety, so the plank is hidden there too.</p>
 <h3 id="6-5-rollingwindowindicator-the-hardest-component-in-this-product">6.5 <code>RollingWindowIndicator</code> — the hardest component in this product</h3>
 <p><strong>Purpose.</strong> To show "how many of the last seven days" without it ever reading as a score, a streak, a percentage, or a deficit.</p>
@@ -2449,7 +2449,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Accessibility.</strong> The toast is <code>role="status"</code>, so it is announced once, politely, without stealing focus. It is <code>aria-live="polite"</code> by the role's own definition, and it is <strong>not</strong> <code>aria-live="assertive"</code> — a copy confirmation is never an emergency. The live region's removal is deliberate: the region's <em>absence</em> is not the signal, because the signal is the announcement.</p>
 <hr>
 <h3 id="6-23-ownerfigure">6.23 <code>OwnerFigure</code></h3>
-<p><strong>Purpose.</strong> Her own figure in the yard: the player, who walks the path and waters what she tends. <strong>Used by.</strong> SC-01 in every state but <code>loading</code>; SC-04 in every state but <code>loading</code> and <code>invalid-token</code>. <strong>Anatomy.</strong> A <code>&lt;div class="figure figure--owner" aria-hidden="true"&gt;</code> showing one 16 × 32 art px frame of <code>owner-avatar.png</code> (21 frames: idle, blink, walk down, walk up, walk sideways, watering, and four coming frames) or, in the night band, <code>owner-avatar-lantern.png</code> (18 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.</p>
+<p><strong>Purpose.</strong> Her own figure in the yard: the player, who walks the path and waters what she tends. <strong>Used by.</strong> SC-01 in every state but <code>loading</code>; SC-04 in every state but <code>loading</code> and <code>invalid-token</code>. <strong>Anatomy.</strong> A <code>&lt;div class="figure figure--owner" aria-hidden="true"&gt;</code> showing one 16 × 32 art px frame of <code>owner-avatar.png</code> (21 frames: idle, blink, walk down, walk up, walk sideways, watering, and four coming frames) or, in the night band, <code>owner-avatar-lantern.png</code> (21 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.</p>
 <p><strong>Variants.</strong> <code>day</code> (the morning, day and golden bands) · <code>lantern</code> (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).</p>
 <p><strong>States.</strong> <code>idle</code> (standing on the path, blinking now and then) · <code>walking</code> (a four-frame walk cycle at <code>--duration-step</code> per frame, moving in whole art pixels) · <code>coming</code> (walking while off screen: see below) · <code>watering</code> (a watering-can pose held for <code>--duration-water</code>) · <code>placed</code> (reduced motion: she appears at her destination without walking).</p>
 <p><strong>She follows the scroll, never in real time.</strong> While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. <strong>When she taps a plot</strong>, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.</p>
@@ -3080,7 +3080,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <h2 id="s8"><span class="n">8</span> Motion specification</h2>
 <h3 id="8-1-the-governing-rule">8.1 The governing rule</h3>
 <p><strong>Nothing in this product animates to celebrate, and nothing animates to hurry.</strong> The garden's motion vocabulary is four verbs: <strong>rise</strong> (something grew), <strong>open</strong> (something bloomed), <strong>drift</strong> (the season turned), and <strong>walk</strong> (her figure goes to where she is looking, or to what she tapped). There is no fifth verb, and in particular there is no verb for "you achieved something", because the product has no achievement state — it has a plant.</p>
-<p><strong>The corollary, which is the rule that does the most work: no single motion runs longer than 900 ms except a walk, and nothing loops except the idle life of the scene.</strong> The loops are the pending marker (6 s), the night lanterns (4 s, two steps) and the figures' idles — a blink every few seconds, a sip far less often. Each is slow and small enough to be ambient rather than attention-seeking, and every one stops under reduced motion. A walk is as long as the path it covers, at a fixed pace, and it never blocks a tap. <strong>[INFERENCE]</strong> A cozy game's failure mode is a screen that is always moving; a garden that never settles is a garden she cannot look at.</p>
+<p><strong>The corollary, which is the rule that does the most work: no single motion runs longer than 900 ms except a walk, her watering pose (1000 ms) and the season's slow drift (1200 ms), and nothing loops except the idle life of the scene.</strong> The loops are the pending marker (6 s), the night lanterns (4 s, two steps) and the figures' idles — a blink every few seconds, a sip far less often. Each is slow and small enough to be ambient rather than attention-seeking, and every one stops under reduced motion. A walk is as long as the path it covers, at a fixed pace, and it never blocks a tap. <strong>[INFERENCE]</strong> A cozy game's failure mode is a screen that is always moving; a garden that never settles is a garden she cannot look at.</p>
 <h3 id="8-2-the-motion-table">8.2 The motion table</h3>
 <div class="scroll"><table><thead><tr>
 <th>Interaction</th>
@@ -3182,10 +3182,10 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>The pending marker</td>
-<td><code>opacity</code> 0.55 → 0.75 → 0.55</td>
+<td><code>opacity</code> 1 → 0.85 → 1</td>
 <td>6000 ms, infinite</td>
 <td><code>--ease-linear</code></td>
-<td><strong>Removed.</strong> The marker becomes a solid dot at 0.65 opacity</td>
+<td><strong>Removed.</strong> The marker is a solid dot at full opacity</td>
 </tr>
 <tr>
 <td>The write-failed rollback</td>
@@ -3490,7 +3490,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <h3 id="9-8-what-this-design-does-not-achieve-stated-plainly">9.8 What this design does not achieve — stated plainly</h3>
 <p><strong>This is the section that makes the rest of §9 credible.</strong> Four real costs.</p>
 <p><strong>1. A screen-reader user has no summary of the garden.</strong> The garden is a picture, and the design's answer is twelve focusable buttons whose accessible names read "Read. Foxglove, bud. Today is done." A screen-reader user who wants to know "what does my garden look like today?" must step through twelve buttons. <strong>There is no summary region.</strong> <em>What the mitigation would cost:</em> a <code>role="status"</code> region that announced the garden's state on load — "Twelve plants. Three in flower. Four planted today." <strong>But that sentence contains counts</strong>, and counts of habits are what FRD FR-040 forbids, and "four planted today" is the exact shape of a daily score. <strong>The design chooses the counts-free version, and the cost is that a screen-reader user must walk the plots.</strong> This is a deliberate trade, made knowingly, in favour of the product's central promise. It is the most serious accessibility cost in this document.</p>
-<p><strong>2. A low-vision user gets no free magnification of the pixel art.</strong> The yard is drawn at integer scales only — 2×, 3× and 4×, chosen by viewport width — and <code>image-rendering: pixelated</code> keeps the pixels <em>sharp</em>, not <em>scalable</em>. Browser zoom moves the viewport across the ladder's rungs, so a user at 200 % gets the next rung up; the art does not scale smoothly between rungs. <strong>[INFERENCE]</strong> Smooth scaling would resample the pixel grid and make the art look like a photograph of a pixel drawing. The text on the planks, the sign and the note is real text and does scale with the reader's text-size setting, which is why the owner chose real text over a pixel font (§11.4).</p>
+<p><strong>2. A low-vision user gets no free magnification of the pixel art.</strong> The yard is drawn at integer scales only — 2×, 3× and 4×, chosen by viewport width — and <code>image-rendering: pixelated</code> keeps the pixels <em>sharp</em>, not <em>scalable</em>. Browser zoom moves the viewport across the ladder's rungs, so a user at 200 % gets the next rung up; the art does not scale smoothly between rungs. <strong>[INFERENCE]</strong> Smooth scaling would resample the pixel grid and make the art look like a photograph of a pixel drawing. The text in the yard is real text (§11.4), so it stays sharp at any zoom. The sign, the note and every sheet follow the reader's text-size setting. <strong>The planks do not</strong>: they are sized in art pixels, 11 to 16 CSS px, so that a name always fits its row. A reader who needs larger text gets each habit's name at full size as its sheet's title, or pinch-zooms the yard.</p>
 <p><strong>3. The yard has to be scrolled to be seen whole.</strong> At 390 × 844 the house and the first two rows of plots are on screen; the last rows need a scroll. A user with a motor impairment has further to travel to reach a bonus plot than in the first pass's single-screen grid. <strong>[INFERENCE]</strong> This is the trade the owner made for plots large enough to read as soil in grass and large enough to tap without a hit-area extension (§9.3). The scroll is vertical only, there is no horizontal travel, and focus order scrolls each plot into view.</p>
 <p><strong>4. Colour is the only way to tell two varieties of the same family apart.</strong> §9.5. The mitigation is that variety carries no consequence, so nothing is lost that the rules make load-bearing.</p>
 <p><strong>And the constraint that makes all of this harder than usual:</strong> NFR-009 forbids pure black, pure white and pure red anywhere in the rendered output, <strong>including the sprites' own palettes</strong>. So the extremes of the palette are constrained: the darkest thing on screen is <code>#190e03</code> and the lightest is <code>#f4f0e6</code>, and the system has <strong>no red at all</strong>. <strong>[INFERENCE]</strong> A low-vision user who benefits from maximum contrast is being asked to work with a 16.7 : 1 dynamic range rather than the 21 : 1 that pure black on pure white would give. The difference is small. The red ban costs more, and it is the right trade: the product has no red because a red anything in this product would read as an alarm, and an alarm in a garden is a lie.</p>
@@ -3742,9 +3742,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>owner-avatar-lantern.png</code></td>
 <td>1</td>
-<td>18 frames, 16 × 32</td>
-<td>288 × 32</td>
-<td>The same moves with a hand lantern, and the four night coming frames</td>
+<td>21 frames, 16 × 32</td>
+<td>336 × 32</td>
+<td>The same moves with a hand lantern, watering included, and the four night coming frames</td>
 </tr>
 <tr>
 <td><code>partner-avatar.png</code></td>
@@ -3909,7 +3909,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>The pending dot is drawn in the DOM, not in the sheet.</strong> An in-flight write shows the <code>watered</code> soil frame with the small breathing dot on the plank (§6.4), so <code>plot-soil.png</code> needs no <code>pending</code> frame.</p>
 <h3 id="11-4-no-pixel-text">11.4 No pixel text</h3>
 <p><strong>Every word in the product is real text.</strong> The first pass drew two strings in a bitmap face — the season word and the variety names — on the reasoning that words inside the picture should be part of the drawing. The owner's review reversed that: the planks, the season sign and the collection note are drawn in pixels, and the words on them are DOM text in <code>--font-sans</code>, <code>ui-rounded</code> first (§5.1).</p>
-<p><strong>What real text buys.</strong> It scales with the reader's text-size setting (SC 1.4.4); it is announced by a screen reader without an <code>aria-hidden</code> twin; it is selectable and translatable; it stays crisp at every rung of the scale ladder and at any device pixel ratio; and it costs no atlas and no string-to-glyph map.</p>
+<p><strong>What real text buys.</strong> It stays sharp at any browser zoom (SC 1.4.4), and all of it but the planks follows the reader's text-size setting (§9.8); it is announced by a screen reader without an <code>aria-hidden</code> twin; it is selectable and translatable; it stays crisp at every rung of the scale ladder and at any device pixel ratio; and it costs no atlas and no string-to-glyph map.</p>
 <p><strong>How it is made to belong to the picture.</strong> The board under each word is a pixel sprite, drawn in the shared palette with a colour outline and the yard's top-left light. The text sits on that board in <code>--color-sign-ink</code>, at a size tied to the art pixel (<code>max(11px, 4 art px)</code>), and at night the boards stack above the tint so their words stay at full contrast (§3.10). A rounded system face at weight 700 reads as painted lettering on a board. <strong>[INFERENCE]</strong></p>
 <p><strong>The rule for the art.</strong> No sheet in §11.2 contains a letter, a digit or a glyph that stands for a word. The build cannot read a sprite's meaning, so this is an art-review rule, recorded in the sprite brief's do-not-draw list.</p>
 <h3 id="11-5-the-variety-order-and-the-cross-colour-derivation">11.5 The variety order and the cross-colour derivation</h3>
@@ -4013,8 +4013,8 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>Figure sheets (owner, owner with lantern, partner)</td>
 <td>3</td>
-<td>5.5 + 5 + 2 KB</td>
-<td><strong>12.5 KB</strong></td>
+<td>5.5 + 5.5 + 2 KB</td>
+<td><strong>13 KB</strong></td>
 <td>—</td>
 </tr>
 <tr>
@@ -4035,8 +4035,8 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><strong>Sprite subtotal</strong></td>
 <td><strong>74</strong></td>
 <td>—</td>
-<td><strong>≈ 263 KB</strong></td>
-<td><strong>12.8 % of 2 MB</strong></td>
+<td><strong>≈ 264 KB</strong></td>
+<td><strong>12.9 % of 2 MB</strong></td>
 </tr>
 <tr>
 <td>Audio: planting, watering, blooming</td>
@@ -4049,8 +4049,8 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><strong>Total sprites + audio</strong></td>
 <td><strong>77</strong></td>
 <td>—</td>
-<td><strong>≈ 275 KB</strong></td>
-<td><strong>13.4 % of 2 MB</strong></td>
+<td><strong>≈ 276 KB</strong></td>
+<td><strong>13.5 % of 2 MB</strong></td>
 </tr>
 <tr>
 <td>Largest single asset</td>
@@ -4060,7 +4060,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><strong>5 % of the 200 KB per-file cap</strong></td>
 </tr>
 </tbody></table></div>
-<p><strong>Projected total: 275 KB</strong></p>
+<p><strong>Projected total: 276 KB</strong></p>
 <p><strong>[INFERENCE]</strong> The estimates are computed from pixel counts, and the build checks the sum and the ceiling:</p>
 <pre><code>A palette-indexed PNG of hand-drawn pixel art with large flat regions
 compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
@@ -4068,14 +4068,14 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
   ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
-  figures       336/288/80 × 32       →  12.5 KB   ×  3  =  12.5 KB
+  figures       336/336/80 × 32       →  13 KB     ×  3  =  13 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────
-  74 sheets                                              ≈ 263 KB
+  74 sheets                                              ≈ 264 KB
   3 sounds × 4 KB                                        =  12 KB
   ─────────────────────────────────────────────────────────────
-  TOTAL                               ≈ 275 KB of 2 048 KB → 13.4 %</code></pre>
+  TOTAL                               ≈ 276 KB of 2 048 KB → 13.5 %</code></pre>
 <p><strong>The headroom is still large, and the redesign spent some of it.</strong> The first pass projected 152 KB; the farmyard's house, ground sets, figures and props roughly double that, and it is still under a seventh of the ceiling. <strong>[INFERENCE]</strong> Habit research §11 calls the pixel art the highest-cost risk <strong>[SOURCED 1]</strong>, and the arithmetic says again that the <em>budget</em> is not the risk; <strong>the risk is that the art is not charming enough</strong>. Spend any further headroom on frames and detail, not on a bigger canvas.</p>
 <p><strong>The sprite palette constraint (NFR-009).</strong> Every sheet is palette-indexed and draws from <strong>one shared master palette of at most 64 colours</strong>, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons.</p>
 <p><strong>NFR-005's JavaScript budget is not touched by any of this.</strong> The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is a CSS <code>steps()</code> animation on a sprite sheet plus a position written once per walk, not a per-frame script loop.</p>
@@ -4283,7 +4283,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <ol>
 <li><strong>HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.</strong> &lt;research/habit-research/HABIT-RESEARCH.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the six core habits, the six bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles, the palette and material direction), §8 (the two-player feature), §10 (the daily loop), §11 (the risk register).</li>
 <li><strong>STACK-RECOMMENDATION.html — Dogwood Grove tech stack recommendation.</strong> &lt;research/stack-research/STACK-RECOMMENDATION.html&gt; — the sibling document in this repository, cited by path. Sections cited: §2 (requirements C1–C18), §6 (the final stack), §11 (the decisions D1–D13, and D-11's explicit provisionality for the canvas).</li>
-<li><strong>FRD.html — Dogwood Grove Functional Requirements Document (MVP).</strong> &lt;research/frd/FRD.html&gt; — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the seven owner questions), §11 (the proposed additions).</li>
+<li><strong>FRD.html — Dogwood Grove Functional Requirements Document (MVP).</strong> &lt;research/frd/FRD.html&gt; — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the eleven owner questions), §11 (the proposed additions).</li>
 <li><strong>Google — Material Design 3: Colour roles / the colour system.</strong> <a href="https://m3.material.io/styles/color/roles" target="_blank" rel="noopener">https://m3.material.io/styles/color/roles</a> and <a href="https://m3.material.io/styles/color/system/overview" target="_blank" rel="noopener">https://m3.material.io/styles/color/system/overview</a></li>
 <li><strong>W3C — WCAG 2.2, Success Criteria 1.4.1 Use of Color, 1.4.3 Contrast (Minimum), 1.4.4 Resize Text, 1.4.11 Non-text Contrast, 2.1.1 Keyboard, 2.1.2 No Keyboard Trap, 2.3.3 Animation from Interactions, 3.2.1 On Focus, 3.3.1 Error Identification, 3.3.2 Labels or Instructions, 4.1.2 Name, Role, Value.</strong> <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener">https://www.w3.org/TR/WCAG22/</a></li>
 <li><strong>Tailwind CSS v4.3 — Theme variables (the <code>@theme</code> directive and its namespaces) and Dark mode.</strong> <a href="https://tailwindcss.com/docs/theme" target="_blank" rel="noopener">https://tailwindcss.com/docs/theme</a> and <a href="https://tailwindcss.com/docs/dark-mode" target="_blank" rel="noopener">https://tailwindcss.com/docs/dark-mode</a></li>
