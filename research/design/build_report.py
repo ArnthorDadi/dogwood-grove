@@ -1776,12 +1776,12 @@ tbody tr:hover td{background:var(--panel)}
 .grove .plot.locked .soil{background:transparent;box-shadow:none}
 .grove .plot.locked .stake{position:absolute;left:46px;top:28px;width:5px;height:26px;background:#80500c}
 .grove .plot.empty .soil{background:#a06841}
-.grove .plant{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+.grove .plant{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);
   width:48px;height:48px;display:block;z-index:1}
 .grove .plant svg{display:block;width:100%;height:100%;image-rendering:pixelated}
 .grove .cap{position:absolute;bottom:0;left:16px;right:16px;text-align:center;font-size:10px;
   font-weight:700;color:#190e03;background:#e9c39c;border-radius:2px;padding:2px 0;font-family:ui-rounded,var(--sans)}
-.grove .ring{position:absolute;left:20px;right:20px;top:52px;height:8px;
+.grove .ring{position:absolute;left:20px;right:20px;top:43px;height:8px;
   background:radial-gradient(circle,#f4ddb2 2px,transparent 3px) 0 0/10px 8px;z-index:2}
 .marks{display:flex;gap:8px;align-items:flex-end;margin:0 0 var(--sp-3)}
 .marks i{width:20px;height:20px;border-radius:3px;border:2px solid #bd894f;display:block}

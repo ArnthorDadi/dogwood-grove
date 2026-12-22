@@ -53,32 +53,57 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 ## 3. Scope — what it is
 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
-  CSS. It links `research/design/design-tokens.css` for colour. No framework, no
+  CSS. It copies the values it needs from `research/design/design-tokens.css`,
+  because GitHub Pages serves only `docs/` and cannot reach `research/`. The plant
+  sprites use each family's variety colours from design §3.8, and darker shades of
+  them for petal edges (SPRITE-BRIEF §2 rule 6). The only other colours are the two figures' skin, hair and clothes
+  (SPRITE-BRIEF §2.1). No framework, no
   build, no dependency. Nothing is added to `package.json`.
 - **SC-01 only, simplified:** the six core plots (`plot.01`, `plot.02`,
-  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions,
-  on one screen at 390 px, dark theme.
+  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions, in the
+  golden-hour farmyard of design §1, §6 and §11. The farmhouse, the porch and the
+  dog house are at the top. A sand path runs down the middle, with three plots, their
+  name planks and lantern posts on each side. The yard scrolls down, never sideways;
+  at 390 × 844 all six beds are on the first screen, though on a phone with a tall
+  status bar the last row's planks need a short scroll. Tapping a bed records the
+  habit (R-23), and tapping its plank opens the habit sheet. A bed done today shows
+  darker, watered soil. The six bonus plots are drawn as wild grass with a stake.
+  They are scenery, with nothing to tap.
+- **Light** follows the clock once, on page load: morning, day, golden hour or
+  night (design §3.10). The sheet is light in the first two and dark in the last two.
+- **Two figures, as scenery** (FRD R-28). She walks the path to the middle of the
+  screen when scrolling stops, and waters the bed that was just tapped. The plant
+  changes at once and never waits for her. He sits on the porch. Neither reacts to
+  what has or hasn't been done. With reduced motion she is placed, not walked.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
 - **Window** = distinct days recorded in the 7 days ending today (R-06).
 - **Stage** = `seedling` / `sprout` / `bud` / `bloom` on the plant's 1st / 3rd / 5th / 7th
-  completed day (R-01, R-05). Stages never go down (R-04). Within one week this is the same
-  number as the window, so a prototype that reads the stage from the window behaves the same.
-- **Feedback** is a cross-fade on the tapped bed, under 2 s, local and synchronous
+  completed day (R-01, R-05), counted over all days, not the window. Stages never go
+  down (R-04). A plant that has bloomed stays; the next tap does not start a new one.
+- **Feedback** is watered soil and, on a stage change, a short plant animation, under 2 s, local and synchronous
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
-- **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
+- **The habit detail sheet, minimal:** tapping a bed's name plank opens a sheet
   showing the habit's name and `N of the last 7`, with `Close`.
-- **Placeholder plants:** every bed uses a flat block in its family's token colour, at
-  the stage heights 8 / 14 / 20 / 26 px on a 32 px tile, `image-rendering:
-  pixelated`. The art is judged separately; do not polish it here.
+- **Prototype pixel art** (owner decision, 2026-12-21; this replaces the flat
+  placeholder blocks): each family has its own simple sprite for each of the four
+  stages, drawn in the page as a 32 × 32 grid (inline SVG, `crispEdges`, integer
+  scale), with the stage heights 8 / 14 / 20 / 26 px and the stem on a soil mound.
+  The plants stand near the middle of the soil, where design §6.3 places them.
+  The stages stay the FRD's four (R-01); there is no extra growth step. This is
+  not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets,
+  and nothing here becomes a sprite sheet. The debrief should note that the art may
+  have coloured the verdict on the loop. The house, soil, path and figures are
+  drawn by the page's script when it loads.
 - **A local usage log** (§5) for the debrief.
 
 ## 4. Scope — what it is not
 
 Not in the prototype: varieties (R-08), crosses (R-09–R-12), seasons (R-13–R-15),
 bonus plots (R-16–R-18), the wind-down (R-25), reminders, sound, the partner view,
-setup and passphrase, settings, export, error states, light theme.
+setup and passphrase, settings, export, error states other than a tap that can't be saved. The season sign, the collection
+note and the Settings door are not in the yard; the door is only drawn.
 
 **Deliberate deviations from the app's invariants.** These are allowed here
 *only* because the prototype is thrown away. Each one is listed so that none of them
@@ -97,7 +122,9 @@ tokens), **NFR-010** (only strings from design §7.5, plus the six habit names a
 44 × 44 px tap targets (NFR-007).
 
 Copy used, all from design §7.5: the name plank (the habit's name),
-`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`.
+`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`, and `The garden couldn't be updated
+just now.` if a tap can't be saved. That tap is then not shown as done. The
+accessible names are the ones in design §6 and §7.5.
 
 ---
 
@@ -106,11 +133,20 @@ Copy used, all from design §7.5: the name plank (the habit's name),
 The prototype stores, on the stand-in's device only:
 
 - each **open**: a local timestamp (on `load` and on `visibilitychange` to visible);
-- each **tap**: local timestamp, habit, and whether it recorded or was a no-op.
+- each **tap**: local timestamp, habit, and whether it recorded, was a no-op or could not be saved.
 
-The info sheet has a small `Copy log` action. It is a prototype-only debug control,
+The habit sheet has a small `Copy log` action. It is a prototype-only debug control,
 not product copy, so it is not added to design §7.5; it still passes the NFR-010
-regex. The stand-in copies the log into `DECISION.md` on day 8. Nothing is sent
+regex. The stand-in copies the log into `DECISION.md` on day 8.
+
+For building and checking the prototype, a **developer menu** (a dashed `Dev`
+button: move the clock by days, tap every bed, reset the clock, pick a light band,
+clear all data)
+renders only when the page is served from `localhost`, `127.0.0.1` or `file://`.
+A static page cannot read `.env`, so the local origin is the dev switch. The
+published HTTPS page never shows it. It is not product copy and is not added to
+design §7.5; its strings still pass the NFR-010 regex. Moving the clock tags
+every log entry with `debugDays`. Nothing is sent
 anywhere automatically.
 
 This doubles as a test of research finding 3 (PROJECT-DOCS-RESEARCH §7.2): whether

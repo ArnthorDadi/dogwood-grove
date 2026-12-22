@@ -164,7 +164,8 @@ ever the only channel for an event.
 5. **Horizontal centre**: every plant is horizontally centred in its tile.
 6. **Colour outlines, never black.** Every outline is a darker shade of the
    shape's own hue. No `#000000` outline, no near-black keyline around
-   everything.
+   everything. Petals keep a dark edge on the shadow side (owner decision,
+   2026-12-21), drawn in the petal's own outline shade (§2.2).
 7. **One light**: fixed from the **top left** on every sheet. Highlights on the
    top-left edges, shade on the bottom-right.
 8. **One shared master palette of at most 64 colours**, drawn from the token
@@ -193,7 +194,10 @@ ever the only channel for an event.
     count, a number, a badge, a sparkle, a confetti, or a "rare" marker
     anywhere. **No bowl, name or lead at the dog house** — nothing that implies
     a missing dog. The locked plot is wild grass and a small wooden stake: no
-    fence, no padlock, no dashed border.
+    fence, no padlock, no dashed border. Also no **harvest-ready glint**, no
+    **pest or decline frame** and no **idle plant sway**: artists who know
+    farming games add these by habit. A plant sways only as the owner's figure
+    walks past, and CSS does that, not a frame (design §8.2).
 
 ### 2.1 The master palette
 
@@ -233,8 +237,10 @@ The hybrid tint rule (§3.3) only works if each family's flower pixels use a
 **fixed set of palette entries**: the petal colour and its outline shade. Every
 plant frame that has petals (bloom, and the bud where the flower shows) paints
 its petals in those entries, and the seedling and sprout frames use the
-family's leaf and stem colours. The prototype proves the remap on the foxglove
-family.
+family's leaf and stem colours. The flower colour arrives late: none in the
+seedling and sprout, a few pixels in the bud, the full petals only in the bloom
+([art research](../research/art-research/ART-RESEARCH.md) R2). The prototype
+proves the remap on the foxglove family.
 
 ### 2.3 Variety colours
 
@@ -278,8 +284,9 @@ and is applied as a tint over the whole scene (design §3, §8).
 
 - 128 × 32 px, 4 frames, frame order fixed.
 - Stage heights 8 / 14 / 20 / 26 px; stem base on the bottom 2 px row; centred.
-- One plant per plot: the plant tile sits over the plot's soil patch with some
-  soil showing around it.
+- One plant per plot: the plant stands near the middle of the plot's soil patch,
+  the tile's bottom edge 9 px above the bottom of the 40 × 32 frame (design §6.3).
+  Soil shows around it and in front of it.
 - Each plant must read as **the same plant** across its three varieties — only
   the flower/variety colour changes. A variety must not look like a different
   species.
@@ -335,7 +342,7 @@ border, no frame line, no halo.
 - **wild** — the locked bonus plot: wild grass and a small wooden stake. A
   place that exists and is simply not planted yet. **No fence, no padlock.**
 - **wildflower-ring** — an overlay of small wildflowers around the plant's
-  base, for a plant in flower. It sits on top of `tilled` or `watered`.
+  base, just below the middle of the patch (§3.1), for a plant in flower. It sits on top of `tilled` or `watered`.
 
 A planted plot is `tilled` or `watered` with the plant tile on top. The
 in-flight write shows the `watered` frame; any pending mark is DOM (design §6).
@@ -591,9 +598,11 @@ away.
 - [ ] Coloured outlines, never black; light from the top left.
 - [ ] No text, letters or numbers drawn in.
 - [ ] Colour-keyed flower region on every flower frame.
+- [ ] Greyscale check: desaturated (in an editor, never in the app), a plant's
+      four stages still read as four different shapes at 2×.
 - [ ] No padlock, fence on a locked plot, withering, death, count, badge,
-      sparkle, confetti or "rare" marker; no bowl, name or lead at the dog
-      house.
+      sparkle, confetti, "rare" marker, harvest-ready glint or idle plant sway;
+      no bowl, name or lead at the dog house.
 - [ ] Crisp at 2×, 3× and 4× with `image-rendering: pixelated`.
 - [ ] Under budget (≤ 200 KB).
 - [ ] Looked at under all four light bands and in all four seasons where the
