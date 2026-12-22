@@ -648,6 +648,9 @@
     --scale: 3;
     --px: calc(1px * var(--scale));
     --yard-w: calc(120 * var(--px));
+    /* From the top of one row of plots to the next: room for a two-line
+       plank and its 44 px button above the next row's tap area. */
+    --row-step: calc(52 * var(--px));
 
     position: relative;
     /* The one stacking context of the yard. The ground is this element's own

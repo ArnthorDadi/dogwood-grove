@@ -1559,7 +1559,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <td>Leaks the habits. The research §8.2 is explicit: "the habit-to-plant mapping must be stored server-side and never sent to the partner's client… This is a data-model constraint, not a UI convention, because a UI convention leaks through a shared URL."</td>
 </tr>
 <tr>
-<td><strong>B.</strong> A projection: plots, plants (id, family, variety, stage, planted date, cross flag), season, and the variety catalogue — and nothing else</td>
+<td><strong>B.</strong> A projection: plots, plants (family, variety, stage, in flower, cross flag), season, and the variety catalogue — and nothing else</td>
 <td>The grant is exactly as narrow as it appears: a link grants a garden, and the garden contains no habits because the garden is not made of habits.</td>
 </tr>
 <tr>
@@ -1631,7 +1631,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr>
 <tr>
 <td><code>crosses_available</code></td>
-<td>array of <code>{ family, parent_a, parent_b }</code></td>
+<td>array of <code>{ family, parent_varieties }</code></td>
 <td>A cross invitation he can see but cannot act on — the garden's state, not a write path (D12).</td>
 </tr>
 </tbody></table></div>
@@ -3310,8 +3310,8 @@ CREATE TABLE push_subscriptions (
 <tbody>
 <tr>
 <td><code>GET /api/habits</code></td>
-<td><code>{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, planted_on }] }] }</code></td>
-<td>On the owner's garden load. <strong><code>window</code> is an integer 0–7. <code>marks</code> is seven booleans, oldest day first, today last</strong> (FR-039); <code>window</code> is how many are true. <code>planted_on</code> lets the wind-down find the plants that grew today (FR-122). Owner token only: none of this is in the projection.</td>
+<td><code>{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, planted_on }] }], crosses: [{ family, parent_a: { id, variety }, parent_b: { id, variety } }] }</code></td>
+<td>On the owner's garden load. <strong><code>window</code> is an integer 0–7. <code>marks</code> is seven booleans, oldest day first, today last</strong> (FR-039); <code>window</code> is how many are true. <code>planted_on</code> lets the wind-down find the plants that grew today (FR-122). <code>crosses</code> lists the invitations open to her (FR-019b), with the plant ids that <code>POST /api/cross</code> takes. Owner token only: none of this is in the projection.</td>
 </tr>
 <tr>
 <td><code>GET /api/garden</code></td>

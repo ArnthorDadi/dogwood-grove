@@ -2108,7 +2108,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
   &lt;div class="yard__tint"&gt;               the LightingLayer (§6.27): multiply tint
   &lt;div class="yard__glow"&gt;               the LightingLayer (§6.27): lantern glow
 &lt;/main&gt;</code></pre>
-<p><strong>Geometry.</strong> The yard is a column <strong>120 art px wide</strong> at an integer scale — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 (§11.1) — centred, with the season's ground tiles repeating out to both edges of the viewport so the lawn never ends in a box. From the top: the farmhouse (80 art px tall), the porch on its left-front corner and the dog house on its right, then the sand path running down the centre with <strong>six rows of two plots</strong> on either side of it, core plots in the first three rows nearest the house and bonus plots below. <strong>The yard scrolls vertically and never horizontally.</strong> At 390 × 844 the house and the first two rows are on screen on load; the rest is a short scroll down the path.</p>
+<p><strong>Geometry.</strong> The yard is a column <strong>120 art px wide</strong> at an integer scale — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 (§11.1) — centred, with the season's ground tiles repeating out to both edges of the viewport so the lawn never ends in a box. From the top: the farmhouse (80 art px tall), the porch on its left-front corner and the dog house on its right, then the sand path running down the centre with <strong>six rows of two plots</strong> on either side of it, core plots in the first three rows nearest the house and bonus plots below. The first row starts 136 art px from the top and the rows are <strong>52 art px apart</strong> (<code>--row-step</code>), so a two-line plank and its button always end above the next row's plots. <strong>The yard scrolls vertically and never horizontally.</strong> At 390 × 844 the house and the first two rows are on screen on load; the rest is a short scroll down the path.</p>
 <p><strong>Variants.</strong> <code>populated</code> (twelve plots) · <code>empty</code> (six tilled core plots, six wild-grass bonus plots) · <code>loading</code> (twelve soil-patch skeletons, no plants) · <code>partner</code> (the SC-04 build: the planks show variety names only, nothing is a button).</p>
 <p><strong>States.</strong> <code>default</code> · <code>loading</code> · <code>empty</code> · <code>error</code> (the yard keeps its last known content) · <code>offline</code> (the yard renders; the plots are not tappable).</p>
 <p><strong>The season and the band.</strong> <code>data-season</code> selects the twenty season tokens and the season's ground tile set and props (§3.7); <code>data-band</code> selects the lighting band (§3.10). Both are set once when the page loads, from the clock, and never change while it is open.</p>
@@ -3425,7 +3425,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>A plot's name plank (the info affordance)</td>
 <td>52 × 18 at 2×, 78 × 27 at 3×</td>
-<td>A transparent hit area extends it to at least 44 px tall, inside the plot's frame</td>
+<td>A transparent hit area extends it to at least 44 px tall, over the bottom of the plot's frame and the lawn below it, never into the next row</td>
 </tr>
 <tr>
 <td>The house door (Settings)</td>
@@ -3469,9 +3469,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <ul>
 <li><strong>The plots are real buttons.</strong> They are in the DOM, in the DOM's order (core plots first, then bonus plots, in the order FRD R-07 fixes), and they are focusable. There is no canvas, no <code>&lt;canvas&gt;</code> element and no drawing context: the garden is <strong>DOM elements with background images</strong>, so the browser's own focus and hit-testing work for free.</li>
 <li><strong>Focus order follows the yard's reading order</strong>: the house door, the collection note, then the plots from the top row down, left before right, each plot followed by its plank. FRD R-07's plot order <em>is</em> that order. Focusing an off-screen plot scrolls it into view with the browser's own <code>scrollIntoView</code> behaviour, and her figure walks there once the scroll settles.</li>
-<li><strong>The focus indicator is always visible</strong> (SC 2.4.7): a 3 px <code>--color-brand</code> outline at 2 px offset, on the bed and on every control. <strong>[MEASURED]</strong> <code>--color-brand</code> against <code>--color-surface-page</code> is 4.84 : 1 in light and 6.62 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.</li>
+<li><strong>The focus indicator is always visible</strong> (SC 2.4.7): in the yard, the two-band ring of §9.1; on sheets and paper, a 3 px <code>--color-brand</code> outline at 2 px offset. <strong>[MEASURED]</strong> <code>--color-brand</code> against <code>--color-surface-page</code> is 4.84 : 1 in light and 6.62 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.</li>
 <li><strong>Focusing a bed never changes context</strong> (SC 3.2.1): focusing does not plant anything, and does not open the sheet; the only side effect is the browser scrolling it into view. <code>Enter</code> and <code>Space</code> activate it; <code>Enter</code> on the plank opens the sheet.</li>
-<li><strong>The sheet traps focus while open and releases it on close</strong> (SC 2.1.2), and <code>Escape</code> closes it, with focus returning to the bed that opened it.</li>
+<li><strong>The sheet traps focus while open and releases it on close</strong> (SC 2.1.2), and <code>Escape</code> closes it, with focus returning to the plank that opened it.</li>
 <li><strong>There is no keyboard shortcut that fires a habit.</strong> The only keys with meaning are <code>Enter</code>, <code>Space</code> and <code>Escape</code>. There is no <code>R</code> to record, no number key to plant, no arrow-key roving tabindex. <strong>[INFERENCE]</strong> A shortcut that plants a habit is a shortcut that plants the <em>wrong</em> habit, and the product's whole thesis is that a tap is a deliberate act.</li>
 </ul>
 <p><strong>What the keyboard model does not give.</strong> It does not give a screen-reader user a <em>summary</em> of the garden — they must walk the twelve plots one at a time. §9.8 says what that costs.</p>
@@ -3623,8 +3623,8 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><strong>yes</strong>, the rest is lawn</td>
 </tr>
 </tbody></table></div>
-<p><strong>[MEASURED]</strong> The yard is never wider than its viewport at any rung, so <strong>no layout ever scrolls horizontally</strong> (NFR-025). The yard scrolls vertically: its height is the house (80 art px) plus the porch row plus six plot rows, about 360 art px — 1 080 CSS px at 3×.</p>
-<p><strong>Why the ladder starts at 2×.</strong> The first pass ran 1× at 320 px and extended 32 px beds with a pseudo-element to reach 44 px. At 2× the smallest plot frame is 80 × 64 CSS px, and every interactive thing on the yard clears NFR-007 on its own drawn size or with an extension inside its own frame (§9.3).</p>
+<p><strong>[MEASURED]</strong> The yard is never wider than its viewport at any rung, so <strong>no layout ever scrolls horizontally</strong> (NFR-025). The yard scrolls vertically: its height is the house (80 art px) plus the porch row plus six plot rows 52 art px apart, about 450 art px — 1 350 CSS px at 3×.</p>
+<p><strong>Why the ladder starts at 2×.</strong> The first pass ran 1× at 320 px and extended 32 px beds with a pseudo-element to reach 44 px. At 2× the smallest plot frame is 80 × 64 CSS px, and every interactive thing on the yard clears NFR-007 on its own drawn size or with an extension that no other control overlaps (§9.3).</p>
 <h3 id="11-2-the-sprite-sheet-structure">11.2 The sprite sheet structure</h3>
 <p><strong>Each plant's four growth stages are one 128 × 32 PNG, four 32 × 32 frames in a row.</strong> The scene is a small set of sheets drawn once, with the season carried by four ground sheets and a props sheet.</p>
 <div class="scroll"><table><thead><tr>
@@ -4377,7 +4377,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 </tr>
 <tr>
 <td>The plank's hit area is at least 44 × 44 at every scale</td>
-<td>Computed from <code>.plot__info</code> at 2×, 3× and 4×, with at least 44 × 44 px of the plot left above it</td>
+<td>Computed from <code>.plot__info</code> at 2×, 3× and 4×, with at least 44 × 44 px of the plot left above it, and with a two-line plank's button ending above the next row</td>
 </tr>
 <tr>
 <td>The band and scene tokens and selectors exist</td>

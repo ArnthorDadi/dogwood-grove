@@ -1243,9 +1243,15 @@ for cls in _RINGED:
     pat = re.compile(re.escape(cls) + r"(?:--[\w-]+)?(?![\w-])")
     for i, (sel, decls) in enumerate(_order):
         subject = re.split(r"[\s>+~]+", sel)[-1]
-        if (sel != ring and pat.search(subject)
-                and any(k.startswith("outline") or k == "box-shadow" for k in decls)
-                and (i > at or sel != cls)):
+        if sel in [c + ":focus-visible" for c in _RINGED]:
+            continue
+        mine = pat.search(subject)
+        # A bare `button:focus-visible` or `:focus` also lands on the control.
+        generic = ":focus" in subject and "." not in subject
+        bands = any(k.startswith("outline") or k == "box-shadow" for k in decls)
+        sinks = mine and decls.get("z-index", "var(--z-raised)") != "var(--z-raised)"
+        if sinks or (bands and ((mine and (i > at or sel != cls))
+                                or (generic and i > at))):
             raise SystemExit("BUILD FAILED — %s replaces part of the focus ring "
                              "on %s (§9.1)." % (sel, cls))
 if _z(".plot:focus-visible + .plot__info") != _z(".plot:focus-visible"):
@@ -1274,16 +1280,30 @@ if (not _top or any(_info.get(k) != v for k, v in _want.items())
         or _decls(".plot__plank").get("position") != "relative"):
     raise SystemExit("BUILD FAILED — .plot__info must wrap the plank and state its "
                      "hit area with the 44 px floor (§6.9, NFR-007).")
-_plot_w = re.fullmatch(r"calc\((\d+) \* var\(--px\)\)",
-                       _decls(".plot").get("width", ""))
-if not _plot_w:
-    raise SystemExit("BUILD FAILED — .plot must state its width in art pixels (§6.2).")
+_ART = re.compile(r"calc\((\d+) \* var\(--px\)\)")
+_widths = [_ART.fullmatch(d[k]) for _s, d in _touching(".plot")
+           for k in ("width", "max-width") if k in d]
+_row = _ART.fullmatch(_decls(".garden-canvas").get("--row-step", ""))
+if not _widths or not all(_widths) or not _row:
+    raise SystemExit("BUILD FAILED — .plot must state its width, and .garden-canvas "
+                     "its --row-step, in art pixels (§6.1, §6.2).")
+_plot_w = min(int(m.group(1)) for m in _widths)
 for scale in (2, 3, 4):
-    left = float(_top.group(1)) * scale - max(44.0, 9.0 * scale) / 2
-    if left < 44 or int(_plot_w.group(1)) * scale < 44:
+    hit = max(44.0, 9.0 * scale)
+    left = float(_top.group(1)) * scale - hit / 2
+    # Two lines of text and the board's borders, inside the button's padding.
+    two_lines = 2 * max(11, 4 * scale) + 4 * scale
+    end = left + max(hit, two_lines + hit - 9 * scale)
+    if end > int(_row.group(1)) * scale:
+        raise SystemExit(
+            "BUILD FAILED — at %d× a two-line plank's button ends %.1f px down, "
+            "past the next row at %d px (§6.1)"
+            % (scale, end, int(_row.group(1)) * scale)
+        )
+    if left < 44 or _plot_w * scale < 44:
         raise SystemExit(
             "BUILD FAILED — at %d× the plot keeps %d × %.0f px to tap; "
-            "NFR-007 needs 44 × 44" % (scale, int(_plot_w.group(1)) * scale, left)
+            "NFR-007 needs 44 × 44" % (scale, _plot_w * scale, left)
         )
 _band_prose = re.findall(
     r"\|\s*`(morning|day|golden|night)`[^\n]*?\|\s*([\d.]+)\s*:\s*1\s*\|\s*$",

@@ -589,7 +589,7 @@ The reasons, in order of weight:
   <div class="yard__glow">               the LightingLayer (§6.27): lantern glow
 </main>
 ```
-**Geometry.** The yard is a column **120 art px wide** at an integer scale — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 (§11.1) — centred, with the season's ground tiles repeating out to both edges of the viewport so the lawn never ends in a box. From the top: the farmhouse (80 art px tall), the porch on its left-front corner and the dog house on its right, then the sand path running down the centre with **six rows of two plots** on either side of it, core plots in the first three rows nearest the house and bonus plots below. **The yard scrolls vertically and never horizontally.** At 390 × 844 the house and the first two rows are on screen on load; the rest is a short scroll down the path.
+**Geometry.** The yard is a column **120 art px wide** at an integer scale — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 (§11.1) — centred, with the season's ground tiles repeating out to both edges of the viewport so the lawn never ends in a box. From the top: the farmhouse (80 art px tall), the porch on its left-front corner and the dog house on its right, then the sand path running down the centre with **six rows of two plots** on either side of it, core plots in the first three rows nearest the house and bonus plots below. The first row starts 136 art px from the top and the rows are **52 art px apart** (`--row-step`), so a two-line plank and its button always end above the next row's plots. **The yard scrolls vertically and never horizontally.** At 390 × 844 the house and the first two rows are on screen on load; the rest is a short scroll down the path.
 
 **Variants.** `populated` (twelve plots) · `empty` (six tilled core plots, six wild-grass bonus plots) · `loading` (twelve soil-patch skeletons, no plants) · `partner` (the SC-04 build: the planks show variety names only, nothing is a button).
 
@@ -1533,7 +1533,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | A plot on SC-01 at 2× (below 360 px) | 80 × 64 | The 40 × 32 art px frame is the button |
 | A plot on SC-01 at 3× | 120 × 96 | The same frame, more than twice the floor |
 | A plot on SC-01 at 4× (768 px and up) | 160 × 128 | The same frame |
-| A plot's name plank (the info affordance) | 52 × 18 at 2×, 78 × 27 at 3× | A transparent hit area extends it to at least 44 px tall, inside the plot's frame |
+| A plot's name plank (the info affordance) | 52 × 18 at 2×, 78 × 27 at 3× | A transparent hit area extends it to at least 44 px tall, over the bottom of the plot's frame and the lawn below it, never into the next row |
 | The house door (Settings) | 44 × 44 minimum | A transparent hit area over the door sprite |
 | The collection note | 44 × 44 minimum | The note's paper is 32 art px square: 64 px at 2× and larger above |
 | A collection card | the sheet's width, at least 240 px tall | **Not interactive.** The card is a list item; the last evening card, "See the whole collection", is a button at least 44 px tall |
@@ -1550,9 +1550,9 @@ Every user-visible string this design ships, in one place. **The build asserts t
 
 - **The plots are real buttons.** They are in the DOM, in the DOM's order (core plots first, then bonus plots, in the order FRD R-07 fixes), and they are focusable. There is no canvas, no `<canvas>` element and no drawing context: the garden is **DOM elements with background images**, so the browser's own focus and hit-testing work for free.
 - **Focus order follows the yard's reading order**: the house door, the collection note, then the plots from the top row down, left before right, each plot followed by its plank. FRD R-07's plot order *is* that order. Focusing an off-screen plot scrolls it into view with the browser's own `scrollIntoView` behaviour, and her figure walks there once the scroll settles.
-- **The focus indicator is always visible** (SC 2.4.7): a 3 px `--color-brand` outline at 2 px offset, on the bed and on every control. **[MEASURED]** `--color-brand` against `--color-surface-page` is 4.84 : 1 in light and 6.62 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.
+- **The focus indicator is always visible** (SC 2.4.7): in the yard, the two-band ring of §9.1; on sheets and paper, a 3 px `--color-brand` outline at 2 px offset. **[MEASURED]** `--color-brand` against `--color-surface-page` is 4.84 : 1 in light and 6.62 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.
 - **Focusing a bed never changes context** (SC 3.2.1): focusing does not plant anything, and does not open the sheet; the only side effect is the browser scrolling it into view. `Enter` and `Space` activate it; `Enter` on the plank opens the sheet.
-- **The sheet traps focus while open and releases it on close** (SC 2.1.2), and `Escape` closes it, with focus returning to the bed that opened it.
+- **The sheet traps focus while open and releases it on close** (SC 2.1.2), and `Escape` closes it, with focus returning to the plank that opened it.
 - **There is no keyboard shortcut that fires a habit.** The only keys with meaning are `Enter`, `Space` and `Escape`. There is no `R` to record, no number key to plant, no arrow-key roving tabindex. **[INFERENCE]** A shortcut that plants a habit is a shortcut that plants the *wrong* habit, and the product's whole thesis is that a tap is a deliberate act.
 
 **What the keyboard model does not give.** It does not give a screen-reader user a *summary* of the garden — they must walk the twelve plots one at a time. §9.8 says what that costs.
@@ -1673,9 +1673,9 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 | 768 px | 4 | 480 px | 160 × 128 | **yes** |
 | 1024 px | 4 | 480 px | 160 × 128 | **yes**, the rest is lawn |
 
-**[MEASURED]** The yard is never wider than its viewport at any rung, so **no layout ever scrolls horizontally** (NFR-025). The yard scrolls vertically: its height is the house (80 art px) plus the porch row plus six plot rows, about 360 art px — 1 080 CSS px at 3×.
+**[MEASURED]** The yard is never wider than its viewport at any rung, so **no layout ever scrolls horizontally** (NFR-025). The yard scrolls vertically: its height is the house (80 art px) plus the porch row plus six plot rows 52 art px apart, about 450 art px — 1 350 CSS px at 3×.
 
-**Why the ladder starts at 2×.** The first pass ran 1× at 320 px and extended 32 px beds with a pseudo-element to reach 44 px. At 2× the smallest plot frame is 80 × 64 CSS px, and every interactive thing on the yard clears NFR-007 on its own drawn size or with an extension inside its own frame (§9.3).
+**Why the ladder starts at 2×.** The first pass ran 1× at 320 px and extended 32 px beds with a pseudo-element to reach 44 px. At 2× the smallest plot frame is 80 × 64 CSS px, and every interactive thing on the yard clears NFR-007 on its own drawn size or with an extension that no other control overlaps (§9.3).
 
 ### 11.2 The sprite sheet structure
 
@@ -2033,7 +2033,7 @@ All URLs accessed **20 December 2026**; rechecked for the art-direction revision
 | The sign text clears 4.5 : 1 in every lighting band | The plank colour under each band's multiply tint (untinted at night, where the planks stack above it) against the sign ink; the §3.10 table's numbers must agree |
 | The planks, sign and note really rise above the night tint | Read from the token file: no rule for a yard container, a plot slot or a plank's button creates a stacking context, and the raised rule's z-index beats the tint's. The rendered page is checked by hand (`docs/ENGINEERING.md` §6.4) |
 | The yard's focus ring is visible on any ground | The contrast between its two bands is at least 16 : 1, so one of them is at least 4 : 1 from whatever is behind it; and no other rule for the plot, the plank's button, the door or the note replaces either band |
-| The plank's hit area is at least 44 × 44 at every scale | Computed from `.plot__info` at 2×, 3× and 4×, with at least 44 × 44 px of the plot left above it |
+| The plank's hit area is at least 44 × 44 at every scale | Computed from `.plot__info` at 2×, 3× and 4×, with at least 44 × 44 px of the plot left above it, and with a two-line plank's button ending above the next row |
 | The band and scene tokens and selectors exist | The four band tints and opacities, the `[data-band]` rules and the night stacking rule are present in the token file |
 | The sprite manifest adds up | §11.2's counts must sum to the stated total, and §11.6's projected total must sit under 2 MB |
 | The stated ratios match the computed ratios | The prose's numbers are parsed and compared to the computed values to within 0.05 |

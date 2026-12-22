@@ -1098,7 +1098,7 @@ quantify. Implementation cost: **none**.
 | Option | Consequence |
 |---|---|
 | **A.** The full garden state including plot-to-habit associations | Leaks the habits. The research §8.2 is explicit: "the habit-to-plant mapping must be stored server-side and never sent to the partner's client… This is a data-model constraint, not a UI convention, because a UI convention leaks through a shared URL." |
-| **B.** A projection: plots, plants (id, family, variety, stage, planted date, cross flag), season, and the variety catalogue — and nothing else | The grant is exactly as narrow as it appears: a link grants a garden, and the garden contains no habits because the garden is not made of habits. |
+| **B.** A projection: plots, plants (family, variety, stage, in flower, cross flag), season, and the variety catalogue — and nothing else | The grant is exactly as narrow as it appears: a link grants a garden, and the garden contains no habits because the garden is not made of habits. |
 | **C.** The garden plus a count of plants per habit | Leaks habits. |
 | **D.** A rendered image of the garden | Would satisfy the boundary but loses the "he can keep looking at it" property and requires a rendering pipeline on the server. |
 
@@ -1116,7 +1116,7 @@ quantify. Implementation cost: **none**.
 | `plants[].is_cross` | boolean | |
 | `plants[].parent_varieties` | `[string, string]` \| null | The two parent **variety names**, for a hybrid. Enough to recognise it; contains no habit. |
 | `varieties_found` | array of distinct `{ family, variety }` | The collection: every variety that has reached `bloom`. The family is needed because two families share a variety name (a white foxglove, a white iris). Reveals nothing about habits (R-08). |
-| `crosses_available` | array of `{ family, parent_a, parent_b }` | A cross invitation he can see but cannot act on — the garden's state, not a write path (D12). |
+| `crosses_available` | array of `{ family, parent_varieties }` | A cross invitation he can see but cannot act on — the garden's state, not a write path (D12). |
 
 **Explicitly excluded from the projection:** every habit id, every habit name, every
 target, every rolling-window count, every check-in, every completion date, every
@@ -2390,7 +2390,7 @@ viewer-reachable set is exactly one GET (FR-076).
 
 | Response | Body | When |
 |---|---|---|
-| `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, planted_on }] }] }` | On the owner's garden load. **`window` is an integer 0–7. `marks` is seven booleans, oldest day first, today last** (FR-039); `window` is how many are true. `planted_on` lets the wind-down find the plants that grew today (FR-122). Owner token only: none of this is in the projection. |
+| `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, planted_on }] }], crosses: [{ family, parent_a: { id, variety }, parent_b: { id, variety } }] }` | On the owner's garden load. **`window` is an integer 0–7. `marks` is seven booleans, oldest day first, today last** (FR-039); `window` is how many are true. `planted_on` lets the wind-down find the plants that grew today (FR-122). `crosses` lists the invitations open to her (FR-019b), with the plant ids that `POST /api/cross` takes. Owner token only: none of this is in the projection. |
 | `GET /api/garden` | The projection, exactly as specified in R-19. | On any garden load. Owner **or** viewer token. |
 | `POST /api/checkin` | `{ ok: true, plant: { id, plot_id, family, variety, stage, in_flower }, window: integer }` | On a successful write. `window` is the habit's updated rolling-window count. |
 | `POST /api/cross` | `{ ok: true, plant: { id, plot_id, family, variety, stage, in_flower } }` | On a successful cross. |
