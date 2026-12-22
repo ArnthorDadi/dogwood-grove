@@ -366,7 +366,7 @@ tile cleanly at every integer scale.
 
 ### 3.7 `owner-avatar.png` and `owner-avatar-lantern.png` — the player
 
-The owner's figure: **brown hair growing out, ending just above the shoulders, a dark red-brown sweater, dark trousers,
+The owner's figure: **long brown hair that falls past the shoulders, a dark red-brown sweater, dark trousers,
 boots.** A friendly, simple Stardew-scale character in a 16 × 32 frame.
 Her face is clear: **no beard and no shading along the jaw**. The hair
 falls in strands outside the face, never framing the chin, and the mouth is a

@@ -1007,7 +1007,7 @@ The board is `season-sign.png` (32 × 32 art px, one frame per season, with the 
 
 **Purpose.** Her own figure in the yard: the player, who walks the path and waters what she tends.
 **Used by.** SC-01 in every state but `loading`; SC-04 in every state but `loading` and `invalid-token`.
-**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (17 frames, the same moves with a hand lantern, and the night coming frames). Brown hair growing out, ending just above the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
+**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (17 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a dark red-brown sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
 
 **Variants.** `day` (the morning, day and golden bands) · `lantern` (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).
 
