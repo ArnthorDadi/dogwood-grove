@@ -695,8 +695,8 @@
   }
 
   /* A plot's place in the yard: the <li> that positions the plot button and
-     the plank's own button, which are siblings inside it. It forms no
-     stacking context. */
+     the plank's button, which are siblings inside it. It forms no stacking
+     context, so the plank is ordered against the yard's tint layer. */
   .plot-slot {
     position: absolute;
     width: calc(40 * var(--px));
@@ -713,24 +713,19 @@
     width: calc(40 * var(--px));
     height: calc(32 * var(--px));
     /* NFR-007: at the smallest rung (scale 2) the plot is 80 × 64 CSS px,
-       well over the 44 px floor. It forms no stacking context, so its plank
-       is ordered against the yard's tint layer, not trapped under it. */
+       well over the 44 px floor. */
     background: transparent;
     border: 0;
   }
 
-  /* The yard's focus ring has two bands, paper inside and near-black wood
-     outside. Whatever ground is behind it, one of the two clears 3:1. The
-     focused control rises above the tint, so no band of light dims it. */
-  .plot:focus-visible,
-  .plot__info:focus-visible,
-  .yard__door:focus-visible,
-  .collection-note:focus-visible {
-    outline: 3px solid var(--color-sand-50);
-    outline-offset: 0;
-    box-shadow: 0 0 0 6px var(--color-wood-950);
-    border-radius: var(--radius-sm);
-    z-index: var(--z-raised);
+  /* The house door (Settings): a clear button over the door sprite. The house
+     places it; the 44 px floor is NFR-007's. */
+  .yard__door {
+    position: absolute;
+    min-width: var(--spacing-touch-min);
+    min-height: var(--spacing-touch-min);
+    background: transparent;
+    border: 0;
   }
 
   /* The soil frame (plot-soil.png): tilled, watered, wild, wildflowers. */
@@ -745,25 +740,44 @@
     height: calc(32 * var(--px));
   }
 
-  /* The name plank: a low wooden board in front of the plot. The habit's
-     name on it is real text, never pixels. The board is a 9-slice of
-     name-plank.png, so it grows with its text in whole art pixels. */
-  .plot__plank {
+  /* The plank's button (GardenInfoAffordance, design §6.9), a sibling of the
+     plot in its .plot-slot; on SC-04 it is a plain <div>. It holds the plank,
+     so its tap area is always as wide as the name, and its padding extends it
+     to the 44 px floor. Centred by margins, not by a translate, so it never
+     lands between device pixels. */
+  .plot__info {
+    --hit: max(var(--spacing-touch-min), calc(9 * var(--px)));
     position: absolute;
-    /* A tap on the plank belongs to .plot__info, even at night when the
-       plank is raised above it. */
-    pointer-events: none;
-    /* Centred by margins, not by a translate, so it never lands between
-       device pixels. */
-    inset-inline: 0;
+    /* The plank may overhang the plot by 4 art px on each side. */
+    inset-inline: calc(-4 * var(--px));
     margin-inline: auto;
     width: fit-content;
-    top: calc(30 * var(--px));
+    min-width: var(--spacing-touch-min);
+    min-height: var(--hit);
+    top: calc(34.5 * var(--px) - var(--hit) / 2);
+    padding: calc((var(--hit) - 9 * var(--px)) / 2) 0;
+    background: transparent;
+    border: 0;
+  }
+
+  /* At 2x the name's 11px floor makes it larger in art pixels, and the yard
+     has lawn to spare beside it, so the plank may overhang by 8. */
+  @media (max-width: 359px) {
+    .plot__info { inset-inline: calc(-8 * var(--px)); }
+  }
+
+  /* The name plank: a low wooden board in front of the plot. The habit's
+     name on it is real text, never pixels. The board is a 9-slice of
+     name-plank.png. It grows with its text up to 48 art px (56 at 2x), then
+     wraps to a second line. */
+  .plot__plank {
+    position: relative;
     min-width: calc(26 * var(--px));
     min-height: calc(9 * var(--px));
     padding-inline: calc(2 * var(--px));
     display: grid;
     place-items: center;
+    text-align: center;
     border: calc(2 * var(--px)) solid transparent;
     border-image: var(--sprite-name-plank) 2 fill / calc(2 * var(--px));
     image-rendering: pixelated;
@@ -776,24 +790,9 @@
     line-height: 1;
   }
 
-  /* The plank's own button (GardenInfoAffordance, design §6.9): a sibling of
-     the plot in its .plot-slot, centred on the plank and extended to the 44 px floor. */
-  .plot__info {
-    --hit: max(var(--spacing-touch-min), calc(9 * var(--px)));
-    position: absolute;
-    inset-inline: 0;
-    margin-inline: auto;
-    width: calc(26 * var(--px));
-    min-width: var(--spacing-touch-min);
-    height: var(--hit);
-    top: calc(34.5 * var(--px) - var(--hit) / 2);
-    background: transparent;
-    border: 0;
-  }
-
   /* The pending marker: a small teal dot on the plank while the write is in
      flight. One of the two loops allowed on the yard. */
-  .plot--pending .plot__pending {
+  .plot--pending + .plot__info .plot__pending {
     position: absolute;
     top: calc(1 * var(--px));
     right: calc(1 * var(--px));
@@ -982,6 +981,25 @@
     border-radius: var(--radius-xs);
     box-shadow: var(--shadow-sm);
   }
+
+  /* The yard's focus ring has two bands, paper inside and near-black wood
+     outside. Whatever ground is behind it, one of the two clears 3:1. The
+     focused control rises above the tint, so no band of light dims it. It
+     comes after the controls' own rules, or their shadows would replace its
+     outer band. */
+  .plot:focus-visible,
+  .plot__info:focus-visible,
+  .yard__door:focus-visible,
+  .collection-note:focus-visible {
+    outline: 3px solid var(--color-sand-50);
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--color-wood-950);
+    border-radius: var(--radius-sm);
+    z-index: var(--z-raised);
+  }
+  /* A focused plot takes its plank's button up with it, or it would cover
+     the plank's top edge and a tap there would record the habit. */
+  .plot:focus-visible + .plot__info { z-index: var(--z-raised); }
 
   /* The collection carousel: one card per variety found, swiped with
      native scroll snapping. No counter, no empty slots. */

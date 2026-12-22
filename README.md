@@ -438,7 +438,7 @@ break.
 
 ## Open work
 
-**All owner decisions are settled (20 December 2026).** FRD §10 Q1–Q7 are
+**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q11 are
 answered in the FRD, design §13's eight questions are confirmed, and design
 §12's three FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:

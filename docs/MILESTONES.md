@@ -63,7 +63,8 @@ architecture-protecting gates in place from the start.
 **Scope.**
 - Scaffold: `package.json`, strict TS, Vite + React, Tailwind v4, ESLint, Vitest,
   wrangler. Tree as in ENGINEERING §2. Stack per stack research §6 and §11.
-- Shared definitions module: twelve habits, twelve plots (FR-013).
+- Shared definitions module: twelve plots, and the twelve habits in a file the
+  partner's route never imports (FR-013).
 - D1 initial migration: exactly six tables (NFR-027), `checkins` keyed
   `(habit_id, day)` (FR-023).
 - Owner setup and token derivation, hash-only storage (FRD §5.5, R-21).

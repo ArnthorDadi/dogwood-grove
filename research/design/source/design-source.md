@@ -607,7 +607,7 @@ The reasons, in order of weight:
 
 **Purpose.** One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from.
 **Used by.** SC-01 (all states), SC-04 (all states; never the `done-today` or `pending` variant, because the projection carries no "done today" flag — FRD R-19).
-**Anatomy.** A `<button>` (a `<div>` on SC-04) in a **40 × 32 art px frame**: a soil patch about 34 × 26 art px cut into the lawn (a frame of `plot-soil.png`), inside an `<li class="plot-slot">` that places it in the yard; the plant's `PlantSprite` (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's `PlotCaption` (§6.4) plank in front.
+**Anatomy.** A `<button>` (a `<div>` on SC-04) in a **40 × 32 art px frame**: a soil patch about 34 × 26 art px cut into the lawn (a frame of `plot-soil.png`), inside an `<li class="plot-slot">` that places it in the yard; the plant's `PlantSprite` (§6.3) standing on it and overhanging its top edge, a lantern post on the path side. The habit's `PlotCaption` (§6.4) plank stands in front, in the plank's own button (§6.9), a sibling of the plot.
 
 **Variants.** `core` · `bonus` · `locked` · `empty` · `planted` · `done-today` · `pending` · `in-flower` · `dormant` · `cross-invited` · `disabled`.
 
@@ -664,7 +664,7 @@ The reasons, in order of weight:
 
 **Purpose.** The plot's name plank: a low wooden board in front of the plot with the habit's name on it, in the picture's own register.
 **Used by.** `Plot` (§6.2) in every unlocked state, on SC-01 and SC-04.
-**Anatomy.** A `<span class="plot__plank">` drawn as a nine-slice of `name-plank.png` (§11.2) in `--color-sign-plank`, with the name in real text in `--color-sign-ink`, `max(11px, 4 art px)`, weight 700. The plank sits at the front of the frame, centred on the soil, and grows sideways with its text in whole art pixels.
+**Anatomy.** A `<span class="plot__plank">` drawn as a nine-slice of `name-plank.png` (§11.2) in `--color-sign-plank`, with the name in real text in `--color-sign-ink`, `max(11px, 4 art px)`, weight 700. The plank sits at the front of the frame, centred on the soil, and grows sideways with its text up to 48 art px, 4 past the plot on each side (56 and 8 at 2×, where the 11 px floor makes the text larger in art pixels); a longer name wraps to a second line and the plank grows downwards.
 
 **Variants.** `habit` (SC-01: the habit's display name, e.g. "Read") · `variety` (SC-04: the plant's variety and family, e.g. "Purple foxglove", or no plank at all on an empty plot) · `none` (a locked plot has a stake and no plank).
 
@@ -778,12 +778,12 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 **Purpose.** The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank.
 **Used by.** SC-01/populated (SC-02 is reached only from here).
-**Anatomy.** A second `<button>` (`.plot__info`), a sibling of the plot button in the same `.plot-slot`, laid exactly over the `PlotCaption` (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet.
+**Anatomy.** A second `<button>` (`.plot__info`), a sibling of the plot button in the same `.plot-slot`, that **contains** the `PlotCaption` (§6.4) plank, so its hit area is always as wide as the name on it, with transparent padding out to at least 44 × 44 CSS px. On SC-04 the same element is a plain `<div>`. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet.
 **Variants.** `default` · `hover` (the plank's ink steps to `--color-text-secondary`'s weight, pointer only) · `focus-visible` (the yard's two-band ring, §9.1, around the plank).
 **States.** `default` · `hidden` (SC-04, SC-01/loading and locked plots, which have no habit to inspect).
 **Why the plank and not a glyph.** The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. **[INFERENCE]**
-**Tap target.** At 3× the plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. **[MEASURED]** The build computes both from the token file's `.plot__info` rule at 2×, 3× and 4×, and fails if either is under 44 px.
-**Accessibility.** Its accessible name is **"Read about this plant"** — naming the habit, because on SC-01 naming the habit is allowed. The plank itself ignores pointer events, so the tap reaches this button in every band, the night's raised plank included.
+**Tap target.** At 3× the shortest plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. **[MEASURED]** The build computes both from the token file's `.plot__info` rule at 2×, 3× and 4×, and fails if either is under 44 px.
+**Accessibility.** Its accessible name is **"Read about this plant"** — naming the habit, because on SC-01 naming the habit is allowed. The plank is inside the button, so a tap anywhere on it opens the sheet in every band. While the plot has the keyboard's focus ring its plank's button rises with it, so the plot never covers the plank.
 
 ### 6.10 `CrossInvitation`
 
@@ -932,7 +932,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 │  … last card: See the whole collection │
 └────────────────────────────────────────┘
 ```
-**Variants.** `default` (something grew today: the note reads "Today in the garden" and the carousel holds today's plants, then one card linking to the full collection) · `quiet` (nothing grew today: the note stays "View collection" and nothing changes).
+**Variants.** `default` (something grew today: the note reads "Today in the garden" and the carousel holds today's plants, then, once anything has bloomed, one card linking to the full collection) · `quiet` (nothing grew today: the note stays "View collection" and nothing changes).
 **States.** `default` · `hidden` (outside the evening hour).
 **What it shows.** FRD FR-122 is exact: only the plants that grew today, and **no counts, no totals, no progress bar, and no reference to what was not done**. The first pass had a line reading "Three plants grew today"; it was a count, so it is gone, and the cards speak for themselves.
 **It does not take the screen.** The yard stays where it was, still tappable (FRD FR-121). The only change on the yard is the note's two words; the panel is something she opens, not something that opens on her.
@@ -1070,7 +1070,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 ```
 **Variants.** `owner` (SC-01: bloom, variety name, the habit it stands for, the habit's seven marks as a compact `RollingWindowIndicator` (§6.5), with no written count) · `partner` (SC-04: bloom and variety name only — no habit, no marks, no count) · `today` (SC-01/wind-down: only the plants that grew today, then one last card, "See the whole collection").
 
-**States.** `default` · `focus-visible` (a card) · `empty` (never shown: the note is hidden until something has bloomed; the evening's `today` view, which shows plants at any stage, leaves out its last card until then).
+**States.** `default` · `focus-visible` (the close button and the last evening card) · `empty` (never shown: the note is hidden until something has bloomed; the evening's `today` view, which shows plants at any stage, leaves out its last card until then).
 
 **A flower counts as found once it has bloomed.** A variety joins the collection when a plant of it first reaches `bloom`, on both pages (FRD FR-087). Plants never regress and are never deleted, so a card never disappears.
 
@@ -1182,11 +1182,11 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 | `SC-01/write-failed` | The affected plot shows its **prior state** — the plant is removed and the soil returns to its previous frame (FRD FR-025, FRD SC-01/write-failed). Her figure, if still walking there, stops and stands; she does not react. A `StateBanner` variant `alert`: **"The garden couldn't be updated just now."** with a single **"Try again"** action. **No apology, no "you failed", no red.** |
 | `SC-01/offline` | The yard still renders from the cached shell and the last known projection. A `StateBanner` variant `quiet`: **"You're offline. The garden can't be updated right now."** The plots are **disabled** — `aria-disabled="true"`, the tap does nothing — because a tap cannot be recorded (FRD FR-124, FR-027). The figures stay; the collection still opens. |
 | `SC-01/error` | An inline `StateBanner` variant `alert`: **"Something went wrong loading the garden."** with **"Try again"**, which refetches the projection. **The yard's last known content is retained** beneath the note (FRD FR-107). Per FRD FR-109, this is never rendered as "the garden is empty": a network failure must never look like a lost garden. |
-| `SC-01/wind-down` | The yard is unchanged and still tappable (FRD FR-121). The porch note reads **"Today in the garden"** when something grew today, and opens the carousel filtered to today's plants (`WindDownPanel`, §6.19), ending in a card linking to the full collection. If nothing grew today the note stays "View collection". **No counts of habits, no totals, no "what was missed"** (FRD FR-122). |
+| `SC-01/wind-down` | The yard is unchanged and still tappable (FRD FR-121). The porch note reads **"Today in the garden"** when something grew today, and opens the carousel filtered to today's plants (`WindDownPanel`, §6.19), ending, once anything has bloomed, in a card linking to the full collection. If nothing grew today the note stays "View collection". **No counts of habits, no totals, no "what was missed"** (FRD FR-122). |
 
 ### 7.2 SC-02 — Habit detail sheet (the `Sheet` (§6.12) over SC-01)
 
-**Layout intent.** One job: the history of one habit. The paper sheet rises over the yard, which stays visible and dimmed behind it. It opens from the habit's plank or from its collection card.
+**Layout intent.** One job: the history of one habit. The paper sheet rises over the yard, which stays visible and dimmed behind it. It opens from the habit's plank.
 
 ```
 ┌─────────────────────────────────────┐
@@ -1868,7 +1868,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 |---|---|
 | One `<canvas>` with a drawn sprite atlas | **Rejected.** Every plant, tile and figure frame is a draw call on the main thread, redrawn whenever anything changes or the figure walks. It makes the plots inaccessible by construction, and NFR-007's tap target a manual hit-test |
 | A single composited layer with a CSS `background-position` sprite | **Rejected.** One element is one hit target, so twelve plots are not twelve targets |
-| **DOM elements, one per plot and per scene piece, each holding a positioned sprite** | **Adopted.** About 60 DOM nodes; the browser composites them; its own hit-testing and focus order do the accessibility work |
+| **DOM elements, one per plot and per scene piece, each holding a positioned sprite** | **Adopted.** About 100 DOM nodes; the browser composites them; its own hit-testing and focus order do the accessibility work |
 
 **Why DOM wins here.** The reference garden size is 120 plants and 30 hybrids — but the yard has **twelve plots** (FRD R-07), one plant each, so the screen renders **twelve plants**, not 150. The reference size is the data, not the view.
 
@@ -2031,9 +2031,9 @@ All URLs accessed **20 December 2026**; rechecked for the art-direction revision
 | No pure black, pure white or pure red | Every hex literal in the token file, every sprite PNG's palette, and the emitted document are scanned for `#000000`, `#FFFFFF` and `#FF0000` |
 | Every contrast pair the document claims passes | 29 pairs, computed with the WCAG relative-luminance formula from the token file, in **both** themes, against the stated requirement |
 | The sign text clears 4.5 : 1 in every lighting band | The plank colour under each band's multiply tint (untinted at night, where the planks stack above it) against the sign ink; the §3.10 table's numbers must agree |
-| The planks, sign and note really rise above the night tint | Read from the token file: no rule for a yard container, a plot slot or a plot creates a stacking context, and the raised rule's z-index beats the tint's. The rendered page is checked by hand (`docs/ENGINEERING.md` §6.4) |
-| The yard's focus ring is visible on any ground | The contrast between its two bands is at least 16 : 1, so one of them is at least 4 : 1 from whatever is behind it |
-| The plank's hit area is at least 44 × 44 at every scale | Computed from `.plot__info` at 2×, 3× and 4×, with at least 44 px of the plot left above it |
+| The planks, sign and note really rise above the night tint | Read from the token file: no rule for a yard container, a plot slot or a plank's button creates a stacking context, and the raised rule's z-index beats the tint's. The rendered page is checked by hand (`docs/ENGINEERING.md` §6.4) |
+| The yard's focus ring is visible on any ground | The contrast between its two bands is at least 16 : 1, so one of them is at least 4 : 1 from whatever is behind it; and no other rule for the plot, the plank's button, the door or the note replaces either band |
+| The plank's hit area is at least 44 × 44 at every scale | Computed from `.plot__info` at 2×, 3× and 4×, with at least 44 × 44 px of the plot left above it |
 | The band and scene tokens and selectors exist | The four band tints and opacities, the `[data-band]` rules and the night stacking rule are present in the token file |
 | The sprite manifest adds up | §11.2's counts must sum to the stated total, and §11.6's projected total must sit under 2 MB |
 | The stated ratios match the computed ratios | The prose's numbers are parsed and compared to the computed values to within 0.05 |

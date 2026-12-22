@@ -27,6 +27,9 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+import plot_ids  # noqa: E402  (shared by both builds)
+
 SRC = ROOT / "source" / "design-source.md"
 TOKENS = ROOT / "design-tokens.css"
 OUT = ROOT / "UI-UX-DESIGN.html"
@@ -45,13 +48,7 @@ if not GEN.exists():
 raw = SRC.read_text(encoding="utf-8")
 tok = TOKENS.read_text(encoding="utf-8")
 
-# ── Plot ids reach the partner (R-19), so none may name a habit (§10 Q11).
-_named = sorted(set(re.findall(r"(?<![\w.-])plot\.(?!\d\d(?!\w))\w+", raw)))
-if _named:
-    raise SystemExit(
-        "BUILD FAILED — plot ids must be neutral numbers, plot.01 to plot.12 "
-        "(FRD §10 Q11, NFR-011); found %s" % ", ".join(_named)
-    )
+plot_ids.check()
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Section extraction
@@ -1152,9 +1149,9 @@ def _z(selector):
 
 
 def _touching(cls):
-    """Every (selector, declarations) whose subject carries the class, in any
-    state, band or media query, so no variant of a rule escapes the checks."""
-    pat = re.compile(re.escape(cls) + r"(?![\w-])")
+    """Every (selector, declarations) whose subject carries the class or one of
+    its --modifiers, in any state, band or media query."""
+    pat = re.compile(re.escape(cls) + r"(?:--[\w-]+)?(?![\w-])")
     for sels, decls in _rules():
         for sel in sels:
             subject = re.split(r"[\s>+~]+", sel.strip())[-1]
@@ -1165,7 +1162,7 @@ def _touching(cls):
 # The night row above takes the plank untinted. That is only true if the plank
 # can rise above the tint: raised, positioned, and with no ancestor between it
 # and the canvas that forms a stacking context and traps it. This reads the
-# token file's own rules; the rendered check is the browser suite's
+# token file's own rules; the rendered page is checked by hand
 # (docs/ENGINEERING.md §6.4).
 _CONTEXT = {"isolation": "auto", "z-index": "auto", "opacity": "1",
             "transform": "none", "translate": "none", "scale": "none",
@@ -1175,7 +1172,7 @@ _CONTEXT = {"isolation": "auto", "z-index": "auto", "opacity": "1",
             "mask": "none", "mask-image": "none", "container": "none",
             "container-type": "normal", "animation": "none"}
 for cls in (".yard", ".yard__plots", ".yard__house", ".yard__porch",
-            ".plot-slot", ".plot"):
+            ".plot-slot", ".plot__info"):
     for sel, decls in _touching(cls):
         if ":focus-visible" in sel:
             continue          # a focused control is meant to rise, whole
@@ -1229,14 +1226,31 @@ for band in BANDS:
         )
 
 # The yard's focus ring (§9.1). For any ground colour, the better of the two
-# bands is at least the square root of the contrast between them.
-_ring = _decls(".plot:focus-visible")
-if ("var(--color-sand-50)" not in _ring.get("outline", "")
-        or "var(--color-wood-950)" not in _ring.get("box-shadow", "")
-        or _z(".plot:focus-visible") is None
-        or _z(".plot:focus-visible") <= max(_layers)):
-    raise SystemExit("BUILD FAILED — the yard's focus ring must be sand-50 and "
-                     "wood-950, above the tint (§9.1).")
+# bands is at least the square root of the contrast between them. A control's
+# own later or more specific rule must not replace either band.
+_RINGED = (".plot", ".plot__info", ".yard__door", ".collection-note")
+_order = [(sel, decls) for sels, decls in _rules() for sel in sels]
+for cls in _RINGED:
+    ring = cls + ":focus-visible"
+    d = _decls(ring)
+    if ("var(--color-sand-50)" not in d.get("outline", "")
+            or "var(--color-wood-950)" not in d.get("box-shadow", "")
+            or _z(ring) is None or _z(ring) <= max(_layers)
+            or _decls(cls).get("position") not in ("absolute", "relative")):
+        raise SystemExit("BUILD FAILED — %s needs the yard's focus ring: sand-50 "
+                         "and wood-950, above the tint (§9.1)." % cls)
+    at = max(i for i, (sel, _d) in enumerate(_order) if sel == ring)
+    pat = re.compile(re.escape(cls) + r"(?:--[\w-]+)?(?![\w-])")
+    for i, (sel, decls) in enumerate(_order):
+        subject = re.split(r"[\s>+~]+", sel)[-1]
+        if (sel != ring and pat.search(subject)
+                and any(k.startswith("outline") or k == "box-shadow" for k in decls)
+                and (i > at or sel != cls)):
+            raise SystemExit("BUILD FAILED — %s replaces part of the focus ring "
+                             "on %s (§9.1)." % (sel, cls))
+if _z(".plot:focus-visible + .plot__info") != _z(".plot:focus-visible"):
+    raise SystemExit("BUILD FAILED — a focused plot must raise its plank's button "
+                     "too, or a tap on the plank records the habit (§6.9).")
 _ring_worst = contrast(*(
     re.search(re.escape(t) + r":\s*(#[0-9a-fA-F]{6})\s*;", tok).group(1)
     for t in ("--color-sand-50", "--color-wood-950"))) ** 0.5
@@ -1244,28 +1258,32 @@ if _ring_worst < 4.0:
     raise SystemExit("BUILD FAILED — the focus ring's two bands guarantee only "
                      "%.2f:1; §9.1 states 4:1" % _ring_worst)
 
-# The plank's button (§6.9). The 44 px floor is in the rule itself; what the
-# scales can still break is the plot's own tap area above it.
+# The plank's button (§6.9). It wraps the plank, so it is as wide as the name;
+# the 44 px floor is in the rule itself. What the scales can still break is the
+# plot's own tap area above it.
 _info = _decls(".plot__info")
 _want = {"--hit": "max(var(--spacing-touch-min), calc(9 * var(--px)))",
-         "height": "var(--hit)", "min-width": "var(--spacing-touch-min)",
-         "position": "absolute"}
+         "width": "fit-content", "min-width": "var(--spacing-touch-min)",
+         "min-height": "var(--hit)", "position": "absolute",
+         "padding": "calc((var(--hit) - 9 * var(--px)) / 2) 0"}
 _top = re.fullmatch(r"calc\(([\d.]+) \* var\(--px\) - var\(--hit\) / 2\)",
                     _info.get("top", ""))
 if (not _top or any(_info.get(k) != v for k, v in _want.items())
         or any(k in d for _s, d in _touching(".plot__info")
-               for k in ("pointer-events", "max-width", "max-height"))):
-    raise SystemExit("BUILD FAILED — .plot__info must state the plank's hit "
-                     "area with the 44 px floor (§6.9, NFR-007).")
-if _decls(".plot__plank").get("pointer-events") != "none":
-    raise SystemExit("BUILD FAILED — .plot__plank must ignore pointer events, or "
-                     "at night a tap on it records the habit (§6.9).")
+               for k in ("pointer-events", "max-width", "max-height", "height"))
+        or _decls(".plot__plank").get("position") != "relative"):
+    raise SystemExit("BUILD FAILED — .plot__info must wrap the plank and state its "
+                     "hit area with the 44 px floor (§6.9, NFR-007).")
+_plot_w = re.fullmatch(r"calc\((\d+) \* var\(--px\)\)",
+                       _decls(".plot").get("width", ""))
+if not _plot_w:
+    raise SystemExit("BUILD FAILED — .plot must state its width in art pixels (§6.2).")
 for scale in (2, 3, 4):
     left = float(_top.group(1)) * scale - max(44.0, 9.0 * scale) / 2
-    if left < 44:
+    if left < 44 or int(_plot_w.group(1)) * scale < 44:
         raise SystemExit(
-            "BUILD FAILED — at %d× the plank's button leaves %.0f px of the "
-            "plot to tap; NFR-007 needs 44" % (scale, left)
+            "BUILD FAILED — at %d× the plot keeps %d × %.0f px to tap; "
+            "NFR-007 needs 44 × 44" % (scale, int(_plot_w.group(1)) * scale, left)
         )
 _band_prose = re.findall(
     r"\|\s*`(morning|day|golden|night)`[^\n]*?\|\s*([\d.]+)\s*:\s*1\s*\|\s*$",

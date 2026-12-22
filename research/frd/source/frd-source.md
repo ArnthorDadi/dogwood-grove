@@ -504,7 +504,8 @@ they are excluded from crossing (OQ-K).
 **Runtime/constraint implication.** The plot set is a **constant in the shared
 domain module**, not a table — it is the six core habits and six bonus
 habits the research fixed (as amended by the owner decision above), and it is written into the shared schema so the client
-and the server agree. `plants.plot_id` references it. No layout persistence, no
+and the server agree. The plot-to-habit half is a file the partner's route never imports
+(FR-013). `plants.plot_id` references it. No layout persistence, no
 positions column. The UI/UX pass decides the geometry; this rule fixes the *set*
 and the ids. Implementation cost: **easy**.
 
@@ -1108,7 +1109,6 @@ quantify. Implementation cost: **none**.
 | `season` | `"spring" \| "summer" \| "autumn" \| "winter"` | Derived from the date (R-15). |
 | `day` | `YYYY-MM-DD` | The owner's current date. The only date in the projection is "today" — no completion dates, no planted dates of check-ins. |
 | `plots` | array of plot objects | `id`, `kind` (`core`/`bonus`), `locked` (boolean), and the plant on it, if any. |
-| `plants[].id` | integer | |
 | `plants[].family` | enum | The **only** trace of origin. The mapping from habit to family never leaves the server. |
 | `plants[].variety` | string | |
 | `plants[].stage` | enum | |
@@ -1120,7 +1120,9 @@ quantify. Implementation cost: **none**.
 
 **Explicitly excluded from the projection:** every habit id, every habit name, every
 target, every rolling-window count, every check-in, every completion date, every
-per-family habit count, every "done today" flag, and the owner's timezone. (sub-decision OQ-M)
+per-family habit count, every "done today" flag, every plant id, and the owner's timezone. (sub-decision OQ-M)
+A plant id is a running number, so it would tell the partner how many plants, and
+therefore how many completions, there have been. His page keys each plant by its plot.
 
 **Reasoning.** This rule is the single most consequential in the document; habit
 research §8.1 says the whole design "turns into surveillance — which §8.1 argues is
@@ -1941,7 +1943,7 @@ the requirement table itself.
 | **FR-010** | The system SHALL seed exactly one plant per completed core habit on the habit's core plot, and exactly one plant per completed bonus habit on its bonus plot. | MUST | R-07, R-16 | SC-01/populated | integration test (record each of the twelve habits once; assert twelve plants, one per plot) |
 | **FR-011** | The system SHALL assign a core plant's family from the fixed mapping — `read`→`foxglove`, `exercise`→`sunflower`, `hydrate`→`bluebell`, `cook`→`tomato`, `house task`→`marigold`, `paint`→`iris` — and SHALL assign every bonus plant the family `perennial`. | MUST | R-07, R-17 | SC-01/populated, SC-04/populated | unit test (assert the mapping constant equals the six specified pairs) |
 | **FR-012** | The system SHALL store the habit-to-family mapping in the `habit_family` table and SHALL NOT embed a habit identifier in any row of the `plants` table. | MUST | R-19, D3 | — | deterministic check (parse the migration DDL; assert `plants` has no column matching a habit identifier and that `habit_family` exists) |
-| **FR-013** | The system SHALL hold the twelve-habit and twelve-plot definitions in one shared module imported by both the client and the Worker, and SHALL NOT declare them separately in each. | MUST | R-07 | — | deterministic check (assert the definitions module is the only file declaring the plot set, and that both the client and the Worker import it) |
+| **FR-013** | The system SHALL hold the twelve-habit and twelve-plot definitions in one shared module imported by both the client and the Worker, and SHALL NOT declare them separately in each. The habits and the plot-to-habit table SHALL sit in a file of their own inside that module, which the partner's route SHALL NOT import; the plot file names no habit. | MUST | R-07 | — | deterministic check (assert the definitions module is the only file declaring the plot set, and that both the client and the Worker import it; assert the partner's route bundle does not contain the habit file) |
 | **FR-014** | The system SHALL NOT implement a lifetime completion counter, a points total, a score column, or a streak counter in any table or in any response payload. | MUST | R-06, R-04 | — | deterministic check (grep the schema and the serialisers for `streak`, `score`, `points`, `total_completions`) |
 | **FR-015** | The system SHALL NOT implement any penalty, decay, or reset mechanism for a missed day. | MUST | R-04 | SC-01/populated | deterministic check (grep the source for `decay`, `penalty`, `wither`, `dead`, `revive`) |
 | **FR-016** | The system SHALL compute a plant's in-flower state as the conjunction of its family being in flower in the current season and its stage being `bloom`. | MUST | R-13 | SC-01/populated, SC-04/populated | unit test (assert in-flower for each family × season × stage combination against the specified table) |
@@ -1987,7 +1989,7 @@ the requirement table itself.
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
 | **FR-076** | The system SHALL serve the partner's view from exactly one endpoint, `GET /api/garden`, and that endpoint SHALL be the ONLY endpoint reachable with a viewer token. | MUST | R-19, C17 | SC-04/populated | deterministic check (enumerate the Worker's routes; assert exactly one accepts a viewer token and that it is a GET) |
-| **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, or per-habit count. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day, a habit id or a habit name, and that every plot id is one of `plot.01` to `plot.12`) |
+| **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, per-habit count, or plant id. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day (the projection's own `day`, which is today, excepted), a habit id or a habit name, that no plant carries an `id`, and that every plot id is one of `plot.01` to `plot.12`) |
 | **FR-078** | The system SHALL build the garden projection from the `plants` table alone, and the projection query SHALL NOT join to the `checkins` table or the `habit_family` table. | MUST | R-19, D3 | — | integration test (instrument the D1 binding; assert the projection query's SQL contains neither `checkins` nor `habit_family`) |
 | **FR-079** | The system SHALL define the projection response with a Zod schema that has no field capable of holding a habit identifier, so that adding one is a type error. | MUST | R-19, D3 | — | deterministic check (parse the projection schema; assert no field name or type admits a habit id) |
 | **FR-080** | The system SHALL serve the garden projection with `Cache-Control: no-store`. | MUST | R-19 | SC-04/populated | integration test (assert the response header on `/api/garden`) |
@@ -2129,7 +2131,7 @@ Every NFR names a target with units, a measurement method, and the target platfo
 | **NFR-014** | The client's snapshot type SHALL be deeply readonly, and the client SHALL expose exactly one mutation path — `recordHabit` — whose optimistic transition MUST roll back on failure. | MUST | 1 mutation path | deterministic check — assert the snapshot type is `readonly` at every level and that no exported function mutates the snapshot other than the one inside `recordHabit`. | Build-time | SC-01/tapped | R-23, R-27 |
 | **NFR-015** | The system SHALL NOT contain a global client state library. Client state SHALL be a hand-written store module exposed through `useSyncExternalStore`. | MUST | 0 global store libs | deterministic check — assert the dependency list contains no `zustand`, `redux`, `@reduxjs/toolkit`, `@tanstack/react-query`, `jotai`, `mobx`, or `valtio`. | Build-time | — | R-23 |
 | **NFR-016** | The type checker SHALL pass with zero errors under `strict`, `exactOptionalPropertyTypes`, and `noUncheckedIndexedAccess`, and the linter SHALL report zero errors. | MUST | 0 errors | deterministic check — `tsc --noEmit` and `eslint` in CI; both must exit 0. | Build-time | — | R-19, R-21 |
-| **NFR-017** | The projection leak test SHALL be present in the repository and SHALL assert that a viewer-token response contains no substring of any row in `checkins` and no field name matching a habit identifier. | MUST | test present and passing | integration test — fetch `/api/garden` with the viewer token, serialise the whole body, and assert the two conditions; the test SHALL be in the CI pipeline from the first commit. | Build-time | SC-04/populated | R-19, C7 |
+| **NFR-017** | The projection leak test SHALL be present in the repository and SHALL assert that a viewer-token response contains no `habit_id`, `created_at` or `day` value of any row in `checkins` — the projection's own top-level `day`, which is always today, excepted — and no field name matching a habit identifier. | MUST | test present and passing | integration test — fetch `/api/garden` with the viewer token, serialise the whole body, and assert the two conditions; the test SHALL be in the CI pipeline from the first commit. | Build-time | SC-04/populated | R-19, C7 |
 | **NFR-018** | The idempotency test SHALL be present and SHALL assert that a duplicate `POST /api/checkin` for the same `(habit_id, day)` grows no second plant and creates no second check-in row. | MUST | test present and passing | integration test — assert the check-in count is 1 and the plant count is 1 after two identical posts. | Build-time | SC-01/populated | R-03, C8 |
 | **NFR-019** | The system SHALL NOT exceed $0.00 per month at the stated scale of 50 gardens each holding 12 habits, and SHALL NOT have any configuration path that enables a paid tier or an overage meter. | MUST | $0.00/month | deterministic check — compute the daily request count, D1 row reads and row writes, and cron invocations at that scale against the published free-tier limits; assert every figure is inside the limit and that no billing flag exists in the Wrangler configuration. | Build-time | — | R-30, C1 |
 | **NFR-020** | The system SHALL remain at $0.00 per month while completely idle, and SHALL consume no billable resource between requests. | MUST | $0.00/month idle | deterministic check — assert the stack contains no Durable Object, no long-lived connection, no scheduled job other than the single daily export, and no billing-enabled configuration. | Build-time | — | R-19, D2 |
@@ -2218,9 +2220,9 @@ CREATE TABLE plants (
   before it leaves the server.
 
 **Why `parent_a`/`parent_b` are not in the projection as ids.** The projection
-carries `parent_varieties: [string, string]`. It does not carry plant ids for
-parents, because a plant id is an opaque autoincrement that a partner could
-enumerate and correlate with the owner's own client. The variety names are the
+carries `parent_varieties: [string, string]`. It carries no plant ids at all,
+because a plant id is an autoincrement: a partner could count the plants from it
+and correlate them with the owner's own client. The variety names are the
 whole of what the partner needs to recognise the hybrid.
 
 **Who can write `plants`.** The owner token, through the check-in write path and
@@ -2409,7 +2411,6 @@ partner's client receives:
       "kind": "core",              // 'core'|'bonus'
       "locked": false,
       "plant": {                   // null on an empty or locked plot
-        "id": 41,
         "family": "foxglove",
         "variety": "purple",
         "stage": "bloom",
@@ -2432,7 +2433,7 @@ partner's client receives:
 
 **What is not in that body, and must never be:** a habit id, a habit label, a
 target, a rolling-window count, a check-in, a completion date, a per-family plant
-count, a "done today" flag, the owner's timezone, or the owner's identity. The
+count, a plant id, a "done today" flag, the owner's timezone, or the owner's identity. The
 projection is built from `plants` alone (FR-078).
 
 ### 8.3 Error responses

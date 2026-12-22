@@ -48,7 +48,9 @@ src/
   worker/        Worker entry, route handlers, cron handler, auth, export, push
   shared/        the modules BOTH sides import:
                    - Zod request/response schemas (one module, FR-101)
-                   - the twelve-habit and twelve-plot definitions (FR-013)
+                   - the twelve plots, and in a separate file the twelve habits and
+                     the plot-to-habit table, which the partner's route never
+                     imports (FR-013)
                    - the pure domain rules (window, stage, variety, cross, season)
 migrations/      plain .sql files; never DROP TABLE
 public/
@@ -259,7 +261,7 @@ before calling the MVP done and record the result on the ticket:
 | Viewports | 320, 390, 768, 1024 px; no horizontal scroll at 320; the yard scrolls vertically only; sprite scale is 2× below 360 px, 3× to 767 px, 4× from 768 px | NFR-025, FR-025, design §11.1 |
 | Tap targets | every `[role="button"]`, `<button>`, `<a>` ≥ 44 × 44 at 390 px; at 320 px the plank's `.plot__info` button extends the plank to 44 px | NFR-007, design §9.3 |
 | Themes and light bands | light (morning, day) and dark (golden hour, night), chosen once on load from the clock or the Lighting setting; all four bands via the dev-mode band picker; all tokens resolve; contrast computed by the token build, including scene text over the tint in every band | NFR-008, design §3.6 / §3.10 |
-| Night and stacking | in the night band, planks, season sign and collection note are not darkened by the tint; a tap on a plank opens the habit's sheet and never records; the focus ring shows on lawn, soil and snow | NFR-007, NFR-008, design §6.9 / §6.27 / §9.1 |
+| Night and stacking | in the night band, planks, season sign and collection note are not darkened by the tint; a tap anywhere on a plank, its ends included and with the plot focused, opens the habit's sheet and never records; the focus ring shows on lawn, soil and snow | NFR-007, NFR-008, design §6.9 / §6.27 / §9.1 |
 | Keyboard-only | every screen and state reachable; visible focus; Escape closes sheets; focus returns | NFR-024, design §9.4 |
 | Screen reader | plot accessible names exact ("Read. Foxglove, bud. Today is done." on SC-01; "Foxglove, in flower." on SC-04); mark row announces once | NFR-024, design §6.2, §6.5 |
 | Automated a11y | axe-core zero AA violations on the four screens | NFR-023 |
@@ -400,7 +402,8 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 
 All owner decisions that touch this pipeline (FRD §10 Q1–Q7, design §13,
 design §12 conflicts, and the 320 px layout) were answered on 20 December 2026
-and are recorded in the canonical documents and in §3 above.
+and are recorded in the canonical documents and in §3 above. Q8–Q11, added on
+21 and 22 December 2026, are recorded in FRD §10; Q11 fixes the neutral plot ids.
 
 ---
 

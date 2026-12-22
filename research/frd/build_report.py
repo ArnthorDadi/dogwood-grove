@@ -28,6 +28,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+import plot_ids  # noqa: E402  (shared by both builds)
+
 SRC = ROOT / "source" / "frd-source.md"
 OUT = ROOT / "FRD.html"
 
@@ -39,13 +42,7 @@ if not SRC.exists():
 
 raw = SRC.read_text(encoding="utf-8")
 
-# ── Plot ids reach the partner (R-19), so none may name a habit (§10 Q11).
-_named = sorted(set(re.findall(r"(?<![\w.-])plot\.(?!\d\d(?!\w))\w+", raw)))
-if _named:
-    raise SystemExit(
-        "BUILD FAILED — plot ids must be neutral numbers, plot.01 to plot.12 "
-        "(FRD §10 Q11, NFR-011); found %s" % ", ".join(_named)
-    )
+plot_ids.check()
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Section extraction
