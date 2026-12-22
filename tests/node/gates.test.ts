@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -105,17 +106,79 @@ describe("pnpm gates", () => {
       `token ghp_${"a".repeat(36)}\n`,
       "G3 secret notes.txt:1",
     ],
+    [
+      "a key in JSON",
+      "wrangler.jsonc",
+      `{ "VAPID_PRIVATE_KEY": "${"k".repeat(43)}" }\n`,
+      "G3 secret wrangler.jsonc:1",
+    ],
+    [
+      "deficit copy in the Worker",
+      "src/worker/push.ts",
+      'export const body = "You missed it";\n',
+      "NFR-010 copy src/worker/push.ts:1",
+    ],
+    [
+      "interpolated deficit copy",
+      "src/client/n.ts",
+      "export const s = (n: number) => `only ${n} of 6`;\n",
+      "NFR-010 copy src/client/n.ts:1",
+    ],
+    [
+      "a named colour",
+      "src/client/z.css",
+      "a {\n  color: red;\n}\n",
+      "NFR-009 colour src/client/z.css:2",
+    ],
+    [
+      "rgb() white",
+      "src/client/w.css",
+      "a { color: rgb(255, 255, 255); }\n",
+      "NFR-009 colour src/client/w.css:1",
+    ],
+    [
+      "a manifest colour",
+      "public/manifest.webmanifest",
+      '{ "theme_color": "#ffffff" }\n',
+      "NFR-009 colour public/manifest.webmanifest:1",
+    ],
+    [
+      "WebSocketPair in the Worker",
+      "src/worker/ws2.ts",
+      "const [a, b] = Object.values(new WebSocketPair());\n",
+      "G1 realtime src/worker/ws2.ts:1",
+    ],
+    [
+      "DROP TABLE across lines",
+      "migrations/0003_y.sql",
+      "-- x\nDROP\n  TABLE plants;\n",
+      "G2 destructive migration migrations/0003_y.sql:2",
+    ],
   ])("fails on %s", (_name, path, body, expected) => {
     expect(rules(tree({ ...CLEAN, [path]: body }))).toContain(expected);
   });
 
-  it.each([["zustand"], ["@clerk/clerk-react"], ["next-auth"], ["@tanstack/react-query"]])(
-    "fails on the %s dependency",
-    (name) => {
-      const pkg = JSON.stringify({ dependencies: { react: "19.3.1", [name]: "1.0.0" } }, null, 2);
-      expect(runGates(tree({ ...CLEAN, "package.json": pkg })).map((v) => v.found)).toEqual([name]);
-    },
-  );
+  it("reads only what git tracks, plus dist/: ignored local secrets pass", () => {
+    const root = tree({
+      ...CLEAN,
+      ".gitignore": ".dev.vars\ndist/\n",
+      ".dev.vars": `VAPID_PRIVATE_KEY=${"k".repeat(43)}\n`,
+      "dist/assets/a.css": "a{color:#fff}",
+    });
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    expect(rules(root)).toEqual(["NFR-009 colour dist/assets/a.css:1"]);
+  });
+
+  it.each([
+    ["auth"],
+    ["zustand"],
+    ["@clerk/clerk-react"],
+    ["next-auth"],
+    ["@tanstack/react-query"],
+  ])("fails on the %s dependency", (name) => {
+    const pkg = JSON.stringify({ dependencies: { react: "19.3.1", [name]: "1.0.0" } }, null, 2);
+    expect(runGates(tree({ ...CLEAN, "package.json": pkg })).map((v) => v.found)).toEqual([name]);
+  });
 
   it("fails on pure white or red in a sprite PNG, RGB or indexed", () => {
     expect(checkPng("public/a.png", png([255, 255, 255], false))[0]?.found).toBe(

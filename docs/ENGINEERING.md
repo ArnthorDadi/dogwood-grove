@@ -175,19 +175,20 @@ requirement names one, it belongs in the pipeline.
 ### 4.2.1 `pnpm gates` today, and the Claude Code hooks
 
 `scripts/gates.mjs` holds the content gates; the rules themselves live in
-`scripts/gate-rules.mjs` so every caller shares one definition. It walks the
-working tree (including `dist/` when a build exists) and prints one
+`scripts/gate-rules.mjs` so every caller shares one definition. It reads the
+files git tracks or would track (so ignored local files such as `.dev.vars`
+and `private/` stay out), plus `dist/` when a build exists, and prints one
 `file:line` entry per violation, naming the rule and the requirement.
 
 | Check | Scope | Notes |
 |---|---|---|
-| G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket`, `sendBeacon` |
+| G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket*` (incl. `WebSocketPair`), `sendBeacon`; comments count |
 | D15 effect hooks | same | second line of defence behind ESLint |
 | G2 `DROP TABLE` | `migrations/*.sql` | ready for the first migration |
-| G3 secrets | every file except `pnpm-lock.yaml` and `dist/` | GitHub tokens, private keys, `*_TOKEN=` / `VAPID_PRIVATE_KEY=` literals |
-| G4 / G5 | `package.json` | auth and state libraries |
-| NFR-009 | `src/`, `public/`, `dist/`, `index.html`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours in 3/4/6/8-digit opaque form, and PNG palettes and opaque pixels. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be 8-bit indexed, RGB or RGBA |
-| NFR-010 | strings and JSX text in `src/client/`, `src/shared/`; `index.html` text | word-bounded, so "flower" passes |
+| G3 secrets | every file git tracks or would track, except `pnpm-lock.yaml` | GitHub tokens, private keys, `*_TOKEN` / `VAPID_PRIVATE_KEY` literals in env, YAML or JSON form |
+| G4 / G5 | `package.json` | auth (`auth`, `next-auth`, `@clerk/*`, …) and state libraries |
+| NFR-009 | `src/`, `public/` (incl. the web manifest), `dist/`, `index.html`, `vite.config.ts`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours as opaque hex or `rgb()`, as `black`/`white`/`red` keywords in hand-written CSS, and in PNG palettes and opaque pixels. CSS comments are skipped. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be non-interlaced 8-bit indexed, RGB or RGBA |
+| NFR-010 | strings, template literals (holes read as a digit) and JSX text in `src/`; `index.html` text and attribute values | word-bounded, so "flower" passes |
 
 Still to add as their subjects appear: NFR-005/006 budgets, NFR-011 viewer
 bundle, NFR-012 sprite CSS, NFR-022 PII columns, NFR-027 six tables.
@@ -197,12 +198,16 @@ lint-staged. Claude Code runs the same rules through the project hooks in
 `.claude/settings.json` (scripts in `scripts/hooks/`):
 
 - **PreToolUse `Edit|Write|MultiEdit`:** blocks an edit whose new text breaks
-  a gate in its file's scope, and any edit to a generated `research/*/*.html`.
+  a gate in its file's scope (a G4/G5 name added to `package.json` too), and
+  any edit to a generated `research/*/*.html`. Paths inside an agent
+  worktree are gated as their own repo paths.
 - **PreToolUse `Bash`:** blocks installing a G4/G5 package.
 - **PostToolUse `Edit|Write|MultiEdit`:** Prettier on the edited file.
-- **Stop:** when code changed, runs `tsc` on the three configs, `eslint` and
-  the gates, and refuses newly added `.skip(` / `.only(` / `.todo(` / `xit(`
-  tests. Vitest is left to pre-commit and CI. Guarded by `stop_hook_active`.
+- **Stop:** refuses any `.skip` / `.only` / `.skipIf` / `.todo` / `xit(`
+  the branch adds to `tests/` or `src/` since it left `main` (committed or
+  not); when code changed in the working tree, runs `tsc` on the three
+  configs, `eslint` and the gates. Vitest is left to pre-commit and CI.
+  Guarded by `stop_hook_active`.
 
 The hook scripts run on the system Node, so they never call `wrangler`.
 

@@ -15,7 +15,12 @@ export function readInput() {
 export function projectPath(filePath) {
   if (typeof filePath !== "string") return null;
   const rel = relative(projectDir, resolve(projectDir, filePath));
-  return rel.startsWith("..") ? null : rel.split(sep).join("/");
+  if (rel.startsWith("..")) return null;
+  // An agent worktree is a full checkout: gate it by its own repo paths.
+  return rel
+    .split(sep)
+    .join("/")
+    .replace(/^\.claude\/worktrees\/[^/]+\//, "");
 }
 
 /** Exit 2: Claude Code blocks the action and shows stderr to Claude. */

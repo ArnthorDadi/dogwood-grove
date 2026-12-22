@@ -8,7 +8,7 @@ import ts from "typescript";
 /** @typedef {{ rule: string, path: string, line: number, found: string, why: string }} Violation */
 
 const CODE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs|html)$/;
-const HEX_EXT = /\.(css|html|ts|tsx|js|jsx|mjs|svg|json)$/;
+const HEX_EXT = /\.(css|html|ts|tsx|js|jsx|mjs|svg|json|webmanifest)$/;
 
 /** Source that ships to the browser or the Worker. Tests and tooling are out. */
 export const isShippedCode = (path) =>
@@ -21,49 +21,65 @@ export const isColourSource = (path) =>
     path.startsWith("public/") ||
     path.startsWith("dist/") ||
     path === "index.html" ||
+    path === "vite.config.ts" ||
     path === "research/design/design-tokens.css") &&
   HEX_EXT.test(path);
 
-/** The client and shared source whose strings can reach a screen. */
+/** Hand-written stylesheets, where a named colour keyword is a colour. */
+const isAuthoredCss = (path) =>
+  isColourSource(path) && !path.startsWith("dist/") && path.endsWith(".css");
+
+/** Source whose strings can reach a screen or a notification. */
 export const isUiSource = (path) =>
-  ((path.startsWith("src/client/") || path.startsWith("src/shared/")) &&
-    /\.(ts|tsx)$/.test(path)) ||
-  path === "index.html";
+  (path.startsWith("src/") && /\.(ts|tsx)$/.test(path)) || path === "index.html";
 
 export const isMigration = (path) => /^migrations\/.*\.sql$/.test(path);
 
 /** Generated documents: edit research/<doc>/source/ and run build_report.py. */
 export const isGeneratedDoc = (path) => /^research\/[^/]+\/[^/]+\.html$/.test(path);
 
-// ── Line rules: a regex over shipped text, reported per line ──────────────
+// ── Text rules: a regex over shipped text, reported at the matching line ──
+// Comments count too: a gate that a comment can trip is cheaper than one a
+// commented-out call can slip past.
+
+const COLOUR_WHY =
+  "No pure black, white or red in the rendered output (AGENTS.md invariant 11, NFR-009). Use a token from design-tokens.css.";
 
 /** @type {{ rule: string, applies: (path: string) => boolean, pattern: RegExp, why: string }[]} */
-export const LINE_RULES = [
+export const TEXT_RULES = [
   {
     rule: "G1 realtime",
     applies: isShippedCode,
-    pattern: /\bsetInterval\b|\bEventSource\b|\bWebSocket\b|\bsendBeacon\b/,
+    // WebSocket\w* also covers the Worker's WebSocketPair.
+    pattern: /\bsetInterval\b|\bEventSource\b|\bWebSocket\w*|\bsendBeacon\b/g,
     why: "No realtime and no polling: one transport, plain HTTP request/response (AGENTS.md invariant 1; FR-081, FR-083, FR-128).",
   },
   {
     rule: "D15 effect hook",
     applies: isShippedCode,
-    pattern: /\b(useEffect|useLayoutEffect|useInsertionEffect)\b/,
+    pattern: /\b(useEffect|useLayoutEffect|useInsertionEffect)\b/g,
     why: "Effect hooks are banned (AGENTS.md invariant 14, D15). Use useSyncExternalStore, an event handler or a ref callback.",
   },
   {
     rule: "NFR-009 colour",
     applies: isColourSource,
-    // The three exact colours, in 3-, 4-, 6- or 8-digit form when opaque.
+    // The three exact colours as hex (3-, 4-, 6- or 8-digit, opaque) or rgb().
     // Alpha forms (#0009) and transparent (#0000) are other colours.
     pattern:
-      /#(?:000(?:000)?|fff(?:fff)?|f00(?:00)?|000f|ffff|f00f|000000ff|ffffffff|ff0000ff)(?![0-9a-f])/i,
-    why: "No pure black, white or red in the rendered output (AGENTS.md invariant 11, NFR-009). Use a token from design-tokens.css.",
+      /#(?:000(?:000)?|fff(?:fff)?|f00(?:00)?|000f|ffff|f00f|000000ff|ffffffff|ff0000ff)(?![0-9a-f])|rgba?\(\s*(?:0[\s,]+0[\s,]+0|255[\s,]+255[\s,]+255|255[\s,]+0[\s,]+0)\s*(?:[,/]\s*(?:1|100%)\s*)?\)/gi,
+    why: COLOUR_WHY,
+  },
+  {
+    rule: "NFR-009 colour",
+    applies: isAuthoredCss,
+    // A keyword as a declaration value: `color: red`, `border: 1px solid white`.
+    pattern: /:[^;{}]*?\b(?:black|white|red)\b(?![-\w])/gi,
+    why: COLOUR_WHY,
   },
   {
     rule: "G2 destructive migration",
     applies: isMigration,
-    pattern: /\bDROP\s+TABLE\b/i,
+    pattern: /\bDROP\s+TABLE\b/gi,
     why: "Migrations never drop a table (AGENTS.md, G2). Add a new migration that keeps the data.",
   },
 ];
@@ -77,24 +93,26 @@ export const COPY_PATTERN =
 const COPY_WHY =
   "No deficit, failure or comparison copy (AGENTS.md invariant 12, NFR-010). Use the approved copy in design §7.5.";
 
-/** Every string literal, template piece and JSX text in a TS/TSX file. */
+/** Every string literal, template literal and JSX text in a TS/TSX file. */
 function uiStrings(path, text) {
   const kind = path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
   /** @type {{ text: string, pos: number }[]} */
   const out = [];
   const visit = (node) => {
+    if (ts.isTemplateExpression(node)) {
+      // `only ${n} of 6` reads as "only 0 of 6": a digit stands in for each hole.
+      const joined = node.head.text + node.templateSpans.map((s) => `0${s.literal.text}`).join("");
+      out.push({ text: joined, pos: node.getStart(file) });
+      node.templateSpans.forEach((s) => visit(s.expression));
+      return;
+    }
     const isModuleName =
       ts.isStringLiteral(node) &&
       (ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent));
     if (
       !isModuleName &&
-      (ts.isStringLiteral(node) ||
-        ts.isNoSubstitutionTemplateLiteral(node) ||
-        ts.isTemplateHead(node) ||
-        ts.isTemplateMiddle(node) ||
-        ts.isTemplateTail(node) ||
-        ts.isJsxText(node))
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isJsxText(node))
     ) {
       out.push({ text: node.text, pos: node.getStart(file) });
     }
@@ -112,7 +130,7 @@ function htmlStrings(text) {
   return text.split("\n").map((raw, i) => ({
     // Keep attribute values (title, aria-label, alt) and the text between tags.
     text: raw.replace(/<[^>]*>/g, (tag) =>
-      [...tag.matchAll(/"([^"]*)"/g)].map((m) => ` ${m[1] ?? ""} `).join(""),
+      [...tag.matchAll(/"([^"]*)"|'([^']*)'/g)].map((m) => ` ${m[1] ?? m[2] ?? ""} `).join(""),
     ),
     line: i + 1,
   }));
@@ -127,13 +145,17 @@ function htmlStrings(text) {
 export function checkText(path, text) {
   /** @type {Violation[]} */
   const found = [];
-  const lines = text.split("\n");
-  for (const r of LINE_RULES) {
+  const lineAt = (index) => text.slice(0, index).split("\n").length;
+  // CSS comments never render: blank them, keeping line numbers.
+  const scanned = path.endsWith(".css")
+    ? text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
+    : text;
+  for (const r of TEXT_RULES) {
     if (!r.applies(path)) continue;
-    lines.forEach((l, i) => {
-      const m = r.pattern.exec(l);
-      if (m) found.push({ rule: r.rule, path, line: i + 1, found: m[0], why: r.why });
-    });
+    // Over the whole text, so a match may span lines (DROP\nTABLE).
+    for (const m of scanned.matchAll(r.pattern)) {
+      found.push({ rule: r.rule, path, line: lineAt(m.index), found: m[0].trim(), why: r.why });
+    }
   }
   if (isUiSource(path)) {
     const strings = path.endsWith(".html") ? htmlStrings(text) : uiStrings(path, text);
@@ -151,7 +173,8 @@ const SECRET_PATTERNS = [
   /\bghp_[A-Za-z0-9]{36}\b/,
   /\bgithub_pat_[A-Za-z0-9_]{40,}/,
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
-  /\b(?:VAPID_PRIVATE_KEY|GITHUB_TOKEN|CLOUDFLARE_API_TOKEN|OWNER_TOKEN|VIEWER_TOKEN)\s*[=:]\s*["']?[A-Za-z0-9_\-+/]{20,}/,
+  // KEY=value, KEY: value and "KEY": "value" (JSON, wrangler.jsonc).
+  /\b(?:VAPID_PRIVATE_KEY|GITHUB_TOKEN|CLOUDFLARE_API_TOKEN|OWNER_TOKEN|VIEWER_TOKEN)["']?\s*[=:]\s*["']?[A-Za-z0-9_\-+/]{20,}/,
 ];
 
 /** @returns {Violation[]} */
@@ -177,6 +200,7 @@ export function checkSecrets(path, text) {
 // ── G4 / G5: forbidden dependencies ───────────────────────────────────────
 
 const AUTH = [
+  /^auth$/,
   /^next-auth$/,
   /^@auth\//,
   /^@clerk\//,
@@ -201,13 +225,27 @@ const STATE = [
   /^recoil$/,
 ];
 
-/** @returns {string | null} the gate a package name breaks, if any */
+/** @returns {{ rule: string, why: string } | null} the gate a package name breaks, if any */
 export function forbiddenPackage(name) {
   if (AUTH.some((p) => p.test(name)))
-    return "G4 auth library: no accounts and no auth libraries (AGENTS.md invariant 6, FR-057).";
+    return {
+      rule: "G4 auth library",
+      why: "No accounts and no auth libraries (AGENTS.md invariant 6, FR-057).",
+    };
   if (STATE.some((p) => p.test(name)))
-    return "G5 state library: a hand-written store and useSyncExternalStore only (NFR-015).";
+    return {
+      rule: "G5 state library",
+      why: "A hand-written store and useSyncExternalStore only (NFR-015).",
+    };
   return null;
+}
+
+/** Quoted names in a package.json fragment that break G4/G5. @returns {Violation[]} */
+export function checkPackageFragment(path, text) {
+  return [...text.matchAll(/"(@?[\w.-]+(?:\/[\w.-]+)?)"\s*:/g)].flatMap((m) => {
+    const hit = forbiddenPackage(m[1] ?? "");
+    return hit ? [{ ...hit, path, line: 0, found: m[1] ?? "" }] : [];
+  });
 }
 
 /** @returns {Violation[]} */
@@ -222,10 +260,10 @@ export function checkPackageJson(path, text) {
     "optionalDependencies",
   ]) {
     for (const name of Object.keys(pkg[section] ?? {})) {
-      const why = forbiddenPackage(name);
-      if (why) {
+      const hit = forbiddenPackage(name);
+      if (hit) {
         const line = text.split("\n").findIndex((l) => l.includes(`"${name}"`)) + 1;
-        found.push({ rule: why.slice(0, 2), path, line, found: name, why });
+        found.push({ ...hit, path, line, found: name });
       }
     }
   }
@@ -249,7 +287,8 @@ export function checkPng(path, buf) {
   let width = 0,
     height = 0,
     depth = 0,
-    type = 0;
+    type = 0,
+    interlace = 0;
   /** @type {Buffer | null} */ let plte = null;
   /** @type {Buffer | null} */ let trns = null;
   const idat = [];
@@ -262,6 +301,7 @@ export function checkPng(path, buf) {
       height = data.readUInt32BE(4);
       depth = data[8] ?? 0;
       type = data[9] ?? 0;
+      interlace = data[12] ?? 0;
     } else if (name === "PLTE") plte = data;
     else if (name === "tRNS") trns = data;
     else if (name === "IDAT") idat.push(data);
@@ -275,10 +315,10 @@ export function checkPng(path, buf) {
     }
     return [];
   }
-  if ((type !== 2 && type !== 6) || depth !== 8)
+  if ((type !== 2 && type !== 6) || depth !== 8 || interlace !== 0)
     return fail(
-      `PNG colour type ${type}, depth ${depth}`,
-      "Sprites must be 8-bit indexed, RGB or RGBA PNGs so NFR-009 can be checked.",
+      `PNG colour type ${type}, depth ${depth}, interlace ${interlace}`,
+      "Sprites must be non-interlaced 8-bit RGB or RGBA (or indexed) PNGs so NFR-009 can be checked.",
     );
   const bpp = type === 6 ? 4 : 3;
   const stride = width * bpp;

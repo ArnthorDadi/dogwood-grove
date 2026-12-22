@@ -3,7 +3,8 @@
 // working tree. Runs in CI after the build, in the husky pre-commit hook and in
 // the Claude Code Stop hook. Exits 1 with file:line output on any violation.
 // Usage: node scripts/gates.mjs [root]
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -18,20 +19,38 @@ const SKIP_DIRS = new Set(["node_modules", ".git", ".wrangler", ".claude", "priv
 const NOT_SECRET_SCANNED = /^(pnpm-lock\.yaml|dist\/)/;
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ogg|mp3|wav|zip)$/i;
 
-/** Every file under root, as a forward-slash path relative to root. */
+/** Every file under dir, as forward-slash paths relative to root. */
+function walk(root, dir = root, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name)) continue;
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) walk(root, full, out);
+    else out.push(relative(root, full).split(sep).join("/"));
+  }
+  return out;
+}
+
+/**
+ * The files the gates read: what git tracks or would track (so .dev.vars,
+ * .env and private/ stay out, and committed .claude/ files stay in), plus the
+ * ignored build output in dist/. Outside a git checkout, every file.
+ */
 export function listFiles(root) {
-  /** @type {string[]} */
-  const out = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      if (SKIP_DIRS.has(name)) continue;
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
-      else out.push(relative(root, full).split(sep).join("/"));
-    }
-  };
-  walk(root);
-  return out.sort();
+  let files;
+  try {
+    files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\0")
+      .filter((p) => p && existsSync(join(root, p)));
+  } catch {
+    return walk(root).sort();
+  }
+  const dist = join(root, "dist");
+  if (existsSync(dist)) files.push(...walk(root, dist));
+  return [...new Set(files)].sort();
 }
 
 /** @returns {import("./gate-rules.mjs").Violation[]} */

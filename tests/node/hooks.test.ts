@@ -44,6 +44,17 @@ describe("Claude Code PreToolUse hooks", () => {
     expect(r.code).toBe(2);
   });
 
+  it("gates an agent worktree by its own repo paths", () => {
+    expect(edit(".claude/worktrees/w1/src/client/App.tsx", "setInterval(f, 1);").code).toBe(2);
+    expect(edit(".claude/worktrees/w1/research/frd/FRD.html", "<p>hi</p>").code).toBe(2);
+  });
+
+  it("blocks a fragment of bare deficit copy, and a G4/G5 package added to package.json", () => {
+    expect(edit("src/client/App.tsx", "You missed a day").code).toBe(2);
+    expect(edit("package.json", '"zustand": "5.0.0",').code).toBe(2);
+    expect(edit("package.json", '"web-push": "3.6.7",').code).toBe(0);
+  });
+
   it("blocks an edit to a generated research document", () => {
     const r = edit("research/frd/FRD.html", "<p>hi</p>");
     expect(r.code).toBe(2);
@@ -60,6 +71,9 @@ describe("Claude Code PreToolUse hooks", () => {
     expect(bash(install("pnpm", "add", "zustand")).code).toBe(2);
     expect(bash(install("pnpm", "add -D", "@clerk/clerk-react@5")).code).toBe(2);
     expect(bash(`${install("npm", "install", "next-auth")} && echo done`).code).toBe(2);
+    expect(bash(install("pnpm", "add", '"zustand"')).code).toBe(2);
+    expect(bash(install("pnpm -w", "add", "jotai")).code).toBe(2);
+    expect(bash(install("pnpm --filter app", "add", "valtio")).code).toBe(2);
     expect(bash(install("pnpm", "add -D", "web-push")).code).toBe(0);
     expect(bash("pnpm install --frozen-lockfile").code).toBe(0);
   });
