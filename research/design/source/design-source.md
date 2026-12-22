@@ -317,7 +317,7 @@ hybrid(parentA, parentB):
   return oklch_to_hex(L, C, H)
 ```
 
-**A hybrid is therefore always distinguishable from both parents** — it sits between them in lightness and chroma, and on the shortest arc between them in hue — and it is never *rarer*: it occupies one plot like any other plant and counts as one plant toward a cross.
+**A hybrid is therefore always distinguishable from both parents** — it sits between them in lightness, on the shortest arc between them in hue, and one chroma bump above their average — and it is never *rarer*: it occupies one plot like any other plant and counts as one plant toward a cross.
 
 ### 3.9 The palette as a whole
 
@@ -1809,7 +1809,9 @@ hybridColour(a, b):
   return oklch_to_hex(L, C, H)
 ```
 
-**Why the midpoint, and why the chroma bump.** A hybrid must be **visibly distinct from both parents** — the whole point of the mechanic is that a cross gives you a plant you have never had. A midpoint in lightness and hue is distinct from both parents by construction, and the **+0.045 chroma bump** is what makes it read as *new* rather than as *between*: a hybrid is the only plant in the game whose colour is deliberately more saturated than its parents'. **[INFERENCE]** And the bump is bounded — `min(C_MAX, …)` — so a hybrid of two already-vivid parents cannot outshine every other plant in the yard. **A hybrid is new, never louder.**
+**Why the midpoint, and why the chroma bump.** A hybrid must be **visibly distinct from both parents** — the whole point of the mechanic is that a cross gives you a plant you have never had. A midpoint in lightness and hue is distinct from two different parents by construction, and the **+0.045 chroma bump** — which alone separates a same-variety hybrid from its parent — is what makes it read as *new* rather than as *between*: a hybrid is the only plant in the game whose colour is deliberately more saturated than its parents'. **[INFERENCE]** And the bump is bounded — `min(C_MAX, …)`, with `C_MAX` one bump above the loudest variety (below) — so a hybrid is at most one bump more vivid than the most vivid plant in the yard, never more. **A hybrid is new, and only a little louder.**
+
+**`C_MAX` is the chroma of the most saturated variety colour plus one bump** — today `tomato` cherry `#c9543f`, OKLCH C ≈ 0.154, so `C_MAX` ≈ 0.199 — computed from the variety table above, never typed in. Every hybrid keeps its full +0.045, so no hybrid ever matches a parent (a cap at the loudest variety would erase the bump for the cherry and beefsteak same-variety pairs), and no hybrid is more than one bump louder than the loudest plant already in the garden. If a variety colour changes, `C_MAX` follows it.
 
 **The shortest-arc hue mean** handles the wrap-around: for `purple` (H ≈ 330°) and `pink` (H ≈ 350°) the mean is 340°; but for two hues either side of 0° the arithmetic mean would be wrong, so the mean is taken along the shorter arc. **[INFERENCE]** This is the same rule used for circular statistics and it is stated here because the seven families' hues do include pairs that wrap.
 
