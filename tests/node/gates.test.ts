@@ -234,6 +234,11 @@ describe("pnpm gates", () => {
       ["mobilenumber"],
       ["userprofile"],
       ["userdob"],
+      ["lastname"],
+      ["realname"],
+      ["ownername"],
+      ["user_mail"],
+      ["bday"],
     ])("fails on the run-together or short form %s", (column) => {
       expect(found(`ALTER TABLE access ADD COLUMN ${column} TEXT;`)).toEqual([
         `NFR-022 personal data: access.${column}`,
@@ -257,6 +262,42 @@ describe("pnpm gates", () => {
       expect(found(sql)).toEqual([
         `NFR-027 migration: ${/ATTACH/.test(sql) ? "ATTACH" : "VACUUM"}`,
       ]);
+    });
+
+    it.each([
+      ["DETACH", "DETACH DATABASE x;"],
+      ["LOAD_EXTENSION", "SELECT load_extension('x');"],
+    ])("refuses %s", (word, sql) => {
+      expect(found(sql)).toEqual([`NFR-027 migration: ${word}`]);
+    });
+
+    it.each([
+      ["a $ variable holding a quote", "SELECT $a('); ATTACH 'copy.db' AS z; --');"],
+      ["a $ variable holding a comment marker", "SELECT $a(--); ATTACH 'copy.db' AS z;"],
+      ["an @ variable", `SELECT @a::("); ATTACH 'copy.db' AS z; --");`],
+      ["a ? marker", "SELECT ?;"],
+      ["a : marker", "SELECT :x;"],
+    ])("refuses a parameter marker: %s", (_name, sql) => {
+      expect(found(sql)).toHaveLength(1);
+      expect(found(sql)[0]).toMatch(/^NFR-027 migration: [$@?:]$/);
+    });
+
+    it("reads a generated column", () => {
+      expect(
+        found("ALTER TABLE access ADD COLUMN email TEXT GENERATED ALWAYS AS (token_hash) VIRTUAL;"),
+      ).toEqual(["NFR-022 personal data: access.email"]);
+    });
+
+    it("fails a personal-data column added and dropped in one migration", () => {
+      expect(
+        found("ALTER TABLE access ADD COLUMN email TEXT; ALTER TABLE access DROP COLUMN email;"),
+      ).toEqual(["NFR-022 personal data: access.email"]);
+    });
+
+    it("applies a trigger whose body holds semicolons", () => {
+      const sql =
+        "CREATE TRIGGER t AFTER INSERT ON checkins BEGIN SELECT 1; SELECT 2; END; DROP TRIGGER t;";
+      expect(found(sql)).toEqual([]);
     });
 
     it("does not read ATTACH in a string, a comment or a quoted name as a statement", () => {

@@ -92,14 +92,14 @@ describe("the shared definitions (FR-001, FR-011, FR-013, R-08)", () => {
     const names = HABITS.map((h) =>
       h.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"),
     ).join("|");
-    // A habit or plot id as a literal (`"core.read"`, `'plot.07'`) or built
-    // (`plot.${n}`, "plot." + n); a habit's name as a string or as JSX text,
-    // even across lines. File names like "core.js" or "plot.ts" are not ids.
+    // A habit or plot id, whole or partial, as a literal (`"core.read"`,
+    // `'plot.07'`) or built (`plot.0${n}`, "plot.0" + n, `core.read-${x}`);
+    // a habit's name as a string or as JSX text, even across lines. A file
+    // name such as "core.js" or "plot.ts" is not an id.
     const declares = new RegExp(
       [
-        `["'\`](?:core|bonus)\\.[a-z]+(?:-[a-z]+)*["'\`]`,
-        `["'\`]plot\\.\\d\\d["'\`]`,
-        `["'\`](?:core|bonus|plot)\\.(?:\\$\\{|["'\`])`,
+        `["'\`](?:core|bonus)\\.(?!(?:[cm]?[jt]sx?|json|css|html|md)["'\`])[a-z0-9-]*(?:["'\`]|\\$\\{)`,
+        `["'\`]plot\\.\\d*(?:["'\`]|\\$\\{)`,
         `["'\`]\\s*(?:${names})\\s*["'\`]`,
         `>\\s*(?:${names})\\s*<`,
       ].join("|"),
@@ -112,6 +112,12 @@ describe("the shared definitions (FR-001, FR-011, FR-013, R-08)", () => {
       "`plot.${n}`",
       '"plot." + n',
       "'plot.07'",
+      "'plot.1'",
+      "`plot.0${n}`",
+      '"plot.0" + n',
+      "`core.read-${x}`",
+      '"core.house-" + x',
+      '"core.read2"',
       '"House task"',
       "<p>Read</p>",
       "<p>\n  Read\n</p>",
@@ -121,7 +127,9 @@ describe("the shared definitions (FR-001, FR-011, FR-013, R-08)", () => {
     }
     for (const fine of [
       'from "./core.js"',
+      'from "./core.tsx"',
       'import "plot.ts"',
+      'import "bonus.css"',
       'className="plot.big"',
       "<button>Read more</button>",
     ]) {

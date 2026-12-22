@@ -22,21 +22,34 @@ export const SCHEMA_TABLES = [
 // Statements D1 refuses, and that would let a migration reach past the
 // in-memory database (ATTACH and VACUUM INTO write files).
 const OUT_OF_BOUNDS = new Set(["attach", "detach", "vacuum", "load_extension"]);
+// Parameter markers. A migration binds nothing, and SQLite reads `$a(...)`
+// and `@a::(...)` as one token whose brackets may hold quotes or comment
+// markers, so refusing them keeps this scanner in step with SQLite.
+const PARAMETER = /[$@:?]/;
 
 /**
- * The bare words of a SQL text, outside strings, quoted identifiers and
- * comments, in one left-to-right pass (so a quote inside a comment, or a
- * comment marker inside a string, is read the way SQLite reads it).
+ * Read a SQL text the way SQLite tokenises it, in one left-to-right pass:
+ * strings, quoted identifiers and comments are skipped as wholes (so a quote
+ * inside a comment, or a comment marker inside a string, is read as SQLite
+ * reads it). Returns the unquoted words (lowercased), the first parameter
+ * marker if any, and the text split at top-level semicolons.
+ * @param {string} sql
  */
-export function sqlWords(sql) {
+export function scanSql(sql) {
+  /** @type {string[]} */
   const words = [];
+  /** @type {string[]} */
+  const statements = [];
+  /** @type {string | undefined} */
+  let parameter;
   let i = 0;
+  let start = 0;
   let word = "";
   const flush = () => {
     if (word) words.push(word.toLowerCase());
     word = "";
   };
-  const skipTo = (close) => {
+  const skipTo = (/** @type {string} */ close) => {
     const end = sql.indexOf(close, i);
     i = end === -1 ? sql.length : end + close.length;
   };
@@ -77,11 +90,17 @@ export function sqlWords(sql) {
       i += 1;
     } else {
       flush();
+      if (PARAMETER.test(c)) parameter ??= c;
       i += 1;
+      if (c === ";") {
+        statements.push(sql.slice(start, i));
+        start = i;
+      }
     }
   }
   flush();
-  return words;
+  if (sql.slice(start).trim()) statements.push(sql.slice(start));
+  return { words, parameter, statements };
 }
 
 // Personal data (NFR-022: email, name, phone, profile, address, birthday).
@@ -98,18 +117,15 @@ const PII_FRAGMENTS = [
   "name",
   "profile",
   "mobile",
+  "bday",
 ];
 // Too short to match as fragments (hotel, adobe): whole words, and dob also
 // at the end of a word (userdob).
 const PII_WORDS = new Set(["tel", "dob"]);
-// Names that only look like personal data. Empty on purpose: add one only
-// for a real column, with the reason beside it.
-const NOT_PII = new Set([]);
 
 /** @param {string} column */
 export function isPersonalDataColumn(column) {
   const lower = column.toLowerCase();
-  if (NOT_PII.has(lower)) return false;
   const words = column
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .toLowerCase()
@@ -124,7 +140,7 @@ export function isPersonalDataColumn(column) {
 const PII_WHY =
   "The database stores no personal data: no email, name, phone, profile, address or birthday column (NFR-022).";
 
-/** Every `table.column` the database holds, temp tables included. */
+/** Every `table.column` the database holds: temp tables and generated columns included. */
 function schemaColumns(db) {
   const tables = ["sqlite_master", "sqlite_temp_master"].flatMap((master) =>
     db
@@ -136,7 +152,7 @@ function schemaColumns(db) {
     tables,
     columns: tables.flatMap((t) =>
       db
-        .prepare("SELECT name FROM pragma_table_info(?)")
+        .prepare("SELECT name FROM pragma_table_xinfo(?)")
         .all(t)
         .map((c) => ({ table: t, column: String(c.name) })),
     ),
@@ -144,10 +160,11 @@ function schemaColumns(db) {
 }
 
 /**
- * Apply the migrations in order to a fresh in-memory SQLite. Each new
- * personal-data column is reported against the migration that added it, and
- * stays reported if a later migration drops it: applied migrations are never
- * edited, so personal data must never be written in the first place.
+ * Apply the migrations in order to a fresh in-memory SQLite, one statement at
+ * a time, reading the schema after each. A personal-data column is reported
+ * against the migration that added it, and stays reported if a later
+ * statement drops it: applied migrations are never edited, so personal data
+ * must never be written in the first place.
  * @param {{ path: string, text: string }[]} migrations
  * @returns {Violation[]}
  */
@@ -155,33 +172,18 @@ export function checkMigrations(migrations) {
   if (migrations.length === 0) return [];
   /** @type {Violation[]} */
   const found = [];
+  const refuse = (
+    /** @type {string} */ path,
+    /** @type {string} */ what,
+    /** @type {string} */ why,
+  ) => {
+    found.push({ rule: "NFR-027 migration", path, line: 0, found: what, why });
+    return found;
+  };
   const db = new DatabaseSync(":memory:");
   try {
     const seen = new Set();
-    for (const { path, text } of [...migrations].sort((a, b) => a.path.localeCompare(b.path))) {
-      const banned = sqlWords(text).find((w) => OUT_OF_BOUNDS.has(w));
-      if (banned) {
-        found.push({
-          rule: "NFR-027 migration",
-          path,
-          line: 0,
-          found: banned.toUpperCase(),
-          why: "D1 refuses this statement, and it reaches outside the database the gate checks.",
-        });
-        return found;
-      }
-      try {
-        db.exec(text);
-      } catch (e) {
-        found.push({
-          rule: "NFR-027 migration",
-          path,
-          line: 0,
-          found: e instanceof Error ? e.message : String(e),
-          why: "Every migration must apply to SQLite so the schema can be checked (NFR-027).",
-        });
-        return found;
-      }
+    const readColumns = (/** @type {string} */ path) => {
       for (const { table, column } of schemaColumns(db).columns) {
         const key = `${table}.${column}`;
         if (seen.has(key)) continue;
@@ -189,6 +191,47 @@ export function checkMigrations(migrations) {
         if (isPersonalDataColumn(column))
           found.push({ rule: "NFR-022 personal data", path, line: 0, found: key, why: PII_WHY });
       }
+    };
+    for (const { path, text } of [...migrations].sort((a, b) => a.path.localeCompare(b.path))) {
+      const { words, parameter, statements } = scanSql(text);
+      const banned = words.find((w) => OUT_OF_BOUNDS.has(w));
+      if (banned)
+        return refuse(
+          path,
+          banned.toUpperCase(),
+          "D1 refuses this statement, and it reaches outside the database the gate checks.",
+        );
+      if (parameter)
+        return refuse(
+          path,
+          parameter,
+          "A migration binds no parameters; a parameter marker outside a string is refused so the gate reads the SQL as SQLite does.",
+        );
+      // A trigger body holds semicolons: keep adding pieces while SQLite
+      // says the statement is not finished yet.
+      let pending = "";
+      for (const piece of statements) {
+        pending += piece;
+        try {
+          db.exec(pending);
+        } catch (e) {
+          const message = e instanceof Error ? e.message : String(e);
+          if (/incomplete input/.test(message)) continue;
+          return refuse(
+            path,
+            message,
+            "Every migration must apply to SQLite so the schema can be checked (NFR-027).",
+          );
+        }
+        pending = "";
+        readColumns(path);
+      }
+      if (pending.trim())
+        return refuse(
+          path,
+          "incomplete input",
+          "Every migration must apply to SQLite so the schema can be checked (NFR-027).",
+        );
     }
     const got = [...new Set(schemaColumns(db).tables)].sort();
     if (got.join() !== SCHEMA_TABLES.join())
