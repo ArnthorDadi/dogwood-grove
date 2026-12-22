@@ -11,7 +11,9 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(join(root, dir)).flatMap((name) => {
     const path = `${dir}/${name}`;
     if (statSync(join(root, path)).isDirectory()) return sourceFiles(path);
-    return /\.(ts|tsx)$/.test(name) ? [relative(root, join(root, path)).split(sep).join("/")] : [];
+    return /\.(ts|tsx|js|mjs|html)$/.test(name)
+      ? [relative(root, join(root, path)).split(sep).join("/")]
+      : [];
   });
 }
 
@@ -69,14 +71,32 @@ describe("the shared definitions (FR-001, FR-011, FR-013, R-08)", () => {
     });
   });
 
-  it("seeds habit_family in the migration from exactly these definitions", () => {
-    const sql = read("migrations/0001_initial.sql");
+  it("seeds habit_family in the migrations from exactly these definitions", () => {
+    const sql = readdirSync(join(root, "migrations"))
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .map((f) => read(`migrations/${f}`))
+      .join("\n");
     const seeded = [...sql.matchAll(/\('([a-z.-]+)', '([a-z]+)'\)/g)].map((m) => `${m[1]} ${m[2]}`);
     expect(seeded).toEqual(HABITS.map((h) => `${h.id} ${familyOf(h)}`));
   });
 
-  it("is the only source file that declares a habit id or a plot id (FR-013)", () => {
-    const declares = /["'`](?:core|bonus)\.[a-z]|["'`]plot\.\d\d["'`]/;
+  it("is the only source file that declares a habit or a plot (FR-013)", () => {
+    // A habit id, a plot id (literal or built), or a habit's name as a string.
+    const names = HABITS.map((h) => h.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const declares = new RegExp(
+      `["'\`](?:core|bonus)\\.[a-z]|["'\`]plot\\.(?:\\d\\d|\\$\\{)|["'\`>](?:${names})["'\`<]`,
+    );
+    // The pattern itself catches what it is for.
+    for (const planted of [
+      '"core.read"',
+      "`plot.${n}`",
+      "'plot.07'",
+      '"House task"',
+      "<p>Read</p>",
+    ]) {
+      expect(planted).toMatch(declares);
+    }
     const elsewhere = sourceFiles("src").filter(
       (p) => !p.startsWith("src/shared/definitions/") && declares.test(read(p)),
     );

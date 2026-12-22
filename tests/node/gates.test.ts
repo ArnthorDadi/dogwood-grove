@@ -158,17 +158,59 @@ describe("pnpm gates", () => {
     expect(rules(tree({ ...CLEAN, [path]: body }))).toContain(expected);
   });
 
-  it("holds the migrations to six tables and no personal data (NFR-027, NFR-022)", () => {
+  describe("the schema the migrations build (NFR-027, NFR-022)", () => {
     const initial = readFileSync(join(import.meta.dirname, "../../migrations/0001_initial.sql"));
-    const withMigrations = (extra: Record<string, string>) =>
-      rules(tree({ ...CLEAN, "migrations/0001_initial.sql": initial, ...extra }));
-    expect(withMigrations({})).toEqual([]);
-    expect(
-      withMigrations({ "migrations/0002_x.sql": "CREATE TABLE streaks (n INTEGER);\n" }),
-    ).toEqual(["NFR-027 six tables migrations/:0"]);
-    expect(
-      withMigrations({ "migrations/0002_y.sql": "ALTER TABLE access ADD COLUMN email TEXT;\n" }),
-    ).toEqual(["NFR-022 personal data migrations/0002_y.sql:1"]);
+    const found = (extra: string) =>
+      runGates(
+        tree({ ...CLEAN, "migrations/0001_initial.sql": initial, "migrations/0002_x.sql": extra }),
+      ).map((v) => `${v.rule}: ${v.found}`);
+    const SIX = "access, checkins, decorations, habit_family, plants, push_subscriptions";
+
+    it("passes the real migration", () => {
+      expect(found("SELECT 1;")).toEqual([]);
+    });
+
+    it.each([
+      ["a plain extra table", "CREATE TABLE streaks (n INTEGER);", `${SIX}, streaks`],
+      ["STRICT", "CREATE TABLE streaks (n INTEGER) STRICT;", `${SIX}, streaks`],
+      [
+        "WITHOUT ROWID, no semicolon",
+        "CREATE TABLE s (k TEXT PRIMARY KEY) WITHOUT ROWID",
+        `${SIX}, s`,
+      ],
+      ["AS SELECT", "CREATE TABLE streaks AS SELECT 1 AS n;", `${SIX}, streaks`],
+      ["a schema prefix", "CREATE TABLE main.streaks (n INTEGER);", `${SIX}, streaks`],
+      ["a temp table", "CREATE TEMP TABLE streaks (n INTEGER);", `${SIX}, streaks`],
+      [
+        "a rename",
+        "ALTER TABLE plants RENAME TO flowers;",
+        "access, checkins, decorations, flowers, habit_family, push_subscriptions",
+      ],
+    ])("fails on %s", (_name, sql, tables) => {
+      expect(found(sql)).toEqual([`NFR-027 six tables: ${tables}`]);
+    });
+
+    it("ignores tables inside comments", () => {
+      expect(found("/* CREATE TABLE streaks (n INTEGER); */ -- CREATE TABLE x (n);")).toEqual([]);
+    });
+
+    it.each([
+      ["ADD COLUMN", "ALTER TABLE access ADD COLUMN email TEXT;", "access.email"],
+      ["a quoted column", 'ALTER TABLE access ADD COLUMN "userEmail" TEXT;', "access.userEmail"],
+      ["a rename", "ALTER TABLE access RENAME COLUMN role TO first_name;", "access.first_name"],
+    ])("fails on a personal-data column by %s", (_name, sql, column) => {
+      expect(found(sql)).toEqual([`NFR-022 personal data: ${column}`]);
+    });
+
+    it("allows column names that only contain a personal-data word", () => {
+      const sql =
+        "ALTER TABLE access ADD COLUMN endpoint_name TEXT; ALTER TABLE access ADD COLUMN profile_id TEXT;";
+      expect(found(sql)).toEqual([]);
+    });
+
+    it("reports a migration SQLite refuses", () => {
+      expect(found("CREATE TABLE (;")[0]).toMatch(/^NFR-027 migration: /);
+    });
   });
 
   it("reads only what git tracks, plus dist/: ignored local secrets pass", () => {

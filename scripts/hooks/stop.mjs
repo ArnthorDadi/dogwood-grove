@@ -69,7 +69,11 @@ if (changed.length > 0) {
     ["tsc worker", bin("tsc"), ["-p", "tsconfig.worker.json", "--noEmit"]],
     ["tsc node", bin("tsc"), ["-p", "tsconfig.node.json", "--noEmit"]],
     ["eslint", bin("eslint"), ["."]],
-    ["gates", process.execPath, [join(projectDir, "scripts/gates.mjs"), projectDir]],
+    [
+      "gates",
+      process.execPath,
+      ["--disable-warning=ExperimentalWarning", join(projectDir, "scripts/gates.mjs"), projectDir],
+    ],
   ];
   for (const [label, cmd, args] of steps) {
     try {

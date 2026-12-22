@@ -185,8 +185,8 @@ and `private/` stay out), plus `dist/` when a build exists, and prints one
 | G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket*` (incl. `WebSocketPair`), `sendBeacon`; comments count |
 | D15 effect hooks | same | second line of defence behind ESLint |
 | G2 `DROP TABLE` | `migrations/*.sql` | |
-| NFR-027 six tables | all migrations together | exactly `access`, `checkins`, `decorations`, `habit_family`, `plants`, `push_subscriptions`; comments ignored |
-| NFR-022 personal data | all migrations together | no `email`, `name`, `phone`, `profile`, `address` or `birthday` column, in `CREATE TABLE` or `ADD COLUMN` |
+| NFR-027 six tables | all migrations, applied in order to an in-memory SQLite (`node:sqlite`) | exactly `access`, `checkins`, `decorations`, `habit_family`, `plants`, `push_subscriptions`, read back from `sqlite_master`; a migration SQLite refuses fails |
+| NFR-022 personal data | the same SQLite | no column whose words include email, phone, mobile or birthday, or that is a name, address or profile (`endpoint_name` passes) |
 | G3 secrets | every file git tracks or would track, except `pnpm-lock.yaml` | GitHub tokens, private keys, `*_TOKEN` / `VAPID_PRIVATE_KEY` literals in env, YAML or JSON form |
 | G4 / G5 | `package.json` | auth (`auth`, `next-auth`, `@clerk/*`, …) and state libraries |
 | NFR-009 | `src/`, `public/` (incl. the web manifest), `dist/`, `index.html`, `vite.config.ts`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours as opaque hex or `rgb()`, as `black`/`white`/`red` keywords in hand-written CSS, and in PNG palettes and opaque pixels. CSS comments are skipped. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be non-interlaced 8-bit indexed, RGB or RGBA |
@@ -196,8 +196,9 @@ Still to add as their subjects appear: NFR-005/006 budgets, NFR-011 viewer
 bundle, NFR-012 sprite CSS, and the NFR-027 manifest-DDL half (with the export).
 
 `pnpm gates` runs in CI after the build, and in the husky pre-commit hook after
-lint-staged. Claude Code runs the same rules through the project hooks in
-`.claude/settings.json` (scripts in `scripts/hooks/`):
+lint-staged. Claude Code runs the per-file rules through the project hooks in
+`.claude/settings.json` (scripts in `scripts/hooks/`); the whole-schema checks
+(NFR-027, NFR-022) run in `pnpm gates`, so in the Stop hook, not per edit:
 
 - **PreToolUse `Edit|Write|MultiEdit`:** blocks an edit whose new text breaks
   a gate in its file's scope (a G4/G5 name added to `package.json` too), and

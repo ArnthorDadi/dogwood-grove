@@ -14,6 +14,7 @@ import {
   checkSecrets,
   checkText,
   formatViolation,
+  isMigration,
 } from "./gate-rules.mjs";
 
 const SKIP_DIRS = new Set(["node_modules", ".git", ".wrangler", ".claude", "private", "coverage"]);
@@ -67,7 +68,7 @@ export function runGates(root) {
     if (BINARY.test(path)) continue;
     const text = readFileSync(full, "utf8");
     found.push(...checkText(path, text));
-    if (/^migrations\/.*\.sql$/.test(path)) migrations.push({ path, text });
+    if (isMigration(path)) migrations.push({ path, text });
     if (!NOT_SECRET_SCANNED.test(path)) found.push(...checkSecrets(path, text));
     if (path === "package.json") found.push(...checkPackageJson(path, text));
   }
