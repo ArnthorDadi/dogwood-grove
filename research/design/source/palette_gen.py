@@ -200,11 +200,11 @@ SEMANTIC = [
     ("brand-hover", ("teal", 700), ("teal", 300),
      "The accent fill, pressed."),
     ("brand-subtle", ("teal", 100), ("teal", 950),
-     "The accent's tinted wash: the pending marker, a selected row."),
+     "The accent's tinted wash: a selected row."),
     ("brand-text", ("teal", 700), ("teal", 300),
      "Accent-coloured text on paper."),
     ("brand-border", ("teal", 500), ("teal", 500),
-     "Accent-tinted border: the focus ring's outer stroke."),
+     "Accent-tinted border on paper."),
     # The field — the yard's own materials, one token per family.
     ("field-grass", ("grass", 600), ("grass", 400), "Grass: the lawn."),
     ("field-soil", ("soil", 600), ("soil", 400), "Soil: the tilled bed."),

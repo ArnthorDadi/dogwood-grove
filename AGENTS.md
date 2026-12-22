@@ -141,6 +141,9 @@ a detail. Do not add one silently.
   The habits sit in a file of their own that the partner's route never imports.
   Plot ids are neutral numbers (`plot.01` to `plot.12`) and never name a habit
   (R-07, FRD §10 Q11).
+- **A plant grows with its own completed days, not with the 7-day window**
+  (FRD R-05). It blooms on its seventh; the next tap starts a new plant. The
+  growth number is never displayed and never in the projection (FR-040, FR-077).
 - **The client never sends a plant, family, stage or window.** It sends
   `{habit_id, day}`; the server decides everything else (protocol invariants).
 - **The client computes `day` once, at the moment of the tap**, in the owner's

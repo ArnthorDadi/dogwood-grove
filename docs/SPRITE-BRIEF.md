@@ -136,9 +136,9 @@ default** (FRD FR-070), **no haptics**.
 
 | Sound | Trigger | Character |
 |---|---|---|
-| `planting` | The tap | A soft soil press and a single short wooden knock. ~180 ms |
-| `watering` | A stage advance | A short high patter. ~220 ms |
-| `blooming` | A plant reaching `bloom` | A soft chime, one note, no reverb tail. ~400 ms |
+| `planting` | A tap that starts a new plant | A soft soil press and a single short wooden knock. ~180 ms |
+| `watering` | A tap that grows the plant already there | A short high patter. ~220 ms |
+| `blooming` | The tap that opens a bloom, in place of `watering`; and a cross | A soft chime, one note, no reverb tail. ~400 ms |
 
 `public/audio/` is the eventual home; the format is chosen by the
 implementation ticket. Each file ≤ 200 KB (NFR-006); target ~4 KB each. There

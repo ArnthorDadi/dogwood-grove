@@ -51,8 +51,8 @@ generated placeholder sheets stand in until the real art lands.
 
 A habit tracker rewards the *act of recording*. A habit game must reward the
 *act itself*, or it becomes a ledger with a skin on it. So there is no
-currency, no points, no spendable reward. Each habit completion seeds a plant
-from that habit's family; the plant grows over days; two mature plants from
+currency, no points, no spendable reward. Each habit completion plants a seedling
+from that habit's family or grows the one already there; two mature plants from
 the same plot can be cross-pollinated into a hybrid variety that is unique and
 collectible. Growth is **not spendable**, so there is nothing to optimise —
 which is what keeps the game from calcifying into a spreadsheet. The garden
@@ -321,13 +321,11 @@ daily loop, and the extension points for the dog and the figures.
 
 The most consequential decisions:
 
-- **Four growth stages — seedling, sprout, bud, bloom — at rolling-window
-  thresholds of 1 / 3 / 5 / 7.** Maturity is a *separate*, more forgiving
-  concept: a plant is mature at window ≥ 5, so the cross mechanic does not
-  require a perfect week.
-- **A plant's stage is recorded and never regresses.** A missed day changes
-  the window, not the plant. A stage derived purely from the current window
-  would visibly regress, which is a shame state by another name.
+- **Four growth stages — seedling, sprout, bud, bloom — on a plant's own 1st,
+  3rd, 5th and 7th completed day.** The days need not be in a row. When a plant
+  has bloomed, the next tap starts a new one.
+- **A plant never goes backwards.** A missed day changes the 7-day window, not
+  the plant: the plant waits for the next tap.
 - **Variety is sequential and cyclic, never random.** A random *colour* is not
   a random *reward* — every plant is worth exactly one — but a random pick
   would still make the appearance of something new a lottery, so the rule is
@@ -438,7 +436,7 @@ break.
 
 ## Open work
 
-**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q12 are
+**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q13 are
 answered in the FRD, design §13's eight questions are confirmed, and design
 §12's four FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:

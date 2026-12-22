@@ -541,7 +541,7 @@ The reasons, in order of weight:
 1. **The words sit in the picture, so they need warmth.** Every word on the yard — a plank's name, the season sign, the collection note — is real text laid over pixel art. A rounded face reads as painted lettering on wood; a neutral grotesque reads as a label stuck on a game. `ui-rounded` gives that warmth without shipping a byte. **[INFERENCE]**
 2. **NFR-005's budget.** The app shell's transferred JavaScript is capped at 300 KB gzipped. A self-hosted font is a separate first-load payload on a phone with one bar of signal.
 3. **No network request.** The output must be self-contained; a font CDN is a network request.
-4. **Real text is accessible text.** It stays sharp at any browser zoom (SC 1.4.4), and all of it but the planks follows the reader's text-size setting (§9.8), it is announced by a screen reader without a separate alternative, and it stays crisp at every rung of the scale ladder.
+4. **Real text is accessible text.** It stays sharp at any browser zoom, and all of it but the planks follows the reader's text-size setting (§9.8), it is announced by a screen reader without a separate alternative, and it stays crisp at every rung of the scale ladder.
 
 **There is no pixel font.** The first pass drew the season word and the variety names in a bitmap face; the owner's review replaced every drawn word with real text (§11.4).
 
@@ -622,7 +622,7 @@ The reasons, in order of weight:
 | `pending` | watered soil | the habit's name and a small breathing dot | The optimistic write is in flight |
 | `in-flower` | soil with **a ring of small wildflowers** at the plant's base | the habit's name | In bloom, and its family is in flower this season |
 | `dormant` | soil, **no wildflower ring** | the habit's name | In bloom, but its family is not in flower this season |
-| `cross-invited` | soil, with a twine loop from `cross-ring.png` on the plot's lantern post | the habit's name | Two mature plants this plot has grown could cross |
+| `cross-invited` | soil, with a twine loop from `cross-ring.png` on the plot's lantern post | the habit's name | Two mature plants this plot has grown could cross, and nothing on it is still growing |
 | `disabled` | unchanged | unchanged | The offline state; the tap cannot be recorded |
 
 **No box, no border, no halo.** A plot is soil in grass. There is no outline, no dashed line, no glow ring and no card behind it; every state above is a change of *ground*, not of frame. This is the owner's first correction to the earlier direction, and §10 lists the box as an anti-pattern.
@@ -934,7 +934,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 ```
 **Variants.** `default` (something grew today: the note reads "Today in the garden" and the carousel holds today's plants, then, once anything has bloomed, one card linking to the full collection) · `quiet` (nothing grew today: the note stays "View collection" and nothing changes).
 **States.** `default` · `hidden` (outside the evening hour).
-**What it shows.** FRD FR-122 is exact: only the plants that grew today, and **no counts, no totals, no progress bar, and no reference to what was not done**. The first pass had a line reading "Three plants grew today"; it was a count, so it is gone, and the cards speak for themselves.
+**What it shows.** FRD FR-122 is exact: only the plants that grew today (the plant on each plot tended or crossed today), and **no counts, no totals, no progress bar, and no reference to what was not done**. The first pass had a line reading "Three plants grew today"; it was a count, so it is gone, and the cards speak for themselves.
 **It does not take the screen.** The yard stays where it was, still tappable (FRD FR-121). The only change on the yard is the note's two words; the panel is something she opens, not something that opens on her.
 **What it must never show.** No "2 of 6". No "3 missed". No row of absent days. No streak. The panel is a list of *plants*, and a plant is the only unit this product has.
 
@@ -1178,7 +1178,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 | `SC-01/empty` | The house with its season sign, the porch with him on it, the dog house, and her figure on the path. The six core plots as **tilled soil** with their name planks and the six bonus plots as **wild grass with a stake** and no plank. No collection note yet. One paper note at the top, in `--text-base`: **"Tap a bed to plant something."** **No empty-state shame** — no "no habits yet", no "0 of 6", no tutorial gate, no arrow pointing at the first plot. FRD SC-01/empty requires exactly this. |
 | `SC-01/loading` | The ground, the house and the season sign (the season is known from the clock, not from the projection). A `Skeleton` of twelve soil patches in the plots' places, **no plants, no planks, no figures**. FRD FR-110 forbids partial data. |
 | `SC-01/populated` | **Every** plot with its plant and its stage, on soil, watered soil or lawn as its state says; every locked bonus plot as wild grass with a stake; the name planks, which are also the way to each habit's sheet (`GardenInfoAffordance`, §6.9); both figures; and the `CollectionNote` (§6.25) on the porch railing. **The window count is not on the yard**: it lives on the habit's collection card as seven marks, and in its sheet in words (FRD SC-01/populated, owner decision Q9). Any cross invitation shows as twine on the plot's lantern post and a paper note (`CrossInvitation`, §6.10); a successful cross opens with the `CrossBloom` (§6.11). |
-| `SC-01/tapped` | The tapped plot shows the new plant **immediately** — the sprite is inserted, its soil turns to watered soil and `--animate-sprout` runs, before any network round trip (FRD FR-021, FR-022). The plank carries the `pending` dot. Her figure then walks over and waters it; the write never waits for her. **The rest of the yard is unchanged.** |
+| `SC-01/tapped` | The tapped plot shows the result **immediately**, before any network round trip (FRD FR-021, FR-022). Its soil turns to watered soil, and one of three things happens to the plant (FRD R-05): a **new seedling** is inserted with `--animate-sprout`; the plant **changes stage** with that stage's own motion (§8.3); or, on the days between two stages, the plant stays as it is and the watered soil is the visible result. The plank carries the `pending` dot. Her figure then walks over and waters it; the write never waits for her. **The rest of the yard is unchanged.** |
 | `SC-01/write-failed` | The affected plot shows its **prior state** — the plant is removed and the soil returns to its previous frame (FRD FR-025, FRD SC-01/write-failed). Her figure, if still walking there, stops and stands; she does not react. A `StateBanner` variant `alert`: **"The garden couldn't be updated just now."** with a single **"Try again"** action. **No apology, no "you failed", no red.** |
 | `SC-01/offline` | The yard still renders from the cached shell and the last known projection. A `StateBanner` variant `quiet`: **"You're offline. The garden can't be updated right now."** The plots are **disabled** — `aria-disabled="true"`, the tap does nothing — because a tap cannot be recorded (FRD FR-124, FR-027). The figures stay; the collection still opens. |
 | `SC-01/error` | An inline `StateBanner` variant `alert`: **"Something went wrong loading the garden."** with **"Try again"**, which refetches the projection. **The yard's last known content is retained** beneath the note (FRD FR-107). Per FRD FR-109, this is never rendered as "the garden is empty": a network failure must never look like a lost garden. |
@@ -1383,7 +1383,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 
 **Nothing in this product animates to celebrate, and nothing animates to hurry.** The garden's motion vocabulary is four verbs: **rise** (something grew), **open** (something bloomed), **drift** (the season turned), and **walk** (her figure goes to where she is looking, or to what she tapped). There is no fifth verb, and in particular there is no verb for "you achieved something", because the product has no achievement state — it has a plant.
 
-**The corollary, which is the rule that does the most work: no single motion runs longer than 900 ms except a walk, her watering pose (1000 ms) and the season's slow drift (1200 ms), and nothing loops except the idle life of the scene.** The loops are the pending marker (6 s), the night lanterns (4 s, two steps) and the figures' idles — a blink every few seconds, a sip far less often. Each is slow and small enough to be ambient rather than attention-seeking, and every one stops under reduced motion. A walk is as long as the path it covers, at a fixed pace, and it never blocks a tap. **[INFERENCE]** A cozy game's failure mode is a screen that is always moving; a garden that never settles is a garden she cannot look at.
+**The corollary, which is the rule that does the most work: no single motion runs longer than 900 ms except a walk, her watering pose (1000 ms) and the season's slow drift (1200 ms), and nothing loops except the idle life of the scene.** The loops are the pending marker (6 s), the busy spinner while something loads, the night lanterns (4 s, two steps) and the figures' idles — a blink every few seconds, a sip far less often. Each is slow and small enough to be ambient rather than attention-seeking, and every one stops under reduced motion. A walk is as long as the path it covers, at a fixed pace, and it never blocks a tap. **[INFERENCE]** A cozy game's failure mode is a screen that is always moving; a garden that never settles is a garden she cannot look at.
 
 ### 8.2 The motion table
 
@@ -1391,6 +1391,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 |---|---|---|---|---|
 | **Tap → sprout** (the reward moment) | `opacity` 0→1 and `transform: translateY(4px) scaleY(0.4)` → `translateY(0) scaleY(1)` | **420 ms** | `--ease-emphasized` | **The plant appears immediately, at its final size, with no movement.** The sprout's *end state* is the information; the movement is not. This is the one animation with a documented exception in the token file (EXCEPTION 2) |
 | Tap → sound | — | 0 ms (synchronous) | — | The sound is muted by default (FR-070); under reduced motion the audio toggle is unaffected, because audio is not motion |
+| Tap → watered, no stage change | the soil frame swaps to watered soil | 0 ms (synchronous) | — | Unchanged: it is a swap, not a movement |
 | Stage advance: seedling → sprout | `transform: scale(0.6)` → `scale(1)` | 420 ms | `--ease-emphasized` | **Instant swap.** The stage change is a *fact*, not an event |
 | Stage advance: sprout → bud | `opacity` cross-fade between the two sprites | 300 ms | `--ease-standard` | **Instant swap.** No cross-fade — the plant changes, it does not dissolve |
 | Stage advance: bud → bloom | `opacity` 0→1 and `transform: scale(0.72)` → `scale(1)` | **900 ms** | `--ease-emphasized` | **Instant.** The bloom is the only long animation and it is still under a second |
@@ -1434,7 +1435,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 3. **A shake, a flash, or a red flash on an error.** The write-failed state is a banner and a plant that quietly disappears. **[INFERENCE]** A shake on a failure is the interaction's way of saying *this is your fault*, and the product has already decided that it is not.
 4. **A count-up, count-down, or odometer tween on any number.** §8.3.
 5. **A streak flame, a progress ring, a percentage sweep, or a fill animation on a bar.** These are not merely unused; they are the vocabulary of the product this one refuses to be.
-6. **A looping animation anywhere except the pending marker, the night lanterns and the figures' idles.** Each is slow, small and on one element; there is no looping ambient particle, no drifting cloud, no swaying field. **[INFERENCE]** A busier loop would be the point at which the garden becomes a screensaver.
+6. **A looping animation anywhere except the pending marker, the busy spinner, the night lanterns and the figures' idles.** Each is slow, small and on one element; there is no looping ambient particle, no drifting cloud, no swaying field. **[INFERENCE]** A busier loop would be the point at which the garden becomes a screensaver.
 7. **Any animation that implies a value is settling.** The same rule as the sibling: if the server's value changes, it changes *immediately*. There is no "correcting" animation, because a correcting animation tells the user the previous value was a guess.
 8. **Any animation on the plant's *colour*.** A plant does not change colour because it grew; it changes *species* or it changes *size*, and both happen in one frame.
 9. **A rotate, a spin-in, an animated flip, or a 3-D transform on any sprite.** The sprites are placed in a flat garden. A rotation would break the pixel grid and would read as a sticker. The one mirror allowed is her side walk: it is drawn facing one way and set to `scale(-1, 1)` for the other, a whole-pixel mirror that never animates.
@@ -1480,9 +1481,9 @@ Every user-visible string this design ships, in one place. **The build asserts t
 
 | Sound | Trigger | Character |
 |---|---|---|
-| **Planting** | The tap | A soft soil press and a single short wooden knock. ~180 ms |
-| **Watering** | A stage advance | A short high patter. ~220 ms |
-| **Blooming** | A plant reaching `bloom` | A soft chime, one note, no reverb tail. ~400 ms |
+| **Planting** | A tap that starts a new plant | A soft soil press and a single short wooden knock. ~180 ms |
+| **Watering** | A tap that grows the plant already there | A short high patter. ~220 ms |
+| **Blooming** | The tap that opens a bloom, in place of watering; and a cross | A soft chime, one note, no reverb tail. ~400 ms |
 
 **There is no sound for a cross** beyond the ordinary blooming sound. **[INFERENCE]** A special sound for the rarest event would make it a *reward tier*, which is the thing the whole design refuses.
 
@@ -1750,9 +1751,9 @@ FRD R-07 fixes the plot set. The design fixes the geometry and the look. The ids
 
 **Every word in the product is real text.** The first pass drew two strings in a bitmap face — the season word and the variety names — on the reasoning that words inside the picture should be part of the drawing. The owner's review reversed that: the planks, the season sign and the collection note are drawn in pixels, and the words on them are DOM text in `--font-sans`, `ui-rounded` first (§5.1).
 
-**What real text buys.** It stays sharp at any browser zoom (SC 1.4.4), and all of it but the planks follows the reader's text-size setting (§9.8); it is announced by a screen reader without an `aria-hidden` twin; it is selectable and translatable; it stays crisp at every rung of the scale ladder and at any device pixel ratio; and it costs no atlas and no string-to-glyph map.
+**What real text buys.** It stays sharp at any browser zoom, and all of it but the planks follows the reader's text-size setting (§9.8); it is announced by a screen reader without an `aria-hidden` twin; it is selectable and translatable; it stays crisp at every rung of the scale ladder and at any device pixel ratio; and it costs no atlas and no string-to-glyph map.
 
-**How it is made to belong to the picture.** The board under each word is a pixel sprite, drawn in the shared palette with a colour outline and the yard's top-left light. The text sits on that board in `--color-sign-ink`, at a size tied to the art pixel (`max(11px, 4 art px)`), and at night the boards stack above the tint so their words stay at full contrast (§3.10). A rounded system face at weight 700 reads as painted lettering on a board. **[INFERENCE]**
+**How it is made to belong to the picture.** The board under each word is a pixel sprite, drawn in the shared palette with a colour outline and the yard's top-left light. The text sits on that board in `--color-sign-ink`, at the plank's size (`max(11px, 4 art px)`) on the planks and at a type-scale size on the season sign and the note, and at night the boards stack above the tint so their words stay at full contrast (§3.10). A rounded system face at weight 700 reads as painted lettering on a board. **[INFERENCE]**
 
 **The rule for the art.** No sheet in §11.2 contains a letter, a digit or a glyph that stands for a word. The build cannot read a sprite's meaning, so this is an art-review rule, recorded in the sprite brief's do-not-draw list.
 
@@ -1893,7 +1894,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
 **The rarest and most delightful event in the game, and the one that triggers the partner's notification (FRD R-12, FRD FR-071).**
 
-**What the owner sees.** The hybrid is created by the cross write (FRD FR-019c). FRD R-11 keeps both parents and *adds* the hybrid, so it opens on its parents' own plot and takes the place of the plant on show there, as any new plant does (FRD R-10, FR-009). Her next tap on that plot seeds a new plant; the hybrid keeps its card in the collection. The `CrossBloom` (§6.11) plays: the hybrid's `PlantSprite` (§6.3) opens with `--animate-bloom` over 900 ms, and her figure walks over and waters it.
+**What the owner sees.** The hybrid is created by the cross write (FRD FR-019c). FRD R-11 keeps both parents and *adds* the hybrid, so it opens on its parents' own plot and takes the place of the plant on show there, as any new plant does (FRD R-10, FR-009). The invitation is never offered while a plant on that plot is still growing (FRD R-09), so a hybrid never takes the place of a half-grown one. Her next tap on that plot starts a new plant; the hybrid keeps its card in the collection. The `CrossBloom` (§6.11) plays: the hybrid's `PlantSprite` (§6.3) opens with `--animate-bloom` over 900 ms, and her figure walks over and waters it.
 
 **What it is not.** No confetti, no sparkle, no burst, no shake, no sound sting beyond the ordinary blooming sound, no banner, no "Achievement unlocked". (§8.4, §10.)
 
@@ -1932,7 +1933,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
 ### FRD-CONFLICT-2 — FRD FR-041's plant list vs. FRD FR-040's one-measure rule
 
-**The conflict.** FRD FR-041 requires the habit detail sheet to show "the plants this habit has produced, listed by variety". FRD FR-040 requires that the owner-facing surfaces show **no per-habit count other than the 7-day rolling window**. A list of the plants a habit has produced is, unavoidably, a list whose *length* is a count of that habit's completions. Showing three chips beside a mark row of seven is showing "3", in a different visual language.
+**The conflict.** FRD FR-041 requires the habit detail sheet to show "the plants this habit has produced, listed by variety". FRD FR-040 requires that the owner-facing surfaces show **no per-habit count other than the 7-day rolling window**. A list of the plants a habit has produced is, unavoidably, a list whose *length* counts that habit's completions, seven to a plant. Showing three chips beside a mark row of seven is showing "3", in a different visual language.
 
 **The resolution.** The FRD's two requirements are read together, and the FRD's own wording resolves them: FRD FR-041 says **"listed by variety"**, not "listed by date" or "listed in order". The design therefore shows the plants **by variety — one chip per distinct variety, with duplicates collapsed** — and never a number. The `PlantList` (§6.7) renders one chip per *distinct* variety the habit has produced, each chip being a thumbnail of the plant at its current stage.
 
@@ -1940,7 +1941,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
 ### FRD-CONFLICT-3 — NFR-013's "rendering its plant set" vs. the garden's actual view
 
-**The conflict.** NFR-013 says "the main thread SHALL NOT perform a task longer than 50 ms while **the garden is rendering its plant set**", and the FRD's reference garden is "120 plants and 30 hybrids". FRD R-07 fixes the plot set at **twelve** plots, one plant each, and FRD FR-009 says a plant replaces the previous one in its plot. So the plant set in the *database* is 150 at the reference size, while the plant set *on the garden screen* is twelve.
+**The conflict.** NFR-013 says "the main thread SHALL NOT perform a task longer than 50 ms while **the garden is rendering its plant set**", and the FRD's reference garden is "120 plants and 30 hybrids". FRD R-07 fixes the plot set at **twelve** plots, one plant each, and FRD FR-009 says a new plant takes the place of the finished one in its plot. So the plant set in the *database* is 150 at the reference size, while the plant set *on the garden screen* is twelve.
 
 **The resolution.** The requirement is read in the sense that makes it meaningful, and both readings are satisfied: **the garden screen renders twelve plants, and the design is also budgeted for the case where all 150 are rendered at once.** §11.7 gives the arithmetic for both and shows the 50 ms budget is met with a factor of three to spare in the larger case, because the architecture is twelve (or 150) DOM nodes rather than a canvas draw loop.
 
@@ -1960,7 +1961,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 - **The season's effect vs. NFR-009's colour ban.** Not a conflict: the season changes the ground's hues and props, not the extremes, and the accent is unchanged in all four seasons (§3.7).
 - **The clock lighting vs. invariant 1 (no realtime).** Not a conflict: the band is read once on page load and never re-read; there is no timer (§3.2, §6.27).
 - **The bonus plots vs. the season.** Not a conflict: FRD R-13 and its CC-2 resolution say bonus plots are not season-gated, and the design does not gate them.
-- **FRD FR-070's "muted by default" vs. the reward-timing requirement.** Not a conflict: the sound is muted by default and the *visual* feedback is not. NFR-001 measures the animation, not the audio, and the sprout animation runs regardless of the audio toggle.
+- **FRD FR-070's "muted by default" vs. the reward-timing requirement.** Not a conflict: the sound is muted by default and the *visual* feedback is not. NFR-001 measures the animation, not the audio, and the tap's visible result appears regardless of the audio toggle.
 - **The partner's page vs. FRD FR-111's identical empty state.** Not a conflict: the `PartnerGardenFrame` (§6.17) and the `GardenCanvas` are the same component in a different variant, so the identity is structural rather than a promise.
 
 ---
@@ -1994,7 +1995,7 @@ All URLs accessed **20 December 2026**; rechecked for the art-direction revision
 
 1. **HABIT-RESEARCH.html — Habit research and game design review for a cozy garden-and-dog habit tracker.** <research/habit-research/HABIT-RESEARCH.html> — the sibling document in this repository, cited by path. Sections cited: §2 (habit formation, self-determination theory, reward timing), §3 (why the clicker loop fails), §4 (the six core habits, the six bonus habits), §5 (the reward system, cross-pollination, the dog, the figures, the seasons), §6 (the seven anti-patterns), §7 (cozy design principles, the palette and material direction), §8 (the two-player feature), §10 (the daily loop), §11 (the risk register).
 2. **STACK-RECOMMENDATION.html — Dogwood Grove tech stack recommendation.** <research/stack-research/STACK-RECOMMENDATION.html> — the sibling document in this repository, cited by path. Sections cited: §2 (requirements C1–C18), §6 (the final stack), §11 (the decisions D1–D13, and D-11's explicit provisionality for the canvas).
-3. **FRD.html — Dogwood Grove Functional Requirements Document (MVP).** <research/frd/FRD.html> — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the twelve owner questions), §11 (the proposed additions).
+3. **FRD.html — Dogwood Grove Functional Requirements Document (MVP).** <research/frd/FRD.html> — the sibling document in this repository, cited by path. Sections cited: §3 (the 30 product rules), §4 (the four screens and 27 states), §5 (the 121 functional requirements), §6 (the 28 non-functional requirements), §7 (the data model), §8 (the protocol), §9 (the four constraint collisions), §10 (the thirteen owner questions), §11 (the proposed additions).
 4. **Google — Material Design 3: Colour roles / the colour system.** <https://m3.material.io/styles/color/roles> and <https://m3.material.io/styles/color/system/overview>
 5. **W3C — WCAG 2.2, Success Criteria 1.4.1 Use of Color, 1.4.3 Contrast (Minimum), 1.4.4 Resize Text, 1.4.11 Non-text Contrast, 2.1.1 Keyboard, 2.1.2 No Keyboard Trap, 2.3.3 Animation from Interactions, 3.2.1 On Focus, 3.3.1 Error Identification, 3.3.2 Labels or Instructions, 4.1.2 Name, Role, Value.** <https://www.w3.org/TR/WCAG22/>
 6. **Tailwind CSS v4.3 — Theme variables (the `@theme` directive and its namespaces) and Dark mode.** <https://tailwindcss.com/docs/theme> and <https://tailwindcss.com/docs/dark-mode>

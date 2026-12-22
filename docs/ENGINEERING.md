@@ -217,8 +217,9 @@ Every FRD requirement names one verification method. The mapping:
 ### 6.1 Unit tests to write first
 
 - The seven-day rolling window over a fixture spanning ten days (FR-003, FR-035–FR-037).
-- Stage thresholds 0–7 and monotonicity — stage never decreases (FR-004, FR-005, FR-018).
-- Maturity at window 5; `matured_on` never cleared (FR-007, FR-008).
+- Growth 1–7: one day per completed day, a new plant after the seventh, never decreasing;
+  stage thresholds and the winter hold (FR-004, FR-005, FR-018).
+- Maturity at growth 7; `matured_on` never cleared (FR-007, FR-008).
 - Variety cycling per family; no randomness, no rarity (FR-019, FR-019a).
 - Cross validation and creation; parents retained; sorted parent refs (FR-019b–FR-019f).
 - In-flower conjunction per family × season × stage (FR-016, FR-017).
@@ -238,7 +239,7 @@ Every FRD requirement names one verification method. The mapping:
 - Passphrase recovery: derive the token in a fresh context and authenticate (FR-058); wrong passphrase gives the generic error (FR-059).
 - Pollen/export: the scheduled handler writes exactly four files, cumulative, with a manifest that includes the DDL; no secrets in the export (FR-062–FR-067).
 - Push ordering: a push failure never fails the check-in write (FR-072); payload carries no habit (FR-073); 404/410 subscriptions are deleted (FR-074); no owner notification path (FR-076a).
-- Setup, check-in, cross validation (five invalid cross cases → 409, no row) (FR-019d).
+- Setup, check-in, cross validation (six invalid cross cases → 409, no row; two identical crosses at once → one hybrid) (FR-019d).
 - Malformed request → 400, no state change (FR-100); 404/401 bodies identical (FR-103); 405 (FR-104).
 - Test the service worker behaviour in a browser context where the pool cannot (G9, FR-125, FR-127).
 
@@ -402,9 +403,9 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 
 All owner decisions that touch this pipeline (FRD §10 Q1–Q7, design §13,
 design §12 conflicts, and the 320 px layout) were answered on 20 December 2026
-and are recorded in the canonical documents and in §3 above. Q8–Q12, added on
+and are recorded in the canonical documents and in §3 above. Q8–Q13, added on
 21 and 22 December 2026, are recorded in FRD §10; Q11 fixes the neutral plot ids and
-Q12 where a cross finds its parents.
+Q12 where a cross finds its parents, and Q13 how a plant grows.
 
 ---
 

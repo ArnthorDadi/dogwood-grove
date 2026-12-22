@@ -45,7 +45,7 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 | Phase | Budget |
 |---|---|
 | Build | **1 day.** If it takes longer, the scope is wrong: cut, don't extend. |
-| Use | **7 calendar days.** One full rolling window, so `bloom` is reachable. |
+| Use | **7 calendar days.** A plant blooms on its seventh completed day, so `bloom` is reachable. |
 | Self-debrief | 30 minutes on day 8, written down in `DECISION.md` (§7). |
 
 ---
@@ -62,8 +62,9 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
 - **Window** = distinct days recorded in the 7 days ending today (R-06).
-- **Stage** = `seedling` / `sprout` / `bud` / `bloom` at window 1 / 3 / 5 / 7 (R-01,
-  R-05). Stages never go down (R-04): the plot shows the highest stage reached.
+- **Stage** = `seedling` / `sprout` / `bud` / `bloom` on the plant's 1st / 3rd / 5th / 7th
+  completed day (R-01, R-05). Stages never go down (R-04). Within one week this is the same
+  number as the window, so a prototype that reads the stage from the window behaves the same.
 - **Feedback** is a cross-fade on the tapped bed, under 2 s, local and synchronous
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
 - **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
