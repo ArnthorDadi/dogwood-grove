@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "build": "vite build",
-    "gates": "node scripts/gates.mjs",
+    "gates": "node --disable-warning=ExperimentalWarning scripts/gates.mjs",
     "deploy": "vite build && wrangler deploy",
     "prepare": "husky"
   },

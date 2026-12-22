@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -156,6 +156,170 @@ describe("pnpm gates", () => {
     ],
   ])("fails on %s", (_name, path, body, expected) => {
     expect(rules(tree({ ...CLEAN, [path]: body }))).toContain(expected);
+  });
+
+  describe("the schema the migrations build (NFR-027, NFR-022)", () => {
+    const initial = readFileSync(join(import.meta.dirname, "../../migrations/0001_initial.sql"));
+    const found = (extra: string) =>
+      runGates(
+        tree({ ...CLEAN, "migrations/0001_initial.sql": initial, "migrations/0002_x.sql": extra }),
+      ).map((v) => `${v.rule}: ${v.found}`);
+    const SIX = "access, checkins, decorations, habit_family, plants, push_subscriptions";
+
+    it("passes the real migration", () => {
+      expect(found("SELECT 1;")).toEqual([]);
+    });
+
+    it.each([
+      ["a plain extra table", "CREATE TABLE streaks (n INTEGER);", `${SIX}, streaks`],
+      ["STRICT", "CREATE TABLE streaks (n INTEGER) STRICT;", `${SIX}, streaks`],
+      [
+        "WITHOUT ROWID, no semicolon",
+        "CREATE TABLE s (k TEXT PRIMARY KEY) WITHOUT ROWID",
+        `${SIX}, s`,
+      ],
+      ["AS SELECT", "CREATE TABLE streaks AS SELECT 1 AS n;", `${SIX}, streaks`],
+      ["a schema prefix", "CREATE TABLE main.streaks (n INTEGER);", `${SIX}, streaks`],
+      ["a temp table", "CREATE TEMP TABLE streaks (n INTEGER);", `${SIX}, streaks`],
+      [
+        "a rename",
+        "ALTER TABLE plants RENAME TO flowers;",
+        "access, checkins, decorations, flowers, habit_family, push_subscriptions",
+      ],
+    ])("fails on %s", (_name, sql, tables) => {
+      expect(found(sql)).toEqual([`NFR-027 six tables: ${tables}`]);
+    });
+
+    it("ignores tables inside comments", () => {
+      expect(found("/* CREATE TABLE streaks (n INTEGER); */ -- CREATE TABLE x (n);")).toEqual([]);
+    });
+
+    it.each([
+      ["ADD COLUMN", "ALTER TABLE access ADD COLUMN email TEXT;", "access.email"],
+      ["a quoted column", 'ALTER TABLE access ADD COLUMN "userEmail" TEXT;', "access.userEmail"],
+      ["a rename", "ALTER TABLE access RENAME COLUMN role TO first_name;", "access.first_name"],
+      ["a name word", "ALTER TABLE access ADD COLUMN owner_name TEXT;", "access.owner_name"],
+      ["an IP address", "ALTER TABLE access ADD COLUMN ip_address TEXT;", "access.ip_address"],
+      ["a birth date", "ALTER TABLE access ADD COLUMN date_of_birth TEXT;", "access.date_of_birth"],
+      ["a numbered phone", "ALTER TABLE access ADD COLUMN phone1 TEXT;", "access.phone1"],
+      [
+        "one run-together word",
+        "ALTER TABLE access ADD COLUMN emailaddress TEXT;",
+        "access.emailaddress",
+      ],
+      ["tel", "ALTER TABLE access ADD COLUMN tel TEXT;", "access.tel"],
+      ["a profile word", "ALTER TABLE access ADD COLUMN profile_json TEXT;", "access.profile_json"],
+    ])("fails on a personal-data column by %s", (_name, sql, column) => {
+      expect(found(sql)).toEqual([`NFR-022 personal data: ${column}`]);
+    });
+
+    it("names the migration that added a personal-data column", () => {
+      const v = runGates(
+        tree({
+          ...CLEAN,
+          "migrations/0001_initial.sql": initial,
+          "migrations/0002_x.sql": "ALTER TABLE access ADD COLUMN email TEXT;",
+        }),
+      );
+      expect(v.map((x) => x.path)).toEqual(["migrations/0002_x.sql"]);
+    });
+
+    it.each([
+      ["username"],
+      ["firstname"],
+      ["fullname"],
+      ["displayname"],
+      ["e_mail"],
+      ["mail"],
+      ["mobilenumber"],
+      ["userprofile"],
+      ["userdob"],
+      ["lastname"],
+      ["realname"],
+      ["ownername"],
+      ["user_mail"],
+      ["bday"],
+    ])("fails on the run-together or short form %s", (column) => {
+      expect(found(`ALTER TABLE access ADD COLUMN ${column} TEXT;`)).toEqual([
+        `NFR-022 personal data: access.${column}`,
+      ]);
+    });
+
+    it("passes columns with no personal-data fragment", () => {
+      expect(found("ALTER TABLE plants ADD COLUMN hotel_count INTEGER;")).toEqual([]);
+    });
+
+    it.each([
+      ["ATTACH", "ATTACH DATABASE ':memory:' AS x; CREATE TABLE x.streaks (email TEXT);"],
+      ["VACUUM INTO", "VACUUM INTO 'copy.db';"],
+      ["after a string holding --", "SELECT '--'; VACUUM INTO 'copy.db';"],
+      ["inside fake comment strings", "SELECT '/*'; ATTACH 'copy.db' AS z; SELECT '*/';"],
+      ["after a quoted identifier with a quote", `SELECT 1 AS "it's"; VACUUM INTO 'copy.db';`],
+      ["after a bracketed identifier with a quote", "SELECT 1 AS [it's]; ATTACH 'copy.db' AS q;"],
+      ["after an identifier holding --", `SELECT 1 AS "--"; ATTACH 'copy.db' AS z;`],
+      ["after an escaped quote", "SELECT 'it''s'; ATTACH 'copy.db' AS z;"],
+    ])("refuses ATTACH or VACUUM %s", (_name, sql) => {
+      expect(found(sql)).toEqual([
+        `NFR-027 migration: ${/ATTACH/.test(sql) ? "ATTACH" : "VACUUM"}`,
+      ]);
+    });
+
+    it.each([
+      ["DETACH", "DETACH DATABASE x;"],
+      ["LOAD_EXTENSION", "SELECT load_extension('x');"],
+    ])("refuses %s", (word, sql) => {
+      expect(found(sql)).toEqual([`NFR-027 migration: ${word}`]);
+    });
+
+    it.each([
+      ["a $ variable holding a quote", "SELECT $a('); ATTACH 'copy.db' AS z; --');"],
+      ["a $ variable holding a comment marker", "SELECT $a(--); ATTACH 'copy.db' AS z;"],
+      ["an @ variable", `SELECT @a::("); ATTACH 'copy.db' AS z; --");`],
+      ["a ? marker", "SELECT ?;"],
+      ["a : marker", "SELECT :x;"],
+    ])("refuses a parameter marker: %s", (_name, sql) => {
+      expect(found(sql)).toHaveLength(1);
+      expect(found(sql)[0]).toMatch(/^NFR-027 migration: [$@?:]$/);
+    });
+
+    it("reads a generated column", () => {
+      expect(
+        found("ALTER TABLE access ADD COLUMN email TEXT GENERATED ALWAYS AS (token_hash) VIRTUAL;"),
+      ).toEqual(["NFR-022 personal data: access.email"]);
+    });
+
+    it("fails a personal-data column added and dropped in one migration", () => {
+      expect(
+        found("ALTER TABLE access ADD COLUMN email TEXT; ALTER TABLE access DROP COLUMN email;"),
+      ).toEqual(["NFR-022 personal data: access.email"]);
+    });
+
+    it("applies a trigger whose body holds semicolons", () => {
+      const sql =
+        "CREATE TRIGGER t AFTER INSERT ON checkins BEGIN SELECT 1; SELECT 2; END; DROP TRIGGER t;";
+      expect(found(sql)).toEqual([]);
+    });
+
+    it.each([
+      ["a line comment", "DROP -- y\n TABLE decorations; CREATE TABLE decorations (x);"],
+      ["a block comment", "DROP/*x*/TABLE decorations; CREATE TABLE decorations (x);"],
+    ])("fails a DROP TABLE split by %s (G2)", (_name, sql) => {
+      expect(found(sql)).toEqual(["G2 destructive migration: DROP TABLE (split by a comment)"]);
+    });
+
+    it("reports a plain DROP TABLE once", () => {
+      expect(found("DROP TABLE decorations; CREATE TABLE decorations (x);")).toEqual([
+        "G2 destructive migration: DROP TABLE",
+      ]);
+    });
+
+    it("does not read ATTACH in a string, a comment or a quoted name as a statement", () => {
+      expect(found(`-- never ATTACH\nSELECT 'ATTACH', 1 AS "vacuum", 2 AS [detach];`)).toEqual([]);
+    });
+
+    it("reports a migration SQLite refuses", () => {
+      expect(found("CREATE TABLE (;")[0]).toMatch(/^NFR-027 migration: /);
+    });
   });
 
   it("reads only what git tracks, plus dist/: ignored local secrets pass", () => {

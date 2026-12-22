@@ -184,18 +184,21 @@ and `private/` stay out), plus `dist/` when a build exists, and prints one
 |---|---|---|
 | G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket*` (incl. `WebSocketPair`), `sendBeacon`; comments count |
 | D15 effect hooks | same | second line of defence behind ESLint |
-| G2 `DROP TABLE` | `migrations/*.sql` | ready for the first migration |
+| G2 `DROP TABLE` | `migrations/*.sql` | also when a comment splits the two words (read from the SQL scanner in `scripts/schema-gate.mjs`) |
+| NFR-027 six tables | all migrations, applied in order to an in-memory SQLite (`node:sqlite`, `scripts/schema-gate.mjs`), one statement at a time | exactly `access`, `checkins`, `decorations`, `habit_family`, `plants`, `push_subscriptions`, read back from `sqlite_master`. A migration fails if SQLite refuses it, if `ATTACH`, `DETACH`, `VACUUM` or `load_extension` appears as an unquoted word (D1 refuses these, and they reach outside the checked database; a column named `vacuum` must be quoted), or if a parameter marker `$ @ : ?` appears outside a string (one tokenising pass reads strings, quoted names and comments as SQLite does) |
+| NFR-022 personal data | the same SQLite, read after every statement, generated columns included | no column containing mail, phone, birth, bday, surname, nickname, address, name, profile or mobile, nor the word tel or dob (`userdob` too). Deliberately wide, with no allow-list: an exception is a code change with its reason. A column added then dropped still fails, in the same migration or a later one: applied migrations are never edited |
 | G3 secrets | every file git tracks or would track, except `pnpm-lock.yaml` | GitHub tokens, private keys, `*_TOKEN` / `VAPID_PRIVATE_KEY` literals in env, YAML or JSON form |
 | G4 / G5 | `package.json` | auth (`auth`, `next-auth`, `@clerk/*`, …) and state libraries |
 | NFR-009 | `src/`, `public/` (incl. the web manifest), `dist/`, `index.html`, `vite.config.ts`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours as opaque hex or `rgb()`, as `black`/`white`/`red` keywords in hand-written CSS, and in PNG palettes and opaque pixels. CSS comments are skipped. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be non-interlaced 8-bit indexed, RGB or RGBA |
 | NFR-010 | strings, template literals (holes read as a digit) and JSX text in `src/`; `index.html` text and attribute values | word-bounded, so "flower" passes |
 
 Still to add as their subjects appear: NFR-005/006 budgets, NFR-011 viewer
-bundle, NFR-012 sprite CSS, NFR-022 PII columns, NFR-027 six tables.
+bundle, NFR-012 sprite CSS, and the NFR-027 manifest-DDL half (with the export).
 
 `pnpm gates` runs in CI after the build, and in the husky pre-commit hook after
-lint-staged. Claude Code runs the same rules through the project hooks in
-`.claude/settings.json` (scripts in `scripts/hooks/`):
+lint-staged. Claude Code runs the per-file rules through the project hooks in
+`.claude/settings.json` (scripts in `scripts/hooks/`); the whole-schema checks
+(NFR-027, NFR-022) run in `pnpm gates`, so in the Stop hook, not per edit:
 
 - **PreToolUse `Edit|Write|MultiEdit`:** blocks an edit whose new text breaks
   a gate in its file's scope (a G4/G5 name added to `package.json` too), and
@@ -230,7 +233,7 @@ pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
 pnpm lint         # eslint (effect-hook ban included) + prettier --check
 pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
-pnpm gates        # content gates G1–G5, NFR-009, NFR-010, effect ban (§4.2.1)
+pnpm gates        # content gates G1–G5, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
 pnpm deploy       # wrangler deploy
 ```
 
