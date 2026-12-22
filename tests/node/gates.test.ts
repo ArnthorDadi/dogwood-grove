@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { checkPng, checkText } from "../../scripts/gate-rules.mjs";
+import { checkAssetBudget, checkPng, checkText } from "../../scripts/gate-rules.mjs";
 import { runGates } from "../../scripts/gates.mjs";
 
 function tree(files: Record<string, string | Buffer>) {
@@ -366,5 +367,41 @@ describe("pnpm gates", () => {
     expect(checkText("tests/node/x.test.ts", "setInterval(useEffect)")).toEqual([]);
     // Identifiers are not copy: only strings and JSX text are.
     expect(checkText("src/client/a.ts", "const failed = false;")).toEqual([]);
+  });
+});
+
+describe("the NFR-006 asset budget", () => {
+  // Hash output does not compress, so its gzipped size is about its size.
+  const noise = (n: number) => {
+    const blocks: Buffer[] = [];
+    for (let i = 0; blocks.length * 32 < n; i++)
+      blocks.push(createHash("sha256").update(String(i)).digest());
+    return Buffer.concat(blocks).subarray(0, n);
+  };
+
+  it("refuses one sprite or audio file over 200 KB transferred", () => {
+    const big = noise(210_000);
+    expect(
+      checkAssetBudget([{ path: "public/sprites/house.png", buf: big }]).map((v) => v.rule),
+    ).toEqual(["NFR-006 budget"]);
+  });
+
+  it("refuses sprites and audio over 2 MB transferred in all", () => {
+    const assets = Array.from({ length: 11 }, (_, i) => ({
+      path: `public/audio/a${i}.ogg`,
+      buf: noise(195_000),
+    }));
+    expect(checkAssetBudget(assets).map((v) => v.path)).toEqual(["public/"]);
+  });
+
+  it("measures the gzipped size, as NFR-006 says", () => {
+    expect(
+      checkAssetBudget([{ path: "public/sprites/x.png", buf: Buffer.alloc(400_000) }]),
+    ).toEqual([]);
+  });
+
+  it("reads public/sprites and public/audio in the tree", () => {
+    const root = tree({ ...CLEAN, "public/audio/planting.ogg": noise(210_000) });
+    expect(rules(root)).toContain("NFR-006 budget public/audio/planting.ogg:0");
   });
 });

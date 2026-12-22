@@ -191,8 +191,9 @@ and `private/` stay out), plus `dist/` when a build exists, and prints one
 | G4 / G5 | `package.json` | auth (`auth`, `next-auth`, `@clerk/*`, …) and state libraries |
 | NFR-009 | `src/`, `public/` (incl. the web manifest), `dist/`, `index.html`, `vite.config.ts`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours as opaque hex or `rgb()`, as `black`/`white`/`red` keywords in hand-written CSS, and in PNG palettes and opaque pixels. CSS comments are skipped. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be non-interlaced 8-bit indexed, RGB or RGBA |
 | NFR-010 | strings, template literals (holes read as a digit) and JSX text in `src/`; `index.html` text and attribute values | word-bounded, so "flower" passes |
+| NFR-006 budget | every file under `public/sprites/` and `public/audio/` | each ≤ 200 000 bytes and all together ≤ 2 000 000 bytes, measured gzipped (the FRD's "total transferred size") |
 
-Still to add as their subjects appear: NFR-005/006 budgets, NFR-011 viewer
+Still to add as their subjects appear: the NFR-005 bundle budget, NFR-011 viewer
 bundle, NFR-012 sprite CSS, and the NFR-027 manifest-DDL half (with the export).
 
 `pnpm gates` runs in CI after the build, and in the husky pre-commit hook after
@@ -233,7 +234,8 @@ pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
 pnpm lint         # eslint (effect-hook ban included) + prettier --check
 pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
-pnpm gates        # content gates G1–G5, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
+pnpm gates        # content gates G1–G5, NFR-006, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
+pnpm sprites      # (re)write the placeholder sprites in public/sprites/ (SPRITE-BRIEF §6.0)
 pnpm deploy       # wrangler deploy
 ```
 

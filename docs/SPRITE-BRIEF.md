@@ -474,14 +474,21 @@ the build must scan every PNG's palette for `#000000`, `#FFFFFF` and `#FF0000`
 
 ### 6.0 Placeholder sheets (Stage P, during M1)
 
-A script (`scripts/placeholder-sprites.*`, written in M1) generates **every sheet
-in the manifest** as a placeholder: correct file name, size and frame count; each
+A script (`scripts/placeholder-sprites.mjs`, run with `pnpm sprites`) generates
+**every sheet in the manifest** — all 74 — into `public/sprites/` as a placeholder: correct file name, size and frame count; each
 plant stage a flat silhouette at its exact height (8 / 14 / 20 / 26 px) on the
 bottom 2 px row; plot, ground, prop and avatar frames as flat shapes at their
 exact frame sizes; colours only from the token ramps (§2.1); no `#000000` /
 `#FFFFFF` / `#FF0000`. The placeholders must pass the §2 rules and the NFR-006
 and NFR-009 checks like real art. They need not be pretty, only correct. The
 generator needs no new dependency unless the stack research records one.
+
+Each placeholder carries a PNG `tEXt` chunk, `Software` = `dogwood-grove
+placeholder`. The generator rewrites a file only when it is missing or carries
+that mark, so **a real sheet saved under the same name replaces its placeholder
+for good** — no code change, and re-running the generator never touches it. The
+same inputs always give the same bytes; a test checks the committed placeholders
+against the generator.
 
 **The real-art gate (Stage 0, at the end of M4).** The first real art is
 authored and judged **before the rest of the real art is produced**. This is

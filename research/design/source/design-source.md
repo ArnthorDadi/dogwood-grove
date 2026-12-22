@@ -1811,6 +1811,8 @@ hybridColour(a, b):
 
 **Why the midpoint, and why the chroma bump.** A hybrid must be **visibly distinct from both parents** — the whole point of the mechanic is that a cross gives you a plant you have never had. A midpoint in lightness and hue is distinct from both parents by construction, and the **+0.045 chroma bump** is what makes it read as *new* rather than as *between*: a hybrid is the only plant in the game whose colour is deliberately more saturated than its parents'. **[INFERENCE]** And the bump is bounded — `min(C_MAX, …)` — so a hybrid of two already-vivid parents cannot outshine every other plant in the yard. **A hybrid is new, never louder.**
 
+**`C_MAX` is the chroma of the most saturated variety colour in the yard** — today `tomato` cherry `#c9543f`, OKLCH C ≈ 0.154 — computed from the variety table above, never typed in. A hybrid's chroma can reach the loudest plant already in the garden and never pass it: *new, never louder*, taken literally. If a variety colour changes, `C_MAX` follows it.
+
 **The shortest-arc hue mean** handles the wrap-around: for `purple` (H ≈ 330°) and `pink` (H ≈ 350°) the mean is 340°; but for two hues either side of 0° the arithmetic mean would be wrong, so the mean is taken along the shorter arc. **[INFERENCE]** This is the same rule used for circular statistics and it is stated here because the seven families' hues do include pairs that wrap.
 
 **The 36 hybrids, and the completeness property.** FRD R-12: with three varieties per family there are **six** unordered pairs per family, including the same-variety pairs, and **36 across the six core families**. The bonus family is excluded (FRD R-17). So:

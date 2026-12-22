@@ -17,6 +17,7 @@
     "test": "vitest run",
     "build": "vite build",
     "gates": "node --disable-warning=ExperimentalWarning scripts/gates.mjs",
+    "sprites": "node scripts/placeholder-sprites.mjs",
     "deploy": "vite build && wrangler deploy",
     "prepare": "husky"
   },

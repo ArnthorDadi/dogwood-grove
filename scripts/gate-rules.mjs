@@ -2,7 +2,7 @@
 // (path, text). `scripts/gates.mjs` walks the repo with them; the Claude Code
 // PreToolUse hook (`scripts/hooks/pre-edit.mjs`) runs the same rules on the
 // text an edit is about to write. One definition, three callers.
-import { inflateSync } from "node:zlib";
+import { gzipSync, inflateSync } from "node:zlib";
 import ts from "typescript";
 
 /** @typedef {{ rule: string, path: string, line: number, found: string, why: string }} Violation */
@@ -276,6 +276,47 @@ const BANNED_RGB = new Set(["000000", "ffffff", "ff0000"]);
 const hex = (r, g, b) => [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
 
 /** @returns {Violation[]} */
+/** NFR-006: the transferred (gzipped) size limits for sprite and audio assets. */
+export const ASSET_FILE_LIMIT = 200_000;
+export const ASSET_TOTAL_LIMIT = 2_000_000;
+
+/** The sprite and audio asset folders NFR-006 counts. */
+export const isBudgetedAsset = (/** @type {string} */ path) =>
+  /^public\/(sprites|audio)\//.test(path);
+
+/**
+ * NFR-006: each sprite or audio asset ≤ 200 KB and all of them together
+ * ≤ 2 MB, measured gzipped (the FRD's "total transferred size").
+ * @param {{ path: string, buf: Buffer }[]} assets
+ * @returns {Violation[]}
+ */
+export function checkAssetBudget(assets) {
+  /** @type {Violation[]} */
+  const found = [];
+  let total = 0;
+  for (const { path, buf } of assets) {
+    const size = gzipSync(buf, { level: 9 }).length;
+    total += size;
+    if (size > ASSET_FILE_LIMIT)
+      found.push({
+        rule: "NFR-006 budget",
+        path,
+        line: 0,
+        found: `${size} bytes gzipped`,
+        why: `One asset may be at most ${ASSET_FILE_LIMIT} bytes transferred (NFR-006). Shrink the sheet or split it.`,
+      });
+  }
+  if (total > ASSET_TOTAL_LIMIT)
+    found.push({
+      rule: "NFR-006 budget",
+      path: "public/",
+      line: 0,
+      found: `${total} bytes gzipped in all`,
+      why: `All sprites and audio together may be at most ${ASSET_TOTAL_LIMIT} bytes transferred (NFR-006).`,
+    });
+  return found;
+}
+
 export function checkPng(path, buf) {
   const fail = (
     found,
