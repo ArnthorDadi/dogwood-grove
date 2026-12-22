@@ -281,19 +281,29 @@ for name in dogwood-grove-staging dogwood-grove; do
   id="$(db_id "$name")"
   if [[ -n "$id" ]]; then
     note "$name already exists ($id)."
-  elif confirm "Create the D1 database '$name'?"; then
+  else
+    # Both databases are required; declining stops here, nothing half-done.
+    if ! confirm "Create the D1 database '$name'? (both are needed)"; then
+      warn "Stopped: run this again when you are ready to create '$name'."
+      exit 1
+    fi
     wr d1 create "$name" >/dev/null
     id="$(db_id "$name")"
   fi
-  if [[ -n "$id" ]]; then set_db_id "$name" "$id"; else SKIPPED+=("D1 database $name"); fi
+  if [[ -z "$id" ]]; then
+    warn "Could not find '$name' on the account after creating it. Check: pnpm exec wrangler d1 list"
+    exit 1
+  fi
+  set_db_id "$name" "$id"
 done
 pause "Press Enter to continue."
 
 stage "Create the tables"
 say "Applies migrations/ to both remote databases. Migrations only add (G2)."
 if confirm "Apply the migrations to staging and production?"; then
-  wr d1 migrations apply DB --remote --env staging
-  wr d1 migrations apply DB --remote --env production
+  for env in staging production; do
+    wr d1 migrations apply DB --remote --env "$env"
+  done
 else
   SKIPPED+=("remote migrations (the first CI deploy applies them)")
 fi
