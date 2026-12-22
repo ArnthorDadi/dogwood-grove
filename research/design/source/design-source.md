@@ -631,7 +631,7 @@ The reasons, in order of weight:
 
 **Tap target.** The frame is 40 × 32 art px: 80 × 64 CSS px at 2×, 120 × 96 at 3×, 160 × 128 at 4×. Every rung clears NFR-007's 44 × 44 without a hit-area extension. The tap area also reaches 5 art px above the frame, as high as a bloom stands, so a tap on the flower is a tap on the plot. It never overlaps a one-line plank's button in the row above, and leaves a two-line plank's button at least 44 CSS px of its height. **[MEASURED]** The build asserts the frame size and the scale ladder (§11.1).
 
-**Accessibility.** The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: **"Read. Foxglove, bud. Today is done."** For a locked bonus plot: **"Tidy up. This bed is not open yet."** For a plot in flower: **"Exercise. Sunflower in flower."** NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. **[INFERENCE]** On **SC-04** the habit name is *absent* — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces **"Foxglove, in flower."** and nothing else.
+**Accessibility.** The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: **"Read. Foxglove, bud. Today is done."** Before today's tap the last part reads **"Not yet today."**, and a bed with nothing planted yet names its ground: **"Read. Tilled soil. Not yet today."** (the owner chose both on 2026-12-22). For a locked bonus plot: **"Tidy up. This bed is not open yet."** For a plot in flower: **"Exercise. Sunflower in flower."** NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. **[INFERENCE]** On **SC-04** the habit name is *absent* — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces **"Foxglove, in flower."** and nothing else.
 
 **Forbidden.** A plot never shows a count, a percentage, a date, or a comparison. A plot never has a "withered", "dead", or "empty" state; the `empty` variant is *tilled soil*, which looks like work waiting to happen, and the `locked` variant is *lawn*, which looks like nothing at all.
 
@@ -1377,6 +1377,8 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Partner, notify | `Notifications couldn't be changed just now.` | SC-04/install-prompt, SC-04/populated |
 | Partner, cross | `A purple foxglove and a white foxglove could cross.` | SC-04/populated |
 | Accessible name, bed | `Read. Foxglove, bud. Today is done.` | SC-01 |
+| Accessible name, bed, before today's tap | `Read. Foxglove, bud. Not yet today.` | SC-01 |
+| Accessible name, bed, nothing planted yet | `Read. Tilled soil. Not yet today.` | SC-01 |
 | Accessible name, bed (partner) | `Foxglove, in flower.` | SC-04 |
 | Accessible name, mark row | `4 of the last 7 days` | SC-01, SC-02 |
 | Accessible name, action | `Cross the purple foxglove and the white foxglove` | SC-01 |

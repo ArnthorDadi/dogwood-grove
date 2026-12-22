@@ -1,0 +1,50 @@
+/* The yard's scene assets and the tap's motion (design §6.1–§6.3, §8.2).
+   The yard's layout rules live in the token file; this file only points them
+   at the sprite sheets in public/sprites/ and names the motion classes. No
+   colour, no filter (NFR-009, NFR-012). */
+
+.garden-canvas {
+  --sprite-name-plank: url(/sprites/name-plank.png);
+  /* A ground sheet is eight 32 px tiles in a row; the strip repeats. */
+  background-size: calc(256 * var(--px)) calc(32 * var(--px));
+}
+.garden-canvas[data-season="spring"] {
+  --yard-ground: url(/sprites/ground-spring.png);
+}
+.garden-canvas[data-season="summer"] {
+  --yard-ground: url(/sprites/ground-summer.png);
+}
+.garden-canvas[data-season="autumn"] {
+  --yard-ground: url(/sprites/ground-autumn.png);
+}
+.garden-canvas[data-season="winter"] {
+  --yard-ground: url(/sprites/ground-winter.png);
+}
+
+.yard__plots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The plant grows from its base, so every scale is anchored at the soil. */
+.plot__plant--sprout,
+.plot__plant--unfurl,
+.plot__plant--bloom {
+  transform-origin: 50% 100%;
+}
+.plot__plant--sprout {
+  animation: var(--animate-sprout);
+}
+.plot__plant--unfurl {
+  animation: var(--animate-unfurl);
+}
+.plot__plant--open {
+  animation: fade-in var(--duration-slow) var(--ease-standard) both;
+}
+.plot__plant--bloom {
+  animation: var(--animate-bloom);
+}
+.plot__plant--rollback {
+  animation: fade-in var(--duration-base) var(--ease-standard-accelerate) both;
+}

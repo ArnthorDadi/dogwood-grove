@@ -1,4 +1,5 @@
 import { errorResponse, json } from "./respond";
+import { postCheckin } from "./routes/checkin";
 import { getHabits } from "./routes/habits";
 import { getSetup, postSetup } from "./routes/setup";
 
@@ -12,6 +13,7 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   "/api/health": { GET: () => json({ ok: true }) },
   "/api/setup": { GET: (_request, env) => getSetup(env), POST: postSetup },
   "/api/habits": { GET: getHabits },
+  "/api/checkin": { POST: postCheckin },
 };
 
 /**

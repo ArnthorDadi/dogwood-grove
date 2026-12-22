@@ -4,7 +4,9 @@
  * handler logic runs (FR-100).
  */
 import { z } from "zod";
+import { FAMILIES } from "./definitions/plots";
 import { errorStatus, type ErrorCode } from "./errors";
+import { MATURE_GROWTH, STAGES } from "./garden";
 
 /** The owner token: 32 bytes from the KDF, base64url without padding. */
 export const OwnerToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
@@ -96,11 +98,39 @@ export type SetupState = z.infer<typeof SetupState>;
 /** `POST /api/setup` success (§8.2). */
 export const SetupOk = z.strictObject({ ok: z.literal(true) });
 
+/** A calendar day in the owner's timezone, `YYYY-MM-DD` (R-24). */
+export const Day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  // A real calendar date: 2026-02-30 is refused. Zod 4 runs a refinement even
+  // after the regex fails, so this must not throw on any string.
+  .refine((day) => {
+    const date = new Date(`${day}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
+  });
+
+const FamilyName = z.enum(FAMILIES);
+const StageName = z.enum(STAGES);
+
 /**
- * `GET /api/habits` (§8.2). Ticket #7 serves the habits with an empty log: no
- * check-in can exist until `POST /api/checkin` lands (ticket #9), which fills
- * `window`, `marks` and `plants` from the tables.
+ * A habit id as it travels, checked by shape only. The habit list itself lives
+ * in definitions/habits.ts, which this module never imports, so nothing that
+ * reaches the partner's route carries it (FR-013); the handler looks the id up.
  */
+export const HabitIdShape = z.string().regex(/^(core|bonus)\.[a-z-]{1,40}$/);
+
+/** A plant in the owner's habit list (§8.2): `growth` is never displayed (FR-040). */
+export const OwnerPlant = z.strictObject({
+  family: FamilyName,
+  variety: z.string(),
+  stage: StageName,
+  growth: z.int().min(1).max(MATURE_GROWTH),
+  is_cross: z.boolean(),
+  planted_on: Day,
+  matured_on: Day.nullable(),
+});
+
+/** `GET /api/habits` (§8.2). Crosses arrive with their own ticket; the list is empty until then. */
 export const HabitsResponse = z.strictObject({
   owner: z.strictObject({ timezone: z.string() }),
   habits: z.array(
@@ -111,12 +141,34 @@ export const HabitsResponse = z.strictObject({
       kind: z.enum(["core", "bonus"]),
       window: z.int().min(0).max(7),
       marks: z.array(z.boolean()).length(7),
-      plants: z.array(z.never()),
+      plants: z.array(OwnerPlant),
     }),
   ),
   crosses: z.array(z.never()),
 });
 export type HabitsResponse = z.infer<typeof HabitsResponse>;
+
+/** `POST /api/checkin` (§8.1): a habit and the day of the tap, nothing else (§8.4). */
+export const CheckinRequest = z.strictObject({ habit_id: HabitIdShape, day: Day });
+export type CheckinRequest = z.infer<typeof CheckinRequest>;
+
+/** `POST /api/checkin` success (§8.2): the plant on the plot after the write. */
+export const CheckinResponse = z.strictObject({
+  ok: z.literal(true),
+  plant: z.strictObject({
+    id: z.int().min(1),
+    plot_id: z.string(),
+    family: FamilyName,
+    variety: z.string(),
+    stage: StageName,
+    growth: z.int().min(1).max(MATURE_GROWTH),
+    matured_on: Day.nullable(),
+    in_flower: z.boolean(),
+  }),
+  window: z.int().min(0).max(7),
+  crosses: z.array(z.never()),
+});
+export type CheckinResponse = z.infer<typeof CheckinResponse>;
 
 const ERROR_CODES = Object.keys(errorStatus) as [ErrorCode, ...ErrorCode[]];
 

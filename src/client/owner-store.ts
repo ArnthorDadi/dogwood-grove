@@ -5,11 +5,25 @@
  *
  * The passphrase is never held here. It is passed to an action, derived, and
  * dropped; only the derived token is stored or sent (FR-044).
+ *
+ * Once in, the garden changes only through `recordHabit` (NFR-014): the tap
+ * shows at once, the write follows, and a failed write is rolled back with
+ * nothing kept to send later (FR-021, FR-025, FR-126).
  */
 import { apiFetch, type Fetch } from "./api";
 import { type Derive, deriveForSetup, deriveToken } from "./auth/kdf";
 import { passphraseShortfall } from "./auth/strength";
-import { type KdfParams, SetupState } from "../shared/schema";
+import { dayIn } from "../shared/garden";
+import { CheckinResponse, HabitsResponse, type KdfParams, SetupState } from "../shared/schema";
+import {
+  advanceTo,
+  confirmed,
+  type Garden,
+  type MotionKind,
+  replaceHabit,
+  tapped,
+  toGarden,
+} from "./garden-model";
 
 /** Owner data lives in localStorage on her device only (FR-069). */
 export const OWNER_TOKEN_KEY = "dogwood-grove.owner-token";
@@ -17,7 +31,20 @@ export const OWNER_TOKEN_KEY = "dogwood-grove.owner-token";
 export type Screen =
   | { readonly name: "loading" }
   | { readonly name: "unreachable" }
-  | { readonly name: "garden" }
+  | {
+      readonly name: "garden";
+      readonly garden: Garden;
+      /** Habits whose write is in flight: the plank's breathing dot. */
+      readonly pending: readonly string[];
+      /** The habit whose last write failed, for the banner's "Try again". */
+      readonly writeFailed: string | null;
+      /** The latest tap's movement; `seq` restarts the animation each time. */
+      readonly motion: {
+        readonly habitId: string;
+        readonly kind: MotionKind;
+        readonly seq: number;
+      } | null;
+    }
   | { readonly name: "setup"; readonly status: "idle" | "busy" | "error" }
   | {
       readonly name: "recovery";
@@ -29,6 +56,8 @@ export interface OwnerStoreDeps {
   fetch: Fetch;
   storage: Pick<Storage, "getItem" | "setItem">;
   derive?: Derive;
+  /** The clock, read once per tap and per load (R-24). */
+  now?: () => number;
 }
 
 /** Arrow-typed members: `useSyncExternalStore` takes them detached. */
@@ -38,10 +67,14 @@ export interface OwnerStore {
   boot: () => Promise<void>;
   createGarden: (passphrase: string, timezone: string) => Promise<void>;
   recover: (passphrase: string) => Promise<void>;
+  /** The one way the garden changes (NFR-014). */
+  recordHabit: (habitId: string) => Promise<void>;
 }
 
 export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
   const derive = deps.derive ?? deriveToken;
+  const now = deps.now ?? (() => Date.now());
+  let motionSeq = 0;
   const listeners = new Set<() => void>();
   let screen: Screen = { name: "loading" };
 
@@ -66,17 +99,25 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
     }
   };
 
-  /** Does the server accept this owner token? null when it cannot be asked. */
-  const accepts = async (token: string): Promise<boolean | null> => {
+  /**
+   * The garden this owner token opens, false when the server turns the token
+   * away, null when it cannot be asked.
+   */
+  const accepts = async (token: string): Promise<Garden | false | null> => {
     try {
       const res = await apiFetch(deps.fetch, "/api/habits", { method: "GET", token });
-      if (res.ok) return true;
       if (res.status === 401) return false;
-      return null;
+      if (!res.ok) return null;
+      const parsed = HabitsResponse.safeParse(await res.json());
+      if (!parsed.success) return null;
+      return toGarden(parsed.data, dayIn(parsed.data.owner.timezone, now()));
     } catch {
       return null;
     }
   };
+
+  const openGarden = (garden: Garden) =>
+    set({ name: "garden", garden, pending: [], writeFailed: null, motion: null });
 
   /**
    * No usable token: ask whether a garden exists (R-21, §10 Q15). When the
@@ -108,10 +149,10 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
       set({ name: "loading" });
       const token = readToken();
       if (token === null) return askSetup();
-      const ok = await accepts(token);
-      if (ok === true) return set({ name: "garden" });
-      if (ok === false) return askSetup();
-      set({ name: "unreachable" });
+      const garden = await accepts(token);
+      if (garden === false) return askSetup();
+      if (garden === null) return set({ name: "unreachable" });
+      openGarden(garden);
     },
 
     createGarden: async (passphrase, timezone) => {
@@ -126,7 +167,8 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         });
         if (res.ok) {
           saveToken(token);
-          return set({ name: "garden" });
+          const garden = await accepts(token);
+          return garden ? openGarden(garden) : set({ name: "unreachable" });
         }
         // A garden already exists, or this setup's reply was lost: come back in.
         // If that question goes unanswered, stay on setup so the typed
@@ -149,12 +191,63 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         return set({ name: "recovery", params, status: "error" });
       }
       // The stored token is replaced only once the new one works (R-21).
-      const ok = await accepts(token);
-      if (ok === true) {
+      const garden = await accepts(token);
+      if (garden) {
         saveToken(token);
-        return set({ name: "garden" });
+        return openGarden(garden);
       }
-      set({ name: "recovery", params, status: ok === false ? "mismatch" : "error" });
+      set({ name: "recovery", params, status: garden === false ? "mismatch" : "error" });
+    },
+
+    recordHabit: async (habitId) => {
+      if (screen.name !== "garden") return;
+      const token = readToken();
+      // The day is computed once, here, at the tap, in the garden's timezone
+      // (FR-037). If the date has moved on, the picture moves with it first.
+      const garden = advanceTo(screen.garden, dayIn(screen.garden.timezone, now()));
+      const prior = garden.habits.find((h) => h.habit_id === habitId);
+      const tap = tapped(garden, habitId);
+      if (tap === null || prior === undefined || token === null) {
+        if (garden !== screen.garden) set({ ...screen, garden });
+        return;
+      }
+      const day = garden.today;
+      set({
+        ...screen,
+        garden: tap.garden,
+        pending: [...screen.pending, habitId],
+        writeFailed: null,
+        motion:
+          tap.motion === null ? screen.motion : { habitId, kind: tap.motion, seq: ++motionSeq },
+      });
+
+      let result: CheckinResponse | null = null;
+      try {
+        const res = await apiFetch(deps.fetch, "/api/checkin", {
+          method: "POST",
+          token,
+          body: { habit_id: habitId, day },
+        });
+        const parsed = res.ok ? CheckinResponse.safeParse(await res.json()) : null;
+        if (parsed?.success) result = parsed.data;
+      } catch {
+        // No connection: the same as a refused write. Nothing is queued (FR-126).
+      }
+
+      const current = screen;
+      if (current.name !== "garden") return;
+      const pending = current.pending.filter((id) => id !== habitId);
+      if (result !== null) {
+        return set({ ...current, garden: confirmed(current.garden, habitId, result), pending });
+      }
+      // FR-025: the plot goes back to how it stood before the tap.
+      set({
+        ...current,
+        garden: replaceHabit(current.garden, prior),
+        pending,
+        writeFailed: habitId,
+        motion: { habitId, kind: "rollback", seq: ++motionSeq },
+      });
     },
   };
 }
