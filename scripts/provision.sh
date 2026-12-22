@@ -300,13 +300,25 @@ pause "Press Enter to continue."
 
 stage "Create the tables"
 say "Applies migrations/ to both remote databases. Migrations only add (G2)."
-MIGRATED=no
-if confirm "Apply the migrations to staging and production?"; then
+# has_tables ENV: the remote database already holds the garden's tables.
+has_tables() {
+  wr d1 execute DB --remote --env "$1" --json \
+    --command "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'plants'" 2>/dev/null |
+    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.exit(JSON.parse(s)[0].results[0].n>0?0:1)}catch{process.exit(1)}})'
+}
+tables_ready() { has_tables staging && has_tables production; }
+if tables_ready; then
+  note "Both databases already have their tables."
+elif confirm "Apply the migrations to staging and production?"; then
   for env in staging production; do
     wr d1 migrations apply DB --remote --env "$env"
   done
+fi
+# Decided by what the databases hold, not by the answers given above.
+if tables_ready; then
   MIGRATED=yes
 else
+  MIGRATED=no
   SKIPPED+=("remote migrations (each environment's first workflow deploy applies them)")
 fi
 pause "Press Enter to continue."
