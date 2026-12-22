@@ -36,7 +36,11 @@ const seedling: CheckinResponse = {
 };
 
 /** A store opened on an empty garden, with the check-in answered by `checkin`. */
-async function openStore(checkin: (init: RequestInit) => Promise<Response>, clock = { now: NOON }) {
+async function openStore(
+  checkin: (init: RequestInit) => Promise<Response>,
+  clock = { now: NOON },
+  extra: { onReturn?: (callback: () => void) => void } = {},
+) {
   const posts: RequestInit[] = [];
   const fetch: Fetch = (url, init) => {
     if (url === "/api/habits") return Promise.resolve(jsonRes(habitsBody()));
@@ -51,6 +55,7 @@ async function openStore(checkin: (init: RequestInit) => Promise<Response>, cloc
     fetch,
     storage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => void storage.set(k, v) },
     now: () => clock.now,
+    ...extra,
   });
   await store.boot();
   return { store, posts, storage };
@@ -129,16 +134,25 @@ describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
     expect(html).toContain('role="alert"');
   });
 
-  it("rolls a grown plant back to its earlier stage", async () => {
+  it("rolls a grown plant back to its earlier stage, and fades the grown one out", async () => {
     let answer = Promise.resolve(jsonRes(seedling));
     const clock = { now: NOON };
-    const { store } = await openStore(() => answer, clock);
+    let comeBack = () => {};
+    const { store } = await openStore(() => answer, clock, {
+      onReturn: (callback) => {
+        comeBack = callback;
+      },
+    });
     await store.recordHabit("core.read");
-    clock.now += 86_400_000; // the next day
+    clock.now += 86_400_000; // she comes back the next day
+    comeBack();
     answer = Promise.reject(new TypeError("Failed to fetch"));
-    const before = read(store.getSnapshot());
+    const before = garden(store.getSnapshot()).garden;
     await store.recordHabit("core.read");
-    expect(read(store.getSnapshot())?.plants).toEqual(before?.plants);
+    const after = garden(store.getSnapshot());
+    expect(after.garden).toEqual(before);
+    expect(after.motion).toMatchObject({ kind: "rollback", leaving: { growth: 2 } });
+    expect(markup(store.getSnapshot())).toContain("plot__plant--leaving");
   });
 
   it("records again on Try again", async () => {
@@ -167,6 +181,80 @@ describe("the date moves on while the page is open (FR-037, FR-128)", () => {
     const shown = garden(store.getSnapshot());
     expect(shown.garden.today).toBe("2026-12-23");
     expect(read(shown)?.marks.slice(-2)).toEqual([true, true]);
+  });
+});
+
+describe("coming back to the page after midnight (FR-128)", () => {
+  it("moves the soil and marks to the new date with no request", async () => {
+    const clock = { now: NOON };
+    let comeBack = () => {};
+    const { store, posts } = await openStore(() => Promise.resolve(jsonRes(seedling)), clock, {
+      onReturn: (callback) => {
+        comeBack = callback;
+      },
+    });
+    await store.recordHabit("core.read");
+    clock.now += 86_400_000;
+    comeBack();
+    const shown = garden(store.getSnapshot());
+    expect(shown.garden.today).toBe("2026-12-23");
+    expect(read(shown)?.marks.slice(-2)).toEqual([true, false]);
+    expect(markup(store.getSnapshot())).toContain("Not yet today.");
+    expect(posts).toHaveLength(1);
+  });
+});
+
+describe("the token on a tap", () => {
+  it("still writes when storage refused the token at setup", async () => {
+    let posted = 0;
+    const fetch: Fetch = (url, init) => {
+      if (url === "/api/setup") {
+        return Promise.resolve(jsonRes(init.method === "POST" ? { ok: true } : { kdf: null }));
+      }
+      if (url === "/api/habits") return Promise.resolve(jsonRes(habitsBody()));
+      posted++;
+      return Promise.resolve(jsonRes(seedling));
+    };
+    const store = createOwnerStore({
+      fetch,
+      storage: {
+        getItem: () => null,
+        setItem: () => {
+          throw new Error("QuotaExceededError");
+        },
+      },
+      derive: () => Promise.resolve("d".repeat(43)),
+      now: () => NOON,
+    });
+    await store.boot(); // no garden yet: the setup screen
+    await store.createGarden("a sentence of twenty letters", "Atlantic/Reykjavik");
+    await store.recordHabit("core.read");
+    expect(posted).toBe(1);
+    expect(read(store.getSnapshot())?.plants).toHaveLength(1);
+  });
+
+  it("goes back to the way in when the server refuses the token (FRD §8.3)", async () => {
+    const fetch: Fetch = (url) => {
+      if (url === "/api/habits") return Promise.resolve(jsonRes(habitsBody()));
+      if (url === "/api/checkin") return Promise.resolve(jsonRes({}, 401));
+      return Promise.resolve(
+        jsonRes({
+          kdf: "argon2id",
+          kdf_salt: "AAECAwQFBgcICQoLDA0ODw==",
+          kdf_iterations: 3,
+          kdf_memory_cost: 65536,
+          kdf_parallelism: 1,
+        }),
+      );
+    };
+    const store = createOwnerStore({
+      fetch,
+      storage: { getItem: () => TOKEN, setItem: () => {} },
+      now: () => NOON,
+    });
+    await store.boot();
+    await store.recordHabit("core.read");
+    expect(store.getSnapshot()).toMatchObject({ name: "recovery", status: "idle" });
   });
 });
 

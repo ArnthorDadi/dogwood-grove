@@ -97,6 +97,19 @@ function Bed({
             style={frame("plot-soil.png", 40, 4, SOIL.wildflowers)}
           />
         ) : null}
+        {motion?.leaving !== undefined ? (
+          <span
+            key={`leaving-${motion.seq}`}
+            aria-hidden="true"
+            className="garden-sprite plot__plant plot__plant--leaving"
+            style={frame(
+              `${motion.leaving.family}-${motion.leaving.variety}.png`,
+              32,
+              4,
+              STAGES.indexOf(stageFor(motion.leaving, today)),
+            )}
+          />
+        ) : null}
         {shown !== undefined && stage !== null ? (
           <span
             key={motion ? `${motion.kind}-${motion.seq}` : "still"}

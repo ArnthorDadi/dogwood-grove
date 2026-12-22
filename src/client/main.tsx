@@ -11,6 +11,10 @@ applyStoredTheme(document.documentElement, window.localStorage);
 const store = createOwnerStore({
   fetch: (input, init) => window.fetch(input, init),
   storage: window.localStorage,
+  onReturn: (callback) =>
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") callback();
+    }),
 });
 void store.boot();
 

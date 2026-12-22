@@ -13,7 +13,7 @@
 import { apiFetch, type Fetch } from "./api";
 import { type Derive, deriveForSetup, deriveToken } from "./auth/kdf";
 import { passphraseShortfall } from "./auth/strength";
-import { dayIn } from "../shared/garden";
+import { dayIn, type Plant } from "../shared/garden";
 import { CheckinResponse, HabitsResponse, type KdfParams, SetupState } from "../shared/schema";
 import {
   advanceTo,
@@ -43,6 +43,8 @@ export type Screen =
         readonly habitId: string;
         readonly kind: MotionKind;
         readonly seq: number;
+        /** On a rollback, the plant the tap showed, which fades out (design §8.2). */
+        readonly leaving?: Plant;
       } | null;
     }
   | { readonly name: "setup"; readonly status: "idle" | "busy" | "error" }
@@ -58,6 +60,11 @@ export interface OwnerStoreDeps {
   derive?: Derive;
   /** The clock, read once per tap and per load (R-24). */
   now?: () => number;
+  /**
+   * Calls back when she comes back to the page (`visibilitychange`), so the
+   * garden can catch up with the date with no request and no timer (FR-128).
+   */
+  onReturn?: (callback: () => void) => void;
 }
 
 /** Arrow-typed members: `useSyncExternalStore` takes them detached. */
@@ -75,6 +82,14 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
   const derive = deps.derive ?? deriveToken;
   const now = deps.now ?? (() => Date.now());
   let motionSeq = 0;
+
+  // FR-128: back on the page after the date changed, the soil, marks, season
+  // and stages move to the new date from what the client already holds.
+  deps.onReturn?.(() => {
+    if (screen.name !== "garden") return;
+    const garden = advanceTo(screen.garden, dayIn(screen.garden.timezone, now()));
+    if (garden !== screen.garden) set({ ...screen, garden });
+  });
   const listeners = new Set<() => void>();
   let screen: Screen = { name: "loading" };
 
@@ -83,7 +98,11 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
     for (const l of listeners) l();
   };
 
+  /** The token this page is using, kept in memory too in case storage refuses it. */
+  let heldToken: string | null = null;
+
   const readToken = (): string | null => {
+    if (heldToken !== null) return heldToken;
     try {
       return deps.storage.getItem(OWNER_TOKEN_KEY);
     } catch {
@@ -92,6 +111,7 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
   };
 
   const saveToken = (token: string) => {
+    heldToken = token;
     try {
       deps.storage.setItem(OWNER_TOKEN_KEY, token);
     } catch {
@@ -222,18 +242,26 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
       });
 
       let result: CheckinResponse | null = null;
+      let refused = false;
       try {
         const res = await apiFetch(deps.fetch, "/api/checkin", {
           method: "POST",
           token,
           body: { habit_id: habitId, day },
         });
+        refused = res.status === 401;
         const parsed = res.ok ? CheckinResponse.safeParse(await res.json()) : null;
         if (parsed?.success) result = parsed.data;
       } catch {
         // No connection: the same as a refused write. Nothing is queued (FR-126).
       }
 
+      // The token no longer opens this garden: ask the way in again, as a
+      // load does (FRD §8.3, R-21). Nothing was recorded.
+      if (refused) {
+        heldToken = null;
+        return askSetup();
+      }
       const current = screen;
       if (current.name !== "garden") return;
       const pending = current.pending.filter((id) => id !== habitId);
@@ -241,12 +269,18 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         return set({ ...current, garden: confirmed(current.garden, habitId, result), pending });
       }
       // FR-025: the plot goes back to how it stood before the tap.
+      const leaving = current.garden.habits.find((h) => h.habit_id === habitId)?.plants.at(-1);
       set({
         ...current,
         garden: replaceHabit(current.garden, prior),
         pending,
         writeFailed: habitId,
-        motion: { habitId, kind: "rollback", seq: ++motionSeq },
+        motion: {
+          habitId,
+          kind: "rollback",
+          seq: ++motionSeq,
+          ...(leaving === undefined ? {} : { leaving }),
+        },
       });
     },
   };

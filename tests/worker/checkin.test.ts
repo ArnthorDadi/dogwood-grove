@@ -81,6 +81,26 @@ describe("idempotency: the primary key, not a check (G7, NFR-018, FR-023, FR-024
   });
 });
 
+describe("two days racing on one plot (FRD §7.2)", () => {
+  it("grows one plant by both days, never two seedlings or a lost day", async () => {
+    await Promise.all([read(addDays(today(), -1)), read(today())]);
+    const { results } = await env.DB.prepare("SELECT growth FROM plants").all<{ growth: number }>();
+    expect(results).toEqual([{ growth: 2 }]);
+    expect(await count("checkins")).toBe(2);
+  });
+
+  it("repairs a plot whose plants lag its check-ins, on the next write", async () => {
+    await read(addDays(today(), -1));
+    // A check-in that, by some past fault, grew nothing.
+    await env.DB.prepare("INSERT INTO checkins (habit_id, day, created_at) VALUES (?, ?, 0)")
+      .bind("core.read", addDays(today(), -2))
+      .run();
+    await read(today());
+    const plant = await env.DB.prepare("SELECT growth FROM plants").first<{ growth: number }>();
+    expect(plant?.growth).toBe(2);
+  });
+});
+
 describe("POST /api/checkin grows the plant on the habit's plot (FR-004, FR-007, FR-009, FR-019)", () => {
   it("plants a purple foxglove seedling on the first tap and answers per §8.2", async () => {
     const res = await read(today());

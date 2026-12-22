@@ -3,13 +3,13 @@
  * that day (FR-020, FR-035) and grows the plant on its plot (FR-004).
  *
  * Idempotency is the primary key, never a read-then-insert (FR-023, FR-024).
- * The check-in insert and the plant write run in one batch, which D1 runs as
- * one transaction; the plant write is guarded by `changes() = 1`, so it
- * happens only when this request's insert added the row. A second identical
- * request inserts nothing, grows nothing, and gets the same answer.
+ * The check-in insert and the plant statements of FRD §7.2 run in one batch,
+ * which D1 runs as one transaction. A second identical request inserts
+ * nothing, grows nothing, and gets the same answer.
  */
 import { familyOf, HABITS } from "../../shared/definitions/habits";
-import { isInFlower, MATURE_GROWTH, seasonFor, stageFor, varietyFor } from "../../shared/garden";
+import { VARIETY_ORDER } from "../../shared/definitions/plots";
+import { isInFlower, MATURE_GROWTH, seasonFor, stageFor } from "../../shared/garden";
 import { CheckinRequest, type CheckinResponse } from "../../shared/schema";
 import { requireRole } from "../auth";
 import { gardenToday, type PlantRow, toPlant, windowDays } from "../garden-state";
@@ -29,36 +29,33 @@ export async function postCheckin(request: Request, env: Env): Promise<Response>
   // her day (R-24). The garden's own date decides maturity (FR-007).
   const { day } = body.value;
   const family = familyOf(habit);
-  const [shown, count] = await env.DB.batch<{ id: number; growth: number } | { n: number }>([
-    env.DB.prepare("SELECT id, growth FROM plants WHERE plot_id = ? ORDER BY id DESC LIMIT 1").bind(
-      habit.plotId,
-    ),
-    env.DB.prepare("SELECT COUNT(*) AS n FROM plants WHERE family = ? AND is_cross = 0").bind(
-      family,
-    ),
-  ]);
-  const shownRow = shown?.results[0];
-  const growing = shownRow !== undefined && "growth" in shownRow && shownRow.growth < MATURE_GROWTH;
-  const countRow = count?.results[0];
-  const plantsSoFar = countRow !== undefined && "n" in countRow ? countRow.n : 0;
-
-  const plantWrite = growing
-    ? env.DB.prepare(
-        `UPDATE plants
-            SET growth = growth + 1,
-                matured_on = CASE WHEN growth + 1 = ? THEN ? ELSE matured_on END
-          WHERE id = ? AND growth < ? AND changes() = 1`,
-      ).bind(MATURE_GROWTH, garden.today, shownRow.id, MATURE_GROWTH)
-    : env.DB.prepare(
-        `INSERT INTO plants (plot_id, family, variety, planted_on, growth, is_cross)
-         SELECT ?, ?, ?, ?, 1, 0 WHERE changes() = 1`,
-      ).bind(habit.plotId, family, varietyFor(family, plantsSoFar), day);
-
+  const [first, second, third] = VARIETY_ORDER[family];
+  // FRD §7.2: on every plot, its plants' growth (hybrids left out) adds up
+  // to its habit's check-ins. Each plant statement restores that equality,
+  // so nothing is read first and a repeat, or a race, changes nothing.
+  const behind = `(SELECT COUNT(*) FROM checkins WHERE habit_id = ?1)
+      > (SELECT TOTAL(growth) FROM plants WHERE plot_id = ?2 AND is_cross = 0)`;
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO checkins (habit_id, day, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+      "INSERT OR IGNORE INTO checkins (habit_id, day, created_at) VALUES (?1, ?2, ?3)",
     ).bind(habit.id, day, Date.now()),
-    plantWrite,
+    // 1. A plant is still growing: it grows by one.
+    env.DB.prepare(
+      `UPDATE plants SET
+         growth = growth + 1,
+         matured_on = CASE WHEN growth = ?3 THEN ?4 ELSE matured_on END
+       WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = ?2) AND growth < ?5
+         AND ${behind}`,
+    ).bind(habit.id, habit.plotId, MATURE_GROWTH - 1, garden.today, MATURE_GROWTH),
+    // 2. Otherwise a new one is planted. After step 1 has run, this adds nothing.
+    env.DB.prepare(
+      `INSERT INTO plants (plot_id, family, variety, planted_on)
+       SELECT ?2, ?3,
+         CASE (SELECT COUNT(*) FROM plants WHERE family = ?3 AND is_cross = 0) % 3
+           WHEN 0 THEN ?4 WHEN 1 THEN ?5 ELSE ?6 END,
+         ?7
+       WHERE ${behind}`,
+    ).bind(habit.id, habit.plotId, family, first, second, third, day),
   ]);
 
   const [row, days] = await Promise.all([
