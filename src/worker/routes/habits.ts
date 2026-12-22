@@ -1,32 +1,37 @@
 /**
- * `GET /api/habits` (§8.2), owner token only. This ticket serves the twelve
- * habits with an empty log, which is the whole truth while no check-in can be
- * written; ticket #9 computes `window`, `marks` and `plants` from the tables.
- * It is also how a recovering device learns its derived token works (FR-058).
+ * `GET /api/habits` (§8.2), owner token only: each habit with its 7-day
+ * window, its day marks and the plants grown on its plot. It is also how a
+ * recovering device learns its derived token works (FR-058).
  */
 import { HABITS } from "../../shared/definitions/habits";
 import type { HabitsResponse } from "../../shared/schema";
 import { requireRole } from "../auth";
+import { gardenToday, habitEntry, type PlantRow, windowDays } from "../garden-state";
 import { errorResponse, jsonNoStore } from "../respond";
 
 export async function getHabits(request: Request, env: Env): Promise<Response> {
   const auth = await requireRole(request, env, "owner");
   if (!auth.ok) return auth.response;
-  const owner = await env.DB.prepare(
-    "SELECT timezone FROM access WHERE role = 'owner' LIMIT 1",
-  ).first<{ timezone: string }>();
-  if (owner === null) return errorResponse("unauthorized");
+  const garden = await gardenToday(env);
+  if (garden === null) return errorResponse("unauthorized");
+  const [days, { results: plants }] = await Promise.all([
+    windowDays(
+      env,
+      garden.today,
+      HABITS.map((h) => h.id),
+    ),
+    env.DB.prepare("SELECT * FROM plants ORDER BY id").all<PlantRow>(),
+  ]);
   const body: HabitsResponse = {
-    owner: { timezone: owner.timezone },
-    habits: HABITS.map((h) => ({
-      habit_id: h.id,
-      label: h.name,
-      target: h.target,
-      kind: h.kind,
-      window: 0,
-      marks: [false, false, false, false, false, false, false],
-      plants: [],
-    })),
+    owner: { timezone: garden.timezone },
+    habits: HABITS.map((h) =>
+      habitEntry(
+        h,
+        days.get(h.id) ?? [],
+        plants.filter((p) => p.plot_id === h.plotId),
+        garden.today,
+      ),
+    ),
     crosses: [],
   };
   return jsonNoStore(body);

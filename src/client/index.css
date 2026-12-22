@@ -1,6 +1,7 @@
 /* The design tokens carry the single `@import "tailwindcss";` (Tailwind v4,
    CSS-first). Import them from their one source; never copy or re-declare. */
 @import "../../research/design/design-tokens.css";
+@import "./garden.css";
 
 /* Tailwind scans the whole repo by default. Only the client and its HTML
    hold class names; the docs, the Worker and its generated types would ship

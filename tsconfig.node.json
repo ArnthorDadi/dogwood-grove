@@ -4,7 +4,8 @@
     "lib": ["ES2023", "DOM"],
     "types": [],
     "allowJs": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx"
   },
   "include": ["vite.config.ts", "vitest.config.ts", "eslint/effect-ban.js", "scripts", "tests/node"]
 }

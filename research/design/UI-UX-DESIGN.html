@@ -356,7 +356,7 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Every FRD state has a specified rendering. None invented.</div></div>
   <div class="stat good"><div class="k">Contrast failures</div><div class="v">0</div>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
-  <div class="stat good"><div class="k">Copy strings</div><div class="v">69</div>
+  <div class="stat good"><div class="k">Copy strings</div><div class="v">71</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
   <div class="stat"><div class="k">Sprite budget</div><div class="v">276 KB</div>
     <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.5 % used.</div></div>
@@ -2194,7 +2194,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>No box, no border, no halo.</strong> A plot is soil in grass. There is no outline, no dashed line, no glow ring and no card behind it; every state above is a change of <em>ground</em>, not of frame. This is the owner's first correction to the earlier direction, and §10 lists the box as an anti-pattern.</p>
 <p><strong>States.</strong> <code>default</code> · <code>hover</code> (pointer devices only: the lantern brightens one step) · <code>pressed</code> (the soil frame steps one shade darker) · <code>focus-visible</code> (the yard's two-band ring, §9.1, at <code>--radius-sm</code> around the whole frame — the one time a plot has an outline, because a keyboard user must see where focus is) · <code>disabled</code> (offline).</p>
 <p><strong>Tap target.</strong> The frame is 40 × 32 art px: 80 × 64 CSS px at 2×, 120 × 96 at 3×, 160 × 128 at 4×. Every rung clears NFR-007's 44 × 44 without a hit-area extension. The tap area also reaches 5 art px above the frame, as high as a bloom stands, so a tap on the flower is a tap on the plot. It never overlaps a one-line plank's button in the row above, and leaves a two-line plank's button at least 44 CSS px of its height. <strong>[MEASURED]</strong> The build asserts the frame size and the scale ladder (§11.1).</p>
-<p><strong>Accessibility.</strong> The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: <strong>"Read. Foxglove, bud. Today is done."</strong> For a locked bonus plot: <strong>"Tidy up. This bed is not open yet."</strong> For a plot in flower: <strong>"Exercise. Sunflower in flower."</strong> NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. <strong>[INFERENCE]</strong> On <strong>SC-04</strong> the habit name is <em>absent</em> — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces <strong>"Foxglove, in flower."</strong> and nothing else.</p>
+<p><strong>Accessibility.</strong> The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: <strong>"Read. Foxglove, bud. Today is done."</strong> Before today's tap the last part reads <strong>"Not yet today."</strong>, and a bed with nothing planted yet names its ground: <strong>"Read. Tilled soil. Not yet today."</strong> (the owner chose both on 2026-12-22). For a locked bonus plot: <strong>"Tidy up. This bed is not open yet."</strong> For a plot in flower: <strong>"Exercise. Sunflower in flower."</strong> NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. <strong>[INFERENCE]</strong> On <strong>SC-04</strong> the habit name is <em>absent</em> — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces <strong>"Foxglove, in flower."</strong> and nothing else.</p>
 <p><strong>Forbidden.</strong> A plot never shows a count, a percentage, a date, or a comparison. A plot never has a "withered", "dead", or "empty" state; the <code>empty</code> variant is <em>tilled soil</em>, which looks like work waiting to happen, and the <code>locked</code> variant is <em>lawn</em>, which looks like nothing at all.</p>
 <h3 id="6-3-plantsprite">6.3 <code>PlantSprite</code></h3>
 <p><strong>Purpose.</strong> The plant itself: the sprite, its four growth stages, and its state treatment. <strong>Used by.</strong> <code>Plot</code> (§6.2) in every state; the collection carousel (§6.26); the habit detail sheet's plant list (§6.7); the cross-bloom moment (§6.11). <strong>Anatomy.</strong> An <code>&lt;img&gt;</code> with <code>class="garden-sprite plot__plant"</code>, <code>width</code> and <code>height</code> equal to <code>--tile</code> (32), placed near the middle of the soil patch, with <code>alt=""</code> because the plot's accessible name carries the meaning.</p>
@@ -3062,6 +3062,16 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>Accessible name, bed</td>
 <td><code>Read. Foxglove, bud. Today is done.</code></td>
+<td>SC-01</td>
+</tr>
+<tr>
+<td>Accessible name, bed, before today's tap</td>
+<td><code>Read. Foxglove, bud. Not yet today.</code></td>
+<td>SC-01</td>
+</tr>
+<tr>
+<td>Accessible name, bed, nothing planted yet</td>
+<td><code>Read. Tilled soil. Not yet today.</code></td>
 <td>SC-01</td>
 </tr>
 <tr>
