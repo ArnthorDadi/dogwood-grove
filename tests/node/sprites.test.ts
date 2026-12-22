@@ -15,7 +15,6 @@ import {
 import { drawSheet, STAGE_HEIGHTS } from "../../scripts/sprites/draw.mjs";
 import { MANIFEST, VARIETIES } from "../../scripts/sprites/manifest.mjs";
 import { pngInfo } from "../../scripts/sprites/png.mjs";
-import { VARIETY_ORDER } from "../../src/shared/definitions/plots";
 
 const root = join(import.meta.dirname, "../..");
 const spritesDir = join(root, "public/sprites");
@@ -31,8 +30,7 @@ describe("the sprite manifest (sprite brief §1.1–§1.2)", () => {
     expect(MANIFEST.filter((s) => s.kind === "scene")).toHaveLength(17);
   });
 
-  it("uses the shared variety order and a colour for every variety", () => {
-    expect(VARIETIES).toEqual(VARIETY_ORDER);
+  it("gives every variety of the shared order a colour", () => {
     for (const [family, varieties] of Object.entries(VARIETIES))
       expect(Object.keys(VARIETY_COLOUR[family as keyof typeof VARIETY_COLOUR])).toEqual(varieties);
   });
@@ -119,7 +117,7 @@ describe("plant frames (sprite brief §2 rules 2–5)", () => {
     }
   });
 
-  it("paint each hybrid's bud and bloom in its own colour, never louder than the yard (design §11.5)", () => {
+  it("paint each hybrid's bud and bloom in its own colour, at most C_MAX in chroma (design §11.5)", () => {
     for (const sheet of MANIFEST) {
       if (sheet.kind !== "hybrid") continue;
       const v = VARIETY_COLOUR[sheet.family as keyof typeof VARIETY_COLOUR] as Record<

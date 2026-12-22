@@ -323,8 +323,9 @@ colour(a, b):
   are the hybrid colour; the **bud** gets the hybrid colour; the seedling and
   sprout stay in the family's own colours. The petal outline is a darker shade
   of the hybrid colour, computed the same way for every hybrid.
-- The chroma bump is bounded by `C_MAX`, so a hybrid is never more saturated
-  than the rest of the yard. The bloom, not the UI accent, is the brightest
+- The chroma bump is bounded by `C_MAX` — the most saturated variety colour's
+  chroma plus one bump (design §11.5) — so a hybrid is at most one bump more
+  saturated than the most vivid variety, never more. The bloom, not the UI accent, is the brightest
   thing on screen (design §2).
 - The hybrid's display name is "Purple-white foxglove" — parents in the
   family's order, hyphenated.

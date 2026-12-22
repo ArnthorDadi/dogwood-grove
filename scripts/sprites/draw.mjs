@@ -174,7 +174,7 @@ const SCENE = {
     }),
   "ground-spring.png": ground("grass-400", "sand-300"),
   "ground-summer.png": ground("grass-500", "sand-300"),
-  "ground-autumn.png": ground("lantern-300", "sand-400"),
+  "ground-autumn.png": ground("clay-300", "sand-400"),
   "ground-winter.png": ground("grass-100", "sand-200"),
   "house.png": (c, r) =>
     frames(c, 128, 2, (x, i) => {
@@ -223,7 +223,7 @@ const SCENE = {
     }),
   "cross-ring.png": (c, r) =>
     frames(c, 32, 3, (x, i) => {
-      const twine = pick(r, ["sand-500", "sand-600", "lantern-400"][i] ?? "");
+      const twine = pick(r, ["sand-500", "sand-600", "clay-400"][i] ?? "");
       c.rect(x + 8, 12, 16, 2, twine);
       c.rect(x + 8, 20, 16, 2, twine);
       c.rect(x + 8, 12, 2, 10, twine);
