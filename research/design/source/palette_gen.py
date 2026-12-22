@@ -130,34 +130,35 @@ RAMP = {
 }
 
 FAMILIES = {
-    # The field palette. Muted, desaturated: moss, sage, weathered wood, clay,
-    # overcast sky. Each family sits at a low chroma so the garden reads calm.
-    "moss": 145.0,    # moss and low foliage
-    "sage": 175.0,    # sage, the grey-green of the whole field
-    "wood": 62.0,     # weathered wood and bark
-    "clay": 38.0,     # clay, terracotta, the warm earth
-    "sky": 245.0,     # overcast sky, the cool half of the palette
-    # The one saturated accent, reserved for new growth.
-    "sprout": 148.0,  # new growth — the brightest thing on screen
-    # Status families. Muted to the point of being nearly greys, because a
-    # status colour must never shout in a cozy garden.
-    "alert": 28.0,    # the "try again" amber — never red
-    "quiet": 220.0,   # dormant, out of season, locked
+    # The yard's materials. Each family is one material of the golden-hour
+    # farmyard, at a hue that never moves between themes, bands or seasons.
+    "grass": 128.0,    # the lawn and every leaf
+    "soil": 55.0,      # tilled and watered soil
+    "wood": 68.0,      # posts, planks, the porch, the dog house
+    "sand": 88.0,      # the path, the paper of the sheets
+    "clay": 40.0,      # terracotta roofs; its deep steps are the "try again" tone
+    "teal": 195.0,     # painted roofs and trim; the UI accent
+    "lantern": 82.0,   # lamplight and lit windows. Light only, never text.
+    "dusk": 270.0,     # the night sky; quiet, locked and dormant states
 }
 
-# The field palette's five families are the "field"; sprout is the accent;
-# alert and quiet are the status families. The build script checks the counts.
-FIELD_FAMILIES = ["moss", "sage", "wood", "clay", "sky"]
-STATUS_FAMILIES = ["alert", "quiet"]
+# Per-family chroma scale applied to the shared ramp. The lantern family runs
+# hot (it is light, not material); sand and soil run muted so the path and the
+# beds read calm beside the grass.
+CHROMA = {
+    "grass": 1.0, "soil": 0.75, "wood": 0.9, "sand": 0.6,
+    "clay": 1.0, "teal": 0.9, "lantern": 1.35, "dusk": 0.8,
+}
 
 
 def family_steps(fam):
     hue = FAMILIES[fam]
-    return [(s, oklch_to_hex(L, C, hue)) for s, (L, C) in RAMP.items()]
+    k = CHROMA[fam]
+    return [(s, oklch_to_hex(L, C * k, hue)) for s, (L, C) in RAMP.items()]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# The semantic set — 30 tokens, exactly.
+# The semantic set — 27 tokens, exactly.
 #
 # These are the only colour tokens a component may reference. Each resolves
 # to a primitive per theme.
@@ -170,85 +171,99 @@ def family_steps(fam):
 # (a light surface needs a darker accent) — that is Material 3's parity
 # mechanism, and it is why the two columns differ.
 SEMANTIC = [
-    # Surfaces — the window, the glass, the well.
-    ("surface-page", ("wood", 50), ("sky", 950),
-     "The page canvas. The dark of a room with one lit window."),
-    ("surface-raised", ("wood", 50), ("sky", 900),
-     "Cards and sheets: the raised plane of the window frame."),
-    ("surface-sunken", ("wood", 200), ("sky", 800),
-     "Inset wells: the plot beds, the mark row's track."),
-    # Borders.
-    ("border-subtle", ("sage", 700), ("sage", 700),
-     "Hairline dividers and the plot bed's inner edge."),
-    ("border-default", ("sage", 600), ("sage", 500),
-     "Control borders at rest: the plot outline."),
-    ("border-strong", ("sage", 700), ("sage", 400),
+    # Surfaces — paper and sand by day, the night sky after golden hour.
+    ("surface-page", ("sand", 100), ("dusk", 950),
+     "The page around the yard: sand by day, the night sky after dark."),
+    ("surface-raised", ("sand", 50), ("dusk", 900),
+     "Sheets and cards: the paper the chrome is printed on."),
+    ("surface-sunken", ("sand", 200), ("dusk", 800),
+     "Inset wells: the mark row's track, the carousel's card well."),
+    # Borders — drawn in wood, like the planks.
+    ("border-subtle", ("sand", 300), ("dusk", 700),
+     "Hairline dividers on paper."),
+    ("border-default", ("wood", 600), ("wood", 400),
+     "Control borders at rest."),
+    ("border-strong", ("wood", 700), ("wood", 300),
      "Focused and high-emphasis borders."),
-    # Text.
-    ("text-primary", ("wood", 950), ("wood", 50),
+    # Text — ink on paper.
+    ("text-primary", ("wood", 950), ("sand", 50),
      "Body text and primary labels."),
-    ("text-secondary", ("wood", 800), ("wood", 200),
-     "Supporting text: the season label, targets, hints."),
-    ("text-tertiary", ("wood", 700), ("wood", 400),
+    ("text-secondary", ("wood", 800), ("sand", 200),
+     "Supporting text: the season word, hints."),
+    ("text-tertiary", ("wood", 700), ("sand", 300),
      "De-emphasised metadata: the mark row's day letters."),
-    ("text-inverse", ("wood", 50), ("sky", 950),
-     "Text on the new-growth accent fill."),
-    # The accent. One saturated colour, reserved for new growth.
-    ("brand", ("sprout", 600), ("sprout", 400),
-     "THE NEW-GROWTH ACCENT. The sprout's first leaf, the focus ring."),
-    ("brand-hover", ("sprout", 700), ("sprout", 300),
+    ("text-inverse", ("sand", 50), ("dusk", 950),
+     "Text on the teal accent fill."),
+    # The accent. Deep teal, the colour of the painted trim.
+    ("brand", ("teal", 600), ("teal", 400),
+     "THE UI ACCENT. Primary buttons, the focus ring, a present mark."),
+    ("brand-hover", ("teal", 700), ("teal", 300),
      "The accent fill, pressed."),
-    ("brand-subtle", ("sprout", 100), ("sprout", 950),
-     "The accent's tinted wash: a new sprout's bed, the pending marker."),
-    ("brand-text", ("sprout", 700), ("sprout", 300),
-     "Accent-coloured text on a neutral surface."),
-    ("brand-border", ("sprout", 500), ("sprout", 500),
-     "Accent-tinted border: the focus ring's outer stroke."),
-    # The field — the garden's own surfaces, one token per family.
-    ("field-moss", ("moss", 600), ("moss", 500), "Moss: the plot bed's green."),
-    ("field-sage", ("sage", 700), ("sage", 500), "Sage: the general field."),
-    ("field-wood", ("wood", 600), ("wood", 500), "Weathered wood: the frame."),
-    ("field-clay", ("clay", 600), ("clay", 400), "Clay: terracotta, the path."),
-    ("field-sky", ("sky", 600), ("sky", 400), "Overcast sky: the horizon."),
+    ("brand-subtle", ("teal", 100), ("teal", 950),
+     "The accent's tinted wash: a selected row."),
+    ("brand-text", ("teal", 700), ("teal", 300),
+     "Accent-coloured text on paper."),
+    ("brand-border", ("teal", 500), ("teal", 500),
+     "Accent-tinted border on paper."),
+    # The field — the yard's own materials, one token per family.
+    ("field-grass", ("grass", 600), ("grass", 400), "Grass: the lawn."),
+    ("field-soil", ("soil", 600), ("soil", 400), "Soil: the tilled bed."),
+    ("field-wood", ("wood", 600), ("wood", 400), "Wood: posts and planks."),
+    ("field-sand", ("sand", 600), ("sand", 400), "Sand: the path."),
+    ("field-clay", ("clay", 600), ("clay", 400), "Clay: the roofs."),
     # The mark row — the rolling-window indicator's marks.
-    ("mark-present", ("sprout", 600), ("sprout", 400),
+    ("mark-present", ("teal", 600), ("teal", 400),
      "A day in the window that was completed."),
-    ("mark-absent", ("sage", 700), ("sage", 500),
+    ("mark-absent", ("wood", 600), ("wood", 400),
      "A day in the window with no mark. Neutral, never a warning."),
     # The in-flower treatment.
-    ("in-flower", ("moss", 600), ("moss", 400),
-     "The halo on a plant that is in flower this season."),
-    ("dormant", ("sage", 700), ("sage", 500),
+    ("in-flower", ("grass", 600), ("grass", 400),
+     "The wildflower ring's leaf colour on a plant in flower this season."),
+    ("dormant", ("dusk", 600), ("dusk", 400),
      "A plant in bloom outside its family's season."),
     # Status.
-    ("alert", ("alert", 600), ("alert", 400),
-     "The 'try again' tone. Amber, never red."),
-    ("alert-subtle", ("alert", 100), ("alert", 950),
+    ("alert", ("clay", 700), ("clay", 300),
+     "The 'try again' tone. Weathered terracotta, never red."),
+    ("alert-subtle", ("clay", 100), ("clay", 950),
      "The alert's tinted wash."),
-    ("quiet", ("quiet", 700), ("quiet", 400),
-     "Dormant, locked, and out-of-season surfaces."),
+    ("quiet", ("dusk", 700), ("dusk", 300),
+     "Locked and out-of-season text."),
 ]
 
-# The season tokens. Each season changes the field palette's mood; the accent
-# is unchanged in all four, because a sprout is a sprout in every season.
+# The season tokens. Each season re-steps the five field families, and one
+# step may borrow a neighbouring ramp: the autumn lawn is drawn from sand
+# (golden grass) and the winter lawn from the palest grass step (frost).
+# The accent and the plants are unchanged in all four.
 SEASONS = {
-    "spring": {
-        "sky": 400, "moss": 500, "sage": 500, "wood": 500, "clay": 500,
-    },
-    "summer": {
-        "sky": 300, "moss": 600, "sage": 500, "wood": 500, "clay": 500,
-    },
-    "autumn": {
-        "sky": 500, "moss": 400, "sage": 600, "wood": 600, "clay": 400,
-    },
-    "winter": {
-        "sky": 600, "moss": 700, "sage": 700, "wood": 700, "clay": 700,
-    },
+    "spring": {"grass": ("grass", 400), "soil": ("soil", 500),
+               "wood": ("wood", 500), "sand": ("sand", 300), "clay": ("clay", 500)},
+    "summer": {"grass": ("grass", 500), "soil": ("soil", 500),
+               "wood": ("wood", 500), "sand": ("sand", 300), "clay": ("clay", 500)},
+    "autumn": {"grass": ("sand", 500), "soil": ("soil", 600),
+               "wood": ("wood", 600), "sand": ("sand", 400), "clay": ("clay", 400)},
+    "winter": {"grass": ("grass", 200), "soil": ("soil", 700),
+               "wood": ("wood", 700), "sand": ("sand", 200), "clay": ("clay", 700)},
+}
+
+# The four lighting bands (§3.10). Each band is one multiply tint over the
+# whole scene at a fixed opacity. The day band is the art as drawn.
+BANDS = {
+    "morning": (("clay", 50), 0.30),
+    "day": (("sand", 50), 0.0),
+    "golden": (("lantern", 200), 0.42),
+    "night": (("dusk", 600), 0.78),
+}
+# The scene's light and its signs. Glow is screen-blended over the tint;
+# signs and planks sit above the tint at night (lit by their lanterns).
+SCENE = {
+    "glow": ("lantern", 300),
+    "sign-ink": ("wood", 950),
+    "sign-plank": ("wood", 200),
 }
 
 
 def season_token(season, family):
-    """The season-variant token name, e.g. --color-season-spring-moss."""
+    """The season-variant token name, e.g. --color-season-spring-grass."""
     return "--color-season-%s-%s" % (season, family)
 
 
@@ -280,9 +295,21 @@ def semantic_values():
 def season_values():
     out = {}
     for season, spec in SEASONS.items():
-        for fam, step in spec.items():
-            out["--color-season-%s-%s" % (season, fam)] = dict(family_steps(fam))[step]
+        for fam, (src, step) in spec.items():
+            out["--color-season-%s-%s" % (season, fam)] = dict(family_steps(src))[step]
     return out
+
+
+def band_values():
+    """--color-band-<band> hexes and their --band-<band>-opacity numbers."""
+    out = {}
+    for band, ((fam, step), op) in BANDS.items():
+        out["--color-band-%s" % band] = (dict(family_steps(fam))[step], op)
+    return out
+
+
+def scene_values():
+    return {"--color-%s" % k: dict(family_steps(f))[s] for k, (f, s) in SCENE.items()}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -309,8 +336,13 @@ def emit():
 def check():
     css = (ROOT / "design-tokens.css").read_text(encoding="utf-8")
     problems = []
-    expected = all_hex()
-    for name, hexv in expected.items():
+    # Every primitive, season, scene and band colour is declared once in the
+    # file, with the generator's value.
+    colours = dict(all_hex())
+    colours.update(season_values())
+    colours.update(scene_values())
+    colours.update({name: hexv for name, (hexv, _op) in band_values().items()})
+    for name, hexv in colours.items():
         m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})\s*;", css)
         if not m:
             problems.append("%s is missing from design-tokens.css" % name)
@@ -348,15 +380,11 @@ def check():
                     "%s is %s in the %s theme, the generator says %s"
                     % (plain, mm.group(1), theme, value)
                 )
-    for name, hexv in season_values().items():
-        m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})\s*;", css)
-        if not m:
-            problems.append("%s is missing from design-tokens.css" % name)
-        elif m.group(1).lower() != hexv:
-            problems.append(
-                "%s is %s in the CSS file, the generator says %s"
-                % (name, m.group(1), hexv)
-            )
+    for name, (_hexv, op) in band_values().items():
+        oname = "--band-%s-opacity" % name[len("--color-band-"):]
+        m = re.search(re.escape(oname) + r":\s*([0-9.]+)\s*;", css)
+        if not m or abs(float(m.group(1)) - op) > 1e-9:
+            problems.append("%s should be %s" % (oname, op))
     return problems
 
 
@@ -379,4 +407,11 @@ if __name__ == "__main__":
             print("  --c-%s: %s;" % (name, dark[name]))
         print("\n/* seasons */")
         for name, hexv in sorted(season_values().items()):
+            print("  %s: %s;" % (name, hexv))
+        print("\n/* bands */")
+        for name, (hexv, op) in band_values().items():
+            print("  %s: %s;" % (name, hexv))
+            print("  --band-%s-opacity: %s;" % (name[len("--color-band-"):], op))
+        print("\n/* scene */")
+        for name, hexv in scene_values().items():
             print("  %s: %s;" % (name, hexv))

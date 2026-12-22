@@ -11,7 +11,12 @@
        directly by a component except through a semantic token.
      • SEMANTIC tokens  --color-<role>            : the only colour tokens a
        component may reference. Each resolves to a primitive per theme.
+       The exception is a thing in the scene that looks the same in both
+       themes (the note's paper, the focus ring, the pending dot): it uses
+       a primitive, because a semantic token would change with the theme.
      • SEASON tokens    --color-season-<s>-<fam>  : the four field palettes.
+     • BAND tokens      --color-band-<b>, --band-<b>-opacity : the clock
+       lighting tints. SCENE tokens --color-glow, --color-sign-*.
      • Light values live in @layer base; dark values live in the
        [data-theme="dark"] block. The token NAMES never change — only the
        values behind them.
@@ -34,9 +39,10 @@
 
 /* ───────────────────────────────────────────────────────────────────────────────
    DARK MODE VARIANT
-   Driven by an attribute on <html>, not the media query, so the season and the
-   user's preference can drive it. The JS writes `data-theme="dark"` and syncs
-   the choice to localStorage.
+   Driven by an attribute on <html>, not the media query, so the clock band and
+   the owner's preference can drive it. On page load the store picks the band,
+   writes `data-theme` (light for morning and day, dark for golden hour and
+   night) and `data-band`, and never changes either while the page is open.
    ─────────────────────────────────────────────────────────────────────────────── */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -46,9 +52,11 @@
 @theme {
   /* ── FONT FAMILIES ──────────────────────────────────────────────────────────
      No web fonts. The output must be self-contained and the app must not make
-     a network request for a typeface on a phone with one bar of signal. The
-     pixel art carries the personality; the type carries the words. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+     a network request for a typeface on a phone with one bar of signal.
+     ui-rounded resolves to the platform's rounded system face (SF Rounded on
+     iOS) and gives the signs and the paper chrome their warmth; every other
+     platform falls back to its own system sans. There is no pixel font. */
+  --font-sans: ui-rounded, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
@@ -142,22 +150,22 @@
   --z-tooltip: 70;
 
   /* ── BREAKPOINTS AND CONTAINERS ───────────────────────────────────────────── */
-  --breakpoint-sm: 30rem;   /* 480px — the garden gains a second column */
-  --breakpoint-md: 48rem;   /* 768px */
+  --breakpoint-sm: 30rem;   /* 480px */
+  --breakpoint-md: 48rem;   /* 768px — the yard steps up to 4× */
   --breakpoint-lg: 64rem;   /* 1024px — a tablet in landscape */
   --breakpoint-xl: 80rem;   /* 1280px */
-  --container-garden: 24rem;  /* 384px — the garden's own column */
+  --container-garden: 30rem;  /* 480px — the yard's column at 4× */
   --container-sheet: 30rem;   /* 480px — the sheet's max width */
-  --container-plot: 4rem;     /* 64px — one plot's content box */
+  --container-plot: 5rem;     /* 80px — one plot frame at the 2× rung */
 
   /* ── EASING ─────────────────────────────────────────────────────────────────
      Three curves and no more. A garden is a calm place; the curves are the
      ones that decelerate and settle, and none of them overshoots. */
   /* The default: colour and opacity. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  /* Entering. */
-  --ease-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
   /* Leaving. */
+  --ease-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  /* Entering. */
   --ease-standard-decelerate: cubic-bezier(0, 0, 0, 1);
   /* The one emphasised curve: used for the sheet and the sprout. */
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
@@ -175,6 +183,10 @@
   --duration-season: 1200ms;
   --duration-spinner: 1000ms;
   --duration-breathe: 6000ms;
+  --duration-step: 160ms;      /* one frame of her walk cycle */
+  --duration-sway: 600ms;
+  --duration-water: 1000ms;
+  --duration-lantern: 4000ms;
 
   /* ── ANIMATIONS ───────────────────────────────────────────────────────────── */
   --animate-fade-in: fade-in 150ms var(--ease-standard) both;
@@ -186,144 +198,165 @@
   --animate-season: season 1200ms var(--ease-linear) both;
   --animate-spin: spin 1000ms linear infinite;
   --animate-breathe: breathe 6000ms var(--ease-linear) infinite;
+  --animate-sway: sway 600ms steps(1, end) 1;
+  --animate-lantern-pulse: lantern-pulse 4000ms steps(2, jump-none) infinite;
 
   /* ═══════════════════════════════════════════════════════════════════════════
      COLOUR: PRIMITIVE RAMPS
      Eight families, 11 steps each. Every value generated in OKLCH by
      source/palette_gen.py with the chroma clamped to the sRGB gamut.
 
-     The five FIELD families are the garden's own materials: moss, sage,
-     weathered wood, clay, overcast sky. The SPROUT family is the one
-     saturated accent, reserved for new growth. ALERT is the "try again"
-     amber — the product has no red. QUIET is the dormant, out-of-season blue.
+     The five FIELD families are the yard's own materials: grass, soil, wood,
+     sand and clay. TEAL is the painted trim and the UI accent. LANTERN is
+     lamplight — light only, never text. DUSK is the night sky and the quiet,
+     locked and dormant states. The "try again" tone is a deep CLAY step:
+     weathered terracotta. The product has no red.
      ═══════════════════════════════════════════════════════════════════════════ */
-  --color-moss-50: #e7f4e7;
-  --color-moss-100: #cee8ce;
-  --color-moss-200: #add8ad;
-  --color-moss-300: #8bc18c;
-  --color-moss-400: #68a76a;
-  --color-moss-500: #448a48;
-  --color-moss-600: #2d6c32;
-  --color-moss-700: #1f5123;
-  --color-moss-800: #163918;
-  --color-moss-900: #0d240e;
-  --color-moss-950: #061407;
+  --color-grass-50: #ecf3e4;
+  --color-grass-100: #d7e6c6;
+  --color-grass-200: #bcd4a0;
+  --color-grass-300: #a0bd7b;
+  --color-grass-400: #82a256;
+  --color-grass-500: #63842f;
+  --color-grass-600: #4a6718;
+  --color-grass-700: #364e0e;
+  --color-grass-800: #26370a;
+  --color-grass-900: #172206;
+  --color-grass-950: #0c1304;
 
-  --color-sage-50: #e2f5ef;
-  --color-sage-100: #c2eade;
-  --color-sage-200: #96dbc8;
-  --color-sage-300: #69c5ae;
-  --color-sage-400: #36ab91;
-  --color-sage-500: #008c74;
-  --color-sage-600: #006c59;
-  --color-sage-700: #005243;
-  --color-sage-800: #003a2f;
-  --color-sage-900: #00251d;
-  --color-sage-950: #001510;
+  --color-soil-50: #f9eee6;
+  --color-soil-100: #f2dacb;
+  --color-soil-200: #e8c2a8;
+  --color-soil-300: #d5a686;
+  --color-soil-400: #bd8864;
+  --color-soil-500: #a06841;
+  --color-soil-600: #804f2c;
+  --color-soil-700: #613a1e;
+  --color-soil-800: #452915;
+  --color-soil-900: #2c190c;
+  --color-soil-950: #190d06;
 
-  --color-wood-50: #fcede2;
-  --color-wood-100: #f6dac2;
-  --color-wood-200: #efc099;
-  --color-wood-300: #dda471;
-  --color-wood-400: #c58549;
-  --color-wood-500: #a9651b;
-  --color-wood-600: #874b00;
-  --color-wood-700: #663800;
-  --color-wood-800: #492701;
-  --color-wood-900: #2e1802;
-  --color-wood-950: #1b0d02;
+  --color-wood-50: #f9eee2;
+  --color-wood-100: #f2dbc4;
+  --color-wood-200: #e9c39c;
+  --color-wood-300: #d6a775;
+  --color-wood-400: #bd894f;
+  --color-wood-500: #a16a25;
+  --color-wood-600: #80500c;
+  --color-wood-700: #623b04;
+  --color-wood-800: #452905;
+  --color-wood-900: #2c1a04;
+  --color-wood-950: #190e03;
 
-  --color-clay-50: #feece6;
-  --color-clay-100: #fcd6cb;
-  --color-clay-200: #f7baa7;
-  --color-clay-300: #e69c85;
-  --color-clay-400: #cf7c63;
-  --color-clay-500: #b25b40;
-  --color-clay-600: #8f432b;
-  --color-clay-700: #6d301d;
-  --color-clay-800: #4d2214;
-  --color-clay-900: #32150c;
-  --color-clay-950: #1d0b06;
+  --color-sand-50: #f4f0e6;
+  --color-sand-100: #e7dfcc;
+  --color-sand-200: #d7c9aa;
+  --color-sand-300: #c0b088;
+  --color-sand-400: #a69366;
+  --color-sand-500: #897544;
+  --color-sand-600: #6c5a2e;
+  --color-sand-700: #514320;
+  --color-sand-800: #392f16;
+  --color-sand-900: #241d0d;
+  --color-sand-950: #141006;
 
-  --color-sky-50: #e4f2fe;
-  --color-sky-100: #c8e4fc;
-  --color-sky-200: #a2d0f9;
-  --color-sky-300: #7cb8ea;
-  --color-sky-400: #569cd4;
-  --color-sky-500: #2d7db9;
-  --color-sky-600: #156195;
-  --color-sky-700: #0a4973;
-  --color-sky-800: #093351;
-  --color-sky-900: #062034;
-  --color-sky-950: #04121e;
+  --color-clay-50: #feece5;
+  --color-clay-100: #fbd6ca;
+  --color-clay-200: #f6bba6;
+  --color-clay-300: #e69d83;
+  --color-clay-400: #ce7d60;
+  --color-clay-500: #b15c3d;
+  --color-clay-600: #8e4328;
+  --color-clay-700: #6d311b;
+  --color-clay-800: #4d2213;
+  --color-clay-900: #31150b;
+  --color-clay-950: #1d0b05;
 
-  --color-sprout-50: #e7f5e8;
-  --color-sprout-100: #cce8cf;
-  --color-sprout-200: #aad9af;
-  --color-sprout-300: #87c28f;
-  --color-sprout-400: #63a86e;
-  --color-sprout-500: #3e8a4d;
-  --color-sprout-600: #276c36;
-  --color-sprout-700: #1a5227;
-  --color-sprout-800: #123a1b;
-  --color-sprout-900: #0b2410;
-  --color-sprout-950: #061408;
+  --color-teal-50: #e2f5f4;
+  --color-teal-100: #c2e9e8;
+  --color-teal-200: #96d9d8;
+  --color-teal-300: #6ac2c2;
+  --color-teal-400: #37a8a8;
+  --color-teal-500: #008989;
+  --color-teal-600: #006a6a;
+  --color-teal-700: #005050;
+  --color-teal-800: #003839;
+  --color-teal-900: #002424;
+  --color-teal-950: #001515;
 
-  --color-alert-50: #ffebe8;
-  --color-alert-100: #fcd5cf;
-  --color-alert-200: #f8b9af;
-  --color-alert-300: #e79a8f;
-  --color-alert-400: #d07a6f;
-  --color-alert-500: #b3584e;
-  --color-alert-600: #904038;
-  --color-alert-700: #6e2e28;
-  --color-alert-800: #4e201c;
-  --color-alert-900: #321410;
-  --color-alert-950: #1d0a08;
+  --color-lantern-50: #faefda;
+  --color-lantern-100: #f4ddb2;
+  --color-lantern-200: #ecc47c;
+  --color-lantern-300: #d9a845;
+  --color-lantern-400: #bf8b00;
+  --color-lantern-500: #9a6f00;
+  --color-lantern-600: #775600;
+  --color-lantern-700: #5a4000;
+  --color-lantern-800: #402c00;
+  --color-lantern-900: #291b00;
+  --color-lantern-950: #180e00;
 
-  --color-quiet-50: #e1f4fa;
-  --color-quiet-100: #c0e7f5;
-  --color-quiet-200: #92d7ed;
-  --color-quiet-300: #65bfdb;
-  --color-quiet-400: #2ea4c4;
-  --color-quiet-500: #0085a1;
-  --color-quiet-600: #00677e;
-  --color-quiet-700: #004d5f;
-  --color-quiet-800: #003744;
-  --color-quiet-900: #00232c;
-  --color-quiet-950: #00141a;
+  --color-dusk-50: #ebf0fc;
+  --color-dusk-100: #d6dff8;
+  --color-dusk-200: #bbc9f3;
+  --color-dusk-300: #9eafe2;
+  --color-dusk-400: #8093cc;
+  --color-dusk-500: #6174b0;
+  --color-dusk-600: #49598e;
+  --color-dusk-700: #36426c;
+  --color-dusk-800: #252e4d;
+  --color-dusk-900: #171d31;
+  --color-dusk-950: #0c101c;
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     COLOUR: SEASON VARIANTS
-
+     COLOUR: SEASONS
      FRD R-13 makes the season change what is in flower and the world's
-     lighting. These twenty tokens are that lighting: the same garden under
-     four skies. The accent is NOT among them — a sprout is a sprout in every
-     season, and the reward moment must look identical year-round.
+     backdrop. Each season re-steps the five field families; the ground tile
+     set for each season is drawn from these four palettes. The accent and the
+     plants are NOT among them — a bloom looks the same in every season.
      ═══════════════════════════════════════════════════════════════════════════ */
-  --color-season-spring-sky: #569cd4;
-  --color-season-spring-moss: #448a48;
-  --color-season-spring-sage: #008c74;
-  --color-season-spring-wood: #a9651b;
-  --color-season-spring-clay: #b25b40;
+  --color-season-spring-grass: #82a256;
+  --color-season-spring-soil: #a06841;
+  --color-season-spring-wood: #a16a25;
+  --color-season-spring-sand: #c0b088;
+  --color-season-spring-clay: #b15c3d;
 
-  --color-season-summer-sky: #7cb8ea;
-  --color-season-summer-moss: #2d6c32;
-  --color-season-summer-sage: #008c74;
-  --color-season-summer-wood: #a9651b;
-  --color-season-summer-clay: #b25b40;
+  --color-season-summer-grass: #63842f;
+  --color-season-summer-soil: #a06841;
+  --color-season-summer-wood: #a16a25;
+  --color-season-summer-sand: #c0b088;
+  --color-season-summer-clay: #b15c3d;
 
-  --color-season-autumn-sky: #2d7db9;
-  --color-season-autumn-moss: #68a76a;
-  --color-season-autumn-sage: #006c59;
-  --color-season-autumn-wood: #874b00;
-  --color-season-autumn-clay: #cf7c63;
+  --color-season-autumn-grass: #897544;
+  --color-season-autumn-soil: #804f2c;
+  --color-season-autumn-wood: #80500c;
+  --color-season-autumn-sand: #a69366;
+  --color-season-autumn-clay: #ce7d60;
 
-  --color-season-winter-sky: #156195;
-  --color-season-winter-moss: #1f5123;
-  --color-season-winter-sage: #005243;
-  --color-season-winter-wood: #663800;
-  --color-season-winter-clay: #6d301d;
+  --color-season-winter-grass: #bcd4a0;
+  --color-season-winter-soil: #613a1e;
+  --color-season-winter-wood: #623b04;
+  --color-season-winter-sand: #d7c9aa;
+  --color-season-winter-clay: #6d311b;
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     COLOUR: LIGHTING BANDS AND THE SCENE
+     Four clock bands, chosen once on page load (design §3.10). Each band is
+     one multiply tint over the whole scene at a fixed opacity; the day band is
+     the art as drawn. Glow is screen-blended over the tint. Signs and planks
+     sit above the tint at night, lit by their lanterns.
+     ═══════════════════════════════════════════════════════════════════════════ */
+  --color-band-morning: #feece5;
+  --band-morning-opacity: 0.3;
+  --color-band-day: #f4f0e6;
+  --band-day-opacity: 0.0;
+  --color-band-golden: #ecc47c;
+  --band-golden-opacity: 0.42;
+  --color-band-night: #49598e;
+  --band-night-opacity: 0.78;
+  --color-glow: #d9a845;
+  --color-sign-ink: #190e03;
+  --color-sign-plank: #e9c39c;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -353,18 +386,18 @@
   --color-text-secondary: var(--c-text-secondary);
   --color-text-tertiary: var(--c-text-tertiary);
   --color-text-inverse: var(--c-text-inverse);
-  /* The new-growth accent. */
+  /* The UI accent: deep teal. */
   --color-brand: var(--c-brand);
   --color-brand-hover: var(--c-brand-hover);
   --color-brand-subtle: var(--c-brand-subtle);
   --color-brand-text: var(--c-brand-text);
   --color-brand-border: var(--c-brand-border);
-  /* The field: the garden's own materials. */
-  --color-field-moss: var(--c-field-moss);
-  --color-field-sage: var(--c-field-sage);
+  /* The field: the yard's own materials. */
+  --color-field-grass: var(--c-field-grass);
+  --color-field-soil: var(--c-field-soil);
   --color-field-wood: var(--c-field-wood);
+  --color-field-sand: var(--c-field-sand);
   --color-field-clay: var(--c-field-clay);
-  --color-field-sky: var(--c-field-sky);
   /* The rolling-window mark row. */
   --color-mark-present: var(--c-mark-present);
   --color-mark-absent: var(--c-mark-absent);
@@ -417,7 +450,7 @@
   from { opacity: 0; transform: scale(0.72); }
   to { opacity: 1; transform: scale(1); }
 }
-/* The season: the field's colours drifting to the next season's. */
+/* The season: the next season's ground tiles fading in over the last. */
 @keyframes season {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -425,11 +458,23 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-/* The breathe: the single ambient loop in the app. It runs on the season
-   banner's horizon and nowhere else. */
+/* The breathe: the pending marker's slow loop while a write is in flight. It
+   never fades below 3:1 on the plank. */
 @keyframes breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.75; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+/* The sway: a plant leans one art pixel each way as the owner's figure
+   passes. Whole-pixel steps only (NFR-012). */
+@keyframes sway {
+  0%, 100% { translate: 0 0; }
+  33% { translate: calc(1 * var(--px)) 0; }
+  66% { translate: calc(-1 * var(--px)) 0; }
+}
+/* The lantern pulse: the night lamp alternates between its two lit frames. */
+@keyframes lantern-pulse {
+  from { background-position-x: calc(-16 * var(--px)); }
+  to { background-position-x: calc(-32 * var(--px)); }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -441,10 +486,11 @@
      them under a selector is what switches the theme; the token NAMES never
      change, only the values behind them.
 
-     DOGWOOD GROVE IS DARK BY DEFAULT. The garden is a lit window in a dark
-     room, and she uses this at night. The light theme exists (the FRD does
-     not forbid it, and a garden is not a night-only thing) but the dark
-     theme is the one the product is designed around.
+     THE THEME FOLLOWS THE CLOCK. The lighting band is chosen once on page
+     load (design §3.10): the morning and day bands write data-theme="light",
+     the golden and night bands write data-theme="dark". The owner's stored
+     preference (follow the clock / always day / always night) overrides it.
+     Both themes are designed and contrast-checked.
 
      Hue never changes between themes — lightness moves the accent the
      opposite way (a dark surface needs a lighter accent).
@@ -454,33 +500,33 @@
   [data-theme="light"] {
     color-scheme: light;
 
-    --c-surface-page: #fcede2;
-    --c-surface-raised: #fcede2;
-    --c-surface-sunken: #efc099;
-    --c-border-subtle: #005243;
-    --c-border-default: #006c59;
-    --c-border-strong: #005243;
-    --c-text-primary: #1b0d02;
-    --c-text-secondary: #492701;
-    --c-text-tertiary: #663800;
-    --c-text-inverse: #fcede2;
-    --c-brand: #276c36;
-    --c-brand-hover: #1a5227;
-    --c-brand-subtle: #cce8cf;
-    --c-brand-text: #1a5227;
-    --c-brand-border: #3e8a4d;
-    --c-field-moss: #2d6c32;
-    --c-field-sage: #005243;
-    --c-field-wood: #874b00;
-    --c-field-clay: #8f432b;
-    --c-field-sky: #156195;
-    --c-mark-present: #276c36;
-    --c-mark-absent: #005243;
-    --c-in-flower: #2d6c32;
-    --c-dormant: #005243;
-    --c-alert: #904038;
-    --c-alert-subtle: #fcd5cf;
-    --c-quiet: #004d5f;
+    --c-surface-page: #e7dfcc;
+    --c-surface-raised: #f4f0e6;
+    --c-surface-sunken: #d7c9aa;
+    --c-border-subtle: #c0b088;
+    --c-border-default: #80500c;
+    --c-border-strong: #623b04;
+    --c-text-primary: #190e03;
+    --c-text-secondary: #452905;
+    --c-text-tertiary: #623b04;
+    --c-text-inverse: #f4f0e6;
+    --c-brand: #006a6a;
+    --c-brand-hover: #005050;
+    --c-brand-subtle: #c2e9e8;
+    --c-brand-text: #005050;
+    --c-brand-border: #008989;
+    --c-field-grass: #4a6718;
+    --c-field-soil: #804f2c;
+    --c-field-wood: #80500c;
+    --c-field-clay: #8e4328;
+    --c-field-sand: #6c5a2e;
+    --c-mark-present: #006a6a;
+    --c-mark-absent: #80500c;
+    --c-in-flower: #4a6718;
+    --c-dormant: #49598e;
+    --c-alert: #6d311b;
+    --c-alert-subtle: #fbd6ca;
+    --c-quiet: #36426c;
 
     --s-shadow-xs: 0 1px 2px rgb(46 40 28 / 0.06);
     --s-shadow-sm: 0 2px 6px -1px rgb(46 40 28 / 0.08),
@@ -488,7 +534,7 @@
     --s-shadow-md: 0 8px 20px -6px rgb(46 40 28 / 0.12),
       0 2px 6px -2px rgb(46 40 28 / 0.07);
     --s-shadow-lg: 0 20px 40px -12px rgb(46 40 28 / 0.18);
-    --s-shadow-focus: 0 0 0 3px rgb(78 147 89 / 0.45);
+    --s-shadow-focus: 0 0 0 3px rgb(0 106 106 / 0.45);
 
     /* Keeps the notch / home indicator clear of the SC-01 action bar. */
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -497,33 +543,33 @@
   [data-theme="dark"] {
     color-scheme: dark;
 
-    --c-surface-page: #04121e;
-    --c-surface-raised: #062034;
-    --c-surface-sunken: #093351;
-    --c-border-subtle: #005243;
-    --c-border-default: #008c74;
-    --c-border-strong: #36ab91;
-    --c-text-primary: #fcede2;
-    --c-text-secondary: #efc099;
-    --c-text-tertiary: #c58549;
-    --c-text-inverse: #04121e;
-    --c-brand: #63a86e;
-    --c-brand-hover: #87c28f;
-    --c-brand-subtle: #061408;
-    --c-brand-text: #87c28f;
-    --c-brand-border: #3e8a4d;
-    --c-field-moss: #448a48;
-    --c-field-sage: #008c74;
-    --c-field-wood: #a9651b;
-    --c-field-clay: #cf7c63;
-    --c-field-sky: #569cd4;
-    --c-mark-present: #63a86e;
-    --c-mark-absent: #008c74;
-    --c-in-flower: #68a76a;
-    --c-dormant: #008c74;
-    --c-alert: #d07a6f;
-    --c-alert-subtle: #1d0a08;
-    --c-quiet: #2ea4c4;
+    --c-surface-page: #0c101c;
+    --c-surface-raised: #171d31;
+    --c-surface-sunken: #252e4d;
+    --c-border-subtle: #36426c;
+    --c-border-default: #bd894f;
+    --c-border-strong: #d6a775;
+    --c-text-primary: #f4f0e6;
+    --c-text-secondary: #d7c9aa;
+    --c-text-tertiary: #c0b088;
+    --c-text-inverse: #0c101c;
+    --c-brand: #37a8a8;
+    --c-brand-hover: #6ac2c2;
+    --c-brand-subtle: #001515;
+    --c-brand-text: #6ac2c2;
+    --c-brand-border: #008989;
+    --c-field-grass: #82a256;
+    --c-field-soil: #bd8864;
+    --c-field-wood: #bd894f;
+    --c-field-clay: #ce7d60;
+    --c-field-sand: #a69366;
+    --c-mark-present: #37a8a8;
+    --c-mark-absent: #bd894f;
+    --c-in-flower: #82a256;
+    --c-dormant: #8093cc;
+    --c-alert: #e69d83;
+    --c-alert-subtle: #1d0b05;
+    --c-quiet: #9eafe2;
 
     /* Elevation in dark is a hairline, not a drop shadow. */
     --s-shadow-xs: none;
@@ -531,7 +577,7 @@
     --s-shadow-md: 0 0 0 1px rgb(236 235 226 / 0.07);
     --s-shadow-lg: 0 0 0 1px rgb(236 235 226 / 0.09),
       0 12px 32px -16px rgb(0 0 0 / 0.6);
-    --s-shadow-focus: 0 0 0 3px rgb(143 199 147 / 0.55);
+    --s-shadow-focus: 0 0 0 3px rgb(55 168 168 / 0.55);
   }
 
   html {
@@ -578,46 +624,67 @@
   }
 
   /* ═════════════════════════════════════════════════════════════════════════
-     THE SPRITE LAYER
+     THE SPRITE LAYER — THE YARD
 
-     D11 (the settled stack): the garden canvas is hand-authored CSS over
-     plain sprite images, OUTSIDE Tailwind. Tailwind handles the chrome only.
-     These rules are the canvas contract.
+     D11 (the settled stack): the garden is hand-authored CSS over plain
+     sprite images, OUTSIDE Tailwind. Tailwind handles the chrome only. These
+     rules are the yard's contract (design §11).
 
-     NFR-012: the canvas renders at DPR >= 2 without smoothing, and no CSS
-     filter, blur or sub-pixel transform may touch the sprite layer. The
-     `image-rendering: pixelated` below is the only thing that makes the
-     pixel grid survive the scale ladder, and the `transform: none` and the
-     absence of any `filter` declaration on `.garden-sprite` are load-bearing:
-     the build script asserts their absence.
+     The yard is one vertical column, 120 art px wide, that scrolls. The ground
+     is a repeating tile background, so the lawn runs edge to edge at any
+     width. Every plant, prop, lantern and figure is a DOM sprite placed on
+     the art-pixel grid.
+
+     NFR-012: no CSS filter, blur or sub-pixel transform may touch the sprite
+     layer. `image-rendering: pixelated` is what makes the pixel grid survive
+     the integer scale ladder; the absence of any `filter` declaration on
+     `.garden-sprite` is load-bearing and the build script asserts it.
+     Lighting is not a filter: it is two sibling layers (`.yard__tint`,
+     `.yard__glow`) blended over the sprites, which stay crisp.
      ═════════════════════════════════════════════════════════════════════════ */
   .garden-canvas {
-    /* The tile size. Every sprite is authored at this size and scaled by an
-       INTEGER factor only — a non-integer scale would resample the pixels
-       and blur them, which NFR-012 forbids. See design-source.md §11.2. */
+    /* The plant tile. Every plant sheet is authored at this size and scaled
+       by an INTEGER factor only — a non-integer scale would resample the
+       pixels and blur them, which NFR-012 forbids. See design §11.1. */
     --tile: 32px;
-    /* The scale ladder. Only integer values are legal here. */
-    --scale: 2;
-    --tile-scaled: calc(var(--tile) * var(--scale));
+    /* The art pixel, in CSS px. The scale ladder: 2 below 360px, 3 on a
+       phone, 4 from 768px. Only integer values are legal here. */
+    --scale: 3;
+    --px: calc(1px * var(--scale));
+    --yard-w: calc(120 * var(--px));
+    /* From the top of one row of plots to the next: room for a two-line
+       plank and its 44 px button above the next row's tap area. */
+    --row-step: calc(52 * var(--px));
 
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(var(--garden-cols, 3), var(--tile-scaled));
-    justify-content: center;
-    gap: var(--spacing-2);
-    /* The garden's own ground: the field's sky, dropping to moss at the
-       bottom. The season's sky token supplies the top colour. */
-    background-image: linear-gradient(
-      to bottom,
-      var(--color-season-sky) 0%,
-      color-mix(in oklab, var(--color-season-sky) 45%, var(--color-field-moss)) 38%,
-      var(--color-field-moss)100%
-    );
-    border-radius: var(--radius-lg);
-    /* The frame is weathered wood — the window's sill. */
-    border: 2px solid var(--color-field-wood);
-    padding: var(--spacing-2);
-    overflow: hidden;
+    /* The one stacking context of the yard. The ground is this element's own
+       background, so the tint layer multiplies it, and every plank, sign and
+       note can be ordered against the tint. */
+    isolation: isolate;
+    width: 100%;
+    /* The yard scrolls vertically and never horizontally (NFR-025). `clip`,
+       not `hidden`: `hidden` would make this a scroll container. */
+    overflow-x: clip;
+    /* The season's ground tiles repeat to fill any width. */
+    background-image: var(--yard-ground);
+    background-size: calc(32 * var(--px)) calc(32 * var(--px));
+    image-rendering: pixelated;
+  }
+
+  @media (max-width: 359px) {
+    .garden-canvas { --scale: 2; }
+  }
+  @media (min-width: 768px) {
+    .garden-canvas { --scale: 4; }
+  }
+
+  /* The yard's own column, centred. Children are placed in art pixels. It and
+     its containers must not form a stacking context (no z-index, isolation,
+     opacity or transform), or the planks could not rise above the tint. */
+  .yard {
+    position: relative;
+    width: var(--yard-w);
+    margin-inline: auto;
   }
 
   .garden-sprite {
@@ -626,121 +693,183 @@
     /* No filter. No blur. No sub-pixel transform. NFR-012. */
     filter: none;
     transform: none;
-    /* The sprite is placed by absolute position so that a plant's pixel
-       footprint never rounds onto a neighbouring tile. */
+    /* Placed by absolute position on the art-pixel grid, so a sprite's pixel
+       footprint never rounds onto a neighbour. */
     position: absolute;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
   }
 
-  /* One plot: a square of soil, its outline, and the plant standing in it. */
+  /* A plot's place in the yard: the <li> that positions the plot button and
+     the plank's button, which are siblings inside it. It forms no stacking
+     context, so the plank is ordered against the yard's tint layer. */
+  .plot-slot {
+    position: absolute;
+    width: calc(40 * var(--px));
+    height: calc(32 * var(--px));
+  }
+
+  /* One plot: a 40 × 32 art px frame holding a soil patch cut into the
+     lawn, the plant standing in it, and its name plank in front. There is no
+     border and no box: the soil is the shape. */
   .plot {
-    position: relative;
-    width: var(--tile-scaled);
-    height: var(--tile-scaled);
-    border-radius: var(--radius-sm);
-    /* The bed's outline is a non-text indicator: NFR-008 requires 3:1 against
-       the plot background. */
-    border: 2px solid var(--color-border-default);
-    background-color: var(--color-surface-sunken);
-    /* The tap target is the plot itself; NFR-007 requires 44x44 CSS px and
-       this is 64x64 at scale 2. The hit area is extended by a ::after that
-       covers the gap between plots, so the 44px minimum holds even if the
-       ladder drops to scale 1. */
-    isolation: isolate;
-  }
-
-  .plot::after {
-    content: "";
     position: absolute;
-    inset: -4px;
-    /* The extended hit area is transparent and never painted. */
+    top: 0;
+    left: 0;
+    width: calc(40 * var(--px));
+    height: calc(32 * var(--px));
+    /* NFR-007: at the smallest rung (scale 2) the plot is 80 × 64 CSS px,
+       well over the 44 px floor. */
     background: transparent;
+    border: 0;
   }
 
-  .plot:focus-visible {
-    outline: 3px solid var(--color-brand);
-    outline-offset: 2px;
+  /* The house door (Settings): a clear button over the door sprite. The house
+     places it; the 44 px floor is NFR-007's. */
+  .yard__door {
+    position: absolute;
+    min-width: var(--spacing-touch-min);
+    min-height: var(--spacing-touch-min);
+    background: transparent;
+    border: 0;
   }
 
-  /* A plot's plant sits at the bottom of the bed, standing on the soil. */
+  /* The soil frame (plot-soil.png): tilled, watered, wild, wildflowers. */
+  .plot__soil { inset: 0; }
+
+  /* The plant stands on the soil, centred, its base 2 art px above the
+     bottom of its 32 px tile, overhanging the patch upward. */
   .plot__plant {
+    left: calc(4 * var(--px));
+    bottom: calc(3 * var(--px));
+    width: calc(32 * var(--px));
+    height: calc(32 * var(--px));
+  }
+
+  /* The plank's button (GardenInfoAffordance, design §6.9), a sibling of the
+     plot in its .plot-slot; on SC-04 it is a plain <div>. It holds the plank,
+     so its tap area is always as wide as the name, and its padding extends it
+     to the 44 px floor. Centred by margins, not by a translate, so it never
+     lands between device pixels. */
+  .plot__info {
+    --hit: max(var(--spacing-touch-min), calc(9 * var(--px)));
     position: absolute;
-    left: 50%;
-    bottom: 2px;
-    transform: translateX(-50%);
-    /* translateX(-50%) on a whole-pixel width is exact, but the sprite's own
-       width is a multiple of --tile, so the placement lands on a pixel
-       boundary at every rung of the ladder. */
-    transform-origin: bottom center;
+    /* The plank may overhang the plot by 4 art px on each side. */
+    inset-inline: calc(-4 * var(--px));
+    margin-inline: auto;
+    width: fit-content;
+    min-width: var(--spacing-touch-min);
+    min-height: var(--hit);
+    top: calc(34.5 * var(--px) - var(--hit) / 2);
+    padding: calc((var(--hit) - 9 * var(--px)) / 2) 0;
+    background: transparent;
+    border: 0;
   }
 
-  /* A locked plot: a low fence and a low marker. It must never read as an
-     error, so it is drawn in the quiet family and carries no red, no lock
-     glyph that means "denied", and no countdown. */
-  .plot--locked {
-    border-style: dashed;
-    border-color: var(--color-quiet);
-    background-color: color-mix(in oklab, var(--color-surface-sunken) 70%,
-      var(--color-quiet) 30%);
-  }
-
-  /* An unlocked but empty plot: a turned bed, ready for a seed. */
-  .plot--empty {
-    border-style: solid;
-    border-color: var(--color-border-default);
-    background-color: color-mix(in oklab, var(--color-surface-sunken) 85%,
-      var(--color-field-clay) 15%);
-  }
-
-  /* A plot completed today: the bed's soil carries a faint accent wash, and
-     the plant's first leaf is the accent. The accent is never used for
-     anything else. */
-  .plot--done {
-    background-color: color-mix(in oklab, var(--color-surface-sunken) 82%,
-      var(--color-brand-subtle) 18%);
-  }
-
-  /* A plant that is in flower this season: a soft halo of moss-light behind
-     the bloom. NFR-008 treats this as a non-text indicator, so it must clear
-     3:1 against the bed. */
-  .plot--in-flower::before {
-    content: "";
-    position: absolute;
-    inset: 12%;
-    border-radius: var(--radius-full);
-    background: color-mix(in oklab, var(--color-in-flower) 30%, transparent);
-    z-index: 0;
-  }
-
-  /* A plant that has bloomed but whose family is not in flower this season:
-     dormant. No warning, no dimming to illegibility — the plant keeps its
-     own colour and simply does not carry the halo. */
-  .plot--dormant .plot__plant {
-    opacity: 1;
-  }
-
-  /* The pending marker: a small sprout-shaped tick at the bed's corner while
-     the write is in flight. It is the accent, and it is the only animated
-     thing on the garden outside the plant itself. */
-  .plot--pending .plot__pending {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-full);
-    background-color: var(--color-brand);
-    animation: breathe 6000ms var(--ease-linear) infinite;
-  }
-
-  /* The garden's grid, at the 320px floor: three columns of 64px plus two
-     8px gaps is 208px, which fits. */
+  /* At 2x the name's 11px floor makes it larger in art pixels, and the yard
+     has lawn to spare beside it, so the plank may overhang by 8. */
   @media (max-width: 359px) {
-    .garden-canvas {
-      --scale: 1;
-    }
+    .plot__info { inset-inline: calc(-8 * var(--px)); }
+  }
+
+  /* The name plank: a low wooden board in front of the plot. The habit's
+     name on it is real text, never pixels. The board is a 9-slice of
+     name-plank.png. It grows with its text up to 48 art px (56 at 2x), then
+     wraps to a second line. */
+  .plot__plank {
+    position: relative;
+    min-width: calc(26 * var(--px));
+    min-height: calc(9 * var(--px));
+    padding-inline: calc(2 * var(--px));
+    display: grid;
+    place-items: center;
+    text-align: center;
+    border: calc(2 * var(--px)) solid transparent;
+    border-image: var(--sprite-name-plank) 2 fill / calc(2 * var(--px));
+    image-rendering: pixelated;
+    background-color: var(--color-sign-plank);
+    color: var(--color-sign-ink);
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-bold);
+    /* Never below 11px, whatever the rung. */
+    font-size: max(11px, calc(4 * var(--px)));
+    line-height: 1;
+  }
+
+  /* Hover underlines the name on the owner's planks. On SC-04 .plot__info is a
+     plain <div> that opens nothing, so it must not look like a link. The ink never changes: its contrast on the
+     wood is what the build checks. */
+  @media (hover: hover) {
+    button.plot__info:hover .plot__plank { text-decoration: underline; }
+  }
+
+  /* The pending marker: a small teal dot on the plank while the write is in
+     flight. */
+  .plot--pending + .plot__info .plot__pending {
+    position: absolute;
+    top: calc(1 * var(--px));
+    right: calc(1 * var(--px));
+    width: calc(2 * var(--px));
+    height: calc(2 * var(--px));
+    /* The wood is the same in both themes, so the teal is too: 3.9:1,
+       and over 3:1 at the faintest point of its breathe. */
+    background-color: var(--color-teal-600);
+    animation: var(--animate-breathe);
+  }
+
+  /* A plant passed by the owner's figure sways one art pixel each way, in
+     whole-pixel steps. */
+  .plot__plant--sway {
+    animation: var(--animate-sway);
+  }
+
+  /* The figures. 16 × 32 art px frames, stepped through by background
+     position. The store sets a destination once; a CSS animation steps the
+     position there in whole art pixels, never a fractional translate. */
+  .figure {
+    width: calc(16 * var(--px));
+    height: calc(32 * var(--px));
+    background-size: auto 100%;
+    /* She may stand over the end of a long plank; the tap goes through. */
+    pointer-events: none;
+  }
+
+  /* A lit lantern rests on its brighter frame, the last of three, and pulses
+     gently at night. With no animation it is still lit. */
+  .lantern--lit { background-position: 100% 0; }
+  [data-band="night"] .lantern--lit { animation: var(--animate-lantern-pulse); }
+
+  /* ── LIGHTING LAYERS ────────────────────────────────────────────────────
+     One tint and one glow layer over the whole canvas, lawn included: they
+     are children of .garden-canvas, after .yard. The band attribute is
+     written once on page load. Neither layer takes pointer events; the
+     planks, the signs and the collection note sit above them at night. */
+  .yard__tint,
+  .yard__glow {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+    pointer-events: none;
+  }
+  .yard__tint {
+    mix-blend-mode: multiply;
+    background-color: var(--yard-band-color);
+    opacity: var(--yard-band-opacity);
+  }
+  .yard__glow { mix-blend-mode: screen; }
+
+  [data-band="morning"] { --yard-band-color: var(--color-band-morning); --yard-band-opacity: var(--band-morning-opacity); }
+  [data-band="day"] { --yard-band-color: var(--color-band-day); --yard-band-opacity: var(--band-day-opacity); }
+  [data-band="golden"] { --yard-band-color: var(--color-band-golden); --yard-band-opacity: var(--band-golden-opacity); }
+  [data-band="night"] { --yard-band-color: var(--color-band-night); --yard-band-opacity: var(--band-night-opacity); }
+
+  /* At night the planks, the season sign and the collection note are lit:
+     they stack above the tint, so their text keeps its daytime contrast. */
+  [data-band="night"] .plot__plank,
+  [data-band="night"] .season-sign,
+  [data-band="night"] .collection-note {
+    z-index: var(--z-raised);
   }
 
   /* Hover styles are pointer-only. No affordance may depend on hover alone. */
@@ -763,8 +892,12 @@
      EXCEPTION 2 — the sprout. Under reduced motion the sprout does not
      animate, but the plant is still inserted immediately in its final state.
      The information is preserved; only the movement is removed.
-     EXCEPTION 3 — the season drift. The season's colours change over 1.2s;
-     under reduced motion they change instantly.
+     EXCEPTION 3 — the season drift. The season's ground fades in over 1.2s;
+     under reduced motion it changes instantly.
+
+     Beyond the blanket rule: the owner's figure does not walk under reduced
+     motion — the store places her at her destination in one step — and the
+     sway, the blink and the lantern pulse do not run.
      ═════════════════════════════════════════════════════════════════════════ */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -790,6 +923,12 @@
     .garden-canvas--seasonshift {
       animation: none !important;
     }
+    /* No ambient loop survives: the lamp is lit and still, nothing sways. */
+    .lantern--lit,
+    .plot__plant--sway,
+    .figure {
+      animation: none !important;
+    }
   }
 }
 
@@ -799,7 +938,7 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 @layer components {
   /* The rolling-window indicator. Seven marks, one per calendar day. A mark
-     that is present is a soft sprout-shaped tick in the accent; a mark that
+     that is present is a filled square in the teal accent; a mark that
      is absent is a hollow dim square. A day with no mark is a day that is
      simply not in the window yet, or has aged out — never a deficit, so it
      is never red, never hollow-with-a-cross, never smaller. */
@@ -831,24 +970,90 @@
     width: 20px;
   }
 
-  /* The season banner: a horizon strip with the season's name. */
-  .season-banner {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
+  /* The season sign: a small painted board on the house carrying the
+     season's word in real text. It is the FRD's season label. */
+  .season-sign {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    background-color: var(--color-sign-plank);
+    color: var(--color-sign-ink);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--text-sm);
   }
 
-  .season-banner__sky {
-    width: 28px;
-    height: 10px;
-    border-radius: var(--radius-full);
-    background: var(--color-season-sky);
-    /* The horizon's slow breath — the app's only ambient loop. */
-    animation: breathe 6000ms var(--ease-linear) infinite;
+  /* The collection note: one small paper note on the porch post. Its label
+     is real text; the whole note is the tap target (NFR-007). */
+  .collection-note {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    min-width: var(--spacing-touch-min);
+    min-height: var(--spacing-touch-min);
+    padding: var(--spacing-1) var(--spacing-2);
+    /* Paper in every theme: the note is a thing in the scene, not chrome. */
+    background-color: var(--color-sand-50);
+    color: var(--color-sign-ink);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-bold);
+    border-radius: var(--radius-xs);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* The yard's focus ring has two bands, paper inside and near-black wood
+     outside. Whatever ground is behind it, one of the two clears 3:1. The
+     focused control rises above the tint, so no band of light dims it. It
+     comes after the controls' own rules, or their shadows would replace its
+     outer band. */
+  .plot:focus-visible,
+  .plot__info:focus-visible,
+  .yard__door:focus-visible,
+  .collection-note:focus-visible {
+    outline: 3px solid var(--color-sand-50);
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--color-wood-950);
+    border-radius: var(--radius-sm);
+    z-index: var(--z-raised);
+  }
+  /* A focused plot takes its plank's button up with it, or it would cover
+     the plank's top edge and a tap there would record the habit. */
+  .plot:focus-visible + .plot__info { z-index: var(--z-raised); }
+
+  /* The collection carousel: one card per variety found, swiped with
+     native scroll snapping. No counter, no empty slots. */
+  .carousel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: var(--spacing-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-inline: 8%;
+    scrollbar-width: none;
+  }
+  .carousel__card {
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-5) var(--spacing-4);
+    background-color: var(--color-surface-sunken);
+    border-radius: var(--radius-lg);
+  }
+  /* The bloom on a card is the plant sheet's last frame at an integer scale. */
+  .carousel__bloom {
+    width: calc(32px * 4);
+    height: calc(32px * 4);
+    image-rendering: pixelated;
+  }
+
+  /* Paper chrome: sheets and toasts are paper on a wooden edge. */
+  .paper {
+    background-color: var(--color-surface-raised);
+    border-top: 3px solid var(--color-field-wood);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 
   /* The settings sheet's rows. */

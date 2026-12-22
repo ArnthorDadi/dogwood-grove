@@ -27,6 +27,9 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+import plot_ids  # noqa: E402  (shared by both builds)
+
 SRC = ROOT / "source" / "design-source.md"
 TOKENS = ROOT / "design-tokens.css"
 OUT = ROOT / "UI-UX-DESIGN.html"
@@ -44,6 +47,8 @@ if not GEN.exists():
 
 raw = SRC.read_text(encoding="utf-8")
 tok = TOKENS.read_text(encoding="utf-8")
+
+plot_ids.check()
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Section extraction
@@ -463,12 +468,13 @@ css_colors = {t for t in css_tokens if t.startswith("--color-")}
 prose_colors = {t for t in prose_tokens if t.startswith("--color-")}
 
 # The prose uses wildcard forms when it names a *family* rather than a token:
-# `--color-moss-*`, `--color-season-<season>-sky`, `--color-<family>-<step>`.
+# `--color-grass-*`, `--color-season-<season>-grass`, `--color-<family>-<step>`,
+# `--color-band-<band>`.
 # Those are not token names and must not be checked against the CSS file.
 WILDCARD_FORMS = {
-    "--color-", "--color-x", "--color-alert-", "--color-clay-", "--color-moss-",
-    "--color-sage-", "--color-season-", "--color-sky-", "--color-sprout-",
-    "--color-wood-",
+    "--color-", "--color-x", "--color-grass-", "--color-soil-", "--color-wood-",
+    "--color-sand-", "--color-clay-", "--color-teal-", "--color-lantern-",
+    "--color-dusk-", "--color-season-", "--color-band-",
 }
 prose_colors -= WILDCARD_FORMS
 
@@ -485,7 +491,7 @@ SEMANTIC = [
     "border-subtle", "border-default", "border-strong",
     "text-primary", "text-secondary", "text-tertiary", "text-inverse",
     "brand", "brand-hover", "brand-subtle", "brand-text", "brand-border",
-    "field-moss", "field-sage", "field-wood", "field-clay", "field-sky",
+    "field-grass", "field-soil", "field-wood", "field-sand", "field-clay",
     "mark-present", "mark-absent",
     "in-flower", "dormant",
     "alert", "alert-subtle", "quiet",
@@ -521,8 +527,8 @@ for c in _stated_count:
 
 # The eight primitive families and their step counts.
 FAMILIES = {
-    "moss": 11, "sage": 11, "wood": 11, "clay": 11,
-    "sky": 11, "sprout": 11, "alert": 11, "quiet": 11,
+    "grass": 11, "soil": 11, "wood": 11, "sand": 11,
+    "clay": 11, "teal": 11, "lantern": 11, "dusk": 11,
 }
 for fam, count in FAMILIES.items():
     got = len([
@@ -536,7 +542,7 @@ for fam, count in FAMILIES.items():
         )
 
 # The twenty season tokens: four seasons, five field families each.
-SEASON_FAMILIES = ["sky", "moss", "sage", "wood", "clay"]
+SEASON_FAMILIES = ["grass", "soil", "wood", "sand", "clay"]
 season_tokens = {
     t for t in css_colors if re.match(r"--color-season-[a-z]+-[a-z]+$", t)
 }
@@ -674,10 +680,10 @@ CONTRAST_ROWS = [
     ("--color-mark-absent", "--color-surface-page", 3.0),
     ("--color-in-flower", "--color-surface-sunken", 3.0),
     ("--color-dormant", "--color-surface-sunken", 3.0),
-    ("--color-field-moss", "--color-surface-sunken", 3.0),
+    ("--color-field-grass", "--color-surface-sunken", 3.0),
     ("--color-field-clay", "--color-surface-sunken", 3.0),
-    ("--color-field-sage", "--color-surface-page", 3.0),
-    ("--color-field-sky", "--color-surface-page", 3.0),
+    ("--color-field-soil", "--color-surface-page", 3.0),
+    ("--color-field-sand", "--color-surface-page", 3.0),
     ("--color-field-wood", "--color-surface-page", 3.0),
 ]
 
@@ -1069,6 +1075,313 @@ if "--tile: 32px" not in tok:
         "authoritative tile size."
     )
 
+# 3x. The lighting bands. Four clock bands, each a multiply tint at a fixed
+# opacity; the sign text on its plank must clear 4.5:1 in every band. At night
+# the planks sit above the tint (lit), so the night check is the plank as
+# drawn — and the token file must actually stack them above it.
+BANDS = ["morning", "day", "golden", "night"]
+_sign_ink = re.search(r"--color-sign-ink:\s*(#[0-9a-fA-F]{6})\s*;", tok)
+_sign_plank = re.search(r"--color-sign-plank:\s*(#[0-9a-fA-F]{6})\s*;", tok)
+if not _sign_ink or not _sign_plank or "--color-glow:" not in tok:
+    raise SystemExit(
+        "BUILD FAILED — design-tokens.css must declare --color-sign-ink, "
+        "--color-sign-plank and --color-glow (the scene tokens, §3.10)."
+    )
+BAND_CONTRAST = {}
+for band in BANDS:
+    mc = re.search(r"--color-band-%s:\s*(#[0-9a-fA-F]{6})\s*;" % band, tok)
+    mo = re.search(r"--band-%s-opacity:\s*([0-9.]+)\s*;" % band, tok)
+    if not mc or not mo:
+        raise SystemExit(
+            "BUILD FAILED — the %s band needs --color-band-%s and "
+            "--band-%s-opacity in design-tokens.css" % (band, band, band)
+        )
+    if '[data-band="%s"]' % band not in tok:
+        raise SystemExit(
+            "BUILD FAILED — design-tokens.css has no [data-band=\"%s\"] rule; "
+            "the band would never be applied." % band
+        )
+    plank = _sign_plank.group(1)
+    if band == "night":
+        shown = plank
+    else:
+        a = float(mo.group(1))
+        t = [int(mc.group(1)[i:i + 2], 16) for i in (1, 3, 5)]
+        pl = [int(plank[i:i + 2], 16) for i in (1, 3, 5)]
+        shown = "#%02x%02x%02x" % tuple(
+            int(round(pl[k] * ((1 - a) + a * t[k] / 255.0))) for k in range(3)
+        )
+    ratio = contrast(_sign_ink.group(1), shown)
+    BAND_CONTRAST[band] = ratio
+    if ratio < 4.5:
+        raise SystemExit(
+            "BUILD FAILED — sign text on its plank is %.2f:1 in the %s band; "
+            "NFR-008 requires 4.5:1" % (ratio, band)
+        )
+
+
+def _rules():
+    """Every innermost (selector list, declarations) pair, comments removed."""
+    css = re.sub(r"/\*.*?\*/", "", tok, flags=re.S)
+    for m in re.finditer(r"([^{};]+)\{([^{}]*)\}", css):
+        decls = dict(
+            (k.strip(), v.strip()) for k, v in
+            (d.split(":", 1) for d in m.group(2).split(";") if ":" in d))
+        yield [s.strip() for s in m.group(1).split(",")], decls
+
+
+def _decls(selector):
+    """The merged declarations of every rule with exactly this selector."""
+    out = {}
+    for sels, decls in _rules():
+        if selector in sels:
+            out.update(decls)
+    return out
+
+
+def _z(selector):
+    v = _decls(selector).get("z-index", "auto")
+    m = re.fullmatch(r"var\((--z-[a-z]+)\)", v)
+    if m:
+        m2 = re.search(re.escape(m.group(1)) + r":\s*(\d+)\s*;", tok)
+        v = m2.group(1) if m2 else "auto"
+    return None if v == "auto" else int(v)
+
+
+def _touching(cls):
+    """Every (selector, declarations) whose subject carries the class or one of
+    its --modifiers, in any state, band or media query."""
+    pat = re.compile(re.escape(cls) + r"(?:--[\w-]+)?(?![\w-])")
+    for sels, decls in _rules():
+        for sel in sels:
+            subject = re.split(r"[\s>+~]+", sel.strip())[-1]
+            if pat.search(subject):
+                yield sel, decls
+
+
+# The night row above takes the plank untinted. That is only true if the plank
+# can rise above the tint: raised, positioned, and with no ancestor between it
+# and the canvas that forms a stacking context and traps it. This reads the
+# token file's own rules; the rendered page is checked by hand
+# (docs/ENGINEERING.md §6.4).
+_CONTEXT = {"isolation": "auto", "z-index": "auto", "opacity": "1",
+            "transform": "none", "translate": "none", "scale": "none",
+            "rotate": "none", "filter": "none", "backdrop-filter": "none",
+            "perspective": "none", "mix-blend-mode": "normal",
+            "will-change": "auto", "contain": "none", "clip-path": "none",
+            "mask": "none", "mask-image": "none", "container": "none",
+            "container-type": "normal", "animation": "none"}
+for cls in (".yard", ".yard__plots", ".yard__house", ".yard__porch",
+            ".plot-slot", ".plot__info"):
+    for sel, decls in _touching(cls):
+        if ":focus-visible" in sel:
+            continue          # a focused control is meant to rise, whole
+        bad = [p for p, ok in _CONTEXT.items() if decls.get(p, ok) != ok]
+        if decls.get("position") in ("fixed", "sticky"):
+            bad.append("position")
+        if bad:
+            raise SystemExit(
+                "BUILD FAILED — %s declares %s, which makes a stacking context "
+                "and traps the planks, sign or note under the night tint "
+                "(NFR-008)" % (sel, bad[0])
+            )
+if _decls(".garden-canvas").get("isolation") != "isolate":
+    raise SystemExit(
+        "BUILD FAILED — .garden-canvas must isolate: it is the yard's one "
+        "stacking context (§6.27)."
+    )
+_layers = [_z(sel) for cls in (".yard__tint", ".yard__glow")
+           for sel, decls in _touching(cls) if "z-index" in decls]
+for cls in (".plot__plank", ".season-sign", ".collection-note"):
+    raised = _z('[data-band="night"] ' + cls)
+    if raised is None or not _layers or None in _layers or raised <= max(_layers):
+        raise SystemExit(
+            "BUILD FAILED — at night %s must stack above the tint and glow "
+            "layers, or the night contrast check lies." % cls
+        )
+    if _decls(cls).get("position") not in ("absolute", "relative"):
+        raise SystemExit(
+            "BUILD FAILED — %s has no position, so its z-index does nothing."
+            % cls
+        )
+
+# The contrast above is computed from tokens, so the rules must use them.
+for cls, ink, paper in (
+        (".plot__plank", "sign-ink", "sign-plank"),
+        (".season-sign", "sign-ink", "sign-plank"),
+        (".collection-note", "sign-ink", "sand-50")):
+    for prop, want in (("color", ink), ("background-color", paper)):
+        got = [d[prop] for _s, d in _touching(cls) if prop in d]
+        if not got or set(got) != {"var(--color-%s)" % want}:
+            raise SystemExit(
+                "BUILD FAILED — %s must set %s to --color-%s, the pair whose "
+                "contrast is checked (§3.10)" % (cls, prop, want)
+            )
+for band in BANDS:
+    d = _decls('[data-band="%s"]' % band)
+    if (d.get("--yard-band-color") != "var(--color-band-%s)" % band
+            or d.get("--yard-band-opacity") != "var(--band-%s-opacity)" % band):
+        raise SystemExit(
+            "BUILD FAILED — the %s band does not draw its own tint tokens" % band
+        )
+
+# The pending dot sits on the plank, which is the same wood in both themes.
+_dot = re.fullmatch(r"var\((--color-[\w-]+)\)", _decls(
+    ".plot--pending + .plot__info .plot__pending").get("background-color", ""))
+_dot = _dot and re.search(re.escape(_dot.group(1)) + r":\s*(#[0-9a-fA-F]{6})\s*;", tok)
+_breathe = re.search(r"@keyframes breathe\s*\{((?:[^{}]*\{[^{}]*\})*)", tok)
+_faint = [float(v) for v in re.findall(
+    r"opacity:\s*([\d.]+)", _breathe.group(1) if _breathe else "")]
+if not _dot or not _faint:
+    raise SystemExit("BUILD FAILED — the pending dot needs a fixed colour and the "
+                     "breathe keyframes (§6.4).")
+# At its faintest the plank shows through the dot.
+_seen = "#" + "".join(
+    "%02x" % round(min(_faint) * int(_dot.group(1)[i:i + 2], 16)
+                   + (1 - min(_faint)) * int(_sign_plank.group(1)[i:i + 2], 16))
+    for i in (1, 3, 5))
+if contrast(_seen, _sign_plank.group(1)) < 3.0:
+    raise SystemExit("BUILD FAILED — the pending dot falls to %.2f:1 on the plank "
+                     "as it breathes; it needs 3:1 (§6.4, §9.1)."
+                     % contrast(_seen, _sign_plank.group(1)))
+if _decls(".figure").get("pointer-events") != "none":
+    raise SystemExit("BUILD FAILED — .figure must let taps through, or her figure "
+                     "blocks the end of a long plank (§6.9).")
+
+# The yard's focus ring (§9.1). For any ground colour, the better of the two
+# bands is at least the square root of the contrast between them. A control's
+# own later or more specific rule must not replace either band.
+_RINGED = (".plot", ".plot__info", ".yard__door", ".collection-note")
+_order = [(sel, decls) for sels, decls in _rules() for sel in sels]
+for cls in _RINGED:
+    ring = cls + ":focus-visible"
+    d = _decls(ring)
+    if ("var(--color-sand-50)" not in d.get("outline", "")
+            or "var(--color-wood-950)" not in d.get("box-shadow", "")
+            or _z(ring) is None or _z(ring) <= max(_layers)
+            or _decls(cls).get("position") not in ("absolute", "relative")):
+        raise SystemExit("BUILD FAILED — %s needs the yard's focus ring: sand-50 "
+                         "and wood-950, above the tint (§9.1)." % cls)
+    at = max(i for i, (sel, _d) in enumerate(_order) if sel == ring)
+    pat = re.compile(re.escape(cls) + r"(?:--[\w-]+)?(?![\w-])")
+    for i, (sel, decls) in enumerate(_order):
+        subject = re.split(r"[\s>+~]+", sel)[-1]
+        if sel in [c + ":focus-visible" for c in _RINGED]:
+            continue
+        mine = pat.search(subject)
+        # A bare `button:focus-visible` or `:focus` also lands on the control.
+        generic = ":focus" in subject and "." not in subject
+        bands = any(k.startswith("outline") or k == "box-shadow" for k in decls)
+        sinks = mine and decls.get("z-index", "var(--z-raised)") != "var(--z-raised)"
+        if sinks or (bands and ((mine and (i > at or sel != cls))
+                                or (generic and i > at))):
+            raise SystemExit("BUILD FAILED — %s replaces part of the focus ring "
+                             "on %s (§9.1)." % (sel, cls))
+if _z(".plot:focus-visible + .plot__info") != _z(".plot:focus-visible"):
+    raise SystemExit("BUILD FAILED — a focused plot must raise its plank's button "
+                     "too, or a tap on the plank records the habit (§6.9).")
+_ring_worst = contrast(*(
+    re.search(re.escape(t) + r":\s*(#[0-9a-fA-F]{6})\s*;", tok).group(1)
+    for t in ("--color-sand-50", "--color-wood-950"))) ** 0.5
+if _ring_worst < 4.0:
+    raise SystemExit("BUILD FAILED — the focus ring's two bands guarantee only "
+                     "%.2f:1; §9.1 states 4:1" % _ring_worst)
+
+# The plank's button (§6.9). It wraps the plank, so it is as wide as the name;
+# the 44 px floor is in the rule itself. What the scales can still break is the
+# plot's own tap area above it.
+_info = _decls(".plot__info")
+_want = {"--hit": "max(var(--spacing-touch-min), calc(9 * var(--px)))",
+         "width": "fit-content", "min-width": "var(--spacing-touch-min)",
+         "min-height": "var(--hit)", "position": "absolute",
+         "padding": "calc((var(--hit) - 9 * var(--px)) / 2) 0"}
+_top = re.fullmatch(r"calc\(([\d.]+) \* var\(--px\) - var\(--hit\) / 2\)",
+                    _info.get("top", ""))
+if (not _top or any(_info.get(k) != v for k, v in _want.items())
+        or any(k in d for _s, d in _touching(".plot__info")
+               for k in ("pointer-events", "max-width", "max-height", "height"))
+        or _decls(".plot__plank").get("position") != "relative"):
+    raise SystemExit("BUILD FAILED — .plot__info must wrap the plank and state its "
+                     "hit area with the 44 px floor (§6.9, NFR-007).")
+_ART = re.compile(r"calc\((\d+) \* var\(--px\)\)")
+_widths = [_ART.fullmatch(d[k]) for _s, d in _touching(".plot")
+           for k in ("width", "max-width") if k in d]
+_row = _ART.fullmatch(_decls(".garden-canvas").get("--row-step", ""))
+if not _widths or not all(_widths) or not _row:
+    raise SystemExit("BUILD FAILED — .plot must state its width, and .garden-canvas "
+                     "its --row-step, in art pixels (§6.1, §6.2).")
+_plot_w = min(int(m.group(1)) for m in _widths)
+for scale in (2, 3, 4):
+    hit = max(44.0, 9.0 * scale)
+    left = float(_top.group(1)) * scale - hit / 2
+    # Two lines of text and the board's borders, inside the button's padding.
+    two_lines = 2 * max(11, 4 * scale) + 4 * scale
+    end = left + max(hit, two_lines + hit - 9 * scale)
+    if end > int(_row.group(1)) * scale:
+        raise SystemExit(
+            "BUILD FAILED — at %d× a two-line plank's button ends %.1f px down, "
+            "past the next row at %d px (§6.1)"
+            % (scale, end, int(_row.group(1)) * scale)
+        )
+    if left < 44 or _plot_w * scale < 44:
+        raise SystemExit(
+            "BUILD FAILED — at %d× the plot keeps %d × %.0f px to tap; "
+            "NFR-007 needs 44 × 44" % (scale, _plot_w * scale, left)
+        )
+_band_prose = re.findall(
+    r"\|\s*`(morning|day|golden|night)`[^\n]*?\|\s*([\d.]+)\s*:\s*1\s*\|\s*$",
+    sections[3]["body"], re.M)
+if len(_band_prose) != 4:
+    raise SystemExit(
+        "BUILD FAILED — §3.10 must state the sign contrast for all four bands "
+        "(found %d rows)" % len(_band_prose)
+    )
+for band, stated in _band_prose:
+    if abs(BAND_CONTRAST[band] - float(stated)) > 0.05:
+        raise SystemExit(
+            "BUILD FAILED — §3.10 states sign contrast %s:1 in the %s band, the "
+            "token file computes %.2f:1" % (stated, band, BAND_CONTRAST[band])
+        )
+
+# 3y. The sprite manifest. §11.2's table counts must sum to the stated total,
+# and §11.6 must state the projected budget the hero card quotes.
+_s11 = sections[11]["body"]
+_m112 = ""
+_m116 = ""
+for blk in re.split(r"^###\s+", _s11, flags=re.M):
+    if blk.startswith("11.2"):
+        _m112 = blk
+    if blk.startswith("11.6"):
+        _m116 = blk
+_counts = []
+for row in re.findall(r"^\|(.+)\|$", _m112, re.M):
+    cells = split_row(row)
+    if len(cells) >= 2 and re.fullmatch(r"\d+", cells[1].strip()):
+        _counts.append(int(cells[1]))
+_tot = re.search(r"\*\*Total: (\d+) sprite sheets\*\*", _m112)
+if not _counts or not _tot:
+    raise SystemExit(
+        "BUILD FAILED — §11.2 needs a manifest table with a Count column and a "
+        "'**Total: N sprite sheets**' line."
+    )
+N_SHEETS = int(_tot.group(1))
+if sum(_counts) != N_SHEETS:
+    raise SystemExit(
+        "BUILD FAILED — §11.2's manifest rows sum to %d sheets but the text "
+        "states %d." % (sum(_counts), N_SHEETS)
+    )
+_bud = re.search(r"\*\*Projected total: (\d+) KB\*\*", _m116)
+if not _bud:
+    raise SystemExit(
+        "BUILD FAILED — §11.6 must state '**Projected total: N KB**'."
+    )
+BUDGET_KB = int(_bud.group(1))
+if BUDGET_KB > 2048:
+    raise SystemExit(
+        "BUILD FAILED — §11.6 projects %d KB, over NFR-006's 2 MB ceiling."
+        % BUDGET_KB
+    )
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 4. The NFR-010 copy gate, and the NFR-011 habit-name gate
 #
@@ -1236,7 +1549,7 @@ for k, pat in NS.items():
 total_tokens = sum(token_counts.values())
 
 n_prim = len([t for t in css_colors if re.match(
-    r"--color-(moss|sage|wood|clay|sky|sprout|alert|quiet)-\d+$", t)])
+    r"--color-(grass|soil|wood|sand|clay|teal|lantern|dusk)-\d+$", t)])
 n_sem = len([t for t in css_colors if t.replace("--color-", "") in SEMANTIC])
 n_season = len(season_tokens)
 
@@ -1450,28 +1763,30 @@ tbody tr:hover td{background:var(--panel)}
 @keyframes demoSprout{from{opacity:0;transform:translateY(10px) scaleY(.4)}60%{opacity:1}to{opacity:1;transform:translateY(0) scaleY(1)}}
 @keyframes demoBloom{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
 @keyframes demoSpin{to{transform:rotate(360deg)}}
-@keyframes demoBreathe{0%,100%{opacity:.55}50%{opacity:.75}}
+@keyframes demoBreathe{0%,100%{opacity:1}50%{opacity:.85}}
 
 /* ── The garden, drawn ── */
-.grove{display:grid;grid-template-columns:repeat(3,58px);gap:8px;background:#2c3527;
-  border:2px solid #b0753a;border-radius:12px;padding:8px;width:max-content;margin:0 0 var(--sp-4)}
-.grove .plot{width:58px;height:58px;border-radius:6px;border:2px solid #3d7c42;background:#14170f;
-  position:relative;display:block;overflow:hidden}
-.grove .plot.locked{border-style:dashed;border-color:#4a6a76;background:#1b2226}
-.grove .plot.empty{background:#33291f}
-.grove .plot.done{background:#1e3420}
-.grove .plant{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
-  width:34px;height:34px;display:block}
+.grove{display:grid;grid-template-columns:repeat(2,96px);gap:18px 64px;justify-content:center;
+  background:#63842f;padding:18px 12px;border-radius:10px;position:relative;
+  background-image:linear-gradient(to right,transparent calc(50% - 22px),#c0b088 calc(50% - 22px),#c0b088 calc(50% + 22px),transparent calc(50% + 22px))}
+.grove .plot{width:96px;height:84px;position:relative;display:block}
+.grove .soil{position:absolute;left:8px;right:8px;top:10px;height:56px;background:#804f2c;
+  border-radius:9px 11px 8px 12px;box-shadow:inset 0 -3px 0 #613a1e}
+.grove .plot.done .soil{background:#613a1e;box-shadow:inset 0 -3px 0 #452915}
+.grove .plot.locked .soil{background:transparent;box-shadow:none}
+.grove .plot.locked .stake{position:absolute;left:46px;top:28px;width:5px;height:26px;background:#80500c}
+.grove .plot.empty .soil{background:#a06841}
+.grove .plant{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+  width:48px;height:48px;display:block;z-index:1}
 .grove .plant svg{display:block;width:100%;height:100%;image-rendering:pixelated}
-.grove .cap{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:7px;
-  letter-spacing:.08em;text-transform:uppercase;color:#b6b8ab;font-family:var(--mono)}
-.grove .halo{position:absolute;inset:10%;border-radius:50%;background:rgba(125,184,126,.32);
-  z-index:0}
-.grove .plant,.grove .cap{position:absolute;z-index:1}
+.grove .cap{position:absolute;bottom:0;left:16px;right:16px;text-align:center;font-size:10px;
+  font-weight:700;color:#190e03;background:#e9c39c;border-radius:2px;padding:2px 0;font-family:ui-rounded,var(--sans)}
+.grove .ring{position:absolute;left:20px;right:20px;top:52px;height:8px;
+  background:radial-gradient(circle,#f4ddb2 2px,transparent 3px) 0 0/10px 8px;z-index:2}
 .marks{display:flex;gap:8px;align-items:flex-end;margin:0 0 var(--sp-3)}
-.marks i{width:20px;height:20px;border-radius:3px;border:2px solid #005243;display:block}
-.marks i.on{background:#8fc793;border-color:#8fc793}
-.marks i.abs{border-color:#3d7c42}
+.marks i{width:20px;height:20px;border-radius:3px;border:2px solid #bd894f;display:block}
+.marks i.on{background:#37a8a8;border-color:#37a8a8}
+.marks i.abs{border-color:#bd894f}
 .marks-labels{display:flex;gap:8px;margin:0 0 var(--sp-3)}
 .marks-labels span{width:20px;text-align:center;font-size:9px;color:#929a8b;font-family:var(--mono)}
 .seasonbar{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em;
@@ -1594,31 +1909,31 @@ JS = r"""
 SEMANTIC_ROLES = [
     ("surface-page", "The page canvas"),
     ("surface-raised", "Cards, sheets"),
-    ("surface-sunken", "Inset wells: the plot beds"),
+    ("surface-sunken", "Inset wells: the carousel card, the mark track"),
     ("border-subtle", "Hairline dividers"),
-    ("border-default", "Control borders at rest: the plot outline"),
+    ("border-default", "Control borders at rest"),
     ("border-strong", "Focused and high-emphasis borders"),
     ("text-primary", "Body text"),
     ("text-secondary", "Supporting text"),
     ("text-tertiary", "De-emphasised metadata"),
     ("text-inverse", "Text on the accent fill"),
-    ("brand", "THE ACCENT. New growth, the focus ring"),
+    ("brand", "THE UI ACCENT. Deep teal: buttons, the focus ring"),
     ("brand-hover", "The accent fill, pressed"),
     ("brand-subtle", "The accent's tinted wash"),
     ("brand-text", "Accent-coloured text"),
     ("brand-border", "Accent-tinted border"),
-    ("field-moss", "Moss: the plot bed's green"),
-    ("field-sage", "Sage: the general field"),
-    ("field-wood", "Weathered wood: the frame"),
-    ("field-clay", "Clay: the path"),
-    ("field-sky", "Overcast sky: the horizon"),
+    ("field-grass", "Grass: the lawn"),
+    ("field-soil", "Soil: the tilled bed"),
+    ("field-wood", "Wood: posts and planks"),
+    ("field-sand", "Sand: the path"),
+    ("field-clay", "Clay: the roofs"),
     ("mark-present", "A day in the window that was completed"),
     ("mark-absent", "A day in the window with no mark"),
-    ("in-flower", "The halo on a plant in flower"),
+    ("in-flower", "The wildflower ring on a plant in flower"),
     ("dormant", "A plant dormant out of season"),
-    ("alert", "The 'try again' tone. Brick, never red"),
+    ("alert", "The 'try again' tone. Terracotta, never red"),
     ("alert-subtle", "The alert's tinted wash"),
-    ("quiet", "Dormant, locked, out of season"),
+    ("quiet", "Locked, out of season"),
 ]
 
 
@@ -1645,7 +1960,7 @@ def swatch_blocks():
     return (
         "<h4>Light theme</h4>"
         '<div class="swatches">%s</div>'
-        "<h4>Dark theme &mdash; the product's home</h4>"
+        "<h4>Dark theme &mdash; golden hour and night</h4>"
         '<div class="swatches">%s</div>'
         % ("".join(light), "".join(dark))
     )
@@ -1653,7 +1968,7 @@ def swatch_blocks():
 
 def ramp_blocks():
     out = []
-    for fam in ["moss", "sage", "wood", "clay", "sky", "sprout", "alert", "quiet"]:
+    for fam in ["grass", "soil", "wood", "sand", "clay", "teal", "lantern", "dusk"]:
         steps = sorted(
             [t for t in css_colors if re.match(
                 r"--color-%s-\d+$" % fam, t)],
@@ -1675,7 +1990,7 @@ def season_block():
     rows = []
     for season in ("spring", "summer", "autumn", "winter"):
         cells = []
-        for fam in ("sky", "moss", "sage", "wood", "clay"):
+        for fam in SEASON_FAMILIES:
             name = "--color-season-%s-%s" % (season, fam)
             cells.append(
                 '<td><span class="tok-sw" style="background:%s"></span>'
@@ -1686,7 +2001,7 @@ def season_block():
         )
     return (
         '<div class="scroll"><table><thead><tr><th>Season</th>'
-        "<th>Sky</th><th>Moss</th><th>Sage</th><th>Wood</th><th>Clay</th>"
+        "<th>Grass</th><th>Soil</th><th>Wood</th><th>Sand</th><th>Clay</th>"
         "</tr></thead><tbody>%s</tbody></table></div>" % "".join(rows)
     )
 
@@ -1841,30 +2156,31 @@ PLANT_SVG = {
 
 
 def grove_block():
-    """A drawn specimen of the garden: the four stages, the three bed states,
-    and the mark row — all in CSS and inline SVG, no external assets."""
+    """A drawn specimen of the yard: plots cut into the lawn either side of
+    the path, the four stages, the plot states, and the mark row — in CSS and
+    inline SVG, no external assets."""
     cells = []
     cells.append(
-        '<div class="plot done"><span class="halo"></span>'
-        '<span class="plant">%s</span><span class="cap">today</span></div>'
+        '<div class="plot done"><span class="soil"></span><span class="ring"></span>'
+        '<span class="plant">%s</span><span class="cap">Read</span></div>'
         % PLANT_SVG["bloom"]
     )
     cells.append(
-        '<div class="plot"><span class="plant">%s</span>'
-        '<span class="cap">purple</span></div>' % PLANT_SVG["bud"]
+        '<div class="plot"><span class="soil"></span><span class="plant">%s</span>'
+        '<span class="cap">Exercise</span></div>' % PLANT_SVG["bud"]
     )
     cells.append(
-        '<div class="plot"><span class="plant">%s</span>'
-        '<span class="cap">white</span></div>' % PLANT_SVG["sprout"]
+        '<div class="plot"><span class="soil"></span><span class="plant">%s</span>'
+        '<span class="cap">Hydrate</span></div>' % PLANT_SVG["sprout"]
     )
     cells.append(
-        '<div class="plot"><span class="plant">%s</span>'
-        '<span class="cap">giant</span></div>' % PLANT_SVG["seedling"]
+        '<div class="plot"><span class="soil"></span><span class="plant">%s</span>'
+        '<span class="cap">Cook</span></div>' % PLANT_SVG["seedling"]
     )
-    cells.append('<div class="plot empty"><span class="cap">ready</span></div>')
-    cells.append('<div class="plot locked"><span class="cap">not yet</span></div>')
-    for _ in range(6):
-        cells.append('<div class="plot"></div>')
+    cells.append('<div class="plot empty"><span class="soil"></span>'
+                 '<span class="cap">Tidy up</span></div>')
+    cells.append('<div class="plot locked"><span class="soil"></span>'
+                 '<span class="stake"></span></div>')
     grove = '<div class="grove">%s</div>' % "".join(cells)
 
     marks = (
@@ -1875,14 +2191,15 @@ def grove_block():
         "<span>M</span><span>T</span><span>W</span><span>T</span>"
         "<span>F</span><span>S</span><span>S</span></div>"
     )
-    season = (
-        '<div class="seasonbar"><i></i><span>spring</span></div>'
-    )
     return (
-        "<p>A drawn specimen of the garden, in CSS and inline SVG. The four "
-        "growth stages differ in height and silhouette as well as in colour; "
-        "the three bed states differ in border style as well as in tone. No "
-        "external assets.</p>" + season + grove + marks
+        "<p>A drawn specimen of the yard, in CSS and inline SVG: soil patches "
+        "cut into the lawn either side of the path, each with its name plank. "
+        "The first plot is watered (done today) and in flower; the empty plot "
+        "is freshly tilled; the locked plot is wild lawn with a stake. The "
+        "four growth stages differ in height and silhouette as well as in "
+        "colour. The mark row below lives on the collection card and the "
+        "habit detail sheet, not on the yard. No external assets.</p>"
+        + grove + marks
     )
 
 
@@ -1994,17 +2311,17 @@ def arrow(label, err=False):
 # 8. Assemble
 # ─────────────────────────────────────────────────────────────────────────────
 NAV_ITEMS = [
-    ("s1", "1 · Design direction", "A garden at dusk"),
+    ("s1", "1 · Design direction", "A golden-hour farmyard"),
     ("s2", "2 · Heritage", "What carries over"),
     ("s3", "3 · The colour system", "Ramps, accent, seasons"),
     ("s4", "4 · Token system", "Namespaces, code-ready"),
-    ("s5", "5 · Type scale", "System type, one pixel exception"),
+    ("s5", "5 · Type scale", "System type, rounded first"),
     ("s6", "6 · Component specifications", "%d components" % n_components),
     ("s7", "7 · Screen specifications", "%d screens · %d states" % (n_screens, n_states)),
     ("s8", "8 · Motion specification", "%d rules" % n_motion),
     ("s9", "9 · Accessibility", "What it does not achieve"),
     ("s10", "10 · Anti-patterns", "%d forbidden" % n_anti),
-    ("s11", "11 · The sprite and canvas model", "Tile, ladder, budget"),
+    ("s11", "11 · The sprite and canvas model", "Yard, ladder, budget"),
     ("s12", "12 · FRD conflicts", "%d findings" % n_conflicts),
     ("s13", "13 · Open questions for you", "%d answered" % n_questions),
     ("s14", "14 · Bibliography", "%d sources" % n_citations),
@@ -2020,12 +2337,12 @@ nav_html = "".join(
 
 body = []
 body.append("""<h1>Dogwood Grove — UI/UX Design System</h1>
-<p class="sub">The interface layer. A garden at dusk, seen through a lit window:
-muted, desaturated, hand-placed, with one saturated accent reserved for the
-moment a plant sprouts &mdash; so the brightest thing on screen is the thing she
-made happen. This document is the layer between the FRD's contract and the
-implementation's code.</p>
-<p class="meta">Prepared 20 December 2026 &middot; Scope: MVP only &middot; React 19.3 +
+<p class="sub">The interface layer. A golden-hour farmyard in refined pixel art:
+a farmhouse, a porch, a sand path and the plots cut into the lawn, lit by the
+clock, with her own figure walking the path and watering what she grew. This
+document is the layer between the FRD's contract and the implementation's
+code.</p>
+<p class="meta">Prepared 20 December 2026, art direction revised 21 December 2026 &middot; Scope: MVP only &middot; React 19.3 +
 Vite 8 + TypeScript strict + Tailwind v4 (CSS-first <code>@theme</code>) + Cloudflare
 Workers &amp; D1 + Web Push + PWA app shell &middot; The garden canvas is
 hand-authored CSS over plain sprite images, outside Tailwind (D11) &middot; Every
@@ -2060,18 +2377,19 @@ body.append("""<div class="stats">
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
   <div class="stat good"><div class="k">Copy strings</div><div class="v">%d</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
-  <div class="stat"><div class="k">Sprite budget</div><div class="v">152 KB</div>
-    <div class="d">61 sheets and 3 sounds against a 2 MB ceiling. 7.4 %% used.</div></div>
+  <div class="stat"><div class="k">Sprite budget</div><div class="v">%d KB</div>
+    <div class="d">%d sheets and 3 sounds against a 2 MB ceiling. %.1f %% used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:%s">%s</div>
-    <div class="d">The new-growth accent. The only saturated colour in the system.</div></div>
+    <div class="d">The UI accent: deep teal, the painted trim. The reward is the bloom itself.</div></div>
 </div>
 """ % (total_tokens, len(NS), len(css_colors), n_prim, n_sem, n_season,
-       n_components, n_screens, n_states, n_copy_strings, ACCENT_HEX, ACCENT_HEX))
+       n_components, n_screens, n_states, n_copy_strings,
+       BUDGET_KB, N_SHEETS, BUDGET_KB / 2048 * 100, ACCENT_HEX, ACCENT_HEX))
 
 body.append("""<div class="box info"><h4>How to read this document</h4>
-<p><strong>&sect;3</strong> is the colour system: the eight OKLCH ramps, the one
-accent, the four season palettes, and every contrast ratio computed from the token
-file in both themes. <strong>&sect;6</strong> is the component specification, and
+<p><strong>&sect;3</strong> is the colour system: the eight OKLCH ramps, the teal
+accent, the four season palettes, the four lighting bands, and every contrast
+ratio computed from the token file in both themes and all four bands. <strong>&sect;6</strong> is the component specification, and
 <strong>&sect;6.5</strong> is the hardest component in the product &mdash; the
 rolling-window indicator &mdash; with the three alternatives it rejected and why.
 <strong>&sect;7</strong> specifies all four screens and all 27 states, and
@@ -2106,15 +2424,16 @@ for num in range(1, 16):
         body.append("<h3>The primitive ramps</h3>")
         body.append(
             "<p>Eight families at eleven steps each. Hover a swatch for its "
-            "token name. The <code>sprout</code> family is the only one at full "
-            "chroma: it is the accent, and it is reserved for new growth.</p>"
+            "token name. The <code>lantern</code> family runs hottest: it is "
+            "light, not material, and it is never used for text.</p>"
         )
         body.append(ramp_blocks())
         body.append("<h3>The four seasons</h3>")
         body.append(
-            "<p>Each season is a re-stepping of the same five field ramps. No "
-            "new hue, no new family. The accent is deliberately <em>not</em> among "
-            "them: a sprout is a sprout in every season.</p>"
+            "<p>Each season re-steps the five field ramps; the autumn lawn borrows "
+            "the sand ramp and the winter lawn the palest grass step. The plants "
+            "and the accent are deliberately <em>not</em> among them: a bloom "
+            "looks the same in every season.</p>"
         )
         body.append(season_block())
         body.append("<h3>The measured contrast table</h3>")
@@ -2140,15 +2459,15 @@ for num in range(1, 16):
     if num == 5:
         body.append("<h3>Type specimen</h3>")
         body.append(
-            "<p>Each step rendered at its real size. The system UI stack is the "
-            "only family in the product; the single pixel-art exception is the "
-            "season word and the variety names, which are drawn rather than "
-            "typed (&sect;11.4).</p>"
+            "<p>Each step rendered at its real size. The system stack, rounded "
+            "face first, is the only family in the product. Every word on the "
+            "yard &mdash; the planks, the season sign, the collection note "
+            "&mdash; is real text, never pixels (&sect;11.4).</p>"
         )
         body.append(type_blocks())
 
     if num == 6:
-        body.append("<h3>The garden, drawn</h3>")
+        body.append("<h3>The yard, drawn</h3>")
         body.append(grove_block())
 
     if num == 7:
@@ -2189,6 +2508,8 @@ warning. If any of them fails, the document is not emitted.</p>
 <tr><td>The light and dark theme blocks declare the same property set</td><td class="ok">PASS</td></tr>
 <tr><td>Every inline bridge points at a plain property of the same name</td><td class="ok">PASS</td></tr>
 <tr><td>All 29 contrast pairs clear their requirement in both themes</td><td class="ok">PASS</td></tr>
+<tr><td>Sign text clears 4.5:1 on its plank in all four lighting bands</td><td class="ok">PASS</td></tr>
+<tr><td>The &sect;11.2 manifest's counts sum to the stated sheet total</td><td class="ok">PASS</td></tr>
 <tr><td>The stated ratios in &sect;3.6 match the computed ratios</td><td class="ok">PASS</td></tr>
 <tr><td>The sprite layer sets <code>image-rendering: pixelated</code> and no filter (NFR-012)</td><td class="ok">PASS</td></tr>
 <tr><td>Every motion rule names a duration, an easing and a fallback</td><td class="ok">PASS</td></tr>

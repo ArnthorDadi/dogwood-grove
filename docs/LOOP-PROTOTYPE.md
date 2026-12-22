@@ -45,7 +45,7 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 | Phase | Budget |
 |---|---|
 | Build | **1 day.** If it takes longer, the scope is wrong: cut, don't extend. |
-| Use | **7 calendar days.** One full rolling window, so `bloom` is reachable. |
+| Use | **7 calendar days.** A plant blooms on its seventh completed day, so `bloom` is reachable. |
 | Self-debrief | 30 minutes on day 8, written down in `DECISION.md` (§7). |
 
 ---
@@ -55,15 +55,16 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
   CSS. It links `research/design/design-tokens.css` for colour. No framework, no
   build, no dependency. Nothing is added to `package.json`.
-- **SC-01 only, simplified:** the six core plots (`plot.read`, `plot.exercise`,
-  `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`), in fixed positions,
+- **SC-01 only, simplified:** the six core plots (`plot.01`, `plot.02`,
+  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions,
   on one screen at 390 px, dark theme.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
 - **Window** = distinct days recorded in the 7 days ending today (R-06).
-- **Stage** = `seedling` / `sprout` / `bud` / `bloom` at window 1 / 3 / 5 / 7 (R-01,
-  R-05). Stages never go down (R-04): the plot shows the highest stage reached.
+- **Stage** = `seedling` / `sprout` / `bud` / `bloom` on the plant's 1st / 3rd / 5th / 7th
+  completed day (R-01, R-05). Stages never go down (R-04). Within one week this is the same
+  number as the window, so a prototype that reads the stage from the window behaves the same.
 - **Feedback** is a cross-fade on the tapped bed, under 2 s, local and synchronous
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
 - **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
@@ -95,7 +96,7 @@ tokens), **NFR-010** (only strings from design §7.5, plus the six habit names a
 **no `setInterval`**, no confetti or celebration, `prefers-reduced-motion` honoured,
 44 × 44 px tap targets (NFR-007).
 
-Copy used, all from design §7.5: bed captions `today` / `not yet` / the family name,
+Copy used, all from design §7.5: the name plank (the habit's name),
 `Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`.
 
 ---

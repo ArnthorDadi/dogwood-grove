@@ -51,9 +51,9 @@ generated placeholder sheets stand in until the real art lands.
 
 A habit tracker rewards the *act of recording*. A habit game must reward the
 *act itself*, or it becomes a ledger with a skin on it. So there is no
-currency, no points, no spendable reward. Each habit completion seeds a plant
-from that habit's family; the plant grows over days; two mature plants of the
-same family can be cross-pollinated into a hybrid variety that is unique and
+currency, no points, no spendable reward. Each habit completion plants a seedling
+from that habit's family or grows the one already there; two mature plants from
+the same plot can be cross-pollinated into a hybrid variety that is unique and
 collectible. Growth is **not spendable**, so there is nothing to optimise —
 which is what keeps the game from calcifying into a spreadsheet. The garden
 never dies, nothing is ever lost, and there are no rigid streaks: each habit
@@ -77,7 +77,7 @@ in the research even though the characters are not in the MVP.
 | In | Not in |
 |---|---|
 | The garden, six core plots, bonus plots | The dog |
-| Five core habits, one tap each | Grandma, grandpa and the other figures |
+| Six core habits, one tap each | Grandma, grandpa and the other figures (her own figure and his, on the porch, are drawn; they carry no data) |
 | Plant families, varieties, cross-pollination | Offline recording (the MVP needs a connection) |
 | 7-day rolling window per habit | Any app-store presence |
 | The shared garden: he sees the garden, not the habits | Notifications to the player |
@@ -116,7 +116,7 @@ research/
       frd-source.md              ← the document's content, in Markdown
   design/
     UI-UX-DESIGN.html         ← the UI/UX design system (open in a browser)
-    design-tokens.css         ← the token deliverable, 240 tokens
+    design-tokens.css         ← the token deliverable, 253 tokens
     build_report.py            ← generates the HTML from the source below
     source/
       design-source.md         ← the document's content, in Markdown
@@ -259,8 +259,8 @@ than presented as fact. The four most consequential findings:
 - **The projection separation is structural, not conventional.** The garden
   table carries a plant *family*, never a habit id; the mapping lives in a
   table the viewer endpoint never joins; and the Zod projection schema has no
-  field for a habit. And because the partner writes nothing in the MVP, there
-  is no viewer write path for the habit log to leak through at all.
+  field for a habit. The partner writes nothing to the garden: his link can save
+  only his own phone's notification sign-up, in a table of its own.
 - **She can recover her garden.** The owner token is derived from a passphrase
   on her device, so she can set the app up on a new phone from memory alone.
   The passphrase is never stored and never transmitted; the server holds only
@@ -321,13 +321,11 @@ daily loop, and the extension points for the dog and the figures.
 
 The most consequential decisions:
 
-- **Four growth stages — seedling, sprout, bud, bloom — at rolling-window
-  thresholds of 1 / 3 / 5 / 7.** Maturity is a *separate*, more forgiving
-  concept: a plant is mature at window ≥ 5, so the cross mechanic does not
-  require a perfect week.
-- **A plant's stage is recorded and never regresses.** A missed day changes
-  the window, not the plant. A stage derived purely from the current window
-  would visibly regress, which is a shame state by another name.
+- **Four growth stages — seedling, sprout, bud, bloom — on a plant's own 1st,
+  3rd, 5th and 7th completed day.** The days need not be in a row. When a plant
+  has bloomed, the next tap starts a new one.
+- **A plant never goes backwards.** A missed day changes the 7-day window, not
+  the plant: the plant waits for the next tap.
 - **Variety is sequential and cyclic, never random.** A random *colour* is not
   a random *reward* — every plant is worth exactly one — but a random pick
   would still make the appearance of something new a lottery, so the rule is
@@ -335,8 +333,8 @@ The most consequential decisions:
   appears.
 - **The cross is offered and accepted with one tap; both parents survive.**
   A consuming cross would remove a plant she grew for two weeks, which is
-  loss. There are 30 possible hybrids, one per unordered pair of varieties
-  within a family.
+  loss. There are 36 possible hybrids, one per unordered pair of varieties
+  within each core family. Both parents are plants the same plot has grown.
 - **The season is derived from the real date**, and bonus plots are **not**
   season-gated — which resolves a contradiction in the research document
   (§9 CC-2).
@@ -364,8 +362,8 @@ sub-decision no rule body references, a coverage table whose counts disagree
 with the requirement tables, a citation used but never defined, a bibliography
 entry never cited, a placeholder in the prose, a requirement that violates the
 MVP's scope rules, a §7 that declares a table other than the six the schema
-specifies, a §8 that declares more than one viewer-reachable endpoint or any
-viewer-reachable write, an output that references an external resource, or an
+specifies, a §8 whose viewer-reachable endpoints are not exactly the three in
+FR-076, an output that references an external resource, or an
 output missing its script block.
 
 ---
@@ -377,7 +375,7 @@ interface contract. It is a self-contained HTML document — no network requests
 no build step needed to view it. Open it directly in a browser.
 
 It covers fifteen sections: design direction, heritage, the colour system, the
-token system, the type scale, 22 component specifications, the screen
+token system, the type scale, 28 component specifications, the screen
 specifications for all 27 FRD states, motion, accessibility, anti-patterns, the
 sprite and canvas model, the FRD conflicts, the answered questions, bibliography,
 and build verification.
@@ -385,25 +383,28 @@ and build verification.
 The substance:
 
 - **Colour** — eight OKLCH ramp families at 11 steps each (88 primitives), 27
-  semantic tokens per theme and 20 season tokens, all generated by
-  `source/palette_gen.py`. **Dark is the default theme**, light is built and held
-  to the same contrast bar; every contrast pair passes in both themes (29 rows,
+  semantic tokens per theme, 20 season tokens and four lighting bands, all generated by
+  `source/palette_gen.py`. **The theme follows the clock** — light in the
+  morning and day, dark at golden hour and night — and both are held to the
+  same contrast bar; every contrast pair passes in both themes (29 rows,
   0 failures). `#000000`, `#FFFFFF` and `#FF0000` appear nowhere (NFR-009).
 - **Tokens** — [`research/design/design-tokens.css`](research/design/design-tokens.css),
   structured for Tailwind v4: `@theme` for the primitives, `@theme inline` for
   the semantic bridge, and `@layer base` for the `:root` / `[data-theme]` value
   blocks.
-- **Components** — 22, each with a purpose, the screen states that use it, its
+- **Components** — 28, each with a purpose, the screen states that use it, its
   states, and its accessible name. The hardest is the rolling-window indicator: a
   row of seven identical marks, with three rejected alternatives recorded.
 - **Screens** — SC-01 the garden, SC-02 habit detail, SC-03 settings, SC-04 the
   partner's garden; 27 states, exactly the FRD's set.
-- **Motion** — 20 rules, each with a duration, an easing and a reduced-motion
-  fallback; a 20-item forbidden list.
-- **Garden** — 32 px tile, integer scale ladder 1× / 2× / 3×, DOM elements with
-  sprites rather than a `<canvas>`. **61 sprite sheets + 3 sounds ≈ 152 KB**
-  against NFR-006's 2 MB ceiling (7.4 %), with the largest single asset ~4 KB
-  against the 200 KB cap.
+- **Motion** — 25 rules, each with a duration, an easing and a reduced-motion
+  fallback, including her walk and the figures' idles; a 10-item forbidden list.
+- **Garden** — a golden-hour farmyard: 32 px plant tile, integer scale 2× / 3× /
+  4× by viewport width, DOM elements with sprites rather than a `<canvas>`, a
+  vertically scrolling yard, no pixel font. **74 sprite sheets + 3 sounds,
+  estimated ≈ 276 KB** against NFR-006's 2 MB ceiling (about 13 %), with the
+  largest single asset ~10 KB against the 200 KB cap
+  ([`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) §5).
 - **Accessibility** — WCAG 2.1 AA targets, with §9.8 stating plainly what the
   design does *not* achieve.
 - **Open questions** — all eight were answered; every default was confirmed and
@@ -435,9 +436,9 @@ break.
 
 ## Open work
 
-**All owner decisions are settled (20 December 2026).** FRD §10 Q1–Q7 are
+**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q16 are
 answered in the FRD, design §13's eight questions are confirmed, and design
-§12's three FRD conflicts are accepted. The answers are recorded in §10 of the
+§12's four FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:
 
 - **Sprites** — the app is built against generated placeholder sheets; the real

@@ -35,9 +35,9 @@
 
 Dogwood Grove is a **phone-browser habit tracker for one adult**, dressed as a cozy
 garden game. She installs it to her home screen. Six core habits and six bonus
-habits are each recorded with **one tap**. A tap seeds a plant from that habit's
-plant family; the plant grows over the following days through named stages, and two
-mature plants of one family can be **cross-pollinated** into a deterministic hybrid
+habits are each recorded with **one tap**. A tap plants a seedling from
+that habit's plant family, or grows the one already there; each plant grows with its own
+taps through named stages and blooms on the seventh, and two mature plants of one family can be **cross-pollinated** into a deterministic hybrid
 variety.
 
 There is **no currency, no score, and no streak**. Progress is a **7-day rolling
@@ -57,7 +57,7 @@ passphrase never leaves her device; the server holds only a hash of the derived
 token.
 
 Everything runs on one Cloudflare Worker (TypeScript, `workerd`) serving static
-assets and a three-endpoint JSON API, with Cloudflare D1 for storage, and a daily
+assets and a small JSON API (§8), with Cloudflare D1 for storage, and a daily
 export of the whole garden to CSV plus `manifest.json` in a Git repository [4] [5]. Total
 cost is **$0.00/month, permanently, including while idle**.
 
@@ -70,8 +70,8 @@ desirable, it appears in §11 (Proposed additions) and nowhere else.
 | Excluded | Note |
 |---|---|
 | The dog (Lady) | Its rules are fixed by R-28; its character is deferred. |
-| Grandma, grandpa and the other figures | Their rules are fixed by R-28; their characters are deferred. |
-| Decorations — anything the partner may leave in the garden | Stack D12 / C17. The partner writes nothing at all in the MVP. |
+| Grandma, grandpa and the other figures | Their rules are fixed by R-28; their characters are deferred. The two avatars — the owner's figure and the partner's figure — are in the MVP under R-28 and are not figures in this sense. |
+| Decorations — anything the partner may leave in the garden | Stack D12 / C17. The partner writes nothing to the garden in the MVP. |
 | A live-updating garden page for the partner | Stack D13 / C18. Closed permanently, not deferred. |
 | Offline recording, an outbox, background sync, CRDTs | Stack C5 / D5. The MVP requires a connection. |
 | Any realtime transport — websocket, SSE, long-polling, polling | Stack C6 / D2. One transport: HTTP request/response. |
@@ -107,37 +107,38 @@ normative.
 | **Habit target** | The one-tap threshold for a habit (20 minutes, 6 glasses, 1 meal, …). Fixed by habit research §4.2 and §4.4. It is a floor she clears with one tap and is **never** compared against a count, a quota, or a missed day. |
 | **Check-in** | One recorded completion of one habit on one day. The unit of truth. |
 | **Day** | The calendar date a check-in belongs to, as `YYYY-MM-DD`, in the **owner's configured timezone** (R-24). The pair `(habit_id, day)` is the check-in's primary key and is the idempotency guarantee (C8 / R-03). |
-| **Rolling window** | The count of completed days for a habit within the **7 days ending today**, inclusive. It is never reset by a miss; a miss simply ages out of the window (R-02). |
-| **Plant family** | The visual category of a plant: `foxglove`, `sunflower`, `bluebell`, `tomato`, `marigold`, `iris`, or `perennial` for bonus plots. A family is the **only** thing the garden projection carries about a plant's origin (D3 / R-21). |
+| **Rolling window** | The count of completed days for a habit within the **7 days ending today**, inclusive. It is never reset by a miss; a miss simply ages out of the window (R-06). |
+| **Plant family** | The visual category of a plant: `foxglove`, `sunflower`, `bluebell`, `tomato`, `marigold`, `iris`, or `perennial` for bonus plots. A family is the **only** thing the garden projection carries about a plant's origin (D3 / R-19). |
 | **Variety** | A specific form within a family, e.g. `purple` foxglove, `giant` sunflower, `beefsteak` tomato. Varieties are chosen by rule, not by chance (R-08). |
 | **Hybrid** | A cross-pollinated plant. Its variety is a deterministic function of its two parents, so it is a collectible with a real "complete the set" property (R-12). |
-| **Growth stage** | One of the four named states a plant passes through: `seedling`, `sprout`, `bud`, `bloom`. A stage is a function of the habit's rolling window, not of elapsed time (R-01). |
-| **Mature** | A plant that has reached the `bloom` stage. Maturity is defined by a rolling-window value, and is recorded once in `plants.matured_on` (R-02). |
-| **Season** | One of `spring`, `summer`, `autumn`, `winter`. The season is a **world clock** derived from the real date (R-15). Seasons change what is in flower and how fast growth advances — never which habits exist. |
+| **Growth stage** | One of the four named states a plant passes through: `seedling`, `sprout`, `bud`, `bloom`. A stage is a function of the plant's own **growth**, not of the rolling window or of elapsed time (R-01, R-05). |
+| **Growth** | How many days a plant has been tended: 1 when it is planted, one more for each later day its habit is completed, and never more than 7. It belongs to one plant, never falls, and is never shown as a number (R-05). |
+| **Mature** | A plant that has finished growing: its growth has reached 7. The day is recorded once in `plants.matured_on` (R-02). |
+| **Season** | One of `spring`, `summer`, `autumn`, `winter`. The season is a **world clock** derived from the real date (R-15). Seasons change what is in flower, and hold back a bloom in winter (R-14) — never how fast a plant grows or which habits exist. |
 | **In flower** | A plant is in flower when it has reached the `bloom` stage **and** its family is one of the families currently in flower in the current season (R-14). |
-| **Cross-pollination** | The action that consumes two mature plants of one family and produces one hybrid plant of that family (R-12). |
+| **Cross-pollination** | The action that takes two mature plants grown on one plot, keeps both, and adds one hybrid plant of their family to that plot (R-09, R-11). |
 | **Plot set** | The fixed set of twelve plots — six core, six bonus — and their ids, kinds and unlock sources. A constant, not user data (R-02, R-16). |
 | **Owner** | The single adult who records habits. Holds the **owner token**, derived on her device from her passphrase. One garden, one owner (C4 / D4). |
-| **Partner** | The second person. Holds the **viewer token** and reads the garden projection. He writes nothing in the MVP (D12 / C17). |
+| **Partner** | The second person. Holds the **viewer token** and reads the garden projection. He writes nothing to the garden in the MVP (D12 / C17). The one thing he may save is his own phone's notification sign-up (§10 Q14). |
 | **Owner token** | A secret derived on the owner's device from her passphrase with a memory-hard KDF. Sent to the server; stored there only as a SHA-256 hash. Grants everything: write check-ins, read the garden, read the habit log, create crosses, manage access. |
-| **Viewer token** | A random 128-bit value, Crockford Base32 encoded to 26 characters, generated with `crypto.getRandomValues()`. Held in the partner's `localStorage`. Grants exactly one thing: `GET /api/garden`. |
-| **Access row** | One row in the `access` table: a token hash, a role (`owner` or `viewer`), the KDF and salt used to derive it (owner only), and a `revoked_at` (R-22). |
-| **Garden projection** | The serialised view of the garden: plots, plants, season, and the varieties found. It contains **no habit ids, no counts, no completion dates, and no rolling windows**. The partner receives only this (R-21 / D3). |
-| **Habit log** | The serialised view of her habits: the six core habits, their rolling windows, their history. Reachable with the owner token only (R-21). |
-| **Projection separation** | The property that the garden cannot be used to reconstruct the habit log, enforced three times over: authorisation, schema, and type (R-21 / D3 / C7). |
+| **Viewer token** | A random 128-bit value, Crockford Base32 encoded to 26 characters, generated with `crypto.getRandomValues()`. Held in the partner's `localStorage`, with a copy in the owner's (R-20). Grants `GET /api/garden`, and turning notifications on or off for the partner's own phone (§10 Q14). Nothing else. |
+| **Access row** | One row in the `access` table: a token hash, a role (`owner` or `viewer`), the KDF and salt used to derive it (owner only), and a `revoked_at` (R-20, R-21). |
+| **Garden projection** | The serialised view of the garden: plots, plants, season, and the varieties found. It contains **no habit ids, no counts, no completion dates, and no rolling windows**. The partner receives only this (R-19 / D3). |
+| **Habit log** | The serialised view of her habits: the six core habits, their rolling windows, their history. Reachable with the owner token only (R-19). |
+| **Projection separation** | The property that the garden cannot be used to reconstruct the habit log, enforced three times over: authorisation, schema, and type (R-19 / D3 / C7). |
 | **Garden state** | The server's authoritative garden: the plot set, the plants table, the season derived from the date, and the variety catalogue. |
 | **Habit state** | The server's authoritative habit log: the `checkins` table and the `habit_family` mapping. |
-| **Variety catalogue** | The accumulated set of distinct varieties present in the garden. It grows; it never resets. It is part of the projection because it reveals nothing about habits (R-08). |
-| **Optimistic write** | The client's local application of a tap's effects — sound, sprout animation, plant transition — performed **synchronously, without waiting for the server**, and rolled back visibly if the write fails (R-20 / C9). |
+| **Variety catalogue** | The accumulated set of distinct varieties that have bloomed in the garden. It grows; it never resets. It is part of the projection because it reveals nothing about habits (R-08). |
+| **Optimistic write** | The client's local application of a tap's effects — sound, animation, growth — performed **synchronously, without waiting for the server**, and rolled back visibly if the write fails (R-23 / C9). |
 | **Pending write** | A check-in the client has applied optimistically but the server has not yet confirmed. |
-| **Rollback** | The client's removal of an optimistic transition when its write fails. The failure is surfaced in a non-shaming way; the habit is recorded nowhere (R-20 / D5). |
-| **Offline** | The client has no usable connection to the server. The shell still opens from the service-worker cache; recording a habit is not possible (R-21/D5). |
+| **Rollback** | The client's removal of an optimistic transition when its write fails. The failure is surfaced in a non-shaming way; the habit is recorded nowhere (R-27 / D5). |
+| **Offline** | The client has no usable connection to the server. The shell still opens from the service-worker cache; recording a habit is not possible (R-27 / D5). |
 | **Day boundary** | The instant at which the owner's configured timezone rolls over to the next date, and the check-in key changes (R-24). |
-| **Evening wind-down** | The end-of-day state of the garden, entered at the configured evening hour, showing what grew today and no longer offering today's plots (R-26). |
-| **Reminder** | A gentle push notification to the owner. **Not in the MVP** (R-27). Named so the rule exists before the feature. |
-| **Export** | The daily job that writes the whole garden to `garden/*.csv` plus `garden/manifest.json` in a Git repository (R-28 / D6). |
-| **Manifest** | The `manifest.json` in the export: schema version, export timestamp, row counts, and the complete DDL. It is what makes the export restorable (R-28). |
-| **Capability link** | The URL carrying the viewer token. Possession is access. It is never a login, never a session, and never a third-party identity (R-22). |
+| **Evening wind-down** | The end-of-day state of the garden, entered at the configured evening hour, showing what grew today. The plots stay tappable (R-25). |
+| **Reminder** | A gentle push notification to the owner. **Not in the MVP** (R-26). Named so the rule exists before the feature. |
+| **Export** | The daily job that writes the whole garden to `garden/*.csv` plus `garden/manifest.json` in a Git repository (R-30 / D6). |
+| **Manifest** | The `manifest.json` in the export: schema version, export timestamp, row counts, and the complete DDL. It is what makes the export restorable (R-30). |
+| **Capability link** | The URL carrying the viewer token. Possession is access. It is never a login, never a session, and never a third-party identity (R-20). |
 
 ---
 
@@ -173,9 +174,9 @@ normative.
 
 | ID | Question | Chosen | Effect |
 |---|---|---|---|
-| OQ-A | What are the four growth stages called? | **A1 — seedling, sprout, bud, bloom** | The names the sprite set must depict, in order. `bloom` is the mature stage. |
-| OQ-B | Does a plant's stage come from the rolling window or from elapsed days? | **B1 — the rolling window** | A missed day is already handled by the window; a time-based rule would need a second penalty mechanism. |
-| OQ-C | What is the exact threshold at which each stage begins? | **C1 — 1 / 3 / 5 / 7 of the last 7 days** | Four stages, four thresholds, one number each. The rolling window never exceeds 7. |
+| OQ-A | What are the four growth stages called? | **A1 — seedling, sprout, bud, bloom** | The names the sprite set must depict, in order. |
+| OQ-B | Does a plant's stage come from the rolling window, from elapsed days, or from its own completed days? | **B3 — its own completed days** (§10 Q13) | A missed day changes nothing: the plant waits for the next tap. |
+| OQ-C | What is the exact threshold at which each stage begins? | **C1 — the plant's 1st / 3rd / 5th / 7th completed day** | Four stages, four thresholds, one number each. Growth stops at 7. |
 | OQ-D | Is the second tap on the same habit on the same day a no-op? | **D1 — yes, idempotent** | Enforced by the composite primary key (C8), not by application logic. |
 | OQ-E | How is a variety chosen when a habit repeats? | **E1 — sequential, in a fixed per-family order, cycling** | Deterministic, non-random, and every variety eventually appears. No rarity, no gambling. |
 | OQ-F | Can a variety repeat before the cycle completes? | **F1 — no, within one family cycle** | The cycle guarantees an unseen variety each time, which is the "collecting" pleasure without a random reward. |
@@ -185,7 +186,7 @@ normative.
 | OQ-J | Is the season derived from the real date or from play? | **J1 — the real date**, via the owner's timezone | A play-derived clock would need a "time passes" mechanic, which is a progression mechanic — exactly what this product refuses. |
 | OQ-K | Does a bonus plot's plant differ from a core plant? | **K1 — same growth rules, different family, and it is not eligible to cross** | Bonus plants are mixed perennials; a cross between two bonus plants would produce an unbounded set. |
 | OQ-L | Does a bonus habit affect a core habit's window or plant? | **L1 — no** | Two progress measures would recreate the scoreboard the design refuses. |
-| OQ-M | Does the viewer token ever appear in the owner's own client? | **M1 — no** | The owner token is the only token her device holds. |
+| OQ-M | Does the viewer token ever appear in the owner's own client? | **M2 — yes, as a copy of the link** (§10 Q16) | She needs it to send the link again. Her device already holds the owner token, which can do far more. |
 | OQ-N | What does the partner's notification say? | **N1 — a plant name and a garden image, never a habit** | The notification must not reconstruct the habit log (D3 / D7). |
 | OQ-O | Which timezone defines a `day`? | **O1 — the owner's configured timezone**, defaulting to the device timezone at setup | A `day` string must mean one and only one calendar date. |
 | OQ-P | What does the owner see on a failed write? | **P1 — a visible, non-shaming message and the tap is rolled back** | The research is explicit that a tap which looks recorded but is not is worse than a visible failure. |
@@ -202,15 +203,15 @@ normative.
 |---|---|
 | **A.** Two stages — seedling and mature | Too coarse. Habit research §2.5 asks for *many small, visible successes*; two stages give one. |
 | **B.** Three stages — seed, sprout, bloom | Loses the "bud" beat. The research names "sprouts, buds, blooms" as three distinct stages, so a three-stage model would have to merge two of them and lose the pre-bloom tension. |
-| **C.** Four stages — seedling, sprout, bud, bloom | Four visible states, matching the four distinct thresholds of a 7-day window (OQ-C). The research's own words (sprout, bud, bloom) are covered, plus a pre-sprout state for a brand-new plant. |
-| **D.** Five stages — seed, seedling, sprout, bud, bloom | Five states need five thresholds in a seven-day window, which leaves one day unaccounted for and makes the mapping arbitrary. |
+| **C.** Four stages — seedling, sprout, bud, bloom | Four visible states, matching four thresholds in the seven days a plant takes to grow (OQ-C). The research's own words (sprout, bud, bloom) are covered, plus a pre-sprout state for a brand-new plant. |
+| **D.** Five stages — seed, seedling, sprout, bud, bloom | Five states need five thresholds in seven days of growth, which leaves one day unaccounted for and makes the mapping arbitrary. |
 | **E.** A continuous growth value with no named stages | No names for the sprites to depict and no testable state; the UI/UX pass would have nothing to draw and the tests would have nothing to assert. |
 
 **Approved: C.** The stages are **`seedling`, `sprout`, `bud`, `bloom`**, and the
 thresholds are fixed at OQ-C. (sub-decision OQ-A)
 
-**Reasoning.** The stage count is not a free aesthetic choice; it is forced by the
-rolling window. A 7-day window can be meaningfully divided into four bands, and
+**Reasoning.** The stage count is not a free aesthetic choice; it follows from the
+seven days a plant takes to grow. Seven days divide into four bands, and
 habit research §2.5's self-efficacy argument ("a garden that visibly fills in over a
 week is fifty successes") wants each band to be its own visible success. Option B
 is the closest rival and is rejected because it must decide whether "sprout" and
@@ -223,19 +224,16 @@ the UI/UX pass: the sprite set must depict exactly these four names, in this ord
 and the tests must assert the transition between them. A continuous value gives the
 designer nothing to draw and the build nothing to gate.
 
-The stage names are the ones the design already used. `bloom` is the mature stage
-(R-02); `bud` is deliberately the near-miss state, because the moment before a
-flower opens is the moment the window is nearly full and the player has earned
+The stage names are the ones the design already used. `bud` is deliberately the
+near-miss state, because the moment before a flower opens is when the player has earned
 anticipation.
 
-**Runtime/constraint implication.** Pure function of the habit's rolling-window
-count: `stage(window) = STAGES[window >= 1 ? 0 : 0]` with thresholds 1 / 3 / 5 / 7.
-The client's optimistic transition and the server's authoritative recomputation MUST
-use the same function, so it lives in **one shared module** imported by both (the
-stack's Layer-2 discipline: one shared schema/domain module, no duplication). No
-extra database state is required to know a plant's stage — it is derived — but the
-*achieved* stage at maturity is recorded in `plants.matured_on` (R-02). Implementation
-cost: **easy** (a four-line lookup and its unit test).
+**Runtime/constraint implication.** Pure function of the plant's own growth, with
+thresholds 1 / 3 / 5 / 7 and the winter rule of R-14. The client's optimistic transition
+and the server's authoritative value MUST use the same function, so it lives in **one
+shared module** imported by both (the stack's Layer-2 discipline: one shared
+schema/domain module, no duplication). The stage itself is never stored; the growth it is
+derived from is (R-04). Implementation cost: **easy** (a four-line lookup and its unit test).
 
 ---
 
@@ -247,45 +245,43 @@ cost: **easy** (a four-line lookup and its unit test).
 |---|---|
 | **A.** A total completion count for the habit (e.g. the 10th ever) | Not recoverable from the 7-day window without a separate counter, which would be a second progress measure. It also punishes returning after a long absence: a long-standing habit would need to start over. |
 | **B.** A rolling-window value — mature at window = 7 | Simple, and directly ties maturity to "a perfect week", which is close to the anti-pattern of a rigid streak: a window of 7 is achievable but a window of 6 is visibly "not mature", which reads as a near-fail state. |
-| **C.** A rolling-window value — mature at window ≥ 5 | Forgiving (two days of the last seven may be missed), and it still requires a sustained week. Reaching it twice, with a gap, is what produces the two mature plants a cross needs. |
+| **C.** A rolling-window value — mature at window ≥ 5 | Forgiving (two days of the last seven may be missed), but it reads the habit, not the plant: it does not say which of a plot's plants has matured. |
 | **D.** Elapsed days since planting | A time-based maturity would punish a week in which she was ill. It would also make a plant mature while nothing happened, which is the anti-pattern of rewarding the calendar rather than the behaviour (habit research §3.2, failure mode 3). |
 | **E.** Maturity is whatever the designer decides per family | Not implementable: the cross mechanic needs a single testable definition. |
+| **F.** The plant's own growth: mature when it has finished growing, on its 7th completed day | One definition, no deadline. The seven days need not be in a row, so a missed day delays maturity and never undoes any of it. |
 
-**Approved: C.** A plant is **mature** when its habit's 7-day rolling window is
-**5 or more**. The stage thresholds (OQ-C) are `seedling` at 1–2, `sprout` at 3–4,
-`bud` at 5–6, `bloom` at 7 — and **maturity is a separate, more forgiving concept
-than the `bloom` stage**.
+**Approved: F (owner decision, 2026-12-22, §10 Q13; it replaces C).** A plant is
+**mature** when it has **finished growing**: when its growth (R-05) reaches **7**.
 
-**Reasoning.** This is the rule that most needed deciding, because the cross
-mechanic depends on it and both the anti-pattern list and the window rule bear on it.
+**Reasoning.** The cross mechanic depends on this rule, and both the anti-pattern list
+and the no-shame rule bear on it.
 
-Option B (mature only at 7/7) is rejected on the no-shame constraint. A 7-day window
-is the measure the whole product uses; making maturity require a perfect window
-means a missed day reads as "not yet", which is a reset in everything but name. The
-habit research is unambiguous that one missed day does not materially disrupt habit
-formation (S1) and that rigid counters are a documented abandonment mechanism (S13,
-S14). A threshold of 5 tolerates two missed days in the week and still demands a
-sustained habit.
+Options B and C read the habit's rolling window. That worked only while it was unclear
+what one plant's life looks like; once each plant grows with its own completed days
+(R-05), the plant has a natural end to its growth, and that is the simplest definition of
+mature. Option C's two forgiven days are not lost: under F **any** number of days may be
+missed between two completions, because there is no window for the plant to fall out of.
+The habit research is unambiguous that one missed day does not materially disrupt habit
+formation (S1) and that rigid counters are a documented abandonment mechanism (S13, S14).
 
-Option A is rejected because it reintroduces a lifetime counter — the very thing
-§6.4 of the research forbids — and because it makes maturity unreachable for a
-returning player in a way the rolling window does not.
+Option A is rejected because it is a lifetime counter for the habit — the very thing
+§6.4 of the research forbids. Growth under F belongs to one plant, stops at 7 and starts
+again with the next plant.
 
 Option D is rejected as a direct instance of the research's third clicker failure
 mode: the reward would be proportional to the calendar rather than to the behaviour.
 
-**The subtlety, stated plainly.** `bloom` is the stage at window = 7; `mature` is the
-property at window ≥ 5. A plant can be mature and still visibly be a `bud`. This is
-deliberate and it is what makes the cross feel earned rather than automatic: the
-owner has two plants that have both proven a real week, but neither is required to be
-in full bloom. `plants.matured_on` records the date maturity was first reached, and
-is **nullable** — null means "not yet mature", and it is never cleared.
+**Mature and `bloom` are almost the same moment.** Outside winter a plant blooms on the
+day it matures. In winter it matures at `bud` and opens in spring (R-14). It counts as
+mature for a cross either way. `plants.matured_on` records the day, is **nullable** — null
+means "still growing" — and is never cleared.
 
-**Runtime/constraint implication.** Maturity is **derived** from the habit log at
-read time and **recorded** once, in `plants.matured_on` (TEXT, nullable, `YYYY-MM-DD`),
-by the write path. The cross mechanic (R-12) queries for mature plants, so the
-`plants` table needs an index on `(family, matured_on)`. No counter column, no
-lifetime total, nothing to reset. Implementation cost: **easy**.
+**Runtime/constraint implication.** `plants.matured_on` (TEXT, nullable, `YYYY-MM-DD`) is
+set once, by the check-in that takes `growth` to 7, to the garden's current date (R-24).
+That is not always the check-in's `day`: a tap sent just after midnight matures the plant on
+the date it arrives, so a stage never depends on a date in the past. The cross
+mechanic (R-12) queries for mature plants, so the `plants` table needs an index on
+`(family, matured_on)`. Implementation cost: **easy**.
 
 ---
 
@@ -301,7 +297,8 @@ lifetime total, nothing to reset. Implementation cost: **easy**.
 | **D.** The second tap creates a second plant (the naive reading of "one tap = one plant") | Breaks C8/R3 outright and makes the garden count taps rather than days. |
 
 **Approved: B.** The second tap on the same habit on the same day is **idempotent**:
-no error, no second check-in, no second plant, no change to the rolling window. (sub-decision OQ-D)
+no error, no second check-in, no second plant, no second day of growth, no change to the
+rolling window. (sub-decision OQ-D)
 
 **Reasoning.** The stack has already made this a hard constraint and has already
 solved it in the schema: `PRIMARY KEY (habit_id, day)` means the duplicate write is
@@ -321,11 +318,13 @@ today" before applying the optimistic transition. That check is a UI convenience
 the server's guarantee is the primary key, and it is the one that counts.
 
 **Runtime/constraint implication.** Server: one `INSERT OR IGNORE INTO checkins
-(habit_id, day, created_at)`, and the number of rows actually changed determines
-whether a plant is created. **No application-level existence check** — that would
+(habit_id, day, created_at)`, and whether it added a row determines whether anything
+grows (R-05). The check-in and its growth are written in **one transaction**: both are
+kept or neither is, and §7.2 gives the statements. **No application-level existence check** — that would
 introduce a race an agent would eventually write (the stack names this explicitly).
-Client: a local "completed today" set consulted before applying the optimistic
-transition. The idempotency test is stack CI gate G7. Implementation cost: **easy**.
+Client: a local "completed" set, **each entry carrying its `day`**, consulted before
+applying the optimistic transition. The tap's own `day` is looked up in it, so a page left
+open since yesterday never takes yesterday's completion for today's (R-24). The idempotency test is stack CI gate G7. Implementation cost: **easy**.
 
 ---
 
@@ -347,66 +346,77 @@ because of a miss.
 The rule has to separate two things that are easy to conflate, and the
 separation is load-bearing:
 
-- The **stage of a plant is a recorded fact**. It is set when the plant is planted
-  and advanced as the habit's rolling window grows. **It never regresses.**
+- The **growth of a plant is a recorded fact**. It starts at 1 when the plant is planted
+  and rises by one for each later day the habit is completed, up to 7. **It never falls**,
+  so the stage derived from it never regresses.
 - The **rolling window of a habit** is a live count that rises and falls with the
-  window's contents. It is a measure of *now*, and it is allowed to fall.
+  window's contents. It is a measure of *now*, and it is allowed to fall. It has no effect
+  on any plant.
 
-The stage advances when the habit's rolling window crosses a threshold **higher
-than the stage's current threshold**, and it does not retreat when the window
-falls back. This is the single most important sentence in this rule: **the garden
-is a record of what she achieved, not a mirror of her current streak.**
+This is the single most important sentence in this rule: **the garden is a record of what
+she achieved, not a mirror of her current streak.** After a week away the plant stands
+exactly where she left it, and the next tap grows it.
 
 **Reasoning.** Habit research §6.3 is the strongest constraint in the product: "the
 garden never dies… a missed day means the plot stays empty. That is it." The
 research also requires the growth curve to *tolerate gaps* (§11's risk register
-says "the plant growth curve already tolerates gaps"). A window-derived stage that
-could regress would not tolerate gaps; it would expose them.
+says "the plant growth curve already tolerates gaps"). A stage read from the current
+window would not tolerate gaps; it would expose them.
 
-The cost of this choice, stated honestly: the stage is no longer a pure function of
-the current window, so the stage must be **stored on the plant row**. That is a
-small schema cost and a large psychological one, and the trade is worth it. It also
-means a plant's stage is a **monotone non-decreasing** value — a fact that is
-trivially testable, which is the kind of property that makes a build gate possible.
-
-**Runtime/constraint implication.** `plants.stage` becomes a persisted column
-(TEXT, one of the four stage names, default `'seedling'`), advancing monotonically.
-The advance rule is evaluated on the write path and on read. The window itself is
-computed from `checkins` with a single indexed query over the last 7 days. The
-"stage never regresses" property is a unit test on the pure advance function.
-Implementation cost: **easy**.
+**Runtime/constraint implication.** `plants.growth` is a persisted INTEGER from 1 to 7,
+default 1. It is written only by the check-in path, only upwards. The stage is computed
+from it on read. The "stage never regresses" property is a unit test on the pure stage
+function. Implementation cost: **easy**.
 
 ---
 
-#### R-05 — Does the rolling window advance growth continuously, or in discrete stages?
+#### R-05 — What makes a plant grow, and does it grow continuously or in discrete stages?
 
 **Options considered.**
 
 | Option | Consequence |
 |---|---|
 | **A.** Continuously — the plant grows a fraction each day | Needs a fractional growth value, a continuous sprite scale, and a test that asserts a float. The research's stack risk register explicitly warns against floats in the state machine. It also makes "what stage is this plant in?" a question without an answer. |
-| **B.** Discretely — the plant advances a whole stage each time the window crosses a threshold | Four named states, four thresholds, no floats, and the sprite set has exactly four images per family. The window crosses 1, 3, 5 and 7, so there are exactly four moments to celebrate. |
-| **C.** One stage per day, regardless of the window | Decouples growth from behaviour. A plant would mature after a fixed number of days whether or not the habit was done — the clicker's failure mode 3. |
+| **B.** Discretely, by the habit's window — the plant advances a whole stage each time the window crosses a threshold | Four named states and no floats, but the window belongs to the habit, not to a plant. If every tap also seeds a plant, no plant ever has its own life; and at five days a week the window never reaches 7, so nothing would ever bloom. |
+| **D.** Discretely, by the plant's own completed days — each completed day grows the plant on the plot, and a new one starts when it is finished | The same four states and thresholds, and one plant to follow from seedling to bloom. A missed day makes the plant wait. |
+| **C.** One stage per day, whether or not the habit was done | Decouples growth from behaviour. A plant would mature after a fixed number of days whether or not the habit was done — the clicker's failure mode 3. |
 
-**Approved: B.** Growth advances in **discrete stages**, at the thresholds in OQ-C: (sub-decision OQ-B)
-**1, 3, 5 and 7** completed days within the 7-day window.
+**Approved: D (owner decision, 2026-12-22, §10 Q13; it replaces B).** A plant grows with
+**its own completed days**, in discrete stages. (sub-decision OQ-B)
+
+**What a completed day does.** The first completion of a habit on a day does exactly one
+of two things on that habit's plot:
+
+1. **The plot is empty, or the plant on it has finished growing** (growth 7; a hybrid
+   always has): a new plant is planted, with growth 1. It takes the place of the one on
+   show, which is kept (FR-009).
+2. **The plant on the plot is still growing**: its growth rises by one.
+
+**The stages.** `seedling` at growth 1–2, `sprout` at 3–4, `bud` at 5–6, `bloom` at 7, with
+R-14's exception in winter. (sub-decision OQ-C) So a plant blooms on its seventh completed
+day: after a week of daily taps, or about ten days at five a week. The next tap after that
+starts the next plant. A plot never has more than one growing plant, and it is always the
+one on show, because a cross is offered only when nothing on the plot is still growing (R-09).
 
 **Reasoning.** The research's own anti-pattern list forbids a reward decoupled from
-the behaviour (S12, S17), and the thresholds are the only place where the window is
-read as a growth quantity at all. Discrete stages also give the UI/UX pass a finite,
-nameable set of sprites and give the tests a finite set of assertions — the stack
-names the growth state machine as one of the required unit tests (Layer 12), and a
-continuous growth value makes that test awkward.
+the behaviour (S12, S17); here every step of growth is one completed day and nothing else.
+Discrete stages give the UI/UX pass a finite, nameable set of sprites and give the tests a
+finite set of assertions — the stack names the growth state machine as one of the required
+unit tests (Layer 12), and a continuous growth value makes that test awkward.
 
 The thresholds are not evenly spaced and this is intentional: 1, 3, 5, 7 gives a
 quick first visible result (day 1 is a seedling — the reward-timing research demands
-feedback immediately), a middle, and a final band that needs only 7. It also means
-**maturity (≥ 5, R-02) is reached one band before bloom (7)**, which is what makes
-the cross mechanic work without requiring a perfect week.
+feedback immediately), a middle, and a final step. On the 2nd, 4th and 6th days the stage
+does not change; the tap still waters the plot at once, which is that day's visible result.
 
-**Runtime/constraint implication.** A pure function `stageFor(window: number)` with a
-four-entry lookup, plus the monotone advance rule from R-04. No floats anywhere in
-the growth path. Implementation cost: **easy**.
+**Is growth a second progress measure?** It would be if it were shown. It is not: she sees
+a plant, never a number out of seven, on any screen (FR-040). It also has no deadline, so
+there is nothing to fall behind on.
+
+**Runtime/constraint implication.** A pure function `stageFor(plant, today)` with a
+four-entry lookup and the winter rule from R-14, and a pure function for the two cases
+above, both shared by the client and the Worker. No floats anywhere in the growth path.
+Implementation cost: **easy**.
 
 ---
 
@@ -437,7 +447,7 @@ The wording "N of the last 7" is itself a requirement, not decoration. The resea
 is explicit that "5 of the last 7" is honest and non-judgmental and "shows recovery
 rather than failure", and the number must never be rendered with a deficit framing
 (no "2 missing", no progress bar that reads as a deficit). The window is also
-**never** shown to the partner (R-21).
+**never** shown to the partner (R-19).
 
 **Runtime/constraint implication.** One indexed query per habit over
 `checkins(habit_id, day)` for the 7-day range; the result is an integer 0–7. The
@@ -461,20 +471,28 @@ server's value wins on reconciliation. Implementation cost: **easy**.
 
 | Plot id | Kind | Unlocked by | Family |
 |---|---|---|---|
-| `plot.read` | core | always | `foxglove` |
-| `plot.exercise` | core | always | `sunflower` |
-| `plot.hydrate` | core | always | `bluebell` |
-| `plot.cook` | core | always | `tomato` |
-| `plot.house` | core | always | `marigold` |
-| `plot.paint` | core | always | `iris` |
-| `plot.greenhouse` | bonus | Tidy up | `perennial` |
-| `plot.kitchen` | bonus | Cook something new | `perennial` |
-| `plot.bench` | bonus | Call a friend | `perennial` |
-| `plot.music` | bonus | Music practice | `perennial` |
-| `plot.stone` | bonus | Stretch | `perennial` |
-| `plot.desk` | bonus | Journal | `perennial` |
+| `plot.01` | core | always | `foxglove` |
+| `plot.02` | core | always | `sunflower` |
+| `plot.03` | core | always | `bluebell` |
+| `plot.04` | core | always | `tomato` |
+| `plot.05` | core | always | `marigold` |
+| `plot.06` | core | always | `iris` |
+| `plot.07` | bonus | Tidy up | `perennial` |
+| `plot.08` | bonus | Cook something new | `perennial` |
+| `plot.09` | bonus | Call a friend | `perennial` |
+| `plot.10` | bonus | Music practice | `perennial` |
+| `plot.11` | bonus | Stretch | `perennial` |
+| `plot.12` | bonus | Journal | `perennial` |
 
 **Owner decision, 2026-12-20:** Move renamed Exercise; Paint (iris) added as the sixth core habit; Walk the dog and the Dog Path plot removed. Paint's target (15 minutes) and its family are owner decisions, not habit-research findings.
+
+**Plot ids are neutral numbers (owner decision, 2026-12-22, §10 Q11).** The ids are
+in the partner's projection, so an id must never contain a habit's name or hint at
+one. They are zero-padded, so sorting by id gives the yard's order. The bonus plots'
+place names (Greenhouse, Kitchen Garden, Bench, Music Grove, Stone Circle, Writing
+Desk) stay in these documents as descriptions only: they are never an id, a label
+or a string in the partner's build. The table above, which ties a plot to its habit,
+is known only to the server and the owner's build.
 
 The **bonus plot ids and their unlock sources are a constant of the product**, not
 user data. The mapping from bonus habit to bonus plot is fixed at
@@ -496,7 +514,8 @@ they are excluded from crossing (OQ-K).
 **Runtime/constraint implication.** The plot set is a **constant in the shared
 domain module**, not a table — it is the six core habits and six bonus
 habits the research fixed (as amended by the owner decision above), and it is written into the shared schema so the client
-and the server agree. `plants.plot_id` references it. No layout persistence, no
+and the server agree. The plot-to-habit half is a file the partner's route never imports
+(FR-013). `plants.plot_id` references it. No layout persistence, no
 positions column. The UI/UX pass decides the geometry; this rule fixes the *set*
 and the ids. Implementation cost: **easy**.
 
@@ -549,9 +568,10 @@ guarantees every variety appears supports that, where a random pick would not.
 
 **Can a variety repeat?** Within one cycle of a family, **no** — the first foxglove
 is always purple, the second always white, the third always pink, and the fourth
-is purple again. This is the guaranteed-unseen rule (OQ-F): (sub-decision OQ-F) the n-th completion of a
-habit has never produced that variety before within the current cycle, so repetition
-always delivers something new until the cycle completes.
+is purple again. This is the guaranteed-unseen rule (OQ-F): (sub-decision OQ-F) the n-th plant of a
+family has never had that variety before within the current cycle, so repetition
+always delivers something new until the cycle completes. **Hybrids are not counted**: a
+cross does not shift which variety comes next.
 
 **Reasoning.** Option A is rejected on the same reasoning in reverse: a random pick
 would make the *appearance* of a new variety a lottery, and a player who had
@@ -561,18 +581,18 @@ principles warn about (§7.4, "no extrinsic-reward take-over"). Option C is reje
 because a conditional variety leaks a performance signal into the garden, and the
 garden must not be a report. Option D breaks the one-tap rule.
 
-One consequence worth naming: because the variety order is per *family* and the
-family is per *habit*, the variety a plant gets depends only on how many times
-**that habit** has been completed. It does not depend on the day, the season, the
-window, or any other habit. That is what makes it reproducible on the server, in
+One consequence worth naming: the variety a plant gets depends only on how many
+plants **of its family** came before it, hybrids left out. For a core habit those are its
+own plants; the six bonus habits share one family and so one cycle. It does not depend on
+the day, the season or the window. That is what makes it reproducible on the server, in
 the client's optimistic path, and in the export — three places that must agree.
 
 **Runtime/constraint implication.** The variety order is a **constant in the shared
-domain module**. The server computes `variety = order[(plant_count_for_family) % order.length]`
-at write time and stores it in `plants.variety` (TEXT). The client computes the same
+domain module**. The server computes `variety = order[n % order.length]`,
+where `n` is the number of plants of that family with `is_cross = 0`, when it plants one, and stores it in `plants.variety` (TEXT). The client computes the same
 value optimistically from its local projection. Because the counter is per family,
 the write path needs a count of existing plants for that family — one indexed
-`COUNT(*)` per check-in, well inside the D1 read quota (5M rows/day; the owner's
+`COUNT(*)` per new plant, well inside the D1 read quota (5M rows/day; the owner's
 traffic is ~12 requests/day). No random number generator is involved, which also
 means no `Math.random()` can be introduced here by accident. Implementation cost:
 **easy**.
@@ -592,9 +612,9 @@ means no `Math.random()` can be introduced here by accident. Implementation cost
 | **C.** A multi-step ritual — select two plants, confirm, name the hybrid | Breaks the one-tap discipline (C12) and adds a modal to the one screen that must never interrupt. |
 | **D.** Offered only in a settings menu | Buried. The cross is the research's "single best mechanic" (§5.2) and would be nearly invisible. |
 
-**Approved: B.** When **two mature plants of the same family** exist and have not
-already been crossed together, the garden shows a **cross invitation** on those two
-plots. The owner accepts with **one tap** on the invitation; the hybrid appears. (sub-decision OQ-G)
+**Approved: B.** When **two mature plants of the same family** exist whose pair of
+varieties has not been crossed yet (R-12), the garden shows a **cross invitation** on
+**the plot they grew on**. The owner accepts with **one tap** on the invitation; the hybrid appears. (sub-decision OQ-G)
 
 **Reasoning.** B is the only option that preserves both the one-tap discipline and
 the owner's agency over what enters her garden. The research calls the cross
@@ -608,17 +628,32 @@ she was not looking, which is the notification channel's job, not the garden's �
 the research reserves notifications for the *partner* (Q3, D7). Option C is rejected
 on C12. Option D is rejected because it hides the mechanic.
 
+**Both parents come from one plot (owner decision, 2026-12-22, §10 Q12).** Each core
+family has exactly one plot (R-07), so two plants of one family are always two plants
+that plot has grown, one after the other. A plot shows the plant most recently added to
+it, and every earlier one stays in the `plants` table (FR-009, R-11), so a parent
+need not be the plant on show. The research says a cross proves "two habits"; with one
+plot per family it proves that one habit has been kept up, which is the same praise
+for the same behaviour.
+
 **Which pair is offered when three or more mature plants of one family exist?** The
-rule is deterministic: the **two oldest mature, un-crossed plants of that family by
-`matured_on`, then by `id`**. Once that pair has been crossed, the next invitation
-is formed from the two oldest remaining mature plants of that family. This avoids a
+rule is deterministic. Take that family's mature plants, hybrids left out, ordered
+by `matured_on`, then by `id`. Offer the **first pair in that order whose two varieties
+have not been crossed yet**: the oldest plant that has such a partner, with its oldest
+such partner. There is at most one invitation per plot at a time.
+
+**It waits for the plot to be finished.** The invitation is offered only while the plant on
+show is itself mature or a hybrid. A hybrid takes the place of the plant on show, and a
+plant that is still growing must never lose its place half-grown. If she taps the plot
+instead of crossing, a new seedling starts and the invitation comes back when that one has
+finished growing. This avoids a
 choice UI and keeps the rule testable. The owner does not choose the parents — she
 chooses whether to cross.
 
 **Runtime/constraint implication.** The invitation is computed on the write path
 after a plant matures and on read for the garden, using an indexed query on
-`plants(family, matured_on)` and a check that no existing hybrid has the same parent
-pair. The accept action is `POST /api/cross` with `{ parent_a, parent_b }` — one
+`plants(family, matured_on)` and a check that no hybrid of that family already has the
+variety name the pair would make. The accept action is `POST /api/cross` with `{ parent_a, parent_b }` — one
 owner-only endpoint. The hybrid row is written with `is_cross = 1`, `parent_a`,
 `parent_b` (R-11). Implementation cost: **easy**.
 
@@ -638,6 +673,13 @@ owner-only endpoint. The hybrid row is written with `is_cross = 1`, `parent_a`,
 **Approved: A.** A cross produces **one new plant** of the parents' family, with
 `is_cross = 1`, `parent_a` and `parent_b` set, and a **hybrid variety name derived
 deterministically from the unordered pair of parent varieties**.
+
+The hybrid goes on **its parents' plot** and takes the place of the plant shown there, as
+any new plant does; that plant is kept (R-11). It is created fully grown, with growth 7
+and `planted_on` and `matured_on` set to the day of the cross, which the server takes from
+the current date in the owner's timezone. It is at stage `bloom` in every season: winter
+holds back a growing plant's last step (R-14), and a hybrid never grew. Her next
+completion of the habit plants a new seedling there, and the hybrid stays in her collection.
 
 The derivation rule is fixed and total:
 
@@ -707,11 +749,14 @@ game has a natural end" (§5.2) does **not** depend on consumption. Finiteness c
 from the number of distinct parent pairs (R-12), not from parents being spent. See
 §9 CC-1 for the correction.
 
-**Runtime/constraint implication.** `POST /api/cross` performs an **insert only**.
-No `UPDATE` and no `DELETE` on the `plants` table exists anywhere in the API. The
-parent rows keep their `matured_on` and their stage. The idempotency of the cross
-is handled by the pair check in R-09 (a pair that has already been crossed is not
-offered and is rejected on write). Implementation cost: **easy**.
+**Runtime/constraint implication.** `POST /api/cross` performs an **insert only**;
+the parent rows are not touched. The only `UPDATE` on `plants` anywhere in the API is the
+check-in's, which raises `growth` and sets `matured_on` once (R-05), and there is no
+`DELETE`. The idempotency of the cross is enforced by the database, not by a check before
+the insert: a unique index allows one hybrid per family and variety name (§7.2), so of two
+quick taps on "Cross" one succeeds and the other gets `409` and creates nothing. The rule
+that nothing on the plot is still growing is part of the insert statement itself (§7.2), so
+a check-in that arrives at the same moment cannot have its new seedling covered. Implementation cost: **easy**.
 
 ---
 
@@ -731,11 +776,15 @@ offered and is rejected on write). Implementation cost: **easy**.
 (`purple×white`, `purple×pink`, `white×pink`, `purple×purple`, `white×white`,
 `pink×pink`). The six core families give **36 distinct hybrid varieties**, plus
 whatever the bonus family adds (the bonus family is excluded from crossing — OQ-K),
-so **36 hybrids is the complete set**. (sub-decision OQ-I)
+so **36 hybrids is the complete set**. (sub-decision OQ-I) **A hybrid is never a
+parent**: its variety is not one of the family's three, so letting it cross would make the
+set endless.
 
 The notification rule: **the partner is notified when a hybrid is created, and
-when a plant of a family that is currently in flower reaches the `bloom` stage.**
-No other event notifies him. The push send happens **after** the write has
+when a check-in brings a plant of a family that is currently in flower to the `bloom`
+stage.** Each event sends one notification: a hybrid is created in bloom and sends only its
+own. Buds that open because winter has ended (R-14) send none, since nobody did anything
+at that moment. No other event notifies him. The push send happens **after** the write has
 succeeded, and a push failure **never fails the check-in write** (D7).
 
 **Reasoning.** Option B is the only rule under which the research's claim is
@@ -752,15 +801,11 @@ individuals rather than a set of varieties, and because its size is not knowable
 advance — the player could not tell whether the collection was nearly complete.
 
 **Correction to the research, recorded rather than hidden.** The research says the
-game has "a natural end". Under this rule the end is real but **far off**: thirty-six
-hybrids, each needing two plants whose varieties come from a three-variety cycle.
-She would need roughly 20–25 completed plants of one family to have a realistic
-chance at the full set of six for that family. The natural end is a *years*-scale
-ending, not a months-scale one. That is consistent with habit research §2.1's
-day-200 requirement and with §11's finding that gamification wears off — the garden
-must still have something to say in month five — but the *collection* is not
-something to be finished in the first season. §9 CC-1 records this correction and
-its cost.
+game has "a natural end". Under this rule the end is real, and it is **months away, not
+years**. Parents survive and the varieties come in a fixed cycle of three, so six grown
+plants of one family (two of each variety) are enough for all six of its hybrids. Six
+plants are 42 completed days: six weeks of daily taps, or about two months at five days a
+week, for each habit. §9 CC-1 records this and its cost.
 
 **The notification rule.** The research specifies two moments: "a plant appeared"
 and "a cross bloomed" (§8.5, Q3). Restricting the plant notification to *bloom*
@@ -770,8 +815,10 @@ than a log. Sending on every seedling would make it a status feed, which is the
 surveillance-adjacent outcome the two-player design exists to avoid.
 
 **Runtime/constraint implication.** The cross uniqueness check is a query on
-`plants(parent_a, parent_b)` normalised so that `parent_a < parent_b` — so the
-parent pair is stored in sorted order and the check is a single indexed lookup.
+`plants(family, variety)`: the hybrid's name is derived from the sorted pair of parent
+varieties (R-10), so if a row with that family and name and `is_cross = 1` exists, the
+pair has been crossed. The lookup decides what is offered; the unique index on the same
+columns is what stops a duplicate.
 The notification is a Web Push send from the Worker using the `web-push` package
 with a VAPID keypair in a Wrangler secret (D7). The send is wrapped so that a
 throw is caught and logged, never propagated: the ordering rule is **write first,
@@ -803,9 +850,11 @@ because the failure mode is invisible in local development).
    `foxglove`, `bluebell` and `iris` in spring; `sunflower` and `tomato` in summer;
    `marigold` in autumn; **none** in winter. This matches the research's table
    exactly.
-2. **The seasonal backdrop** — the world's lighting and the visible season label.
-   The visual treatment itself belongs to the UI/UX pass (D11); the FRD fixes only
-   that there is a season label and that the backdrop is permitted to change.
+2. **The seasonal backdrop** — the ground, the seasonal props and the visible
+   season label. The visual treatment itself belongs to the UI/UX pass (D11); the
+   FRD fixes only that there is a season label and that the backdrop is permitted
+   to change. The light follows the time of day, not the season, and is a local
+   presentation choice with no data behind it.
 
 **The correction.** The research's §5.5 table also lists which bonus plots open per
 season (spring: none; summer: Greenhouse, Kitchen Garden; autumn: Bench,
@@ -837,7 +886,7 @@ bluebells that have reached bloom are in flower and the rest are not.
 **Runtime/constraint implication.** The season and the in-flower set are **computed
 from the date**, not stored (see R-15). They are part of the projection the partner
 receives, because "seasonal progression" is explicitly on the partner's *may see*
-list in the research §8.2. One pure function `seasonFor(date, tz)` and one
+list in the research §8.2. One pure function `seasonFor(date)` (R-15) and one
 `isInFlower(family, season, stage)`. The season's 28-day year is a constant.
 Implementation cost: **easy**.
 
@@ -849,21 +898,22 @@ Implementation cost: **easy**.
 
 | Option | Consequence |
 |---|---|
-| **A.** Growth stops entirely in winter | Plants would not advance stage for four weeks of the year. That is a punishment for the season, and it makes a plant planted in autumn never mature — which the research's dormant rule forbids ("a plant that started growing in autumn is still there in spring"). |
+| **A.** Growth stops entirely in winter | Plants would not advance stage for one week in every four. That is a punishment for the season, and it makes a plant planted in autumn never mature — which the research's dormant rule forbids ("a plant that started growing in autumn is still there in spring"). |
 | **B.** Growth advances at the normal rate; winter only closes the flowers | "Growth slows" would be untrue, and the season would have no mechanical effect on the habit loop. |
 | **C.** The stage advances on the same thresholds, but a plant cannot enter `bloom` in winter — it holds at `bud` until spring | A delay of at most one season. Nothing is lost, nothing dies, and the season is felt. |
 | **D.** Winter extends the maturity threshold | A change to the thresholds themselves, which would make maturity season-dependent and complicate R-02. |
 
-**Approved: C.** The stage thresholds do not change in any season. The **only**
-winter rule is: **a plant cannot enter `bloom` in winter.** A plant at `bud` in
-winter holds at `bud` and enters `bloom` when spring arrives (or when it reaches
-window = 7 after spring begins, whichever is later). A plant already at `bloom`
+**Approved: C.** Growth and its thresholds do not change in any season. The **only**
+winter rule is: **a plant cannot enter `bloom` in winter.** A plant that reaches
+growth 7 in winter is mature, stays a `bud`, and opens when that winter ends. The next
+completion starts a new plant as usual, so a held bud may open while it is no longer the
+plant on show; it then joins the collection. A plant already at `bloom`
 stays at `bloom` — it does not regress, and it is simply not *in flower* (R-13).
 
 **Reasoning.** Option C gives the season a real, felt, purely cosmetic-or-timing
 effect without ever creating a loss, a deficit, or a missed opportunity. A plant
 that was one step from blooming when winter arrived is not penalised — it is
-*delayed*, and it blooms in spring. The delay is at most 28 days and it applies
+*delayed*, and it blooms in spring. The delay is at most 7 days, one season, and it applies
 only to the `bloom` transition, so the common case (a plant maturing during
 autumn) is unaffected.
 
@@ -873,16 +923,16 @@ cosmetic. Option D spreads the season's effect into the growth arithmetic, which
 where the research wants it least.
 
 **A note on the size of the effect.** Winter is 7 days of a 28-day year, so this
-rule affects roughly one plant in four at any time. It is a small rule. It is
+rule affects roughly one plant in four. It is a small rule. It is
 specified because "growth slows" appears in the research and a specification that
 silently dropped it would be quietly changing the research, not implementing it.
 
-**Runtime/constraint implication.** The stage-advance function takes the season as
-an argument: `advanceStage(currentStage, window, season)` — if the target stage is
-`bloom` and the season is `winter`, the result is `bud`. The rule is applied
-identically on the server and in the client's optimistic path, so it lives in the
-shared domain module with the rest of the growth arithmetic. One extra parameter and
-one branch. Implementation cost: **easy**.
+**Runtime/constraint implication.** `stageFor(plant, today)` returns `bud` instead of
+`bloom` when the plant is not a hybrid, today is in winter, and `matured_on` falls in
+**that same winter**. Otherwise a plant with growth 7 is in `bloom`. Because it compares
+dates, no job has to run when spring arrives and nothing is written, and a plant that has
+opened can never close again. The function lives in the shared domain module and is used by
+the server and by the client's optimistic path. Implementation cost: **easy**.
 
 ---
 
@@ -907,11 +957,10 @@ configured timezone. The year is **28 days**; each season is **7 days**:
 | autumn | 14–20 | 15–21 |
 | winter | 21–27 | 22–28 |
 
-The year index is `floor(daysSinceEpoch / 28) mod 4` mapped to the season order
-above, with the epoch anchored so that the first season starts on a fixed calendar
-date. The season therefore turns over at a known, predictable instant — three times
-a year it changes, and the owner can be told the date on which the next season
-begins. (sub-decision OQ-J)
+**The formula.** `dayOfYear = daysBetween(2026-01-05, today) mod 28`, and the season is
+number `floor(dayOfYear / 7)` in the order of the table. Day 0 is **Monday 5 January 2026**,
+the first day of a spring, so every season begins on a Monday and lasts one real week, and
+the date of the next one is always known. (sub-decision OQ-J)
 
 **Reasoning.** Option B is the dangerous one and it is worth naming why. If the
 season advances with play, then the season becomes a function of how engaged she
@@ -929,15 +978,14 @@ same clock.
 **Interaction with the in-game date.** There is exactly one date in the system: the
 owner's current date in her configured timezone (R-24). The season is a function
 of it. There is no separate "in-game date", no offset, and no way for the season to
-be ahead of or behind the calendar. If the owner's timezone changes, both the day
-key and the season change together, from the same function.
+be ahead of or behind the calendar.
 
-**Runtime/constraint implication.** `seasonFor(instantMs, timezone)` is a pure
-function in the shared domain module. The timezone offset is resolved on the client
-and sent as part of the check-in's `day` value; the server **trusts the owner's
-client for the day value** (it is the owner's own token) and computes the season
-itself from the day value it was given, so the two can never disagree. The season is
-never stored in a column; it is always derived. Implementation cost: **easy**.
+**Runtime/constraint implication.** `seasonFor(date)` is a pure function in the shared
+domain module; `date` is a calendar date, `YYYY-MM-DD`. The server always passes its own
+current date in the garden's timezone, which it reads from the owner's `access` row (R-24).
+It never passes the `day` of a check-in: `day` says which day a completion counts for, and
+nothing else, so a tap sent just after midnight is judged by the season it arrives in. The
+season is never stored in a column; it is always derived. Implementation cost: **easy**.
 
 ---
 
@@ -951,14 +999,14 @@ never stored in a column; it is always derived. Implementation cost: **easy**.
 |---|---|
 | **A.** The bonus habit's **first ever completion** unlocks the plot, permanently | The research's explicit rule: "A bonus plot opens when its bonus habit has been completed at least once. That is the whole rule: no counter, no streak, no threshold to cross." |
 | **B.** A counter — the plot unlocks at the Nth completion | Adds a second progress measure per bonus habit, which the research explicitly refuses ("adding a second progress counter would reintroduce exactly the scoreboard the design refuses"). |
-| **C.** The plot unlocks when the habit reaches a rolling window of 5 | Consistent with maturity, but it means a plot is *withheld* until a week of effort — which reads as a locked door and reintroduces a threshold-to-cross. |
+| **C.** The plot unlocks when the habit reaches a rolling window of 5 | It means a plot is *withheld* until a week of effort — which reads as a locked door and reintroduces a threshold-to-cross. |
 | **D.** All bonus plots unlock at once, at some point | No progression at all. The research wants each new plot to be "a new visual region of the same world" (Valheim's biome-unlock rhythm). |
 
 **Approved: A.** A bonus plot unlocks on the **first completion of its bonus
 habit**, ever, and stays unlocked **forever**. The plot contains **one plant of the
 `perennial` family**, planted at the moment of the unlocking completion, and that
 plant then follows the ordinary growth rules (R-04, R-05, R-14). The unlock
-completion itself is a normal check-in and it **also** produces a plant — so
+completion itself is a normal check-in and it **also** plants a seedling — so
 completing "Tidy up" for the first time both opens the Greenhouse plot and seeds
 its first perennial.
 
@@ -967,7 +1015,7 @@ it is the right one: with the 7-day window as the only progress measure in the
 game, "one tap, the plot is there, and it stays there" is the only unlock rule that
 does not add a counter.
 
-The "the unlock completion also seeds a plant" clause is a small addition the
+The "the unlock completion also plants a seedling" clause is a small addition the
 research does not spell out, and it is included because the alternative — an unlock
 that produces no plant — creates a habit completion that is *invisible* in the
 garden, which breaks the design thesis that "the garden is a readable record of what
@@ -980,11 +1028,12 @@ the whole bonus set to "Mixed perennials" with varieties "lavender, foxglove,
 cosmos".
 
 **Runtime/constraint implication.** The unlock is a **derived fact**, computed by
-asking whether the bonus habit has any check-in at all — one indexed existence
-query, or a `COUNT` folded into the habit response. It is **not** stored in a
+asking whether the bonus plot has any plant at all — one indexed existence query on
+`plants`. The first check-in always plants one (FR-010), so this is the same fact, and the
+projection can read it without touching `checkins` (FR-078). It is **not** stored in a
 separate "unlocks" table, because it is derivable and a second source of truth
 would be a divergence risk. The plant is a normal row in `plants` with
-`plot_id = 'plot.greenhouse'` etc. and `family = 'perennial'`. Implementation cost:
+`plot_id = 'plot.07'` etc. and `family = 'perennial'`. Implementation cost:
 **easy**.
 
 ---
@@ -1000,7 +1049,7 @@ would be a divergence risk. The plant is a normal row in `plants` with
 | **C.** Bonus completions seed a `perennial` plant in their own bonus plot and touch nothing else | The plot is the reward; the core loop is untouched. |
 | **D.** Bonus plants are identical to core plants in every respect, including cross eligibility | Then two bonus plants of the same family could cross, producing a second, unbounded family of hybrids — and the "36 hybrids" set would not be complete. |
 
-**Approved: C and D-corrected.** A bonus completion seeds one `perennial` plant in
+**Approved: C and D-corrected.** A bonus completion grows a `perennial` plant in
 its own bonus plot and touches **nothing else**. It does not affect any core habit's (sub-decision OQ-L)
 rolling window, does not affect any core plant's stage, does not change the
 season's behaviour, and does not count toward any score — **because there is no
@@ -1042,15 +1091,15 @@ Implementation cost: **easy**.
 | Option | Consequence |
 |---|---|
 | **A.** Yes — a bonus completion yields a lesser plant | "Lesser" needs a currency to be measured in, and the plant has no quantity. The only available axis would be size, which is a sprite property, and a smaller sprite is a smaller reward without being a different thing. |
-| **B.** No — a bonus completion is worth exactly one plant, same as a core completion | Symmetric, simple, and consistent with "there is no currency and nothing is spendable". |
+| **B.** No — a bonus completion is worth one day of growth, same as a core completion | Symmetric, simple, and consistent with "there is no currency and nothing is spendable". |
 | **C.** Yes — a bonus completion yields *half* a plant, accumulating | A fractional currency. Forbidden by §6.1, and it introduces the exact accumulation mechanic §6.4 refuses. |
 
-**Approved: B.** A bonus completion is worth **exactly one plant**, identical in kind
-to a core completion. The research says bonus habits "are worth fewer seeds", and
+**Approved: B.** A bonus completion is worth **exactly one day of growth**, the
+same as a core completion (R-05). The research says bonus habits "are worth fewer seeds", and
 this FRD interprets that sentence as **fewer seeds per unit of effort, not smaller
 seeds**: a bonus habit's target is generally smaller (10 minutes of stretching versus
-20 minutes of reading) and it unlocks a bonus plot rather than a core one, but the
-thing it produces is one whole plant.
+20 minutes of reading) and it unlocks a bonus plot rather than a core one, but
+seven of them grow one whole plant, as anywhere else.
 
 **Reasoning.** The research's phrase "worth fewer seeds" sits in a section whose
 thesis is that there is no currency and nothing is spendable. Interpreted
@@ -1087,7 +1136,7 @@ quantify. Implementation cost: **none**.
 | Option | Consequence |
 |---|---|
 | **A.** The full garden state including plot-to-habit associations | Leaks the habits. The research §8.2 is explicit: "the habit-to-plant mapping must be stored server-side and never sent to the partner's client… This is a data-model constraint, not a UI convention, because a UI convention leaks through a shared URL." |
-| **B.** A projection: plots, plants (id, family, variety, stage, planted date, cross flag), season, and the variety catalogue — and nothing else | The grant is exactly as narrow as it appears: a link grants a garden, and the garden contains no habits because the garden is not made of habits. |
+| **B.** A projection: plots, plants (family, variety, stage, in flower, cross flag), season, and the variety catalogue — and nothing else | The grant is exactly as narrow as it appears: a link grants a garden, and the garden contains no habits because the garden is not made of habits. |
 | **C.** The garden plus a count of plants per habit | Leaks habits. |
 | **D.** A rendered image of the garden | Would satisfy the boundary but loses the "he can keep looking at it" property and requires a rendering pipeline on the server. |
 
@@ -1098,19 +1147,20 @@ quantify. Implementation cost: **none**.
 | `season` | `"spring" \| "summer" \| "autumn" \| "winter"` | Derived from the date (R-15). |
 | `day` | `YYYY-MM-DD` | The owner's current date. The only date in the projection is "today" — no completion dates, no planted dates of check-ins. |
 | `plots` | array of plot objects | `id`, `kind` (`core`/`bonus`), `locked` (boolean), and the plant on it, if any. |
-| `plants[].id` | integer | |
 | `plants[].family` | enum | The **only** trace of origin. The mapping from habit to family never leaves the server. |
 | `plants[].variety` | string | |
 | `plants[].stage` | enum | |
 | `plants[].in_flower` | boolean | Computed from family + season + stage (R-13). |
 | `plants[].is_cross` | boolean | |
 | `plants[].parent_varieties` | `[string, string]` \| null | The two parent **variety names**, for a hybrid. Enough to recognise it; contains no habit. |
-| `varieties_found` | array of distinct variety names | The collection. Reveals nothing about habits (R-08). |
-| `crosses_available` | array of `{ family, parent_a, parent_b }` | A cross invitation he can see but cannot act on — the garden's state, not a write path (D12). |
+| `varieties_found` | array of distinct `{ family, variety }` | The collection: every variety that has reached `bloom`. The family is needed because two families share a variety name (a white foxglove, a white iris). Reveals nothing about habits (R-08). |
+| `crosses_available` | array of `{ family, parent_varieties }` | A cross invitation he can see but cannot act on — the garden's state, not a write path (D12). |
 
 **Explicitly excluded from the projection:** every habit id, every habit name, every
 target, every rolling-window count, every check-in, every completion date, every
-per-family habit count, every "done today" flag, and the owner's timezone. (sub-decision OQ-M)
+per-family habit count, every "done today" flag, every plant id, every plant's `growth` number, and the owner's timezone. (sub-decision OQ-M)
+A plant id is a running number, so it would tell the partner how many plants, and
+therefore how many completions, there have been. His page keys each plant by its plot.
 
 **Reasoning.** This rule is the single most consequential in the document; habit
 research §8.1 says the whole design "turns into surveillance — which §8.1 argues is
@@ -1122,8 +1172,8 @@ log.
 
 The `crosses_available` entry is included because a garden the partner sees should
 look complete — a cross invitation is part of "how the garden looks" — and it
-contains only varieties. It creates **no write path**: the partner has no endpoint
-that accepts a write (D12 / C17), so he cannot act on it.
+contains only varieties. It creates **no write path**: no endpoint lets the partner
+write to the garden (D12 / C17), so he cannot act on it.
 
 **The enforcement is threefold**, as the stack requires: (1) **authorisation** —
 `GET /api/habits` returns 403 for a viewer token on every path; (2) **schema** — the
@@ -1154,35 +1204,53 @@ Implementation cost: **easy**.
 **Approved: A.** The viewer token is **128 bits of randomness from
 `crypto.getRandomValues()`**, encoded in **Crockford Base32 to exactly 26
 characters** [8]. It is stored in the `access` table as a **SHA-256 hash**; the
-plaintext exists only in the URL and in the partner's `localStorage`. The capability
-link is `<base>/g/<token>`.
+plaintext exists only in the link and in the `localStorage` of two devices, the partner's
+and the owner's. The capability link is `<base>/g/<token>`.
+
+**The owner's copy (owner decision, 2026-12-22, §10 Q16).** The server cannot rebuild a
+link from a hash, so the owner's device keeps the link when it is made, and "Copy link"
+copies that. Her device already holds the owner token, so the copy adds no new risk. When
+the settings sheet opens, the client checks the copy with one `GET /api/garden` using the
+copied token; on a `401` it deletes the copy. A device with no copy, such as a new phone,
+offers "Make a new link" instead. That is a rotation, so any earlier link stops working.
+
+**The partner's address.** The notification and the partner's page need a way back to the
+garden that does not carry the token. That address is `<base>/g/`: it reads the token from
+the partner's `localStorage`, and with none stored it shows SC-04/invalid-token. A token in
+the link replaces the stored one once the garden has loaded with it. The partner's pages
+link a web app manifest of their own with `display: standalone` and **no `start_url`**, so the Home Screen icon opens
+the link he added it from. This matters on iOS, where an installed app does not share
+storage with Safari and must receive the token from its own first page.
 
 **Rotation.** The owner can **rotate** the viewer token at any time. Rotation
-revokes the current token and issues a new one, returning the new capability link
-once. The old link stops working **immediately**.
+revokes the current token, if there is one, and issues a new one, returning the new
+capability link once. The first link is made the same way. The old link stops working
+**immediately**, and the notification sign-up made with it is deleted. The partner opens the
+new link, adds it to his Home Screen again and turns notifications on again.
 
 **Revocation.** Revocation sets `access.revoked_at` on the viewer row. A revoked
 token is rejected by the API **even though its hash is still in the table** — the
 `revoked_at` column exists from day one precisely so that revocation is an update
 and not a delete (the stack's Layer 7 requirement). The `access` row is never
-deleted.
+deleted. The notification sign-up made with the token is, and so is the owner's copy of the
+link.
 
 **Reasoning.** 128 bits is not a marginal choice: at the full Workers free quota of
 100,000 requests/day, a sustained brute-force sweep of the whole token space is on
 the order of 10³⁴ years. The stack's Layer 7 also flags the two classic
 implementation errors, and both are specified here: the token MUST come from
 `crypto.getRandomValues()` and MUST NOT come from `Math.random()`; and the plaintext
-token MUST NOT be placed in the owner's own URL or stored anywhere the partner can
-read it.
+token MUST NOT be sent to the server anywhere but in the `Authorization` header and the
+link itself, or written to a log.
 
 Rotation and revocation are both included because the stack requires the `revoked_at`
 column to exist from day one so that a future change is additive. Including the
 rotation flow in the FRD means the schema and the API are already right for it.
 
 **Runtime/constraint implication.** `POST /api/access/viewer/rotate` (owner only)
-deletes nothing, sets `revoked_at` on the existing viewer row, inserts a new row
-with a fresh hash, and returns the new link once. `POST /api/access/viewer/revoke`
-(owner only) sets `revoked_at` and returns nothing. The API looks the token up by
+sets `revoked_at` on the existing viewer row, deletes its notification sign-up, inserts a
+new row with a fresh hash, all in one transaction, and returns the new link once. `POST /api/access/viewer/revoke`
+(owner only) sets `revoked_at`, deletes the sign-up and returns nothing. The API looks the token up by
 SHA-256 hash and compares `revoked_at`. Token comparison is a hash lookup, not a
 string comparison, so there is no timing surface on the plaintext. Implementation
 cost: **easy**.
@@ -1252,9 +1320,31 @@ server nothing and a guess costs her phone time rather than the server's. The
 `access` row carries `kdf` (`'argon2id'` or `'pbkdf2-sha256'`), `kdf_salt`, `kdf_iterations`
 or `kdf_memory_cost`, `kdf_parallelism`, and `role = 'owner'`. The server compares
 SHA-256 hashes of the presented token and never re-derives anything. The passphrase
-never appears in a request body; only the derived token does, in an
-`Authorization: Bearer <token>` header. Implementation cost: **moderate** (the
+never appears in a request. The derived token appears in the setup body once, and after
+that only in an `Authorization: Bearer <token>` header. Implementation cost: **moderate** (the
 strength check and the derivation are security-critical and need their own tests).
+
+**Setting up and coming back (owner decision, 2026-12-22, §10 Q15).** The salt is made on
+the owner's device at setup, from 16 bytes of `crypto.getRandomValues()`. Setup sends the
+derived token with the KDF identifier, the salt and the cost parameters. A new phone has
+none of these, and without them the right passphrase gives the wrong token. So
+`GET /api/setup` returns them to anyone who asks, with no token. With no owner token
+stored, the client asks it once when the app opens: an answer of `{ kdf: null }` means SC-03/setup,
+anything else means SC-03/recovery with those exact parameters. A stored owner token that
+gets a `401`, as after a restore, leads to the same question and the same two screens; the
+old token is replaced only when the new one works. The settings sheet's check of the copied
+link (R-20) is not part of this: its `401` only deletes the copy. If `GET /api/setup` itself
+cannot be reached, the client shows SC-01/error or SC-01/offline, never a passphrase field.
+
+**What that reveals.** Anyone who has the app's address can tell that a garden exists, and
+can read a salt. A salt is not a secret: it opens nothing without the passphrase, and the
+token's hash never leaves the server. Apart from the `409` below, no other
+response says whether a garden exists.
+
+**Setup works once.** `POST /api/setup` has no token to check, so it MUST refuse with `409`
+when an owner row exists, in the same statement that inserts the row. Otherwise anyone with
+the address could take the garden over. On a `409` the client shows SC-03/recovery. This
+also covers a setup whose reply was lost: the same passphrase then opens the garden.
 
 ---
 
@@ -1275,7 +1365,7 @@ strength check and the derivation are security-critical and need their own tests
 |---|---|---|
 | `title` | `<Variety> <Family> bloomed` — e.g. "Purple foxglove bloomed" | Identifies the plant. The partner will see this exact plant in the garden. |
 | `body` | A fixed, pleasant sentence per event type — e.g. "Something new is in flower." | Carries no habit, no count, no date. |
-| `url` | `<base>/g/<viewer-token>` | Tapping opens the garden, fetch-on-load. |
+| `url` | `<base>/g/` | Tapping opens the garden, fetch-on-load. The page reads the token from his `localStorage` (R-20), because the server holds only its hash. |
 | `icon` / `badge` | Static assets | No per-user content. |
 
 For a cross: `title` is `"A new hybrid: <hybrid variety>"` and the body names the two
@@ -1310,6 +1400,18 @@ gesture, and on iOS it requires the Home Screen web app [3] — so the garden pa
 show an install prompt *before* the subscribe button (D7 / C11). Implementation cost:
 **easy**.
 
+**Who saves the sign-up (owner decision, 2026-12-22, §10 Q14).** The subscription is made on
+the partner's phone, which holds only the viewer token. So that token may save and delete
+**one** thing: the sign-up made with it. There is one sign-up per link; a new one replaces
+the one before. The owner token cannot save one, because she gets no notifications (R-26).
+The sign-up holds a push address and two keys, and touches no garden or habit table. The
+page offers "Notify me" until he turns notifications on, then "Turn off". What his phone
+knows decides which: the browser's permission, its live subscription, and the link the
+sign-up was saved with, which is kept in `localStorage`. The page does not ask the server.
+A sign-up replaced from another device therefore still reads as on until he turns it off
+and on again. When saving or turning off does not go through, the page keeps the state it
+had and says so in one line.
+
 ---
 
 ### 3.9 Area 7 — The daily loop
@@ -1327,14 +1429,17 @@ show an install prompt *before* the subscribe button (D7 / C11). Implementation 
 
 **Approved: B.** The daily sequence is:
 
-1. **Open.** The garden loads at the current season, showing every plot. No
-   onboarding, no modal, no interstitial.
-2. **Look.** The garden shows each core plot's plant and the habit's window count
-   ("4 of the last 7").
+1. **Open.** The garden loads at the current season with every plot in its fixed
+   place; the yard scrolls vertically and never horizontally. No onboarding, no
+   modal, no interstitial.
+2. **Look.** The garden shows each core plot's plant and the habit's name. The
+   habit's rolling window is not on the garden: it is in the habit detail sheet
+   (SC-02) and, as the habit's seven day marks, on its card in the collection.
 3. **Tap.** Tapping a core plot **records that habit for today in one tap**. The
-   sound and the sprout animation start **immediately and locally** — they do not
+   sound and the tap's animation start **immediately and locally** — they do not
    wait for the server (C9).
-4. **See.** The plot shows today's plant. A second tap on the same plot that day is
+4. **See.** The plot is watered, and its plant has grown or a new seedling stands there
+   (R-05). A second tap on the same plot that day is
    a no-op and produces no second animation (R-03).
 5. **Bonus, optionally.** A bonus plot is reachable from the garden; tapping it
    records the bonus habit for today in one tap, and the first such tap also unlocks
@@ -1369,7 +1474,7 @@ the first user gesture — which the habit tap is. Implementation cost: **easy**
 |---|---|
 | **A.** The server's date, in UTC | The server is in UTC; a tap at 11pm local would often land on the wrong day, and "today" in the garden would disagree with "today" on her phone. |
 | **B.** The client's local date, in the device's timezone | Correct per device, but the device's timezone can differ from the owner's chosen one (she travels, or she changes the phone's timezone while travelling). The check-in key would then be inconsistent between days. |
-| **C.** The **owner's configured timezone**, which she sets once at setup and can change | One definition, stable across devices, and recoverable: the garden has one owner with one timezone. |
+| **C.** The **owner's configured timezone**, which she sets once at setup | One definition, stable across devices, and recoverable: the garden has one owner with one timezone. |
 | **D.** UTC with a configurable offset per check-in | The offset becomes part of the key's meaning and can be wrong. |
 
 **Approved: C.** The **owner sets a timezone at setup** (defaulting to her device's
@@ -1380,8 +1485,8 @@ owner token.
 
 **The day boundary.** The day rolls over at the instant the owner's timezone moves
 past midnight. A tap at 00:02 belongs to the new day; a tap at 23:58 belongs to the
-old one. The **season** is computed from the same timezone (R-15), so the day key
-and the season can never disagree.
+old one. The **season** follows the same clock (R-15), so it turns at the
+same midnight.
 
 **What happens to a tap that races the boundary.** The client computes the `day`
 **once**, at the moment of the tap, and sends that value. The write is not
@@ -1400,11 +1505,26 @@ can write, and the owner is the one whose day it is. It is also necessary: the
 server has no way to know the owner's timezone beyond what is stored with the
 access row.
 
-**Runtime/constraint implication.** The owner row in `access` (or a dedicated
-owner-settings record) carries the **IANA timezone name**. The client resolves it
-to an offset with the platform's `Intl.DateTimeFormat` and formats the date with
-`en-CA` (which yields `YYYY-MM-DD` natively). The server stores `day` as the
-client-computed string. Implementation cost: **easy**.
+**When the date changes while her page is open.** An installed app is often left open and
+picked up again the next morning. The client works out the garden's date again at two
+moments: when she comes back to the page (`visibilitychange`), and at each tap. If the date
+has moved on, it brings the picture up to date **from what it already holds**: watered soil
+goes back to plain soil, the seven day marks move along, and the season, stages and in-flower
+states are computed for the new date. It sends no request and uses no timer (FR-128). The
+tap that found the change is then an ordinary first tap of the new day. The theme is still
+chosen once per page load, and the partner's page does none of this (FR-083).
+
+**It is set once.** The MVP has no control and no endpoint that changes the timezone after
+setup. So the garden's date never moves backwards, and nothing that has happened in the
+garden can un-happen because a clock was changed.
+
+**Runtime/constraint implication.** The owner row in `access` carries the **IANA timezone
+name** in its `timezone` column (§7.3), written by `POST /api/setup`. The server needs it to
+know the garden's current date: for the season, for a winter bud (R-14), for `matured_on`
+and for a cross. The client gets it from `GET /api/habits`, resolves it with the platform's
+`Intl.DateTimeFormat` and formats the date with `en-CA` (which yields `YYYY-MM-DD`
+natively). The server stores `day` as the client-computed string. Implementation cost:
+**easy**.
 
 ---
 
@@ -1425,11 +1545,11 @@ evening hour (default **21:00**, adjustable between 18:00 and 23:00 in settings)
 
 In that state:
 
-- The garden's **primary focus** changes from the core plots to a **"today in the
-  garden"** summary: the plants that grew today, shown as a small row of the day's
-  plants.
+- The garden's collection entry becomes a **"today in the garden"** summary: it
+  opens the plants that grew today, one card each. The yard itself does not
+  change (amended by the owner on 21 December 2026, §10 Q9).
 - The core plots remain **tappable**. A late completion at 21:30 must still work,
-  and must still seed a plant.
+  and must still grow the plant.
 - The summary shows **no counts, no totals, no "you did N of 6"**, and no progress
   bar. It shows what *grew*.
 - The summary **MUST NOT** show anything about what was missed. There is no "you
@@ -1571,6 +1691,27 @@ it rolls the transition back and raises a visible error state. Implementation co
 points and their binding rules are specified here so that a future implementation
 cannot violate them.
 
+**Amended by the owner on 21 December 2026 (§10 Q8).** Two avatars are in the MVP:
+the **owner's figure**, who walks the yard as the player, and the **partner's
+figure**, who sits on the porch as scenery. They are not the figures of the rules
+below and they are not the dog; the dog and every other figure stay deferred.
+
+**The avatars' rules (binding in the MVP).**
+
+1. They are **always present**. Neither avatar is ever absent, tired, sad,
+   neglected or unavailable, on either page.
+2. They **never react to performance**. Nothing about a habit, a check-in, a
+   rolling window, a missed day or a season's outcome changes how they look or
+   behave. The owner's figure walks to a plot she taps and waters it; that is the
+   same animation for every tap and is not a reward.
+3. They **carry no data**. Their position and pose are local presentation state
+   only: never persisted, never sent to the server, never exported.
+4. They are **not in the projection**. The projection has no `figure`, `avatar`
+   or `dog` key (FR-090), and the partner's page draws both avatars from its own
+   client code, not from anything the server sends.
+5. They are **not per-habit**. Neither avatar belongs to a habit or a plot, so the
+   critical constraint below (no per-habit figure) holds.
+
 **The dog's rules (binding on any future implementation).**
 
 1. The dog has **no losable state**. There is no hunger, no cleanliness, no mood
@@ -1607,7 +1748,7 @@ land.
 | Extension point | Where it lives | State in the MVP |
 |---|---|---|
 | The dog's presence and pose | A position in the garden surface + a sprite set | **Absent.** No rows, no columns, no endpoints. |
-| The figures' presence | A position in the garden surface + a sprite set | **Absent.** |
+| The figures' presence | A position in the garden surface + a sprite set | **Absent.** The two avatars are present (see the amendment above); they are client-side scenery and add nothing to the projection. |
 | A narrative schedule | A function of the garden's age (days since setup) | **Absent.** |
 | The partner's decorations | The `decorations` table | **Specified, unwritten** (see R-29). |
 | The season's own events | The season function (R-15) | Present. |
@@ -1628,8 +1769,9 @@ Option B is rejected because a rule that is not written down is a rule that gets
 invented by whoever writes the feature, and the Tamagotchi template is the default
 that gets reinvented. The five rules above are the answer to that risk.
 
-**Runtime/constraint implication.** **No runtime cost in the MVP.** The `plants`
-table is the garden's surface; a future dog or figure would be rendered from the
+**Runtime/constraint implication.** **No runtime cost in the MVP.** The two
+avatars are client-side sprites with no server state, so they cost nothing here
+either. The `plants` table is the garden's surface; a future dog or figure would be rendered from the
 same projection with an additional element type, and the projection's schema would
 gain a field with no habit field — the separation (R-19) would be preserved by
 construction. No table is added. The `decorations` table is the one place where a
@@ -1649,9 +1791,9 @@ schema row exists for a deferred feature, and it is specified in the stack
 | **C.** Specify the table, write nothing, and describe the write path as a schema-level extension point | Exactly the stack's position, and the prompt's instruction: "describe the partner's deferred write path as a schema-level extension point, not a screen." |
 
 **Approved: C.** The `decorations` table exists in the schema, is **empty and
-unwritten** in the MVP, and **no endpoint in the entire application accepts a write
-from a viewer token**. The set of endpoints reachable with a viewer token is exactly
-one: `GET /api/garden`.
+unwritten** in the MVP, and **no endpoint lets a viewer token write to the garden or the
+habit log**. A viewer token reaches exactly three endpoints: `GET /api/garden`, and
+`POST` and `DELETE /api/push/subscribe` for his own phone's sign-up (§10 Q14).
 
 The table is specified as:
 
@@ -1672,7 +1814,7 @@ it is not in the MVP), and a projection that composes decorations with plants �
 migration", as the stack puts it.
 
 **Reasoning.** Option A is rejected as a settled owner decision (D12), and because
-of what it buys: with no viewer write path, "there is no write path for the habit
+of what it buys: with no viewer write path into the garden, "there is no write path for the habit
 log to leak through", and the content-moderation question disappears entirely
 because there is no free-form text in the system.
 
@@ -1689,8 +1831,8 @@ cost should be paid knowingly. It is recorded in §11.
 
 **Runtime/constraint implication.** The table is created by the initial migration and
 is never written. A deterministic check asserts that no request handler contains an
-`INSERT INTO decorations` and that no route other than `GET /api/garden` accepts a
-viewer token. Implementation cost in the MVP: **none** (one DDL statement).
+`INSERT INTO decorations` and that no route other than the three above accepts a viewer
+token. Implementation cost in the MVP: **none** (one DDL statement).
 
 ---
 
@@ -1710,7 +1852,7 @@ files into a Git repository:
 
 | File | Contents | Format |
 |---|---|---|
-| `garden/plants.csv` | Every plant: id, plot, family, variety, planted_on, matured_on, stage, is_cross, parents | CSV with a header row |
+| `garden/plants.csv` | Every plant: id, plot, family, variety, planted_on, growth, matured_on, is_cross, parents | CSV with a header row |
 | `garden/checkins.csv` | Every check-in: habit_id, day, created_at | CSV with a header row |
 | `garden/habit-family.csv` | The habit-to-family mapping | CSV with a header row |
 | `garden/manifest.json` | Schema version, export timestamp, row counts per table, and the complete DDL | JSON |
@@ -1774,7 +1916,7 @@ navigation.
 | **SC-01** | `/` | The garden | The one screen she uses. Six core plots, up to six bonus plots, the current season, and today's tap targets. | FR-001 – FR-034, FR-060 – FR-070, FR-120 – FR-124 |
 | **SC-02** | *(sheet over SC-01)* | Habit detail sheet | The per-habit history and rolling window. Reached by tapping a plot's info affordance. | FR-035 – FR-042 |
 | **SC-03** | *(sheet over SC-01)* | Settings & about | The passphrase, the viewer link, the export status, the audio toggle, and the evening hour. Also the first-run setup. | FR-043 – FR-059, FR-071 – FR-075 |
-| **SC-04** | `/g/:token` | The partner's garden | The read-only, fetch-on-load projection. A different client build from SC-01. | FR-076 – FR-088, FR-125 – FR-128 |
+| **SC-04** | `/g/:token`, `/g/` (R-20) | The partner's garden | The read-only, fetch-on-load projection. A different client build from SC-01. | FR-076 – FR-088, FR-125 – FR-128 |
 
 ### 4.2 Screen states
 
@@ -1782,14 +1924,14 @@ navigation.
 
 | State | Rendered when | Required content |
 |---|---|---|
-| `SC-01/empty` | The garden has no plants yet and the owner has never recorded a habit. | The season label; the six core plots as empty slots; the six bonus plots as locked slots; a single line inviting the first tap. **No empty-state shame.** No "0 of 7", no tutorial gate. |
+| `SC-01/empty` | The garden has no plants yet and the owner has never recorded a habit. | The season label; the six core plots as empty slots; the six bonus plots as locked slots; the two avatars (R-28); a single line inviting the first tap. **No empty-state shame.** No "0 of 7", no tutorial gate. |
 | `SC-01/loading` | The garden projection is in flight. | A skeleton of the plots with the season label. No partial plant data. The app shell is already painted. |
-| `SC-01/populated` | The projection has loaded and the garden has at least one plant. | The season label; every core plot with its plant, its stage, and the habit's window count ("4 of the last 7"); every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot. The tap targets. |
-| `SC-01/tapped` | A tap has been applied optimistically and the write is still pending. | The plot shows the new plant **immediately**. The plot's affordance shows a pending indicator. The animation is running. The rest of the garden is unchanged. |
+| `SC-01/populated` | The projection has loaded and the garden has at least one plant. | The season label; every core plot with its plant, its stage and the habit's name; every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot; the two avatars (R-28). The tap targets. The yard scrolls vertically, never horizontally. **No window count on the garden** — the rolling window is in SC-02 and on the habit's collection card. The **collection entry**, shown once any plant has bloomed, which opens the collection: one card per variety found, in the fixed order of R-08, each showing the variety and the habit it stands for, with that habit's 7 day marks (FR-039). A variety is **found** once a plant of it has reached `bloom`. A `perennial` variety can come from several bonus habits; its card lists each habit that has grown it to bloom, with that habit's marks. No collected-of-total count, no silhouettes for varieties not yet found, no per-card count. |
+| `SC-01/tapped` | A tap has been applied optimistically and the write is still pending. | The plot shows the result **immediately**: a new seedling, or the same plant one day further on (R-05). The plot's affordance shows a pending indicator. The animation is running. The rest of the garden is unchanged. |
 | `SC-01/write-failed` | An optimistic write was rolled back. | The affected plot shows its **prior** state. A visible, non-shaming message naming the cause, with a single "Try again" action. No apology, no "you failed". |
 | `SC-01/offline` | `navigator.onLine === false`, or the last projection fetch failed for a network reason. | The garden still renders from the cached shell with the last known projection; a banner reading "You're offline. The garden can't be updated right now." The tap targets are **disabled**, because a tap cannot be recorded (R-27). |
 | `SC-01/error` | An unexpected server error (5xx, or a malformed response). | An inline message naming the cause + a "Try again" action that refetches the projection. The garden's last known content is retained. |
-| `SC-01/wind-down` | The local time in the owner's timezone is at or after the configured evening hour (default 21:00). | The primary focus becomes **"today in the garden"** — the plants that grew today, as a small row. The core plots remain tappable. **No counts, no totals, no "what was missed".** |
+| `SC-01/wind-down` | The local time in the owner's timezone is at or after the configured evening hour (default 21:00). | The collection entry becomes **"Today in the garden"** and opens the plants that grew today, one card for each plot tended today or crossed today, showing the plant on it at whatever stage it is, with a last card leading to the full collection once anything has bloomed; if nothing grew today the entry stays as it is. The core plots remain tappable. **No counts, no totals, no "what was missed".** |
 
 #### SC-02 — Habit detail sheet
 
@@ -1803,14 +1945,14 @@ navigation.
 
 | State | Rendered when | Required content |
 |---|---|---|
-| `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle); **About** (the product name, the version, and the stack summary). |
-| `SC-03/setup` | First run, before the garden exists. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
+| `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, masked, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action; on a device with no copy of the link, one "Make a new link" action and a line saying it replaces any earlier link); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle; the lighting: follow the clock, always day or always night); **About** (the product name, the version, and the stack summary). |
+| `SC-03/setup` | First run: `GET /api/setup` returned `{ kdf: null }`, so no garden exists yet. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
 | `SC-03/passphrase-weak` | The entered passphrase does not meet the minimum. | A plain message naming the specific shortfall ("12 characters or more", "or use a 20-character phrase"). The "Create my garden" action remains disabled. |
 | `SC-03/setup-error` | The setup request failed. | An inline message naming the cause + a "Try again" action. The passphrase field retains its value. |
-| `SC-03/recovery` | The owner has the app but not the derived token (a new phone). | A passphrase field; the statement that this passphrase is the only way back in; the statement that the garden's data is safe and only the access is not. On success the owner enters SC-01. |
+| `SC-03/recovery` | The device holds no owner token, or one the server refuses, and `GET /api/setup` returned the KDF parameters (a new phone, or a newly installed Home Screen app, which does not share storage with Safari on iOS). | A passphrase field; the statement that this passphrase is the only way back in; the statement that the garden's data is safe and only the access is not. On success the owner enters SC-01. |
 | `SC-03/recovery-failed` | The submitted passphrase did not match. | "That passphrase doesn't match." with no further detail. The field retains its value. |
 | `SC-03/rotating` | A viewer-link rotation is in flight. | The Rotate action in a loading state; the link row dimmed. |
-| `SC-03/link-rotated` | A rotation has just succeeded. | The new capability link, shown **once**, with a "Copy link" action and the warning that the old link no longer works. |
+| `SC-03/link-rotated` | A rotation has just succeeded. | The new capability link, shown in full **once** and kept on this device for "Copy link", with a "Copy link" action and, when it replaced one, the warning that the old link no longer works. |
 | `SC-03/export-info` | The export section is expanded. | The export's path, format, schedule, and what the export does **not** contain (the passphrase and the tokens). A statement of how to restore it. |
 
 #### SC-04 — The partner's garden
@@ -1818,11 +1960,11 @@ navigation.
 | State | Rendered when | Required content |
 |---|---|---|
 | `SC-04/loading` | The projection request is in flight. | A skeleton of the garden with the season label. |
-| `SC-04/populated` | The projection has loaded. | The season label; every plot with its plant, its stage, and whether it is in flower; the varieties found; any cross invitations, **as information only**. No counts, no windows, no habit names, no per-habit anything. |
-| `SC-04/empty` | The projection has loaded and the garden has no plants. | The season label and the empty plots, rendered exactly as the owner would see them. A neutral line. |
-| `SC-04/install-prompt` | The app is running in a browser tab (not installed) and push is available. | A plain, non-nagging line above the garden: "Add this to your Home Screen to get notified when something blooms." With an install action where the platform offers one. |
+| `SC-04/populated` | The projection has loaded. | The season label; every plot with its plant, its stage, and whether it is in flower; the two avatars (R-28); the varieties found, through the same collection entry as SC-01 but with variety names only — no habit, no marks, no counts; any cross invitations, **as information only**. When notifications are on, one line says so, with a "Turn off" action. No counts, no windows, no habit names, no per-habit anything. |
+| `SC-04/empty` | The projection has loaded and the garden has no plants. | The season label, the empty plots and the two avatars, rendered exactly as the owner would see them. A neutral line. |
+| `SC-04/install-prompt` | Push is not on for this phone and has not been declined. | A plain, non-nagging line above the garden. In a browser tab that cannot receive push until it is installed (iOS): "Add this to your Home Screen to get notified when something blooms.", with an install action where the platform offers one. Where push already works, the installed app included: "Get notified when something blooms." and the "Notify me" action. |
 | `SC-04/push-denied` | The partner declined the notification permission. | A single line: "Notifications are off." with no further prompting and no repeat request. The garden is unaffected. |
-| `SC-04/invalid-token` | The token in the URL is unknown, revoked, or malformed. | "This garden link doesn't work any more." + a plain line. **No** hint about whether the garden exists. |
+| `SC-04/invalid-token` | The token in the URL is unknown, revoked, or malformed, or `/g/` was opened with no token stored. | "This garden link doesn't work any more." + a plain line. **No** hint about whether the garden exists. |
 | `SC-04/error` | The projection request failed for a reason other than an invalid token. | An inline message + a "Try again" action. |
 
 ### 4.3 Navigation flow
@@ -1895,42 +2037,42 @@ the requirement table itself.
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-001** | The system SHALL maintain a fixed set of twelve plots — six core (`plot.read`, `plot.exercise`, `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`) and six bonus (`plot.greenhouse`, `plot.kitchen`, `plot.bench`, `plot.music`, `plot.stone`, `plot.desk`) — with the ids and unlock sources given in R-07. | MUST | R-07 | SC-01/populated, SC-04/populated | unit test (assert the plot set constant equals the twelve specified ids and kinds) |
+| **FR-001** | The system SHALL maintain a fixed set of twelve plots — six core (`plot.01`, `plot.02`, `plot.03`, `plot.04`, `plot.05`, `plot.06`) and six bonus (`plot.07`, `plot.08`, `plot.09`, `plot.10`, `plot.11`, `plot.12`) — with the ids and unlock sources given in R-07. | MUST | R-07 | SC-01/populated, SC-04/populated | unit test (assert the plot set constant equals the twelve specified ids and kinds) |
 | **FR-002** | The system SHALL render a plant's stage as one of exactly four values — `seedling`, `sprout`, `bud`, `bloom` — and SHALL advance a plant from `seedling` to `sprout` to `bud` to `bloom` only. | MUST | R-01, R-05 | SC-01/populated, SC-02/default | unit test (assert the stage enum has four members and that no transition leaves the ordering) |
 | **FR-003** | The system SHALL derive a habit's rolling-window count as the number of distinct check-in days for that habit within the 7-day span ending on the current day, inclusive, and SHALL return a value between 0 and 7. | MUST | R-06 | SC-01/populated, SC-02/default | unit test (fixture a check-in set spanning 10 days; assert the window is the correct count) |
-| **FR-004** | The system SHALL advance a plant's stage when its habit's rolling-window count reaches 1, 3, 5, or 7, and SHALL NOT advance it to any other value. | MUST | R-01, R-05 | SC-01/populated | unit test (assert the stage for window values 0–7 is exactly seedling×2, sprout×2, bud×2, bloom) |
-| **FR-005** | The system SHALL NOT reduce a plant's stage when its habit's rolling-window count decreases. | MUST | R-04 | SC-01/populated | unit test (advance a plant to `bloom`, then apply a window of 1; assert the stage is still `bloom`) |
+| **FR-004** | The system SHALL, on the first completion of a habit on a day, raise the growth of the plant on that habit's plot by exactly one if it is below 7, and otherwise plant a new plant with growth 1. It SHALL derive the stage from growth: `seedling` at 1–2, `sprout` at 3–4, `bud` at 5–6, `bloom` at 7. | MUST | R-01, R-05 | SC-01/populated | unit test (assert the stage for growth 1–7 is seedling×2, sprout×2, bud×2, bloom); integration test (complete a habit on eight days with gaps between them; assert one plant at growth 7 and a second at growth 1) |
+| **FR-005** | The system SHALL NOT reduce a plant's growth or its stage, for any reason, and SHALL NOT change either because the rolling-window count changes. | MUST | R-04 | SC-01/populated | unit test (grow a plant to 7, then empty the window; assert growth 7 and stage `bloom`) |
 | **FR-006** | The system SHALL NOT delete, withhold, or reset any plant as a consequence of a missed day, a low rolling-window count, or a change of season. | MUST | R-04 | SC-01/populated, SC-01/empty | integration test (record a habit on day 1, advance 30 days without recording, assert the plant row is byte-identical) |
-| **FR-007** | The system SHALL mark a plant mature when its habit's rolling-window count first reaches 5, SHALL record that date in `plants.matured_on`, and SHALL leave `matured_on` NULL until then. | MUST | R-02 | SC-01/populated, SC-02/default | integration test (assert `matured_on` is NULL at window 4 and set at window 5) |
+| **FR-007** | The system SHALL mark a plant mature when its growth reaches 7, SHALL record the garden's current date in `plants.matured_on`, and SHALL leave `matured_on` NULL until then. A hybrid is created mature (FR-019c). | MUST | R-02 | SC-01/populated, SC-02/default | integration test (assert `matured_on` is NULL at growth 6 and set at growth 7; send the seventh with yesterday's `day` on the first day of spring and assert `matured_on` is today and the stage is `bloom`) |
 | **FR-008** | The system SHALL NEVER reduce or clear `plants.matured_on` once set. | MUST | R-02 | — | integration test (mature a plant, drop the window to 0, assert `matured_on` is unchanged) |
-| **FR-009** | The system SHALL NOT place a plant in a plot that already holds a plant. | MUST | R-11 | SC-01/populated | integration test (record the same habit twice on different days; assert the second plant replaced the first in the plot and the first still exists) |
-| **FR-010** | The system SHALL seed exactly one plant per completed core habit on the habit's core plot, and exactly one plant per completed bonus habit on its bonus plot. | MUST | R-07, R-16 | SC-01/populated | integration test (record each of the twelve habits once; assert twelve plants, one per plot) |
+| **FR-009** | The system SHALL show exactly one plant in a plot, the one most recently added to it. A new plant, a hybrid included, SHALL take the place of the plant shown only when that plant has finished growing, and the replaced plant SHALL be kept in the `plants` table. | MUST | R-11 | SC-01/populated | integration test (record the same habit on eight days; assert the second plant replaced the first in the plot and the first still exists) |
+| **FR-010** | The system SHALL grow a core habit's plants on its core plot and a bonus habit's plants on its bonus plot, and SHALL plant the first one on the habit's first completion. | MUST | R-07, R-16 | SC-01/populated | integration test (record each of the twelve habits once; assert twelve plants, one per plot) |
 | **FR-011** | The system SHALL assign a core plant's family from the fixed mapping — `read`→`foxglove`, `exercise`→`sunflower`, `hydrate`→`bluebell`, `cook`→`tomato`, `house task`→`marigold`, `paint`→`iris` — and SHALL assign every bonus plant the family `perennial`. | MUST | R-07, R-17 | SC-01/populated, SC-04/populated | unit test (assert the mapping constant equals the six specified pairs) |
 | **FR-012** | The system SHALL store the habit-to-family mapping in the `habit_family` table and SHALL NOT embed a habit identifier in any row of the `plants` table. | MUST | R-19, D3 | — | deterministic check (parse the migration DDL; assert `plants` has no column matching a habit identifier and that `habit_family` exists) |
-| **FR-013** | The system SHALL hold the twelve-habit and twelve-plot definitions in one shared module imported by both the client and the Worker, and SHALL NOT declare them separately in each. | MUST | R-07 | — | deterministic check (assert the definitions module is the only file declaring the plot set, and that both the client and the Worker import it) |
+| **FR-013** | The system SHALL hold the twelve-habit and twelve-plot definitions in one shared module imported by both the client and the Worker, and SHALL NOT declare them separately in each. The habits and the plot-to-habit table SHALL sit in a file of their own inside that module, which the partner's route SHALL NOT import; the plot file names no habit. | MUST | R-07 | — | deterministic check (assert the definitions module is the only file declaring the plot set, and that both the client and the Worker import it; assert the partner's route bundle does not contain the habit file) |
 | **FR-014** | The system SHALL NOT implement a lifetime completion counter, a points total, a score column, or a streak counter in any table or in any response payload. | MUST | R-06, R-04 | — | deterministic check (grep the schema and the serialisers for `streak`, `score`, `points`, `total_completions`) |
 | **FR-015** | The system SHALL NOT implement any penalty, decay, or reset mechanism for a missed day. | MUST | R-04 | SC-01/populated | deterministic check (grep the source for `decay`, `penalty`, `wither`, `dead`, `revive`) |
-| **FR-016** | The system SHALL compute a plant's in-flower state as the conjunction of its family being in flower in the current season and its stage being `bloom`. | MUST | R-13 | SC-01/populated, SC-04/populated | unit test (assert in-flower for each family × season × stage combination against the specified table) |
+| **FR-016** | The system SHALL compute a plant's in-flower state, on the garden's current date, as the conjunction of its family being in flower in the current season and its stage being `bloom`. | MUST | R-13 | SC-01/populated, SC-04/populated | unit test (assert in-flower for each family × season × stage combination against the specified table) |
 | **FR-017** | The system SHALL report a plant that has reached `bloom` outside its family's season as dormant, retaining its stage, and SHALL NOT present dormancy as a loss or a warning. | MUST | R-13 | SC-01/populated | manual inspection (render a bloomed foxglove in summer; assert the plant is still present at stage `bloom` and that no warning styling is applied) |
-| **FR-018** | The system SHALL NOT advance a plant to the `bloom` stage while the current season is `winter`, and SHALL advance it to `bloom` when the season permits and its habit's rolling-window count is 7. | MUST | R-14, R-05 | SC-01/populated | unit test (assert the advance function at window 7 returns `bud` in winter and `bloom` in spring, and that a plant already at `bloom` stays at `bloom` in winter) |
-| **FR-019** | The system SHALL assign a plant's variety from the fixed per-family order, cycling, with the index equal to the number of plants already recorded for that family. | MUST | R-08, R-10 | SC-01/populated, SC-02/default | integration test (record a family four times; assert the varieties are the first, second, third and first entries of that family's order) |
+| **FR-018** | The system SHALL show a plant that reached growth 7 in the current winter at `bud`, and SHALL show it at `bloom` once that winter has ended, with no action by the owner. A hybrid is at `bloom` in every season. | MUST | R-14, R-05 | SC-01/populated | unit test (assert a plant matured this winter is `bud` in winter and `bloom` on the first day of spring; that one matured in autumn, or in an earlier winter, is `bloom` in winter; and that a hybrid made in winter is `bloom`) |
+| **FR-019** | The system SHALL assign a plant's variety from the fixed per-family order, cycling, with the index equal to the number of plants already recorded for that family, hybrids not counted. | MUST | R-08, R-10 | SC-01/populated, SC-02/default | integration test (grow four plants of a family with a cross after the second; assert their varieties are the first, second, third and first entries of that family's order) |
 | **FR-019a** | The system SHALL NOT derive a plant's variety from a random number generator, and SHALL NOT implement any rarity tier, drop rate, or critical-harvest mechanic. | MUST | R-08 | SC-01/populated | deterministic check (grep the domain module for `Math.random` and for `rarity`, `drop`, `chance`, `weight`; assert zero hits) |
-| **FR-019b** | The system SHALL offer a cross invitation on the two mature plants of one family when such a pair exists and has not already been crossed, and SHALL offer no cross control until such a pair exists. | MUST | R-09 | SC-01/populated | integration test (mature two plants of one family; assert one invitation naming both plants is offered; assert none is offered with only one mature plant) |
-| **FR-019c** | The system SHALL create one hybrid plant when the owner accepts a cross invitation, with the parents' family, `is_cross` set, both parent references set in sorted order, and a variety name derived from the sorted pair of parent variety names. | MUST | R-10, R-12 | SC-01/populated | integration test (cross a purple and a white foxglove; assert the hybrid is `foxglove`, `is_cross = 1`, and its variety is the sorted hyphenation of the two parent varieties) |
-| **FR-019d** | The system SHALL reject a cross whose parents are not both mature, are of different families, are of the `perennial` family, or have already been crossed together, and SHALL NOT create a plant in any of those cases. | MUST | R-12, R-17 | SC-01/populated | integration test (attempt each of the four invalid crosses; assert 409 and no new plant row) |
-| **FR-019e** | The system SHALL retain both parent plants after a cross, unaltered in stage, family, variety and `matured_on`. | MUST | R-11 | SC-01/populated, SC-02/default | integration test (cross two plants; assert both parent rows are byte-identical before and after) |
-| **FR-019f** | The system SHALL produce exactly one plant of the same kind for a bonus-habit completion as for a core-habit completion, and SHALL NOT apply a size, count, or grade reduction to a bonus plant. | MUST | R-18 | SC-01/populated | unit test (assert the seed function produces one plant of one stage for a bonus habit, identical in kind to a core habit's) |
+| **FR-019b** | The system SHALL offer a cross invitation on a core plot when two mature, non-hybrid plants grown on it have a pair of varieties that has not been crossed, choosing the pair by the order in R-09. It SHALL offer no cross control until such a pair exists, nor while the plant on the plot is still growing. | MUST | R-09 | SC-01/populated | integration test (mature two plants on one plot; assert one invitation naming both is offered on that plot although only the newer one is shown; assert none is offered with only one mature plant, or while a third plant is growing; cross them, mature a second purple and a second white, and assert purple with white is not offered again; assert the check-in that matures the second plant returns the invitation in `crosses`) |
+| **FR-019c** | The system SHALL create one hybrid plant when the owner accepts a cross invitation, with the parents' family, `is_cross` set, both parent references set in sorted order, a variety name derived from the sorted pair of parent variety names, the parents' plot, and growth 7. | MUST | R-10, R-12 | SC-01/populated | integration test (cross a purple and a white foxglove; assert the hybrid is `foxglove`, `is_cross = 1`, its variety is the sorted hyphenation of the two parent varieties, its plot is theirs, its stage is `bloom`, and it is the plant now shown there) |
+| **FR-019d** | The system SHALL reject a cross whose parents are not both mature, are of different families, are of the `perennial` family, include a hybrid, stand on a plot whose plant is still growing, or have a pair of varieties that has already been crossed, and SHALL NOT create a plant in any of those cases, including when two identical requests, or a cross and a check-in on the same plot, arrive together. | MUST | R-12, R-17 | SC-01/populated | integration test (attempt each of the six invalid crosses; assert 409 and no new plant row; send the same valid cross twice at once; assert one 200, one 409 and one hybrid; send a cross and a check-in on its plot at once; assert no plant below growth 7 is covered) |
+| **FR-019e** | The system SHALL retain both parent plants after a cross, unaltered in growth, family, variety and `matured_on`. | MUST | R-11 | SC-01/populated, SC-02/default | integration test (cross two plants; assert both parent rows are byte-identical before and after) |
+| **FR-019f** | The system SHALL grow a bonus plant by the same rule as a core plant, one day of growth per completed day, and SHALL NOT apply a size, count, or grade reduction to a bonus plant. | MUST | R-18 | SC-01/populated | unit test (assert the growth function gives the same result for a bonus plot as for a core plot at every growth value) |
 
 ### 5.2 The tap loop
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
 | **FR-020** | The system SHALL record a habit's completion on a single tap, with no confirm modal, no intermediate step, and no submit action. | MUST | R-23, C12 | SC-01/populated | manual inspection (tap one core plot; assert exactly one request is issued and no dialog appears) |
-| **FR-021** | The system SHALL apply the tap's plant transition, play the sound, and start the sprout animation synchronously on the client, without waiting for a server response. | MUST | R-23, C9 | SC-01/tapped | unit test (with the network stubbed to never resolve, assert the local snapshot reflects the new plant immediately) |
-| **FR-022** | The system SHALL NOT make the sprout animation or the sound conditional on the server response. | MUST | R-23, C9 | SC-01/tapped | deterministic check (grep the client source for the animation trigger; assert it is not in an awaited continuation of the write) |
-| **FR-023** | The system SHALL treat a second tap on the same habit on the same day as idempotent: it SHALL create no second check-in, no second plant, and no change to the rolling-window count, and it SHALL NOT show a second sprout animation. | MUST | R-03, C8 | SC-01/populated | integration test (POST the same `{habit_id, day}` twice; assert one check-in row, one plant, and an unchanged window) |
+| **FR-021** | The system SHALL apply the tap's plant transition, play the sound, and start the tap's animation synchronously on the client, without waiting for a server response. | MUST | R-23, C9 | SC-01/tapped | unit test (with the network stubbed to never resolve, assert the local snapshot shows a new seedling on an empty plot, and one more day of growth on a growing plant, immediately) |
+| **FR-022** | The system SHALL NOT make the tap's animation or the sound conditional on the server response. | MUST | R-23, C9 | SC-01/tapped | deterministic check (grep the client source for the animation trigger; assert it is not in an awaited continuation of the write) |
+| **FR-023** | The system SHALL treat a second tap on the same habit on the same day as idempotent: it SHALL create no second check-in, no second plant, no second day of growth and no change to the rolling-window count, and it SHALL NOT show a second animation. | MUST | R-03, C8 | SC-01/populated | integration test (POST the same `{habit_id, day}` twice; assert one check-in row, one plant at growth 1, and an unchanged window) |
 | **FR-024** | The system SHALL enforce idempotency with a primary key on `(habit_id, day)` and SHALL NOT implement it with an application-level existence check followed by an insert. | MUST | R-03, C8 | — | deterministic check (parse the migration DDL; assert `PRIMARY KEY (habit_id, day)` on `checkins`, and grep the write path for a `SELECT` that precedes the insert) |
-| **FR-025** | The system SHALL roll back the optimistic transition when the write fails, restoring the plot to its prior state. | MUST | R-27, C9 | SC-01/write-failed | integration test (stub a 500 on the check-in write; assert the client's snapshot no longer contains the plant) |
+| **FR-025** | The system SHALL roll back the optimistic transition when the write fails, restoring the plot to its prior state. | MUST | R-27, C9 | SC-01/write-failed | integration test (stub a 500 on the check-in write; assert the client's snapshot equals the one before the tap, for a new seedling and for a plant that had grown) |
 | **FR-026** | The system SHALL surface a write failure as a visible, non-shaming message that names the cause and offers a single "Try again" action, and SHALL NOT apologise, scold, or use failure framing. | MUST | R-27 | SC-01/write-failed | manual inspection (force a failed write; assert the copy contains no apology, no "you failed", and no "oops") |
 | **FR-027** | The system SHALL NOT offer an undo control in the MVP, and a second tap on a plot already completed today SHALL be a no-op. | MUST | R-03, R-23 | SC-01/populated | manual inspection (tap a completed plot again; assert no dialog, no plant, and no error) |
 | **FR-028** | The system SHALL unlock the first user gesture with the AudioContext, so that the first sound the owner hears is the sound of her first tap. | MUST | R-23 | SC-01/populated | unit test (assert the AudioContext is resumed inside the tap handler) |
@@ -1940,30 +2082,30 @@ the requirement table itself.
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
 | **FR-035** | The system SHALL record a check-in as `(habit_id, day, created_at)` with `day` as a `YYYY-MM-DD` string in the owner's configured timezone. | MUST | R-24 | — | integration test (record a check-in with a known day; assert the stored `day` string is exactly that value) |
-| **FR-036** | The system SHALL store the owner's timezone as an IANA zone name and SHALL compute the day boundary from it, so that a tap at 00:02 local belongs to the new day and a tap at 23:58 belongs to the old. | MUST | R-24 | SC-03/setup | unit test (assert the day computed for a set of instants across a DST transition in `Europe/Berlin` matches the specified dates) |
-| **FR-037** | The system SHALL compute the `day` value once, at the moment of the tap, and SHALL send that value with the write, so that a request crossing midnight still records the day the tap occurred on. | MUST | R-24 | SC-01/tapped | integration test (send a write whose `day` is the previous date; assert the stored day is that date and not the server's current date) |
-| **FR-038** | The system SHALL display a habit's rolling window as "N of the last 7", with N between 0 and 7, and SHALL NOT render it with deficit framing. | MUST | R-06 | SC-01/populated, SC-02/default | manual inspection (render a habit at window 2; assert the copy contains "2 of the last 7" and no "5 missing" or "behind") |
-| **FR-039** | The system SHALL render the last 7 days as one mark per calendar day — present or absent — and SHALL NOT render a countdown to a target, a quota bar, or a "remaining" count. | MUST | R-06, R-23 | SC-02/default | manual inspection (open the habit detail; assert seven marks are shown and no progress bar toward a target) |
-| **FR-040** | The system SHALL NOT display, in any owner-facing surface, a per-habit count that is not the 7-day rolling window. | MUST | R-06 | SC-01/populated, SC-02/default | deterministic check (grep the owner-facing serialisers for a lifetime total field) |
-| **FR-041** | The system SHALL show, in the habit detail sheet, the plants that habit has produced, listed by variety, and SHALL NOT show a completion-date timeline beyond the 7-day mark row. | MUST | R-06 | SC-02/default | manual inspection (open a habit with 9 completions; assert the mark row shows 7 days and the plant list shows the varieties) |
+| **FR-036** | The system SHALL store the owner's timezone, as an IANA zone name, in the owner's `access` row at setup, SHALL offer no way to change it in the MVP, and SHALL compute the day boundary from it, so that a tap at 00:02 local belongs to the new day and a tap at 23:58 belongs to the old. | MUST | R-24 | SC-03/setup | unit test (assert the day computed for a set of instants across a DST transition in `Europe/Berlin` matches the specified dates); integration test (set the garden up with a timezone; assert `GET /api/habits` returns it on a second device) |
+| **FR-037** | The system SHALL compute the `day` value once, at the moment of the tap, and SHALL send that value with the write, so that a request crossing midnight still records the day the tap occurred on. Whether a habit is already done SHALL be judged against that same `day`. | MUST | R-24 | SC-01/tapped | integration test (send a write whose `day` is the previous date; assert the stored day is that date and not the server's current date); unit test (complete a habit, move the clock past midnight without reloading, tap again; assert a second check-in is sent with the new `day`) |
+| **FR-038** | The system SHALL display a habit's rolling window as "N of the last 7", with N between 0 and 7, and SHALL NOT render it with deficit framing. | MUST | R-06 | SC-02/default | manual inspection (render a habit at window 2; assert the copy contains "2 of the last 7" and no "5 missing" or "behind") |
+| **FR-039** | The system SHALL render the last 7 days as one mark per calendar day — present or absent — and SHALL NOT render a countdown to a target, a quota bar, or a "remaining" count. | MUST | R-06, R-23 | SC-01/populated, SC-02/default | manual inspection (open the habit detail and the habit's collection card; assert seven marks are shown in each and no progress bar toward a target) |
+| **FR-040** | The system SHALL NOT display, in any owner-facing surface, a per-habit count that is not the 7-day rolling window, nor a plant's growth as a number, a fraction or a bar. | MUST | R-06 | SC-01/populated, SC-02/default | deterministic check (grep the owner-facing serialisers for a lifetime total field) |
+| **FR-041** | The system SHALL show, in the habit detail sheet, the plants that habit has produced, listed by variety, and SHALL NOT show a completion-date timeline beyond the 7-day mark row. | MUST | R-06 | SC-02/default | manual inspection (open a habit with 20 completions; assert the mark row shows 7 days and the plant list shows the varieties) |
 | **FR-042** | The system SHALL respond `403` to a request for the habit log made with a viewer token, on every path and for every method. | MUST | R-19, D3 | — | integration test (GET `/api/habits` with the viewer token; assert 403 and an empty body) |
 
 ### 5.4 The two-player boundary
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-076** | The system SHALL serve the partner's view from exactly one endpoint, `GET /api/garden`, and that endpoint SHALL be the ONLY endpoint reachable with a viewer token. | MUST | R-19, C17 | SC-04/populated | deterministic check (enumerate the Worker's routes; assert exactly one accepts a viewer token and that it is a GET) |
-| **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, or per-habit count. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day) |
+| **FR-076** | The system SHALL serve the partner's view from exactly one endpoint, `GET /api/garden`. A viewer token SHALL reach that endpoint and `POST` and `DELETE /api/push/subscribe`, and no other. | MUST | R-19, R-22, C17 | SC-04/populated | deterministic check (enumerate the Worker's routes; assert the set that accepts a viewer token is exactly those three) |
+| **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, per-habit count, growth number, or plant id. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day (the projection's own `day`, which is today, excepted), a habit id or a habit name, that no plant carries an `id` or a `growth`, and that every plot id is one of `plot.01` to `plot.12`) |
 | **FR-078** | The system SHALL build the garden projection from the `plants` table alone, and the projection query SHALL NOT join to the `checkins` table or the `habit_family` table. | MUST | R-19, D3 | — | integration test (instrument the D1 binding; assert the projection query's SQL contains neither `checkins` nor `habit_family`) |
 | **FR-079** | The system SHALL define the projection response with a Zod schema that has no field capable of holding a habit identifier, so that adding one is a type error. | MUST | R-19, D3 | — | deterministic check (parse the projection schema; assert no field name or type admits a habit id) |
 | **FR-080** | The system SHALL serve the garden projection with `Cache-Control: no-store`. | MUST | R-19 | SC-04/populated | integration test (assert the response header on `/api/garden`) |
 | **FR-081** | The system SHALL NOT implement any realtime transport: no websocket, no SSE, no long-polling, and no polling interval on the partner's page. | MUST | R-19, C6, D2 | SC-04/populated | deterministic check (grep the source for `setInterval`, `EventSource`, `new WebSocket`, `navigator.sendBeacon`; assert zero hits) |
 | **FR-082** | The system SHALL load the partner's garden in a single request, with no second request for the variety catalogue or any other data the projection contains. | MUST | R-19, R-01 | SC-04/populated | integration test (count the requests made by a cold load of the partner's route; assert exactly one API request) |
 | **FR-083** | The system SHALL NOT update the partner's garden while his page is open. No request that changes the rendered garden MAY be issued without a navigation or an explicit user action. | MUST | R-19, D13 | SC-04/populated | integration test (load the partner's page, wait 60 s, assert no further API request was issued) |
-| **FR-084** | The system SHALL NOT expose a write path for the partner: the `decorations` table SHALL be created by the initial migration and SHALL NOT be written by any request handler in the MVP. | MUST | R-29, D12, C17 | — | deterministic check (grep the Worker source for `INSERT INTO decorations` and for any route other than `GET /api/garden` that accepts a viewer token; assert zero hits) |
+| **FR-084** | The system SHALL NOT expose a write path for the partner into the garden or the habit log. The only rows a viewer token may write are those of `push_subscriptions` made with that token. The `decorations` table SHALL be created by the initial migration and SHALL NOT be written by any request handler in the MVP. | MUST | R-29, D12, C17 | — | deterministic check (grep the Worker source for `INSERT INTO decorations` ; assert zero hits); integration test (sign up and turn off with a viewer token; assert only `push_subscriptions` changed) |
 | **FR-085** | The system SHALL render the partner's garden with no count, no window, no target, and no habit reference of any kind, and SHALL show cross invitations as information only, with no action attached. | MUST | R-19, R-22 | SC-04/populated | manual inspection (render the partner's view; assert no numeric count and no clickable cross action) |
 | **FR-086** | The system SHALL NOT expose the owner's per-family plant counts, the owner's timezone, or the owner's check-in dates in the projection. | MUST | R-19 | SC-04/populated | integration test (assert the projection JSON contains no `created_at`, no `planted_on` for check-ins, and no timezone field) |
-| **FR-087** | The system SHALL include in the projection the distinct varieties present in the garden and the cross invitations currently available, so that the partner's view is a complete picture of the garden. | MUST | R-19, R-08 | SC-04/populated | integration test (assert `varieties_found` and `crosses_available` are present and non-empty for a seeded garden) |
+| **FR-087** | The system SHALL include in the projection the distinct varieties that have reached `bloom`, each with its family, and the cross invitations currently available, so that the partner's view is a complete picture of the garden. | MUST | R-19, R-08 | SC-04/populated | integration test (assert `varieties_found` and `crosses_available` are present and non-empty for a seeded garden, and that a variety whose only plant is not yet in bloom is absent) |
 | **FR-088** | The system SHALL show the partner's page the same garden the owner sees at the same moment, and the season shown to the partner SHALL be computed from the same date function as the owner's. | MUST | R-15, R-19 | SC-04/populated | integration test (fetch both projections in the same request batch; assert the seasons and plant counts match) |
 
 ### 5.5 Access, tokens & the passphrase
@@ -1973,54 +2115,54 @@ the requirement table itself.
 | **FR-043** | The system SHALL derive the owner token on the owner's device from her passphrase using Argon2id or high-iteration PBKDF2, and SHALL transmit only the derived value. | MUST | R-21, D4 | SC-03/setup | unit test (assert the derivation function is called with the passphrase and that the request body contains no passphrase field) |
 | **FR-044** | The system SHALL NOT transmit, store, log, or export the passphrase, and SHALL NOT include it in any request payload. | MUST | R-21, D4 | SC-03/setup | deterministic check (grep the client and Worker source for any passphrase transmission; assert the passphrase appears only in the derivation call) |
 | **FR-045** | The system SHALL store only a SHA-256 hash of the owner token on the server, and SHALL compare hashes rather than plaintexts. | MUST | R-21, D4 | — | integration test (assert the `access` row's `token_hash` is not the presented token and that a correct token authenticates) |
-| **FR-046** | The system SHALL record the KDF identifier, the KDF salt, and the KDF cost parameters in the owner access row, so that a change of parameters is a migration rather than a mystery. | MUST | R-21, D4 | SC-03/default | integration test (assert the owner access row carries `kdf`, `kdf_salt`, and the cost columns) |
+| **FR-046** | At setup the system SHALL send and store, in the owner access row, the KDF identifier, the KDF salt (16 bytes from `crypto.getRandomValues()`, made on the device) and the KDF cost parameters, so that the owner token can be derived again on a new device and a change of parameters is a migration. `POST /api/setup` SHALL respond `409` and change nothing when an owner row exists, checked in the same statement that inserts the row. | MUST | R-21, D4 | SC-03/setup | integration test (set up; assert the owner access row carries `kdf`, `kdf_salt`, and the cost columns; set up again, and twice at once on an empty database; assert one owner row and `409` for every other attempt) |
 | **FR-047** | The system SHALL refuse at setup a passphrase shorter than 12 characters, or a passphrase of 12–19 characters containing fewer than 3 distinct character classes, and SHALL accept any passphrase of 20 characters or more. | MUST | R-21 | SC-03/passphrase-weak | unit test (assert acceptance and rejection over a fixed passphrase corpus) |
 | **FR-048** | The system SHALL state in the setup and recovery screens, in plain words, that the passphrase is the only way back into the garden, and that there is no email, no reset link, and no recovery code. | MUST | R-21 | SC-03/setup, SC-03/recovery | manual inspection (read the setup and recovery copy; assert it names the passphrase as the sole recovery route) |
 | **FR-049** | The system SHALL derive the owner token with parameters that take no less than 200 ms on the reference mid-range phone, so that guessing the stored hash is expensive. | MUST | R-21, D4 | SC-03/setup | deterministic check (measure the derivation in a headless browser on the reference device profile; assert ≥ 200 ms) |
 | **FR-050** | The system SHALL generate the viewer token from 128 bits of `crypto.getRandomValues()` entropy, encoded in Crockford Base32 to exactly 26 characters, and SHALL NOT use `Math.random()`. | MUST | R-20, C4 | SC-03/default | unit test (generate 1000 tokens; assert 26 characters, Crockford alphabet membership, and full distinctness) |
-| **FR-051** | The system SHALL store the viewer token only as a SHA-256 hash in the `access` table, and SHALL hold its plaintext only in the capability URL and in the partner's `localStorage`. | MUST | R-20 | SC-03/default | integration test (assert the stored hash is not the token and that the plaintext appears nowhere in the database) |
-| **FR-052** | The system SHALL reject a revoked viewer token with `401`, and SHALL continue to reject it after the owner's device is cleared. | MUST | R-20 | SC-04/invalid-token | integration test (revoke, then request with the token; assert 401) |
-| **FR-053** | The system SHALL support rotating the viewer token: rotation SHALL set `revoked_at` on the existing viewer access row, insert a new row with a new hash, and return the new capability link exactly once. | MUST | R-20 | SC-03/link-rotated | integration test (rotate; assert the old token is 401, the new token is 200, and the old row is retained with `revoked_at` set) |
-| **FR-054** | The system SHALL revoke a viewer token by setting `revoked_at` on its access row and SHALL NOT delete the row. | MUST | R-20 | SC-03/default | integration test (revoke; assert the row still exists and carries a non-null `revoked_at`) |
+| **FR-051** | The system SHALL store the viewer token only as a SHA-256 hash in the `access` table, and SHALL hold its plaintext only in the capability URL, in the partner's `localStorage` and, as a copy of the link, in the owner's. | MUST | R-20 | SC-03/default | integration test (assert the stored hash is not the token and that the plaintext appears nowhere in the database) |
+| **FR-052** | The system SHALL reject a revoked viewer token with `401`, and SHALL continue to reject it after the owner's device is cleared. | MUST | R-20 | SC-04/invalid-token | integration test (revoke, then request with the token; assert 401 on `GET /api/garden` and on both push endpoints) |
+| **FR-053** | The system SHALL support rotating the viewer token: rotation SHALL, in one transaction, set `revoked_at` on the existing viewer access row if there is one, delete the push subscription made with it, insert a new row with a new hash, and return the new capability link exactly once. | MUST | R-20 | SC-03/link-rotated | integration test (rotate; assert the old token is 401, the new token is 200, the old row is retained with `revoked_at` set, and its push subscription is gone; rotate with no link yet; assert a first link) |
+| **FR-054** | The system SHALL revoke a viewer token by setting `revoked_at` on its access row, SHALL delete the push subscription made with it, and SHALL NOT delete the access row. | MUST | R-20 | SC-03/default | integration test (revoke; assert the row still exists and carries a non-null `revoked_at`, and that the next bloom sends no push) |
 | **FR-055** | The system SHALL NOT place the owner token in any URL, and SHALL NOT offer the owner a share link that contains it. | MUST | R-21 | SC-03/default | deterministic check (grep the client source for the owner token being written into a URL or a query string) |
 | **FR-056** | The system SHALL NOT send the owner token to any host other than the application's own origin. | MUST | R-21, D4 | — | deterministic check (assert the token appears only in an `Authorization` header sent to a same-origin path) |
 | **FR-057** | The system SHALL NOT implement an account, a session, a login, a registration, or a third-party identity, and the dependency list SHALL NOT contain an auth library. | MUST | R-21, C4 | SC-03/setup | deterministic check (assert `package.json` contains none of `next-auth`, `auth.js`, `@clerk/*`, `@supabase/*`, `firebase`) |
-| **FR-058** | The system SHALL enable the owner to recover access to an existing garden by entering the passphrase on a new device, deriving the same owner token, and authenticating with it. | MUST | R-21, D4 | SC-03/recovery | integration test (derive the token in a fresh context and authenticate; assert 200 on `/api/habits`) |
-| **FR-059** | The system SHALL respond with a generic failure message when a submitted passphrase does not match, and SHALL NOT reveal whether a garden exists. | MUST | R-21 | SC-03/recovery-failed | integration test (submit a wrong passphrase; assert the error body is identical to the body's shape for any other rejection) |
+| **FR-058** | The system SHALL enable the owner to recover access to an existing garden by entering the passphrase on a new device, fetching the garden's KDF identifier, salt and cost parameters from `GET /api/setup`, deriving the same owner token, and authenticating with it. | MUST | R-21, D4 | SC-03/recovery | integration test (in a fresh context, fetch the parameters, derive the token and authenticate; assert 200 on `/api/habits`) |
+| **FR-059** | The system SHALL respond with a generic failure message when a submitted passphrase does not match. Only `GET /api/setup`, and the `409` to a second setup (FR-046), SHALL show whether a garden exists. `GET /api/setup` SHALL return nothing but the KDF identifier, salt and cost parameters, or `{ kdf: null }` before setup. | MUST | R-21 | SC-03/recovery-failed | integration test (submit a wrong passphrase; assert the error body is identical to the body's shape for any other rejection; assert the response of `GET /api/setup` holds no token, hash or timezone) |
 
 ### 5.6 Notifications
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-071** | The system SHALL send the partner a Web Push notification when a plant reaches the `bloom` stage and when a hybrid is created, and SHALL send no other notification. | MUST | R-12, R-22, D7 | SC-04/populated | integration test (bloom a plant; assert exactly one push send was attempted with the correct event type) |
+| **FR-071** | The system SHALL send the partner a Web Push notification when a check-in brings a plant of a family now in flower to the `bloom` stage, and when a hybrid is created, once for each event, and SHALL send no other notification. | MUST | R-12, R-22, D7 | SC-04/populated | integration test (bloom an in-season plant, then create a hybrid; assert exactly one push send for each with the correct event type; bloom an out-of-season plant and assert none) |
 | **FR-072** | The system SHALL send the push only after the check-in write has succeeded, and a push failure SHALL NOT fail, roll back, or delay the write. | MUST | R-12, D7 | SC-01/tapped | integration test (stub the push send to throw; assert the check-in returns 200 and the plant exists) |
-| **FR-073** | The system SHALL construct the notification payload from the plant row and the projection's display names only, and the payload SHALL NOT contain a habit id, a habit name, a target, a count, a window, or a date of completion. | MUST | R-22, D3 | SC-04/populated | integration test (capture the push payload; assert no field or value matches a habit identifier or a completion date) |
+| **FR-073** | The system SHALL construct the notification payload from the plant row and the projection's display names only, with `<base>/g/` as its address, and the payload SHALL NOT contain the viewer token, a habit id, a habit name, a target, a count, a window, or a date of completion. | MUST | R-22, D3 | SC-04/populated | integration test (capture the push payload; assert no field or value matches a habit identifier or a completion date) |
 | **FR-074** | The system SHALL delete a push subscription whose endpoint returns `404` or `410`, and SHALL NOT retry it. | MUST | R-22, D7 | — | integration test (stub the push service to return 410; assert the subscription row is deleted and the next send skips it) |
-| **FR-075** | The system SHALL show the partner an install prompt before the push-subscribe action, and SHALL NOT request push permission from a page load without a direct user gesture. | MUST | R-22, D7, C11 | SC-04/install-prompt | manual inspection (load the partner's page; assert the install prompt precedes the subscribe control and that no permission dialog appears unprompted) |
+| **FR-075** | Where the browser can receive push only once the app is installed, the system SHALL show the partner the install prompt before the push-subscribe action. The partner's pages SHALL link a web app manifest with `display: standalone` and no `start_url`, so the installed app can receive push and opens his link. That manifest SHALL be a static file, because the PWA plugin adds a `start_url` by default. The system SHALL NOT request push permission from a page load without a direct user gesture. | MUST | R-20, R-22, D7, C11 | SC-04/install-prompt | manual inspection (on an iPhone, open the link, add it to the Home Screen and open it from there; assert the garden loads, "Notify me" is offered, and no permission dialog appears unprompted; tap a notification; assert the garden opens) |
 | **FR-076a** | The system SHALL NOT send any notification to the owner in the MVP. | MUST | R-26, D7 | — | deterministic check (grep the Worker source for a notification path that selects the owner role; assert zero hits) |
-| **FR-076b** | The system SHALL request the push subscription inside a direct user gesture, using `PushManager.subscribe()` with the application's VAPID public key. | MUST | R-22, D7 | SC-04/install-prompt | deterministic check (assert the `subscribe` call is inside an event handler for a click) |
+| **FR-076b** | The system SHALL request the push subscription inside a direct user gesture, using `PushManager.subscribe()` with the application's VAPID public key, and SHALL save it with the viewer token. Each viewer token SHALL hold at most one subscription: a new one replaces it, and "Turn off" SHALL delete it. The insert SHALL itself require the token's access row to be live, so a sign-up racing a rotation saves nothing. An owner token SHALL get `403`. | MUST | R-22, D7 | SC-04/install-prompt, SC-04/populated | deterministic check (assert the `subscribe` call is inside an event handler for a click); integration test (subscribe twice; assert one row holding the second address; turn off; assert none; subscribe with the owner token; assert 403) |
 
 ### 5.7 The daily loop & offline
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
 | **FR-120** | The system SHALL enter the evening wind-down state when the local time in the owner's timezone is at or after the configured evening hour, which SHALL default to 21:00 and SHALL be adjustable between 18:00 and 23:00. | MUST | R-25 | SC-01/wind-down | unit test (assert the wind-down predicate at 20:59, 21:00 and 22:30 against the configured hour) |
-| **FR-121** | The system SHALL keep the core plots tappable during the evening wind-down. | MUST | R-25 | SC-01/wind-down | manual inspection (tap a core plot after 21:00; assert a plant appears) |
-| **FR-122** | The system SHALL show in the evening wind-down only the plants that grew today, and SHALL NOT show a completion count, a total, a progress bar, or any reference to what was not done. | MUST | R-25 | SC-01/wind-down | manual inspection (complete two of six habits; assert the wind-down shows two plants and no "2 of 6" and no "3 missed") |
+| **FR-121** | The system SHALL keep the core plots tappable during the evening wind-down. | MUST | R-25 | SC-01/wind-down | manual inspection (tap a core plot after 21:00; assert the plot is watered and its plant has grown, or a seedling appears) |
+| **FR-122** | The system SHALL show in the evening wind-down only the plants that grew today — the plant on each plot tended or crossed today — and SHALL NOT show a completion count, a total, a progress bar, or any reference to what was not done. | MUST | R-25 | SC-01/wind-down | manual inspection (complete two of six habits; assert the wind-down shows two plants and no "2 of 6" and no "3 missed") |
 | **FR-123** | The system SHALL open the application shell when the network is unavailable, served from the service worker's cache. | MUST | R-27, C5 | SC-01/offline | integration test (load the shell with the network disabled after a first visit; assert the shell renders) |
 | **FR-124** | The system SHALL show a visible offline banner when the network is unavailable, and SHALL disable the tap targets, because a tap cannot be recorded. | MUST | R-27, D5 | SC-01/offline | manual inspection (go offline; assert the banner is shown and the plots are not tappable) |
 | **FR-125** | The system SHALL NOT cache any `/api/*` response in the service worker and SHALL NOT intercept the check-in POST. | MUST | R-27, C5 | — | deterministic check (inspect the built service worker; assert no `respondWith` path matches `/api/` and that no POST is handled) |
 | **FR-126** | The system SHALL NOT queue a failed write locally, and a failed write SHALL leave no pending record anywhere in the client. | MUST | R-27, D5 | SC-01/write-failed | integration test (fail a write; assert the client's pending-write set is empty and no outbox row exists) |
 | **FR-127** | The system SHALL keep the app shell cache versioned and SHALL invalidate it on activation, so that a deploy is picked up rather than serving a stale bundle. | MUST | R-27, C3 | SC-01/populated | deterministic check (assert the service worker's cache name includes a build-version constant and that the activate handler deletes older caches) |
-| **FR-128** | The system SHALL NOT implement a live-updating garden for the owner either; the owner's garden is refreshed on load and on an explicit user action. | MUST | R-19, D13 | SC-01/populated | deterministic check (grep the client source for `setInterval`, `EventSource`, `new WebSocket`; assert zero hits) |
+| **FR-128** | The system SHALL NOT implement a live-updating garden for the owner either; the owner's garden is refreshed from the server on load and on an explicit user action only. When she returns to the page, or taps, after the garden's date has changed, the client SHALL bring the soil, the day marks, the season and the stages to the new date from the data it holds, with no request and no timer (R-24). | MUST | R-19, D13 | SC-01/populated | deterministic check (grep the client source for `setInterval`, `EventSource`, `new WebSocket`; assert zero hits); integration test (complete a habit, move the clock past midnight, bring the page back to the front; assert plain soil, moved marks and no API request) |
 
 ### 5.8 Settings, export & recovery
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-050a** | The system SHALL provide the owner with a control that copies the viewer's capability link to the clipboard. | MUST | R-20 | SC-03/default | manual inspection (press Copy; assert the clipboard holds a `/g/` URL containing the 26-character token) |
-| **FR-050b** | The system SHALL show the capability link's secret only once, after a rotation, and SHALL NOT display the plaintext token in any list of access rows. | MUST | R-20 | SC-03/link-rotated | integration test (assert the access-row listing endpoint returns only hashes and roles) |
-| **FR-061** | The system SHALL show the export's last run date and the row counts of the four exported tables in the settings sheet. | MUST | R-30 | SC-03/default | integration test (assert the export-status endpoint returns the date and the counts) |
+| **FR-050a** | The system SHALL keep the viewer's capability link on the owner's device when it is made, and SHALL provide a control that copies it to the clipboard. When the settings sheet opens, the system SHALL check the copy with `GET /api/garden` and delete it on a `401`. On a device with no copy the control SHALL offer to make a new link instead. | MUST | R-20 | SC-03/default | manual inspection (press Copy; assert the clipboard holds a `/g/` URL containing the 26-character token); integration test (rotate from a second device; assert the first deletes its copy and offers a new link) |
+| **FR-050b** | The system SHALL show the capability link in full only once, when it is made, and SHALL show it masked everywhere else. No response except the rotation's SHALL carry a viewer token. | MUST | R-20 | SC-03/link-rotated | integration test (call every endpoint after a rotation; assert the token appears in the rotation's response only) |
+| **FR-061** | The system SHALL show the export's last run date and the row counts of the three exported tables in the settings sheet. | MUST | R-30 | SC-03/default | integration test (assert the export-status endpoint returns the date and the counts) |
 | **FR-062** | The system SHALL write the export as four files — `garden/plants.csv`, `garden/checkins.csv`, `garden/habit-family.csv`, `garden/manifest.json` — committed to a Git repository on a daily schedule. | MUST | R-30, D6 | — | deterministic check (assert the scheduled handler writes exactly those four paths and that the manifest parses) |
 | **FR-063** | The system SHALL generate every CSV with a CSV library rather than by string concatenation, and each CSV SHALL have a header row. | MUST | R-30 | — | deterministic check (assert the export imports a CSV writer from `package.json` and that no hand-rolled escape function is used) |
 | **FR-064** | The system SHALL include in `manifest.json` the schema version, the export timestamp, the row count per table, and the complete DDL of every table. | MUST | R-30 | SC-03/export-info | integration test (assert the manifest carries all four fields and that the DDL in it parses to the same table set as the migrations) |
@@ -2028,16 +2170,16 @@ the requirement table itself.
 | **FR-066** | The system SHALL run the export from the scheduled handler only, and SHALL NOT run it inside a user-facing request handler. | MUST | R-30, D8 | — | deterministic check (assert the export function is reachable only from the cron handler and not from any route handler) |
 | **FR-067** | The system SHALL write the export cumulatively — every row, every run — rather than incrementally. | MUST | R-30 | — | integration test (run the export twice with a new check-in between; assert the second export contains both check-ins) |
 | **FR-068** | The system SHALL document the restore procedure as "create the tables from the DDL in `manifest.json`, then load the CSVs", and SHALL NOT implement a restore button. | MUST | R-30, D6 | SC-03/export-info | manual inspection (read the export-info copy; assert it names the manifest DDL and the CSV files) |
-| **FR-069** | The system SHALL store the owner's preferences — the evening wind-down hour and the audio toggle — in the owner's device `localStorage` only, and SHALL NOT write them to the server. | MUST | R-25 | SC-03/default | deterministic check (assert no route writes a preference row and that the preferences are read from `localStorage`) |
+| **FR-069** | The system SHALL store the owner's preferences — the evening wind-down hour, the audio toggle and the lighting choice — in the owner's device `localStorage` only, and SHALL NOT write them to the server. | MUST | R-25 | SC-03/default | deterministic check (assert no route writes a preference row and that the preferences are read from `localStorage`) |
 | **FR-070** | The system SHALL mute all audio by default and SHALL provide a persistent toggle that is remembered across sessions. | MUST | R-23, R-25 | SC-03/default, SC-01/populated | manual inspection (on first load assert no sound plays; enable the toggle; reload; assert the toggle persisted) |
 
 ### 5.9 Deferred extension points
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-090** | The system SHALL NOT render the dog, any figure, or any decoration in the MVP, and the projection schema SHALL contain no field for them. | MUST | R-28, R-29 | SC-01/populated, SC-04/populated | integration test (assert the projection contains no `dog`, `figure` or `decoration` key) |
+| **FR-090** | The system SHALL NOT render the dog, any figure other than the owner's and the partner's avatars, or any decoration in the MVP; the projection schema SHALL contain no field for any of them or for the avatars; the avatars SHALL NOT react to any habit, check-in, rolling window or missed day, and SHALL NOT persist or send any state. | MUST | R-28, R-29 | SC-01/populated, SC-04/populated | integration test (assert the projection contains no `dog`, `figure`, `avatar` or `decoration` key); manual inspection (render SC-01 and SC-04 for an empty garden and a full one; assert both avatars are present and drawn the same way) |
 | **FR-091** | The system SHALL create the `decorations` table in the initial migration, with the columns specified in R-29, and SHALL leave it empty. | MUST | R-29 | — | integration test (assert the table exists after the migration and that its row count is 0) |
-| **FR-092** | The system SHALL NOT implement any state that can be lost, any shame state, any per-habit figure, or any write path for the partner in the MVP. | MUST | R-28, R-29 | — | deterministic check (grep the schema and the serialisers for `mood`, `happiness`, `hunger`, `neglect`, `decoration`) |
+| **FR-092** | The system SHALL NOT implement any state that can be lost, any shame state, any per-habit figure, or any write path for the partner into the garden or the habit log in the MVP. | MUST | R-28, R-29 | — | deterministic check (grep the schema and the serialisers for `mood`, `happiness`, `hunger`, `neglect`, `decoration`) |
 | **FR-093** | The system SHALL keep the garden surface extensible to a dog and to figures without a schema change, by reserving a single element-type discriminator on the projection's plot and plant entries. | MUST | R-28 | SC-04/populated | deterministic check (assert the projection schema has a discriminated element union with a `kind` field whose closed member set the implementation can extend) |
 
 ### 5.10 Error handling & edge states
@@ -2045,9 +2187,9 @@ the requirement table itself.
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
 | **FR-100** | The system SHALL validate every request body and query parameter with a shared Zod schema before any handler logic runs, and SHALL reject an invalid payload with `400` and no state change. | MUST | R-19 | — | integration test (POST a malformed check-in; assert 400 and no row written) |
-| **FR-101** | The system SHALL use one shared schema module for the request and response shapes of all three endpoints, imported by both the client and the Worker. | MUST | R-19 | — | deterministic check (assert the shared schema module is the only file declaring the endpoint contracts, and that both sides import it) |
-| **FR-102** | The system SHALL respond `401` to a request carrying no token or an unknown token, and `403` to a request carrying a valid viewer token for an owner-only endpoint. | MUST | R-19, R-21 | SC-04/invalid-token | integration test (assert 401 with no token, 401 with an unknown token, and 403 with a viewer token on `/api/habits`) |
-| **FR-103** | The system SHALL respond `404` to a request for an unknown endpoint, and SHALL NOT disclose whether a garden exists in the response body. | MUST | R-20 | SC-04/invalid-token | integration test (request an unknown path and an unknown token; assert the two bodies are identical) |
+| **FR-101** | The system SHALL use one shared schema module for the request and response shapes of every endpoint in §8, imported by both the client and the Worker. | MUST | R-19 | — | deterministic check (assert the shared schema module is the only file declaring the endpoint contracts, and that both sides import it) |
+| **FR-102** | The system SHALL respond `401` to a request carrying no token or an unknown token, and `403` to a request carrying a valid viewer token for an owner-only endpoint, or a valid owner token for a viewer-only one. | MUST | R-19, R-21 | SC-04/invalid-token | integration test (assert 401 with no token, 401 with an unknown token, and 403 with a viewer token on `/api/habits`) |
+| **FR-103** | The system SHALL respond `404` to a request for an unknown endpoint, and SHALL NOT disclose whether a garden exists in any error body, the `409` to a second setup excepted (FR-046). | MUST | R-20 | SC-04/invalid-token | integration test (request an unknown path and an unknown token; assert the two bodies are identical) |
 | **FR-104** | The system SHALL respond `405` to a method that is not supported on an existing path, and SHALL NOT treat it as an authentication failure. | MUST | R-19 | — | integration test (POST to `/api/garden`; assert 405) |
 | **FR-105** | The system SHALL include a machine-readable error code in every error response body, drawn from a fixed enum. | MUST | R-19 | — | integration test (assert every error response body carries a `code` in the declared enum) |
 | **FR-106** | The system SHALL NOT include a stack trace, an SQL fragment, or an internal identifier in any error response body. | MUST | R-19 | — | deterministic check (grep the error-mapping code for the strings `trace`, `sqlite`, `SQLITE`, `at Object.` and assert the response builder does not include them) |
@@ -2074,19 +2216,19 @@ Every NFR names a target with units, a measurement method, and the target platfo
 |---|---|
 | **Reference phone** | A 2021-class handset (Samsung Galaxy A52 or iPhone 12), on a mid-range mobile browser. Measured with Lighthouse mobile emulation (Moto G Power preset) or Chrome DevTools remote debugging. |
 | **Slow 4G** | The Lighthouse "Slow 4G" network profile: 1.6 Mbps down, 750 kbps up, 150 ms RTT. |
-| **Reference garden** | One garden with 12 habits, 400 check-ins, 120 plants and 30 hybrids — the state the garden reaches in roughly a year of daily use (A3's 44,000-row bound, scaled down). |
+| **Reference garden** | One garden with 12 habits, 400 check-ins, 120 plants and 30 hybrids — a rendering fixture. It holds more plants than its 400 check-ins would grow (R-05), on purpose, so the bounds below are measured with room to spare. |
 | **Build-time** | The CI environment in which the artefact is produced; not a device. |
 
 | ID | Requirement | Priority | Bound | Verification method | Platform | Screen / State | Rules |
 |---|---|---|---|---|---|---|---|
-| **NFR-001** | The system SHALL begin the sprout animation and the tap sound within 2,000 ms of the tap, measured from the tap event to the first painted animation frame, without a server round trip. | MUST | ≤ 2,000 ms | unit test — stub the network to never resolve, fire the tap, measure `performance.now()` from the handler entry to the first `requestAnimationFrame` callback after the state change; assert ≤ 2,000 ms across 50 taps. | Reference phone | SC-01/tapped | R-23, C9 |
+| **NFR-001** | The system SHALL show the tap's visible result and begin the tap sound within 2,000 ms of the tap, measured from the tap event to the first painted frame that shows it, without a server round trip. | MUST | ≤ 2,000 ms | unit test — stub the network to never resolve, fire the tap, measure `performance.now()` from the handler entry to the first `requestAnimationFrame` callback after the state change; assert ≤ 2,000 ms across 50 taps. | Reference phone | SC-01/tapped | R-23, C9 |
 | **NFR-002** | The system SHALL render the garden's meaningful content — the season label, the core plots, and the current plants — within 2,500 ms of the start of page load, on Slow 4G, with the app shell already cached. | MUST | ≤ 2,500 ms | deterministic check — Lighthouse mobile emulation, Slow 4G profile, cold cache then warm cache; measure `LCP` for the `/` route. | Reference phone, Slow 4G | SC-01/populated | R-23, C3 |
 | **NFR-003** | The partner's garden page SHALL complete its single projection request and render the garden within 2,500 ms of the start of page load, on Slow 4G, with the app shell already cached. | MUST | ≤ 2,500 ms | deterministic check — Lighthouse mobile emulation, Slow 4G profile, warm cache; measure `LCP` for the `/g/:token` route. | Reference phone, Slow 4G | SC-04/populated | R-19, C6 |
 | **NFR-004** | The system SHALL complete a check-in write within 1,500 ms measured from the request being issued to the response being received, on Slow 4G, at the reference garden size. | MUST | ≤ 1,500 ms | integration test — issue the write against the real D1 binding at the reference garden size and measure the elapsed time; assert the 95th percentile over 50 requests is ≤ 1,500 ms. | Slow 4G | SC-01/tapped | R-03, R-24 |
 | **NFR-005** | The total transferred JavaScript for the application shell SHALL NOT exceed 300 KB gzipped, excluding the lazily-loaded sprite sheets and audio assets. | MUST | ≤ 300 KB gzip | deterministic check — build the production bundle; sum the gzipped size of the entry chunks and all statically imported chunks. | Build-time | — | R-01, D11 |
 | **NFR-006** | The total transferred size of all sprite sheets and audio assets SHALL NOT exceed 2 MB, and each individual asset SHALL NOT exceed 200 KB. | MUST | ≤ 2 MB total; ≤ 200 KB each | deterministic check — sum the gzipped sizes of the files under the sprite and audio asset directories; assert the total and per-file bounds. | Build-time | SC-01/populated | R-01, R-23 |
 | **NFR-007** | Every interactive control on every screen and state SHALL present a tap target of at least 44 × 44 CSS pixels, measured on its rendered box. | MUST | ≥ 44 × 44 px | deterministic check — render each screen and state in a headless browser at a 390 px viewport and assert the bounding box of every `[role="button"]`, `<button>`, and `<a>` is at least 44 × 44. | Reference phone | SC-01/populated, SC-02/default, SC-03/default | R-23, R-25 |
-| **NFR-008** | Text on the garden screen SHALL meet a contrast ratio of at least 4.5:1 against its background, and non-text indicators — the plot outlines, the mark row, the in-flower treatment — SHALL meet at least 3:1. | MUST | ≥ 4.5:1 text; ≥ 3:1 non-text | deterministic check — compute the contrast ratio for every text token against every background token it is used on, and for every non-text token against the plot background; assert the bounds. | Build-time | SC-01/populated, SC-04/populated | R-01, R-13 |
+| **NFR-008** | Text on the garden screen SHALL meet a contrast ratio of at least 4.5:1 against its background, and non-text indicators — the focus ring, the mark row, the in-flower treatment — SHALL meet at least 3:1. | MUST | ≥ 4.5:1 text; ≥ 3:1 non-text | deterministic check — compute the contrast ratio for every text token against every background token it is used on, and for every non-text token against the plot background; assert the bounds. | Build-time | SC-01/populated, SC-04/populated | R-01, R-13 |
 | **NFR-009** | The system SHALL NOT use pure black (#000000), pure white (#FFFFFF), or pure red (#FF0000) anywhere in its rendered output, including the garden's sprites. | MUST | 0 occurrences | deterministic check — scan the CSS custom properties, the Tailwind theme, and the sprite PNGs' palette for those three exact values; assert zero occurrences. | Build-time | SC-01/populated | R-13, R-23 |
 | **NFR-010** | The system SHALL contain no text that expresses a deficit, a failure, or a comparison — a regex over the shipped UI strings covering `behind`, `missed`, `failed`, `streak`, `owe`, `only \d of`, `sorry`, `oops`, `you failed`. | MUST | 0 occurrences | deterministic check — extract every user-visible string from the client source and the locale table; assert the regex has zero matches. | Build-time | SC-01/populated, SC-01/write-failed, SC-02/default | R-04, R-06, R-26, R-27 |
 | **NFR-011** | The system SHALL contain no text that names a habit in any surface reachable with a viewer token — the regex covering all twelve habit display names and their ids. | MUST | 0 occurrences | deterministic check — extract the strings reachable from the partner's route bundle and assert the regex has zero matches; assert the projection schema admits no such field. | Build-time | SC-04/populated | R-19, D3 |
@@ -2095,12 +2237,12 @@ Every NFR names a target with units, a measurement method, and the target platfo
 | **NFR-014** | The client's snapshot type SHALL be deeply readonly, and the client SHALL expose exactly one mutation path — `recordHabit` — whose optimistic transition MUST roll back on failure. | MUST | 1 mutation path | deterministic check — assert the snapshot type is `readonly` at every level and that no exported function mutates the snapshot other than the one inside `recordHabit`. | Build-time | SC-01/tapped | R-23, R-27 |
 | **NFR-015** | The system SHALL NOT contain a global client state library. Client state SHALL be a hand-written store module exposed through `useSyncExternalStore`. | MUST | 0 global store libs | deterministic check — assert the dependency list contains no `zustand`, `redux`, `@reduxjs/toolkit`, `@tanstack/react-query`, `jotai`, `mobx`, or `valtio`. | Build-time | — | R-23 |
 | **NFR-016** | The type checker SHALL pass with zero errors under `strict`, `exactOptionalPropertyTypes`, and `noUncheckedIndexedAccess`, and the linter SHALL report zero errors. | MUST | 0 errors | deterministic check — `tsc --noEmit` and `eslint` in CI; both must exit 0. | Build-time | — | R-19, R-21 |
-| **NFR-017** | The projection leak test SHALL be present in the repository and SHALL assert that a viewer-token response contains no substring of any row in `checkins` and no field name matching a habit identifier. | MUST | test present and passing | integration test — fetch `/api/garden` with the viewer token, serialise the whole body, and assert the two conditions; the test SHALL be in the CI pipeline from the first commit. | Build-time | SC-04/populated | R-19, C7 |
-| **NFR-018** | The idempotency test SHALL be present and SHALL assert that a duplicate `POST /api/checkin` for the same `(habit_id, day)` grows no second plant and creates no second check-in row. | MUST | test present and passing | integration test — assert the check-in count is 1 and the plant count is 1 after two identical posts. | Build-time | SC-01/populated | R-03, C8 |
+| **NFR-017** | The projection leak test SHALL be present in the repository and SHALL assert that a viewer-token response contains no `habit_id`, `created_at` or `day` value of any row in `checkins` — the projection's own top-level `day`, which is always today, excepted — and no field name matching a habit identifier. | MUST | test present and passing | integration test — fetch `/api/garden` with the viewer token, serialise the whole body, and assert the two conditions; the test SHALL be in the CI pipeline from the first commit. | Build-time | SC-04/populated | R-19, C7 |
+| **NFR-018** | The idempotency test SHALL be present and SHALL assert that a duplicate `POST /api/checkin` for the same `(habit_id, day)` adds no second plant and no second day of growth, and creates no second check-in row. | MUST | test present and passing | integration test — assert the check-in count is 1, the plant count is 1 and its growth is 1 after two identical posts. | Build-time | SC-01/populated | R-03, C8 |
 | **NFR-019** | The system SHALL NOT exceed $0.00 per month at the stated scale of 50 gardens each holding 12 habits, and SHALL NOT have any configuration path that enables a paid tier or an overage meter. | MUST | $0.00/month | deterministic check — compute the daily request count, D1 row reads and row writes, and cron invocations at that scale against the published free-tier limits; assert every figure is inside the limit and that no billing flag exists in the Wrangler configuration. | Build-time | — | R-30, C1 |
 | **NFR-020** | The system SHALL remain at $0.00 per month while completely idle, and SHALL consume no billable resource between requests. | MUST | $0.00/month idle | deterministic check — assert the stack contains no Durable Object, no long-lived connection, no scheduled job other than the single daily export, and no billing-enabled configuration. | Build-time | — | R-19, D2 |
 | **NFR-021** | The daily export SHALL consume no more than 1 Worker request, and SHALL complete within the Workers free-plan CPU budget of 10 ms per invocation at the reference garden size. | MUST | ≤ 1 request; ≤ 10 ms CPU | integration test — invoke the scheduled handler at the reference garden size and measure the CPU time consumed; assert ≤ 10 ms. | Build-time | — | R-30, D8 |
-| **NFR-022** | The system SHALL NOT persist or transmit any personal data beyond the two capability tokens, the check-in timestamps, the plant records, and the push subscription endpoints. The schema SHALL contain no email, name, phone, or profile field. | MUST | 0 PII columns | deterministic check — parse the migration DDL; assert no column name matches `email`, `name`, `phone`, `profile`, `address` or `birthday`. | Build-time | — | R-21, R-30 |
+| **NFR-022** | The system SHALL NOT persist or transmit any personal data beyond the two capability tokens, the check-in timestamps, the plant records, the garden's timezone name, and the push subscription endpoints. The schema SHALL contain no email, name, phone, or profile field. | MUST | 0 PII columns | deterministic check — parse the migration DDL; assert no column name matches `email`, `name`, `phone`, `profile`, `address` or `birthday`. | Build-time | — | R-21, R-30 |
 | **NFR-023** | The application SHALL conform to WCAG 2.1 Level AA for the screens in scope: 1.1.1, 1.3.1, 1.4.3, 1.4.4, 1.4.11, 2.1.1, 2.1.2, 2.4.1, 2.4.3, 2.4.7, 3.2.1, 3.3.1, 3.3.2, 4.1.2. | MUST | WCAG 2.1 AA | manual inspection — automated scan with axe-core (zero violations at AA), plus a manual keyboard-only traversal of every screen and state, plus a manual contrast check on the garden and the habit detail sheet. | Reference phone | SC-01/populated, SC-02/default, SC-03/default | R-23, R-25 |
 | **NFR-024** | Every interactive control SHALL be reachable and operable by keyboard alone, with a visible focus indicator, and each plot's state SHALL be exposed to assistive technology as a button whose accessible name names the habit and whether today is done. | MUST | 100 % keyboard-operable | manual inspection — manual keyboard-only traversal of every screen and state; assert every control is reachable, the focus ring is visible, and each plot's accessible name is present and correct. | Any | SC-01/populated | R-23 |
 | **NFR-025** | The system SHALL render its content correctly at a viewport width of 320 CSS pixels without horizontal scrolling, and SHALL remain operable at that width. | MUST | 0 horizontal scroll at 320 px | deterministic check — render each route at a 320 px viewport; assert `document.documentElement.scrollWidth <= 320` and that every tap target still satisfies NFR-007. | Reference phone | SC-01/populated, SC-03/default | R-23 |
@@ -2148,8 +2290,8 @@ carries a `family`, never a `habit_id`; the mapping from habit to family lives h
 and the viewer endpoint never joins it.
 
 **Who can write these tables.** Only the owner token. There is no code path that
-writes `checkins` or `habit_family` for a viewer token, because there is no
-code path that accepts a write for a viewer token at all (R-29 / C17).
+writes `checkins` or `habit_family` for a viewer token. The only write a viewer token can
+make is its own row in `push_subscriptions` (R-22, R-29 / C17).
 
 ### 7.2 The garden projection — what the partner receives
 
@@ -2161,8 +2303,8 @@ CREATE TABLE plants (
   family      TEXT NOT NULL,   -- 'foxglove'|'sunflower'|'bluebell'|'tomato'|'marigold'|'iris'|'perennial'
   variety     TEXT NOT NULL,   -- 'purple'|'giant'|'beefsteak'|'purple-white' (hybrid) ...
   planted_on  TEXT NOT NULL,   -- 'YYYY-MM-DD' — the day this plant was seeded
-  stage       TEXT NOT NULL DEFAULT 'seedling', -- 'seedling'|'sprout'|'bud'|'bloom'
-  matured_on  TEXT,            -- 'YYYY-MM-DD'; NULL until the window reaches 5 (R-02)
+  growth      INTEGER NOT NULL DEFAULT 1,  -- completed days of this plant, 1 to 7 (R-05)
+  matured_on  TEXT,            -- 'YYYY-MM-DD'; NULL until growth reaches 7 (R-02)
   is_cross    INTEGER NOT NULL DEFAULT 0,  -- 1 for a hybrid
   parent_a    INTEGER,         -- plants.id of the first parent; NULL when not a cross
   parent_b    INTEGER          -- plants.id of the second parent; NULL when not a cross
@@ -2171,30 +2313,69 @@ CREATE TABLE plants (
 
 **Two columns beyond the stack's schema, and why each is needed.**
 
-- **`stage`** is added because R-04 requires a plant's stage to be **monotone** — it
-  must not regress when the rolling window falls. A stage derived purely from the
-  current window would visibly regress on a missed day, which is the shame state
-  §6.3 forbids. Storing the achieved stage is what makes the monotone property
-  structural rather than aspirational, and it is testable with one unit test.
+- **`growth`** is added because a plant grows with its own completed days (R-05) and must
+  never regress (R-04). It is one plant's age in completed days, it stops at 7, and it is
+  not a total for the habit (FR-014). **The stage is not a column**: it is computed from
+  `growth`, `matured_on`, `is_cross` and today's date (R-14), so there is no second copy
+  to fall out of step. Every response carries the computed stage.
 - **`parent_a` / `parent_b`** carry the parent identities for a hybrid. They are
-  stored **in sorted order** (`parent_a < parent_b`) so that the uniqueness check
-  for "this pair has already crossed" is a single indexed lookup on
-  `(parent_a, parent_b)` (R-12). They are integers into `plants`, not habit
+  stored **in sorted order** (`parent_a < parent_b`), so the same two plants are always
+  recorded the same way. Whether a pair has been crossed is decided by the hybrid's
+  variety name, not by these ids (R-12). They are integers into `plants`, not habit
   references, and the projection converts them to the parents' **variety names**
   before it leaves the server.
 
 **Why `parent_a`/`parent_b` are not in the projection as ids.** The projection
-carries `parent_varieties: [string, string]`. It does not carry plant ids for
-parents, because a plant id is an opaque autoincrement that a partner could
-enumerate and correlate with the owner's own client. The variety names are the
+carries `parent_varieties: [string, string]`. It carries no plant ids at all,
+because a plant id is an autoincrement: a partner could count the plants from it
+and correlate them with the owner's own client. The variety names are the
 whole of what the partner needs to recognise the hybrid.
+
+**How the two writes stay correct when two arrive at once.** On every plot, the growth of
+its plants, hybrids left out, adds up to the number of check-ins of its habit. The check-in
+write restores that equality, so it needs no check beforehand and does nothing when it is
+repeated. It is one `batch()`, which D1 runs as a transaction:
+
+```sql
+INSERT OR IGNORE INTO checkins (habit_id, day, created_at) VALUES (:habit, :day, :now);
+
+-- 1. A plant is still growing: it grows by one.
+UPDATE plants SET
+  growth = growth + 1,
+  matured_on = CASE WHEN growth = 6 THEN :today ELSE matured_on END
+WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = :plot) AND growth < 7
+  AND (SELECT COUNT(*) FROM checkins WHERE habit_id = :habit)
+    > (SELECT TOTAL(growth) FROM plants WHERE plot_id = :plot AND is_cross = 0);
+
+-- 2. Otherwise a new one is planted. After step 1 has run, this adds nothing.
+INSERT INTO plants (plot_id, family, variety, planted_on)
+SELECT :plot, :family,
+  CASE (SELECT COUNT(*) FROM plants WHERE family = :family AND is_cross = 0) % 3
+    WHEN 0 THEN :variety_1 WHEN 1 THEN :variety_2 ELSE :variety_3 END,
+  :day
+WHERE (SELECT COUNT(*) FROM checkins WHERE habit_id = :habit)
+    > (SELECT TOTAL(growth) FROM plants WHERE plot_id = :plot AND is_cross = 0);
+```
+
+`:today` is the garden's current date (R-24). A push for a bloom is due when statement 1
+changed a row, took the plant to growth 7, and the plant is now in bloom and in flower. A
+bud held by winter and a plant out of season send none (FR-071). The cross is one statement. No row added, or
+a unique-index error, is the `409`:
+
+```sql
+INSERT INTO plants (plot_id, family, variety, planted_on, growth, matured_on,
+                    is_cross, parent_a, parent_b)
+SELECT :plot, :family, :hybrid, :today, 7, :today, 1, :parent_a, :parent_b
+WHERE (SELECT growth FROM plants WHERE plot_id = :plot ORDER BY id DESC LIMIT 1) = 7;
+```
 
 **Who can write `plants`.** The owner token, through the check-in write path and
 the cross endpoint. Nothing else writes it. No row is ever deleted from it (R-11).
 
 **Indexes.** `plants` is read by `plot_id` (the garden render) and by
-`(family, matured_on)` (the cross-invitation query), and by `(parent_a, parent_b)`
-(the cross uniqueness check). Add indexes on all three.
+`(family, matured_on)` (the cross-invitation query), so add an index on each. Add one
+**unique** index on `(family, variety)` limited to `is_cross = 1`. It answers the cross
+uniqueness check and makes a second identical hybrid impossible (FR-019d).
 
 ### 7.3 The remaining tables
 
@@ -2217,12 +2398,13 @@ CREATE TABLE access (
   kdf_iterations  INTEGER,          -- cost parameters, recorded so a change is a migration
   kdf_memory_cost INTEGER,
   kdf_parallelism INTEGER,
+  timezone        TEXT,             -- IANA zone name, on the owner row only (R-24)
   revoked_at      INTEGER           -- NULL while live; set on revocation
 );
 
--- The partner's push subscriptions.
+-- The partner's push subscription: at most one per viewer token (R-22).
 CREATE TABLE push_subscriptions (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  viewer_token_hash TEXT PRIMARY KEY, -- the viewer `access` row it was made with
   endpoint    TEXT NOT NULL,       -- the push service's capability URL; a secret
   p256dh      TEXT NOT NULL,
   auth        TEXT NOT NULL,
@@ -2250,7 +2432,7 @@ endpoint, and it is never exported (R-30, FR-065).
 | `plants` | **Garden projection** | Yes, as a projection | Yes |
 | `decorations` | Garden projection (unwritten) | Not applicable — no viewer write path | Yes, when the deferred feature lands |
 | `access` | Access control | Never | Yes — the owner's own rows only |
-| `push_subscriptions` | Notification delivery | Never | Yes |
+| `push_subscriptions` | Notification delivery | Its own row only: saved and deleted, never returned | Never returned |
 
 **How the separation is kept.** Three times over, in this order:
 
@@ -2274,7 +2456,7 @@ The daily export writes four files to a Git repository (R-30):
 
 | File | Rows | Columns |
 |---|---|---|
-| `garden/plants.csv` | every plant | `id, plot_id, family, variety, planted_on, stage, matured_on, is_cross, parent_a, parent_b` |
+| `garden/plants.csv` | every plant | `id, plot_id, family, variety, planted_on, growth, matured_on, is_cross, parent_a, parent_b` |
 | `garden/checkins.csv` | every check-in | `habit_id, day, created_at` |
 | `garden/habit-family.csv` | every mapping | `habit_id, family` |
 | `garden/manifest.json` | one document | `schema_version`, `exported_at`, `row_counts` (per table), `ddl` (the complete DDL of all six tables) |
@@ -2288,8 +2470,8 @@ the owner token's hash, the KDF salt, the viewer token, the viewer token's hash,
 every push subscription endpoint. The export contains the garden's history and
 nothing that could be used to *act* on it.
 
-**The owner's preferences** — the evening wind-down hour and the audio toggle — are
-**not** in the database and **not** in the export. They live in the owner's device
+**The owner's preferences** — the evening wind-down hour, the audio toggle and the
+lighting choice — are **not** in the database and **not** in the export. They live in the owner's device
 `localStorage` (FR-069), because they are device preferences rather than garden
 state, and because putting them on the server would add a settings table to a
 six-table model for no benefit.
@@ -2299,12 +2481,13 @@ six-table model for no benefit.
 | Data | Where | Lifetime | Persisted to the server? |
 |---|---|---|---|
 | The owner token | `localStorage` | Until the user clears it | No — the server holds only its hash |
-| The viewer token | `localStorage` on the partner's device | Until the user clears it | No — the server holds only its hash |
+| The link the notification sign-up was saved with | `localStorage` on the partner's device | Until he turns notifications off | No |
+| The viewer token | `localStorage` on the partner's device, and a copy of the link on the owner's | Until the user clears it; the owner's copy goes when the link is replaced or revoked | No — the server holds only its hash |
 | The garden projection snapshot | Client memory | Until the next fetch | No |
 | Pending writes | Client memory | Until the write is confirmed or rolled back | No — and **never queued** |
 | The evening wind-down hour | `localStorage` | Until changed | No |
 | The audio toggle | `localStorage` | Until changed | No |
-| The owner's timezone | `localStorage` | Until changed | No — it is implied by the `day` value on each write |
+| The owner's timezone | `localStorage`, a copy | Set once at setup | Yes — in the owner's `access` row, which is the authority (R-24) |
 | The app shell | Service-worker cache | Until the cache version is invalidated | No |
 
 **Deliberately not stored client-side:** the passphrase (never stored at all), any
@@ -2324,41 +2507,47 @@ by both the client and the Worker (FR-101).
 
 | Method | Path | Token | Purpose |
 |---|---|---|---|
-| `POST` | `/api/setup` | none | Create the garden: set the passphrase-derived owner token and the owner's timezone. |
+| `GET` | `/api/setup` | none | Whether a garden exists and, if so, the KDF identifier, salt and cost parameters a new device needs. |
+| `POST` | `/api/setup` | none | Create the garden, once: set the passphrase-derived owner token, its KDF parameters and the owner's timezone. |
 | `GET` | `/api/habits` | owner | The owner's habit log: the twelve habits, their targets, their rolling windows, and their history. |
 | `POST` | `/api/checkin` | owner | Record one habit's completion for one day. |
-| `POST` | `/api/cross` | owner | Create a hybrid from two mature plants of one family. |
-| `GET` | `/api/garden` | owner **or** viewer | The garden projection. **The only endpoint reachable with a viewer token.** |
-| `POST` | `/api/access/viewer/rotate` | owner | Revoke the current viewer token and issue a new one. Returns the new link once. |
+| `POST` | `/api/cross` | owner | Create a hybrid on a plot from two mature plants that plot has grown. |
+| `GET` | `/api/garden` | owner **or** viewer | The garden projection. **The only data a viewer token can read.** |
+| `POST` | `/api/access/viewer/rotate` | owner | Revoke the current viewer token, if there is one, and issue a new one. Returns the new link once. |
 | `POST` | `/api/access/viewer/revoke` | owner | Revoke the viewer token without issuing a new one. |
-| `POST` | `/api/push/subscribe` | owner | Register the partner's push subscription. |
-| `DELETE` | `/api/push/subscribe` | owner | Remove a push subscription. |
+| `POST` | `/api/push/subscribe` | viewer | Save the partner's push subscription, replacing the one made with the same token. |
+| `DELETE` | `/api/push/subscribe` | viewer | Delete the push subscription made with this token. |
 | `GET` | `/api/export/status` | owner | The export's last run date and row counts. |
 | `GET` | `/api/health` | none | Liveness. Returns `{"ok":true}`. |
 
-There is **no endpoint that accepts a viewer token and writes anything**. The
-viewer-reachable set is exactly one GET (FR-076).
+There is **no endpoint that lets a viewer token write to the garden or the habit log**. The
+viewer-reachable set is exactly these three: one GET for the garden, and the two that save
+and delete his own notification sign-up (FR-076, §10 Q14).
 
 ### 8.1 Client → server
 
 | Request | Body | Sent when |
 |---|---|---|
-| `POST /api/setup` | `{ token: string, timezone: string }` | First run, after the passphrase has been derived on the device. `token` is the **derived** owner token; the passphrase is never sent. `timezone` is an IANA zone name. |
+| `POST /api/setup` | `{ token: string, timezone: string, kdf: string, kdf_salt: string, kdf_iterations: integer, kdf_memory_cost: integer \| null, kdf_parallelism: integer \| null }` | First run, after the passphrase has been derived on the device. `token` is the **derived** owner token; the passphrase is never sent. `timezone` is an IANA zone name. The `kdf` fields are the ones used to derive the token; the two that are Argon2id's own are `null` for PBKDF2. |
 | `POST /api/checkin` | `{ habit_id: string, day: string }` | On a tap. `day` is computed on the client in the owner's timezone (R-24). `created_at` is set by the server. |
-| `POST /api/cross` | `{ parent_a: integer, parent_b: integer }` | On accepting a cross invitation. The server validates that both parents are mature and of the same family, and that the pair has not already crossed. |
+| `POST /api/cross` | `{ parent_a: integer, parent_b: integer }` | On accepting a cross invitation. The server validates that both parents are mature, of the same core family and not hybrids, that the plant on their plot is not still growing, and that their pair of varieties has not already been crossed. |
 | `POST /api/access/viewer/rotate` | — | On "Rotate link". |
 | `POST /api/access/viewer/revoke` | — | On "Revoke link". |
-| `POST /api/push/subscribe` | `{ endpoint: string, p256dh: string, auth: string }` | On the partner pressing "Notify me", inside a direct user gesture. |
+| `POST /api/push/subscribe` | `{ endpoint: string, p256dh: string, auth: string }` | On the partner pressing "Notify me", inside a direct user gesture. `endpoint` must be an `https:` URL. |
+| `DELETE /api/push/subscribe` | — | On the partner pressing "Turn off". The token says which sign-up. |
 
 ### 8.2 Server → client
 
 | Response | Body | When |
 |---|---|---|
-| `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, plants: [{ variety, stage }] }] }` | On the owner's garden load. **`window` is an integer 0–7.** Owner token only. |
+| `GET /api/setup` | `{ kdf: null }` before setup; after it `{ kdf: string, kdf_salt: string, kdf_iterations: integer, kdf_memory_cost: integer \| null, kdf_parallelism: integer \| null }` | When the owner's app opens on a device with no owner token. Sent `no-store`. |
+| `POST /api/setup` | `{ ok: true }` | On a successful setup. |
+| `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, growth, is_cross, planted_on, matured_on }] }], crosses: [{ family, parent_a: { id, variety }, parent_b: { id, variety } }] }` | On the owner's garden load. **`window` is an integer 0–7. `marks` is seven booleans, oldest day first, today last** (FR-039); `window` is how many are true. `plants` is in the order they were added, so the last one is the plant on show. `growth` and `is_cross` let the client work out at once what a tap will do (FR-004, FR-019, FR-021); `growth` is never displayed (FR-040). `matured_on` lets it work out a stage again when the date changes (R-24). A true last mark, or a `planted_on` of today, tells the wind-down which plots grew today (FR-122). `crosses` lists the invitations open to her (FR-019b), with the plant ids that `POST /api/cross` takes. Owner token only: none of this is in the projection. |
 | `GET /api/garden` | The projection, exactly as specified in R-19. | On any garden load. Owner **or** viewer token. |
-| `POST /api/checkin` | `{ ok: true, plant: { id, plot_id, family, variety, stage, in_flower }, window: integer }` | On a successful write. `window` is the habit's updated rolling-window count. |
-| `POST /api/cross` | `{ ok: true, plant: { id, plot_id, family, variety, stage, in_flower } }` | On a successful cross. |
+| `POST /api/checkin` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, matured_on, in_flower }, window: integer, crosses }` | On a successful write. `plant` is the one on the plot after it: grown by a day, or newly planted. `window` is the habit's updated rolling-window count. `crosses` is the full list as `GET /api/habits` gives it, so an invitation earned by this tap appears at once, and one that must wait goes (R-09). |
+| `POST /api/cross` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, matured_on, in_flower }, crosses }` | On a successful cross. `plant` is the hybrid. `crosses` is the full, updated list. |
 | `POST /api/access/viewer/rotate` | `{ link: string }` | On a successful rotation. **Returned exactly once** (FR-053). |
+| `POST` / `DELETE /api/push/subscribe` | `{ ok: true }` | On success. Deleting a sign-up that is already gone succeeds too. |
 | `GET /api/export/status` | `{ exported_at: string, row_counts: { plants: integer, checkins: integer, habit_family: integer } }` | On the settings sheet's export section. |
 | `GET /api/health` | `{ ok: true }` | On a liveness probe. |
 
@@ -2371,11 +2560,10 @@ partner's client receives:
   "day": "2026-12-16",             // the owner's current date — the only date present
   "plots": [
     {
-      "id": "plot.read",
+      "id": "plot.01",
       "kind": "core",              // 'core'|'bonus'
       "locked": false,
       "plant": {                   // null on an empty or locked plot
-        "id": 41,
         "family": "foxglove",
         "variety": "purple",
         "stage": "bloom",
@@ -2385,7 +2573,11 @@ partner's client receives:
       }
     }
   ],
-  "varieties_found": ["purple", "white", "pink", "purple-white"],
+  "varieties_found": [          // reached bloom at least once
+    { "family": "foxglove", "variety": "purple" },
+    { "family": "foxglove", "variety": "white" },
+    { "family": "foxglove", "variety": "purple-white" }
+  ],
   "crosses_available": [
     { "family": "foxglove", "parent_varieties": ["purple", "white"] }
   ]
@@ -2394,7 +2586,7 @@ partner's client receives:
 
 **What is not in that body, and must never be:** a habit id, a habit label, a
 target, a rolling-window count, a check-in, a completion date, a per-family plant
-count, a "done today" flag, the owner's timezone, or the owner's identity. The
+count, a plant id, a "done today" flag, the owner's timezone, or the owner's identity. The
 projection is built from `plants` alone (FR-078).
 
 ### 8.3 Error responses
@@ -2408,16 +2600,17 @@ Every error response has the same shape:
 | HTTP | `code` | When | What the client shows |
 |---|---|---|---|
 | `400` | `invalid_request` | The body or query failed schema validation. | A neutral message; the client does not retry automatically. |
-| `401` | `unauthorized` | No token, an unknown token, or a revoked token. | For the owner: the recovery screen (SC-03/recovery). For the partner: SC-04/invalid-token. |
-| `403` | `forbidden` | A viewer token on an owner-only endpoint. | Nothing — the partner's build never calls one. |
+| `401` | `unauthorized` | No token, an unknown token, or a revoked token. | For the owner: ask `GET /api/setup`, then the recovery or the setup screen (R-21). For the partner: SC-04/invalid-token. |
+| `403` | `forbidden` | A viewer token on an owner-only endpoint, or an owner token on a viewer-only one. | Nothing — neither build calls one. |
 | `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103). |
 | `405` | `method_not_allowed` | A method the path does not support. | A neutral message. |
-| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, or have already crossed. | A neutral message; the invitation is withdrawn and the garden refetched. |
+| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, include a hybrid, stand on a plot whose plant is still growing, or have a pair of varieties already crossed. Also a setup when a garden already exists (FR-046). | For a setup, the recovery screen (SC-03/recovery). For a cross, a neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
 | `429` | `rate_limited` | The Workers daily quota has been hit (Error 1027) or the client has exceeded a local retry budget. | "The garden is busy. Try again later." — **never** "you have used your quota". |
 | `500` | `internal_error` | An unexpected server failure. | SC-01/error with a "Try again" action. |
 
 **Error bodies never contain** a stack trace, a SQL fragment, an internal
-identifier, a row count, or a hint about whether a garden exists (FR-106, FR-108).
+identifier, a row count, or a hint about whether a garden exists (FR-106, FR-108). The one
+exception is the `409` to a second setup, which says no more than `GET /api/setup` does.
 
 ### 8.4 Protocol invariants
 
@@ -2434,8 +2627,8 @@ identifier, a row count, or a hint about whether a garden exists (FR-106, FR-108
 5. **Every request carries its token in an `Authorization: Bearer <token>` header**,
    never in a query string, so that the owner token cannot leak through a
    referrer, a proxy log, or a shared URL (FR-055, FR-056). The **viewer** token is
-   the exception, because it is *designed* to be in a URL — it is a read-only
-   capability whose holder gains nothing a URL-sharer would not already have.
+   the exception, because it is *designed* to be in a URL. Its holder can see the garden and
+   can replace or delete the partner's notification sign-up, and nothing else.
 6. **Every request body is validated with the shared Zod schema before any handler
    logic runs** (FR-100), and every query is parameterised — no interpolation.
 7. **The projection is never cached** (`Cache-Control: no-store`), and the static
@@ -2451,7 +2644,7 @@ including while idle (C1, C2)**, **no app store (C3)**, **no accounts (C4)**, **
 habit-to-family mapping never leaves the server (C7)**, **check-ins idempotent per
 (habit, date) (C8)**, **the tap does not wait for the server (C9)**, **history is
 recoverable from a plain export (C10)**, **no realtime transport (C6)**, **the
-partner writes nothing (C17, C18)** — plus the product's own hard constraints:
+partner writes nothing to the garden (C17, C18)** — plus the product's own hard constraints:
 **no currency, no score, no streak, no variable-ratio reward, no decay, no death,
 and no shame state** (habit research §6).
 
@@ -2468,32 +2661,28 @@ years, which is what §2.1 says we need for day 200."
 The premise is correct but the inference is misleading, and R-12 makes it
 concrete. Under the variety-pair rule (R-08, R-12), each of the six core families
 has three varieties and therefore **six** possible unordered hybrid varieties —
-thirty-six hybrids in total. But a hybrid needs **two mature plants of one family**,
-and maturity requires a 7-day window of at least 5 (R-02). To have a realistic
-chance at all six hybrids of one family, she needs roughly **20–25 completed
-plants** of that family.
+thirty-six hybrids in total. A hybrid needs **two mature plants of one family**, a plant
+matures on its seventh completed day (R-02), parents survive, and varieties come in a
+fixed cycle of three. Six grown plants of a family therefore give all six of its hybrids.
+That is 42 completed days per habit: six weeks of daily taps, or about two months at five
+days a week.
 
 **The nearest workable alternative (adopted).** The claim is **corrected rather
-than adopted**: the number of crosses is finite (36), and therefore the collection
-is completable — but the collection is a **multi-year** horizon, not a
-season-scale one. The research's rhetorical use of the claim — "a garden with a
-natural end is a garden you visit once a week for years" — still holds, and holds
-better than the research states, because the *horizon* is longer than the research
-implied. The habit research's §11 warning that "gamification wears off… Month two
-feels flat" is answered by the seasons, the cross invitations, and the partner's
-notifications, **not** by the completion of the collection.
+than adopted**: the number of crosses is finite (36), the collection can be completed, and
+a steady player completes it in **months**, not years. The research's hope that a natural
+end keeps the garden worth visiting for years cannot rest on the hybrids. Its §11 warning
+that "gamification wears off… Month two feels flat" is answered by the seasons, the next
+plant always growing, and the partner's notifications, **not** by the collection.
 
-**Cost of the difference.** The collection is not something she will finish, and
-therefore the "complete the set" pleasure is a long-horizon pleasure rather than a
-short one. An implementer who expects the collection to be a 3–6 month goal has
-misread the design. The mitigation is that the *variety cycle* (R-08) delivers a
-new, previously-unseen plant on every single completion, so the near-term
-collecting pleasure is satisfied by the varieties and the long-term one by the
-hybrids.
+**Cost of the difference.** After the set is complete, crossing has nothing left to offer,
+and that can happen before the research's day 200. Nothing is lost when it does: every
+habit still grows plants, and every hybrid stays. If the garden turns out to need a longer
+horizon, the levers are more varieties per family, which is an art cost, or more days per
+plant. Neither is in the MVP.
 
 **Alternative rejected.** Bounding crosses by **plant** pairs rather than variety
-pairs (option C in R-12) would not change the horizon much, because the bottleneck
-is maturity, not the pairing rule. Bounding crosses to **one per family** (option
+pairs (option C in R-12) would lengthen the horizon only by repeating hybrids
+she already has. Bounding crosses to **one per family** (option
 D) would give six hybrids — exhausted in a fortnight, and far too few for the
 research's "best mechanic in the design".
 
@@ -2584,7 +2773,7 @@ from the player's optimisation instinct.
 
 **The nearest workable alternative (adopted).** "Worth fewer seeds" is read as
 **fewer seeds per unit of effort, not smaller seeds**: a bonus completion yields
-**exactly one whole plant**, identical in kind to a core completion (R-18). What
+**exactly one day of growth**, the same as a core completion (R-18). What
 differs is the *shape* of the reward — a bonus habit's target is generally smaller
 (10 minutes of stretching against 20 minutes of reading) and it opens a different
 plot — not its magnitude.
@@ -2624,6 +2813,23 @@ recommendation (Q3) that is stated explicitly. Everything else in §3 is decided
 | **Q6** | **The hybrid colour table.** R-10 requires a deterministic colour per unordered parent-variety pair; the rule is fixed, the specific colours are an aesthetic decision. | Design pass decides / fixed here | **Confirmed: decided by the design pass** — answered in the design document §3.8 and §11.5: OKLCH midpoint with a +0.045 chroma bump bounded by `C_MAX`, shortest-arc hue mean, and a single fixed neutral fallback. | The rule makes the collection a set; the design's published constants make the colours pretty and deterministic. |
 | **Q7** | **Should the owner be able to rotate the *owner* token?** Rotating it means changing her passphrase: a re-derivation and an update to the `access` row. | Yes / no | **Confirmed: yes in principle, not in the MVP.** | The salt lives only in the `access` row, never in the export (Q3). The change is a small endpoint and is the first proposed addition (§11); nothing in the MVP depends on it. |
 
+**Answered by the product owner on 21 December 2026 — the art-style redesign.**
+The look changed from a garden at dusk through a lit window to a golden-hour
+farmyard drawn as refined pixel art (design §3, §6–§8, §11). Three of the changes
+reach this document.
+
+| # | Question | Options | Decision (21 December 2026) | What it means |
+|---|---|---|---|---|
+| **Q8** | **Are any people drawn in the MVP?** R-28 kept the dog and the figures out. | No one / the owner's figure only / the owner's and the partner's figures | **The owner's and the partner's figures — two avatars.** The owner's figure walks the yard and waters the plot she taps; the partner's figure sits on the porch. The dog and every other figure stay deferred. | FR-090 is amended and R-28 gains the avatars' rules: always present, never reacting to performance, carrying no data, absent from the projection. FR-093's discriminator and FR-092 are unchanged. |
+| **Q9** | **Where does "N of the last 7" live?** The garden showed it under every core plot. | On the garden / in the habit sheet only / in the habit sheet and a collection | **In the habit detail sheet (SC-02) and, as the 7 day marks, on the habit's card in a new collection.** The garden shows the plant and the habit's name only. | The collection is one card per variety found — one that has reached `bloom` — opened from a single entry on SC-01 and SC-04; a bonus flower's card lists every habit that has grown it; the partner's cards carry variety names only. `varieties_found` therefore carries each variety's family, and the evening summary opens from the same entry. FR-038 leaves SC-01; FR-039 joins it. FR-040 is unchanged: no other per-habit count appears anywhere. |
+| **Q10** | **May the garden scroll?** The earlier design fitted every plot on one screen. | No scroll / vertical scroll / free scroll | **Vertical scroll; never horizontal.** | Plots keep fixed positions by plot id. NFR-025 (no horizontal scroll at 320 px) is unchanged. |
+| **Q11** | **May a plot id name its habit?** Decided 22 December 2026. The ids were built from habit names, and the partner's projection carries them. | Keep the ids / neutral numbers | **Neutral numbers, `plot.01` to `plot.12`.** | R-07 and FR-001 list the new ids; FR-077's test checks the projection's values. The plot-to-habit table stays out of the partner's build. This closes a conflict with NFR-011. |
+| **Q12** | **Where do two plants of one family come from, when each core family has one plot?** Decided 22 December 2026. The invitation was drawn between two plots that cannot both exist. | Two plants the same plot has grown / leave crossing out of the MVP | **The same plot.** | R-09, R-10, R-12, FR-009 and FR-019b to FR-019d say so. The hybrid opens on that plot. A pair of varieties crosses once, and a hybrid is never a parent, so 36 stays the full set. |
+| **Q13** | **What does the next day's tap do to a plant?** Decided 22 December 2026. The rules said both that every tap seeds a plant and that plants grow over days, and tied growth to the habit's window, so at five days a week nothing could ever bloom. | A new plant each tap, sized by the window / each plant grows with its own completed days | **Each plant grows with its own completed days.** | It blooms on its seventh, a missed day only makes it wait, and the next tap starts a new plant. R-01, R-02, R-04, R-05, R-14 and FR-004 to FR-010 and FR-018 are rewritten. `plants.growth` replaces `plants.stage`. The rolling window stays the only measure shown and no longer affects growth. |
+| **Q14** | **May the partner's phone save its own notification sign-up?** Decided 22 December 2026. The sign-up was an owner-only endpoint, but only his phone can make one, and it holds only the viewer token. | One narrow exception / no notifications in the MVP | **One exception.** | His link may save and delete the sign-up made with it, and nothing else. He still cannot change the garden or read a habit. R-22, R-29, FR-076, FR-076b and FR-084 say so. This narrows D12 / C17. |
+| **Q15** | **How does a new phone get the salt?** Decided 22 December 2026. The passphrase gives the right token only with the salt from setup, which was never sent to the server or handed out. | Save it at setup and serve it without a token / no recovery | **Save it and serve it.** | `GET /api/setup` returns it, so anyone with the app's address can tell that a garden exists. R-21, FR-046, FR-058 and FR-059 say so. Setup works once. |
+| **Q16** | **What does "Copy link" copy?** Decided 22 December 2026. The server keeps only the link's hash, so the link could not be shown or sent again. | A copy on the owner's device / a new link every time | **A copy on the owner's device.** | A device with no copy offers a new link. The notification opens `<base>/g/`, which uses the token on his phone. R-20, R-22, FR-050a, FR-050b, FR-051 and FR-073 say so. |
+
 
 ---
 
@@ -2632,11 +2838,11 @@ recommendation (Q3) that is stated explicitly. Everything else in §3 is decided
 **Out of scope for the MVP.** Listed so they are not lost, not as requirements. One
 line each, with the rule that would have to be written for it.
 
-- **A true undo** — a one-tap undo that removes today's check-in and its plant. It
+- **A true undo** — a one-tap undo that removes today's check-in and its day of growth. It
   is what the research's §10 asked for literally, and R-03 declines it because undo
   is a mutation and mutations break the idempotency guarantee that keeps offline
-  support possible later. If it is added, it needs a `DELETE` on `checkins` with a
-  matching plant removal, and the rollback story changes.
+  support possible later. If it is added, it needs a `DELETE` on `checkins`, a
+  way to take back one day of growth, which FR-005 now forbids, and a new rollback story.
 - **The partner's decorations** — a gnome, a note, a lantern, placed in her garden.
   The schema is ready (`decorations`, R-29); it needs a write capability on the
   viewer role, a `status` column for accept/ignore, and a moderation story for the
@@ -2651,7 +2857,8 @@ line each, with the rule that would have to be written for it.
 - **The dog (Lady)** — with the five rules of R-28 already binding. She needs a
   position in the garden surface, a small set of poses, and no state.
 - **The figures who are not there** — grandma, grandpa, and the others, with the
-  four rules of R-28 already binding. They need a narrative schedule that is a
+  four rules of R-28 already binding. The two avatars already in the MVP are not
+  these figures. They need a narrative schedule that is a
   function of the garden's age.
 - **Naming and arranging plants** — a name per plant, and free placement on the
   garden surface. The research's §9.5 treats naming and arranging as the
@@ -2660,11 +2867,13 @@ line each, with the rule that would have to be written for it.
   a second write path.
 - **A wider rolling window** — habit research §11's mitigation for "the 7-day
   window is not enough" is "widen to 14 days; the plant growth curve already
-  tolerates gaps". The growth thresholds would need rescaling, but the *shape* of
+  tolerates gaps". The growth thresholds count a plant's own days and would not change. The *shape* of
   the curve (four monotone stages) survives.
 - **A catalogue screen** — the full set of hybrids, showing what has been found and
-  what has not. The projection already carries `varieties_found`, so the data is
-  there; only the presentation is missing.
+  what has not. The MVP's collection (SC-01, SC-04) already shows the varieties
+  found, from `varieties_found`; the owner chose on 21 December 2026 to show
+  nothing for the varieties not yet found, so this addition would need that
+  decision reopened.
 - **A passphrase change** — Q7's recommended first addition.
 - **Offline recording** — the single most likely v2 change. The schema is already
   shaped for it (the composite primary key makes per-day last-write-wins correct
@@ -2712,7 +2921,7 @@ requirement with no owner and no verification is a placeholder.
 
 | Screen | Requirements | Requirement IDs |
 |---|---|---|
-| SC-01 The garden | 62 | FR-001 – FR-007, FR-009 – FR-011, FR-015 – FR-019, FR-019a, FR-019b, FR-019c, FR-019d, FR-019e, FR-019f, FR-020 – FR-023, FR-025 – FR-028, FR-037, FR-038, FR-040, FR-070, FR-072, FR-090, FR-107, FR-109, FR-110, FR-120 – FR-124, FR-126 – FR-128, NFR-001, NFR-002, NFR-004, NFR-006 – NFR-010, NFR-012 – NFR-014, NFR-018, NFR-023 – NFR-026 |
+| SC-01 The garden | 62 | FR-001 – FR-007, FR-009 – FR-011, FR-015 – FR-019, FR-019a, FR-019b, FR-019c, FR-019d, FR-019e, FR-019f, FR-020 – FR-023, FR-025 – FR-028, FR-037, FR-039, FR-040, FR-070, FR-072, FR-090, FR-107, FR-109, FR-110, FR-120 – FR-124, FR-126 – FR-128, NFR-001, NFR-002, NFR-004, NFR-006 – NFR-010, NFR-012 – NFR-014, NFR-018, NFR-023 – NFR-026 |
 | SC-02 Habit detail sheet | 14 | FR-002, FR-003, FR-007, FR-019, FR-019e, FR-038 – FR-041, FR-110, FR-114, NFR-007, NFR-010, NFR-023 |
 | SC-03 Settings & about | 27 | FR-036, FR-043, FR-044, FR-046 – FR-050, FR-050a, FR-050b, FR-051, FR-053 – FR-055, FR-057 – FR-059, FR-061, FR-064, FR-068 – FR-070, FR-115, FR-116, NFR-007, NFR-023, NFR-025 |
 | SC-04 The partner's garden | 31 | FR-001, FR-011, FR-016, FR-052, FR-071, FR-073, FR-075, FR-076, FR-076b, FR-077, FR-080 – FR-083, FR-085 – FR-088, FR-090, FR-093, FR-102, FR-103, FR-108, FR-110 – FR-113, NFR-003, NFR-008, NFR-011, NFR-017 |
@@ -2760,9 +2969,9 @@ path — which is where the specification deliberately spends its detail.
 | R-17 | FR-011, FR-019d |
 | R-18 | FR-019f |
 | R-19 | FR-012, FR-042, FR-076 – FR-083, FR-085 – FR-088, FR-100 – FR-102, FR-104 – FR-106, FR-110, FR-111, FR-128, NFR-003, NFR-011, NFR-016, NFR-017, NFR-020, NFR-027, NFR-028 |
-| R-20 | FR-050, FR-050a, FR-050b, FR-051 – FR-054, FR-103, FR-108, FR-116 |
+| R-20 | FR-050, FR-050a, FR-050b, FR-051 – FR-054, FR-075, FR-103, FR-108, FR-116 |
 | R-21 | FR-043 – FR-049, FR-055 – FR-059, FR-102, FR-115, NFR-016, NFR-022 |
-| R-22 | FR-071, FR-073 – FR-075, FR-076b, FR-085, FR-113 |
+| R-22 | FR-071, FR-073 – FR-075, FR-076, FR-076b, FR-085, FR-113 |
 | R-23 | FR-020 – FR-022, FR-027, FR-028, FR-039, FR-070, FR-110, NFR-001, NFR-002, NFR-006, NFR-007, NFR-009, NFR-014, NFR-015, NFR-023 – NFR-026 |
 | R-24 | FR-035 – FR-037, NFR-004 |
 | R-25 | FR-069, FR-070, FR-120 – FR-122, NFR-007, NFR-023 |
@@ -2784,7 +2993,7 @@ path — which is where the specification deliberately spends its detail.
 | Requirements with no rule | 0 | Every requirement cites a rule. |
 | Requirements with no RFC 2119 keyword | 0 | Asserted by the build script. |
 | Duplicate requirement IDs | 0 | Asserted by the build script. |
-| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the seven owner questions in §10 were answered on 20 December 2026. |
+| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the sixteen owner questions in §10 were answered between 20 and 22 December 2026. |
 
 ---
 
