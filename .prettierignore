@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist/
+.wrangler/
+worker-configuration.d.ts
+research/
+docs/
+*.md
+.claude/

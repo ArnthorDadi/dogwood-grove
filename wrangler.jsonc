@@ -1,0 +1,15 @@
+{
+  // One Worker: the built SPA as static assets, plus /api/* (stack §6, D1).
+  // Never put a secret value here (G3). No billing flag (NFR-019, NFR-028).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dogwood-grove",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "observability": { "enabled": false },
+}

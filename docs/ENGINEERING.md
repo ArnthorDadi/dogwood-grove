@@ -32,10 +32,13 @@ From the stack research §6:
 | Export | daily Cloudflare Cron Trigger → four files → a Git repository via the GitHub Contents API |
 | Hosting | one Worker on the free `workers.dev` subdomain (no custom domain) |
 | CI/CD | GitHub Actions, `ubuntu-latest` only → `wrangler deploy` |
-| Testing | Vitest + `@cloudflare/vitest-pool-workers` |
+| Testing | Vitest + `@cloudflare/vitest-plugin` |
 | Lint/format | ESLint 9 flat config + Prettier 3 + husky/lint-staged; pnpm |
 
-Versions are pinned in `package.json` by the scaffold ticket. A new dependency
+Versions are pinned in `package.json`; Node in `.nvmrc` (24; wrangler needs ≥ 22.19).
+Tailwind builds through its official `@tailwindcss/vite` plugin.
+`@cloudflare/vitest-plugin` is the renamed `@cloudflare/vitest-pool-workers`
+(deprecated under the old name), which also moves Vitest to 5. A new dependency
 outside this table is a stack decision — update the stack document first.
 
 ## 2. Repository shape (baseline)
@@ -114,8 +117,8 @@ install → typecheck → lint → test → build → gates → (main only) depl
 |---|---|
 | Install | `pnpm install --frozen-lockfile` |
 | Typecheck | `tsc --noEmit` (strict flags; NFR-016) |
-| Lint | `eslint` (zero errors; NFR-016) + Prettier check |
-| Test | `vitest run` — unit + `@cloudflare/vitest-pool-workers` integration |
+| Lint | `eslint` (zero errors; NFR-016; includes the D15 effect-hook ban) + Prettier check |
+| Test | `vitest run` — unit + `@cloudflare/vitest-plugin` integration |
 | Build | production bundle; measures the app-shell JS size (NFR-005) and asset budget (NFR-006) |
 | Gates | the ten CI gates plus the FRD deterministic checks below |
 | Deploy | `wrangler deploy` on `main`, only after every earlier stage is green; migrations are an explicit, reviewed step (see §7) |
@@ -178,11 +181,12 @@ The documentation builds are guards too: `python3 build_report.py` in each
 
 ## 5. Local development
 
-Target scripts (the scaffold ticket establishes them):
+The scripts (see `package.json`; `AGENTS.md` § Commands has one line each):
 
 ```bash
 pnpm install
-pnpm dev          # Vite dev server + wrangler dev (workerd, local D1)
+pnpm dev          # vite build, then wrangler dev (workerd) on :8787
+pnpm dev:ui       # Vite dev server + HMR, proxying /api to a wrangler dev on :8787
 pnpm typecheck    # tsc --noEmit
 pnpm lint         # eslint
 pnpm test         # vitest run (unit + workers pool)
@@ -191,7 +195,7 @@ pnpm deploy       # wrangler deploy
 ```
 
 - **Local D1**: `wrangler d1 migrations apply <db> --local` uses the local
-  SQLite-backed D1. Tests with `@cloudflare/vitest-pool-workers` run in the real
+  SQLite-backed D1. Tests with `@cloudflare/vitest-plugin` run in the real
   Workers runtime with real D1 bindings.
 - **Testing the scheduled handler locally**: `wrangler dev --test-scheduled`
   exposes the cron handler at `/__scheduled`. The export may be invoked this way
@@ -210,7 +214,7 @@ Every FRD requirement names one verification method. The mapping:
 | Method | How it is satisfied |
 |---|---|
 | `unit test` | Vitest, pure functions in `shared/` and small client units |
-| `integration test` | Vitest + `@cloudflare/vitest-pool-workers`: the real Worker and real D1 |
+| `integration test` | Vitest + `@cloudflare/vitest-plugin`: the real Worker and real D1 |
 | `deterministic check` | CI script/gate (§4.2) or build-time assertion |
 | `manual inspection` | The human/agent checklist in §6.4, with the result recorded on the ticket |
 
