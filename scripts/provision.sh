@@ -205,6 +205,22 @@ cd "$(dirname "$0")/.."
 # Not .env: wrangler reads .env into its generated types and its dev bindings.
 ENV_FILE=.provision.env
 export WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true
+
+# Wrangler needs the Node in .nvmrc. Switch to it with nvm when the shell has
+# an older one, or stop here, before any stage, with what to run.
+node_major() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
+want="$(tr -d 'v \n' < .nvmrc)"
+if [[ "$(node_major)" -lt "$want" ]]; then
+  NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  # shellcheck disable=SC1091
+  [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh" && nvm use "$want" >/dev/null 2>&1 || true
+fi
+if [[ "$(node_major)" -lt "$want" ]]; then
+  warn "This needs Node $want (from .nvmrc); this shell has $(node -v 2>/dev/null || echo none)."
+  note "Run: nvm install $want && nvm use $want   (or install Node $want), then run this again."
+  exit 1
+fi
+
 wr() { pnpm exec wrangler "$@"; }
 
 # db_id NAME prints the id of the D1 database NAME on the account, if any.
