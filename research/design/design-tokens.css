@@ -793,6 +793,12 @@
     line-height: 1;
   }
 
+  /* Hover underlines the name. The ink never changes: its contrast on the
+     wood is what the build checks. */
+  @media (hover: hover) {
+    .plot__info:hover .plot__plank { text-decoration: underline; }
+  }
+
   /* The pending marker: a small teal dot on the plank while the write is in
      flight. One of the two loops allowed on the yard. */
   .plot--pending + .plot__info .plot__pending {
@@ -801,7 +807,8 @@
     right: calc(1 * var(--px));
     width: calc(2 * var(--px));
     height: calc(2 * var(--px));
-    background-color: var(--color-brand);
+    /* The wood is the same in both themes, so the teal is too: 3.9:1. */
+    background-color: var(--color-teal-600);
     animation: var(--animate-breathe);
   }
 
@@ -818,6 +825,8 @@
     width: calc(16 * var(--px));
     height: calc(32 * var(--px));
     background-size: auto 100%;
+    /* She may stand over the end of a long plank; the tap goes through. */
+    pointer-events: none;
   }
 
   /* A lit lantern rests on its brighter frame, the last of three, and pulses

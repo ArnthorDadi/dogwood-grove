@@ -2451,7 +2451,7 @@ Every error response has the same shape:
 | `403` | `forbidden` | A viewer token on an owner-only endpoint. | Nothing — the partner's build never calls one. |
 | `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103). |
 | `405` | `method_not_allowed` | A method the path does not support. | A neutral message. |
-| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, or have already crossed. | A neutral message; the invitation is withdrawn and the garden refetched. |
+| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, or have already crossed. | A neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
 | `429` | `rate_limited` | The Workers daily quota has been hit (Error 1027) or the client has exceeded a local retry budget. | "The garden is busy. Try again later." — **never** "you have used your quota". |
 | `500` | `internal_error` | An unexpected server failure. | SC-01/error with a "Try again" action. |
 
@@ -2838,7 +2838,7 @@ path — which is where the specification deliberately spends its detail.
 | Requirements with no rule | 0 | Every requirement cites a rule. |
 | Requirements with no RFC 2119 keyword | 0 | Asserted by the build script. |
 | Duplicate requirement IDs | 0 | Asserted by the build script. |
-| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the seven owner questions in §10 were answered on 20 December 2026. |
+| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the eleven owner questions in §10 were answered between 20 and 22 December 2026. |
 
 ---
 

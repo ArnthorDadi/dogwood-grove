@@ -668,7 +668,7 @@ The reasons, in order of weight:
 
 **Variants.** `habit` (SC-01: the habit's display name, e.g. "Read") · `variety` (SC-04: the plant's variety and family, e.g. "Purple foxglove", or no plank at all on an empty plot) · `none` (a locked plot has a stake and no plank).
 
-**States.** `default` · `pending` (a small teal dot breathes at the plank's right end, §8.2) · `lit` (the night band: the plank stacks above the tint layer, §3.10).
+**States.** `default` · `pending` (a small dot in `--color-teal-600` breathes at the plank's right end, §8.2; the wood is the same in both themes, so the dot is too, at 3.9 : 1) · `lit` (the night band: the plank stacks above the tint layer, §3.10).
 
 **The plank is a label, not a sentence.** It never says "LOCKED", "UNLOCK THIS", "today", "0 of 1" or a date. The plot's ground says the state; the plank says what the plot is.
 
@@ -779,11 +779,11 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 **Purpose.** The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank.
 **Used by.** SC-01/populated (SC-02 is reached only from here).
 **Anatomy.** A second `<button>` (`.plot__info`), a sibling of the plot button in the same `.plot-slot`, that **contains** the `PlotCaption` (§6.4) plank, so its hit area is always as wide as the name on it, with transparent padding out to at least 44 × 44 CSS px. On SC-04 the same element is a plain `<div>`. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet.
-**Variants.** `default` · `hover` (the plank's ink steps to `--color-text-secondary`'s weight, pointer only) · `focus-visible` (the yard's two-band ring, §9.1, around the plank).
+**Variants.** `default` · `hover` (the name is underlined, pointer only; the ink never changes) · `focus-visible` (the yard's two-band ring, §9.1, around the plank).
 **States.** `default` · `hidden` (SC-04, SC-01/loading and locked plots, which have no habit to inspect).
 **Why the plank and not a glyph.** The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. **[INFERENCE]**
 **Tap target.** At 3× the shortest plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. **[MEASURED]** The build computes both from the token file's `.plot__info` rule at 2×, 3× and 4×, and fails if either is under 44 px.
-**Accessibility.** Its accessible name is **"Read about this plant"** — naming the habit, because on SC-01 naming the habit is allowed. The plank is inside the button, so a tap anywhere on it opens the sheet in every band. While the plot has the keyboard's focus ring its plank's button rises with it, so the plot never covers the plank.
+**Accessibility.** Its accessible name is the habit's name and what the button opens: **"Read. Details."** The name comes first because it is the text on the plank, and it tells the twelve planks apart. On SC-01 naming the habit is allowed. The plank is inside the button, so a tap anywhere on it opens the sheet in every band. While the plot has the keyboard's focus ring its plank's button rises with it, so the plot never covers the plank.
 
 ### 6.10 `CrossInvitation`
 
@@ -828,7 +828,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 **Used by.** SC-02 (all three states); SC-03 (all eight states); the `CollectionCarousel` (§6.26) on SC-01 and SC-04.
 **Anatomy.** A `role="dialog"` `aria-modal="true"` panel, `--radius-lg`, `max-width: 30rem`, anchored to the bottom of the viewport with `padding-bottom: env(safe-area-inset-bottom)`, over a scrim.
 **Variants.** `sheet` (SC-02, the habit detail) · `settings` (SC-03) · `collection` (the carousel).
-**Material.** A sheet is paper: `--color-surface-raised`, a two-pixel wood edge in `--color-border-default` along its top, and a short twine pull in place of a grab handle.
+**Material.** A sheet is paper: `--color-surface-raised`, a 3 px wood edge in `--color-field-wood` along its top, and a short twine pull in place of a grab handle.
 **States.** `default` · `loading` · `error` · `dismissing` (the 200 ms exit).
 **Behaviour.** Opens with `--animate-sheet-up`; focus moves to the sheet's title (`tabindex="-1"`); `Escape` closes it; the scrim closes it; on close, focus returns to the element that opened it; `overflow-y: auto` on the body so a 320 × 640 viewport can scroll the sheet.
 
@@ -1366,7 +1366,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Accessible name, bed (partner) | `Foxglove, in flower.` | SC-04 |
 | Accessible name, mark row | `4 of the last 7 days` | SC-01, SC-02 |
 | Accessible name, action | `Cross the purple foxglove and the white foxglove` | SC-01 |
-| Accessible name, action | `Read about this plant` | SC-01 |
+| Accessible name, plank | `Read. Details.` | SC-01 |
 | Accessible name, door | `Settings` | SC-01 |
 | Accessible name, collection card | `Purple foxglove. Read.` | SC-01 |
 | Accessible name, collection card (partner) | `Purple foxglove.` | SC-04 |
@@ -1550,7 +1550,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 
 - **The plots are real buttons.** They are in the DOM, in the DOM's order (core plots first, then bonus plots, in the order FRD R-07 fixes), and they are focusable. There is no canvas, no `<canvas>` element and no drawing context: the garden is **DOM elements with background images**, so the browser's own focus and hit-testing work for free.
 - **Focus order follows the yard's reading order**: the house door, the collection note, then the plots from the top row down, left before right, each plot followed by its plank. FRD R-07's plot order *is* that order. Focusing an off-screen plot scrolls it into view with the browser's own `scrollIntoView` behaviour, and her figure walks there once the scroll settles.
-- **The focus indicator is always visible** (SC 2.4.7): in the yard, the two-band ring of §9.1; on sheets and paper, a 3 px `--color-brand` outline at 2 px offset. **[MEASURED]** `--color-brand` against `--color-surface-page` is 4.84 : 1 in light and 6.62 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.
+- **The focus indicator is always visible** (SC 2.4.7): in the yard, the two-band ring of §9.1; on sheets and paper, a 2 px `--color-brand` outline at 2 px offset. **[MEASURED]** `--color-brand` against `--color-surface-page` is 4.84 : 1 in light and 6.62 : 1 in dark — comfortably past SC 2.4.13's 3 : 1.
 - **Focusing a bed never changes context** (SC 3.2.1): focusing does not plant anything, and does not open the sheet; the only side effect is the browser scrolling it into view. `Enter` and `Space` activate it; `Enter` on the plank opens the sheet.
 - **The sheet traps focus while open and releases it on close** (SC 2.1.2), and `Escape` closes it, with focus returning to the plank that opened it.
 - **There is no keyboard shortcut that fires a habit.** The only keys with meaning are `Enter`, `Space` and `Escape`. There is no `R` to record, no number key to plant, no arrow-key roving tabindex. **[INFERENCE]** A shortcut that plants a habit is a shortcut that plants the *wrong* habit, and the product's whole thesis is that a tap is a deliberate act.
@@ -1984,7 +1984,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 | **Q7** | **Should the audio toggle's hint sentence exist?** | (a) Yes — "Off by default. Turn it on for the sound of planting."; (b) no hint | **(a) Yes.** | It is the only place the product tells her what she gets by turning a setting on, and "the sound of planting" is the whole sound design in five words. (b) would leave a bare "Sound" switch. This is a copy question rather than a design one, and it is cheap to change later. |
 | **Q8** | **Should the garden show the six core beds in the plot-id order (read, exercise, hydrate, cook, house, paint)?** | (a) Yes, as specified; (b) reorder by family or by unlock | **(a) Yes.** | FRD R-07 fixes the plot set but not the order, so this is the design's call. The plot-id order puts the six core habits in the FRD's own order, which matches the habit list she will see in the setup sheet and the settings sheet, so the mapping is learnable in one place. (b) would break that correspondence for no gain. |
 
-**Questions the FRD already answered, which this document does not re-open.** FRD §10's seven owner questions (the KDF, the passphrase strength, the export salt, the repository's visibility, the evening hour, the hybrid colour table, and the owner-token rotation) were **answered by the owner on 20 December 2026**: Q1, Q2, Q5 and Q7 as recommended; Q3 salt withheld (the export carries no KDF salt — FR-065 governs); Q4 private export repository; and **Q6, the hybrid colour table, answered by this document** (§3.8, §11.5). FRD §10's **Q5** — the evening hour, 21:00, adjustable 18:00–23:00 — is honoured exactly by §6.18's stepper row.
+**Questions the FRD already answered, which this document does not re-open.** FRD §10's first seven owner questions (the KDF, the passphrase strength, the export salt, the repository's visibility, the evening hour, the hybrid colour table, and the owner-token rotation) were **answered by the owner on 20 December 2026**: Q1, Q2, Q5 and Q7 as recommended; Q3 salt withheld (the export carries no KDF salt — FR-065 governs); Q4 private export repository; and **Q6, the hybrid colour table, answered by this document** (§3.8, §11.5). FRD §10's **Q5** — the evening hour, 21:00, adjustable 18:00–23:00 — is honoured exactly by §6.18's stepper row.
 
 ---
 

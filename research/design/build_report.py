@@ -1225,6 +1225,17 @@ for band in BANDS:
             "BUILD FAILED — the %s band does not draw its own tint tokens" % band
         )
 
+# The pending dot sits on the plank, which is the same wood in both themes.
+_dot = re.fullmatch(r"var\((--color-[\w-]+)\)", _decls(
+    ".plot--pending + .plot__info .plot__pending").get("background-color", ""))
+_dot = _dot and re.search(re.escape(_dot.group(1)) + r":\s*(#[0-9a-fA-F]{6})\s*;", tok)
+if not _dot or contrast(_dot.group(1), _sign_plank.group(1)) < 3.0:
+    raise SystemExit("BUILD FAILED — the pending dot must be a fixed colour at "
+                     "least 3:1 on the plank (§6.4, §9.1).")
+if _decls(".figure").get("pointer-events") != "none":
+    raise SystemExit("BUILD FAILED — .figure must let taps through, or her figure "
+                     "blocks the end of a long plank (§6.9).")
+
 # The yard's focus ring (§9.1). For any ground colour, the better of the two
 # bands is at least the square root of the contrast between them. A control's
 # own later or more specific rule must not replace either band.

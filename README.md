@@ -77,7 +77,7 @@ in the research even though the characters are not in the MVP.
 | In | Not in |
 |---|---|
 | The garden, six core plots, bonus plots | The dog |
-| Five core habits, one tap each | Grandma, grandpa and the other figures (her own figure and his, on the porch, are drawn; they carry no data) |
+| Six core habits, one tap each | Grandma, grandpa and the other figures (her own figure and his, on the porch, are drawn; they carry no data) |
 | Plant families, varieties, cross-pollination | Offline recording (the MVP needs a connection) |
 | 7-day rolling window per habit | Any app-store presence |
 | The shared garden: he sees the garden, not the habits | Notifications to the player |
@@ -440,7 +440,7 @@ break.
 
 **All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q11 are
 answered in the FRD, design §13's eight questions are confirmed, and design
-§12's three FRD conflicts are accepted. The answers are recorded in §10 of the
+§12's four FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:
 
 - **Sprites** — the app is built against generated placeholder sheets; the real
