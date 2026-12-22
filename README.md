@@ -259,8 +259,8 @@ than presented as fact. The four most consequential findings:
 - **The projection separation is structural, not conventional.** The garden
   table carries a plant *family*, never a habit id; the mapping lives in a
   table the viewer endpoint never joins; and the Zod projection schema has no
-  field for a habit. And because the partner writes nothing in the MVP, there
-  is no viewer write path for the habit log to leak through at all.
+  field for a habit. The partner writes nothing to the garden: his link can save
+  only his own phone's notification sign-up, in a table of its own.
 - **She can recover her garden.** The owner token is derived from a passphrase
   on her device, so she can set the app up on a new phone from memory alone.
   The passphrase is never stored and never transmitted; the server holds only
@@ -362,8 +362,8 @@ sub-decision no rule body references, a coverage table whose counts disagree
 with the requirement tables, a citation used but never defined, a bibliography
 entry never cited, a placeholder in the prose, a requirement that violates the
 MVP's scope rules, a §7 that declares a table other than the six the schema
-specifies, a §8 that declares more than one viewer-reachable endpoint or any
-viewer-reachable write, an output that references an external resource, or an
+specifies, a §8 whose viewer-reachable endpoints are not exactly the three in
+FR-076, an output that references an external resource, or an
 output missing its script block.
 
 ---
@@ -436,7 +436,7 @@ break.
 
 ## Open work
 
-**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q13 are
+**All owner decisions are settled (22 December 2026).** FRD §10 Q1–Q16 are
 answered in the FRD, design §13's eight questions are confirmed, and design
 §12's four FRD conflicts are accepted. The answers are recorded in §10 of the
 FRD and §13 of the design document; what remains is delivery work:

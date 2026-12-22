@@ -234,9 +234,11 @@ Every FRD requirement names one verification method. The mapping:
 - `GET /api/garden` with a viewer token leaks nothing — the projection leak test (NFR-017, G6); no join to `checkins` or `habit_family` (FR-078); response has `Cache-Control: no-store` (FR-080).
 - Duplicate check-in is idempotent (NFR-018, G7); primary-key constraint present (FR-024).
 - Failed check-in write rolls back the optimistic client state (G8, FR-025), and no pending record remains (FR-126).
-- `GET /api/habits` returns 403 for a viewer token (FR-042).
+- `GET /api/habits` returns 403 for a viewer token (FR-042); a viewer token reaches exactly three routes (FR-076).
+- Push sign-up: one row per viewer token, replaced by a new one, deleted by "Turn off", rotation and revocation; owner token → 403 (FR-053, FR-054, FR-076b).
 - Viewer token rotation and revocation; old token 401; row retained with `revoked_at` (FR-052–FR-054).
-- Passphrase recovery: derive the token in a fresh context and authenticate (FR-058); wrong passphrase gives the generic error (FR-059).
+- Setup works once: a second or simultaneous setup → 409, one owner row (FR-046).
+- Passphrase recovery: fetch the parameters from `GET /api/setup`, derive the token in a fresh context and authenticate (FR-058); that response holds no token, hash or timezone (FR-059); wrong passphrase gives the generic error (FR-059).
 - Pollen/export: the scheduled handler writes exactly four files, cumulative, with a manifest that includes the DDL; no secrets in the export (FR-062–FR-067).
 - Push ordering: a push failure never fails the check-in write (FR-072); payload carries no habit (FR-073); 404/410 subscriptions are deleted (FR-074); no owner notification path (FR-076a).
 - Setup, check-in, cross validation (six invalid cross cases → 409, no row; two identical crosses at once → one hybrid; a cross and a check-in at once → no seedling covered) (FR-019d).
@@ -310,9 +312,11 @@ before calling the MVP done and record the result on the ticket:
 6. **Deploy**: `wrangler deploy`; verify `GET /api/health` returns `{"ok":true}`.
 7. **First run**: open the app, set the passphrase (strength rule FR-047) and
    the owner's timezone. The passphrase is derived on the device; only the
-   derived token is sent. Confirm the `access` row carries the KDF parameters.
-8. **Partner setup**: open `/g/<token>` on the partner's phone, add to Home
-   Screen (required for iOS push), subscribe inside a gesture, and verify a push
+   derived token and the KDF parameters are sent. Confirm the `access` row carries
+   them. Until this is done, anyone with the address can create the garden.
+8. **Partner setup**: make the link in Settings and copy it. Open `/g/<token>` on the
+   partner's phone, add to Home Screen (required for iOS push), open it from the
+   icon, subscribe inside a gesture, and verify a push
    arrives. The app must be fully usable if he declines.
 9. **Verify the export**: trigger the scheduled handler in a test environment
    (`wrangler dev --test-scheduled` locally, or a manual deployment test) and
@@ -389,9 +393,9 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 | Owner sees "The garden is busy" / 429 | Check Cloudflare dashboard usage; wait for 00:00 UTC; do not add billing |
 | Write failed banner | The optimistic state rolled back; she taps "Try again"; check network then Worker logs |
 | Export status stale or repo has no new commit | Check cron trigger config and `EXPORT_GITHUB_TOKEN`; re-run scheduled handler manually in a test environment |
-| Lost phone / new phone | Re-enter the passphrase — it re-derives the same owner token (FR-058) |
+| Lost phone / new phone | Re-enter the passphrase — it re-derives the same owner token (FR-058). The new phone has no copy of the view link; making a new one replaces the partner's (FR-050a) |
 | Forgot passphrase | Data is in the export repo; access is not recoverable from the server. Restore from export (§7.4) with a new passphrase |
-| Viewer link leaked | Settings sheet → rotate (FR-053) or revoke (FR-054) |
+| Viewer link leaked | Settings sheet → rotate (FR-053) or revoke (FR-054). The partner then adds the new link to his Home Screen and turns notifications on again |
 | Bad deploy | `wrangler rollback`; forward-fix migrations; last resort restore from export |
 | Push stops arriving on iOS | Confirm he opened the installed Home Screen app (not a Safari tab), and the subscription row still exists; re-subscribe inside a gesture after re-enabling notifications |
 
@@ -403,9 +407,10 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 
 All owner decisions that touch this pipeline (FRD §10 Q1–Q7, design §13,
 design §12 conflicts, and the 320 px layout) were answered on 20 December 2026
-and are recorded in the canonical documents and in §3 above. Q8–Q13, added on
+and are recorded in the canonical documents and in §3 above. Q8–Q16, added on
 21 and 22 December 2026, are recorded in FRD §10; Q11 fixes the neutral plot ids and
-Q12 where a cross finds its parents, and Q13 how a plant grows.
+Q12 where a cross finds its parents, Q13 how a plant grows, and Q14–Q16 notification
+sign-up, recovery on a new phone and copying the link.
 
 ---
 

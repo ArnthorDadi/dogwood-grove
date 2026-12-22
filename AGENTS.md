@@ -44,14 +44,16 @@ These are the rules that make the product what it is. Most are also CI gates
    long-polling, or `navigator.sendBeacon`. One transport in the system: plain
    HTTP request/response. The partner's page fetches on load and never updates
    while open (FR-081, FR-083, FR-128; D2, D13, C6).
-2. **The partner sees the garden, never the habits.** A viewer token reaches
-   exactly one endpoint — `GET /api/garden` — and every other path returns 403
-   for it. The projection is built from `plants` alone: no join to `checkins` or
+2. **The partner sees the garden, never the habits.** A viewer token reads
+   exactly one endpoint, `GET /api/garden`. Its only other endpoints are `POST` and
+   `DELETE /api/push/subscribe` (invariant 3); every other path returns 403 for it. The projection is built from `plants` alone: no join to `checkins` or
    `habit_family`, no habit id, name, target, window, check-in, completion date
    or per-habit count. The Zod projection schema must have no field that could
    hold a habit identifier (FR-042, FR-076–FR-080; NFR-011; D3, R-19).
-3. **The partner writes nothing.** No decoration endpoint, no viewer write path
-   of any kind. The `decorations` table is created by the initial migration and
+3. **The partner writes nothing to the garden.** No decoration endpoint, no viewer
+   write path into the garden or the habit log. The one exception is his own phone's
+   notification sign-up: one `push_subscriptions` row per viewer token, saved and
+   deleted with that token (FR-076, FR-076b; FRD §10 Q14). The `decorations` table is created by the initial migration and
    stays empty (FR-084, FR-091; D12).
 4. **Idempotency is the primary key.** `checkins` has `PRIMARY KEY (habit_id,
    day)`. Never implement "check then insert" in application code (FR-023,
@@ -69,7 +71,7 @@ These are the rules that make the product what it is. Most are also CI gates
 7. **Tokens never leak.** Every request uses `Authorization: Bearer <token>` —
    never a query string. The **only** exception is the viewer token in its
    `/g/<token>` link. The owner token must never appear in any URL (FR-055,
-   FR-056).
+   FR-056). A notification opens `/g/`, which carries no token (FR-073).
 8. **Nothing is lost and nothing regresses.** A plant's stage never decreases; a
    plant is never deleted; a missed day never decays, resets or penalises. No
    streak, score, points, currency, lifetime total, rarity tier, drop rate or

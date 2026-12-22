@@ -71,7 +71,7 @@ desirable, it appears in §11 (Proposed additions) and nowhere else.
 |---|---|
 | The dog (Lady) | Its rules are fixed by R-28; its character is deferred. |
 | Grandma, grandpa and the other figures | Their rules are fixed by R-28; their characters are deferred. The two avatars — the owner's figure and the partner's figure — are in the MVP under R-28 and are not figures in this sense. |
-| Decorations — anything the partner may leave in the garden | Stack D12 / C17. The partner writes nothing at all in the MVP. |
+| Decorations — anything the partner may leave in the garden | Stack D12 / C17. The partner writes nothing to the garden in the MVP. |
 | A live-updating garden page for the partner | Stack D13 / C18. Closed permanently, not deferred. |
 | Offline recording, an outbox, background sync, CRDTs | Stack C5 / D5. The MVP requires a connection. |
 | Any realtime transport — websocket, SSE, long-polling, polling | Stack C6 / D2. One transport: HTTP request/response. |
@@ -119,9 +119,9 @@ normative.
 | **Cross-pollination** | The action that takes two mature plants grown on one plot, keeps both, and adds one hybrid plant of their family to that plot (R-09, R-11). |
 | **Plot set** | The fixed set of twelve plots — six core, six bonus — and their ids, kinds and unlock sources. A constant, not user data (R-02, R-16). |
 | **Owner** | The single adult who records habits. Holds the **owner token**, derived on her device from her passphrase. One garden, one owner (C4 / D4). |
-| **Partner** | The second person. Holds the **viewer token** and reads the garden projection. He writes nothing in the MVP (D12 / C17). |
+| **Partner** | The second person. Holds the **viewer token** and reads the garden projection. He writes nothing to the garden in the MVP (D12 / C17). The one thing he may save is his own phone's notification sign-up (§10 Q14). |
 | **Owner token** | A secret derived on the owner's device from her passphrase with a memory-hard KDF. Sent to the server; stored there only as a SHA-256 hash. Grants everything: write check-ins, read the garden, read the habit log, create crosses, manage access. |
-| **Viewer token** | A random 128-bit value, Crockford Base32 encoded to 26 characters, generated with `crypto.getRandomValues()`. Held in the partner's `localStorage`. Grants exactly one thing: `GET /api/garden`. |
+| **Viewer token** | A random 128-bit value, Crockford Base32 encoded to 26 characters, generated with `crypto.getRandomValues()`. Held in the partner's `localStorage`, with a copy in the owner's (R-20). Grants `GET /api/garden`, and turning notifications on or off for the partner's own phone (§10 Q14). Nothing else. |
 | **Access row** | One row in the `access` table: a token hash, a role (`owner` or `viewer`), the KDF and salt used to derive it (owner only), and a `revoked_at` (R-20, R-21). |
 | **Garden projection** | The serialised view of the garden: plots, plants, season, and the varieties found. It contains **no habit ids, no counts, no completion dates, and no rolling windows**. The partner receives only this (R-19 / D3). |
 | **Habit log** | The serialised view of her habits: the six core habits, their rolling windows, their history. Reachable with the owner token only (R-19). |
@@ -186,7 +186,7 @@ normative.
 | OQ-J | Is the season derived from the real date or from play? | **J1 — the real date**, via the owner's timezone | A play-derived clock would need a "time passes" mechanic, which is a progression mechanic — exactly what this product refuses. |
 | OQ-K | Does a bonus plot's plant differ from a core plant? | **K1 — same growth rules, different family, and it is not eligible to cross** | Bonus plants are mixed perennials; a cross between two bonus plants would produce an unbounded set. |
 | OQ-L | Does a bonus habit affect a core habit's window or plant? | **L1 — no** | Two progress measures would recreate the scoreboard the design refuses. |
-| OQ-M | Does the viewer token ever appear in the owner's own client? | **M1 — no** | The owner token is the only token her device holds. |
+| OQ-M | Does the viewer token ever appear in the owner's own client? | **M2 — yes, as a copy of the link** (§10 Q16) | She needs it to send the link again. Her device already holds the owner token, which can do far more. |
 | OQ-N | What does the partner's notification say? | **N1 — a plant name and a garden image, never a habit** | The notification must not reconstruct the habit log (D3 / D7). |
 | OQ-O | Which timezone defines a `day`? | **O1 — the owner's configured timezone**, defaulting to the device timezone at setup | A `day` string must mean one and only one calendar date. |
 | OQ-P | What does the owner see on a failed write? | **P1 — a visible, non-shaming message and the tap is rolled back** | The research is explicit that a tap which looks recorded but is not is worse than a visible failure. |
@@ -1172,8 +1172,8 @@ log.
 
 The `crosses_available` entry is included because a garden the partner sees should
 look complete — a cross invitation is part of "how the garden looks" — and it
-contains only varieties. It creates **no write path**: the partner has no endpoint
-that accepts a write (D12 / C17), so he cannot act on it.
+contains only varieties. It creates **no write path**: no endpoint lets the partner
+write to the garden (D12 / C17), so he cannot act on it.
 
 **The enforcement is threefold**, as the stack requires: (1) **authorisation** —
 `GET /api/habits` returns 403 for a viewer token on every path; (2) **schema** — the
@@ -1204,35 +1204,53 @@ Implementation cost: **easy**.
 **Approved: A.** The viewer token is **128 bits of randomness from
 `crypto.getRandomValues()`**, encoded in **Crockford Base32 to exactly 26
 characters** [8]. It is stored in the `access` table as a **SHA-256 hash**; the
-plaintext exists only in the URL and in the partner's `localStorage`. The capability
-link is `<base>/g/<token>`.
+plaintext exists only in the link and in the `localStorage` of two devices, the partner's
+and the owner's. The capability link is `<base>/g/<token>`.
+
+**The owner's copy (owner decision, 2026-12-22, §10 Q16).** The server cannot rebuild a
+link from a hash, so the owner's device keeps the link when it is made, and "Copy link"
+copies that. Her device already holds the owner token, so the copy adds no new risk. When
+the settings sheet opens, the client checks the copy with one `GET /api/garden` using the
+copied token; on a `401` it deletes the copy. A device with no copy, such as a new phone,
+offers "Make a new link" instead. That is a rotation, so any earlier link stops working.
+
+**The partner's address.** The notification and the partner's page need a way back to the
+garden that does not carry the token. That address is `<base>/g/`: it reads the token from
+the partner's `localStorage`, and with none stored it shows SC-04/invalid-token. A token in
+the link replaces the stored one once the garden has loaded with it. The partner's pages
+link a web app manifest of their own with **no `start_url`**, so the Home Screen icon opens
+the link he added it from. This matters on iOS, where an installed app does not share
+storage with Safari and must receive the token from its own first page.
 
 **Rotation.** The owner can **rotate** the viewer token at any time. Rotation
-revokes the current token and issues a new one, returning the new capability link
-once. The old link stops working **immediately**.
+revokes the current token, if there is one, and issues a new one, returning the new
+capability link once. The first link is made the same way. The old link stops working
+**immediately**, and the notification sign-up made with it is deleted. The partner opens the
+new link, adds it to his Home Screen again and turns notifications on again.
 
 **Revocation.** Revocation sets `access.revoked_at` on the viewer row. A revoked
 token is rejected by the API **even though its hash is still in the table** — the
 `revoked_at` column exists from day one precisely so that revocation is an update
 and not a delete (the stack's Layer 7 requirement). The `access` row is never
-deleted.
+deleted. The notification sign-up made with the token is, and so is the owner's copy of the
+link.
 
 **Reasoning.** 128 bits is not a marginal choice: at the full Workers free quota of
 100,000 requests/day, a sustained brute-force sweep of the whole token space is on
 the order of 10³⁴ years. The stack's Layer 7 also flags the two classic
 implementation errors, and both are specified here: the token MUST come from
 `crypto.getRandomValues()` and MUST NOT come from `Math.random()`; and the plaintext
-token MUST NOT be placed in the owner's own URL or stored anywhere the partner can
-read it.
+token MUST NOT be sent to the server anywhere but in the `Authorization` header and the
+link itself, or written to a log.
 
 Rotation and revocation are both included because the stack requires the `revoked_at`
 column to exist from day one so that a future change is additive. Including the
 rotation flow in the FRD means the schema and the API are already right for it.
 
 **Runtime/constraint implication.** `POST /api/access/viewer/rotate` (owner only)
-deletes nothing, sets `revoked_at` on the existing viewer row, inserts a new row
-with a fresh hash, and returns the new link once. `POST /api/access/viewer/revoke`
-(owner only) sets `revoked_at` and returns nothing. The API looks the token up by
+sets `revoked_at` on the existing viewer row, deletes its notification sign-up, inserts a
+new row with a fresh hash, all in one transaction, and returns the new link once. `POST /api/access/viewer/revoke`
+(owner only) sets `revoked_at`, deletes the sign-up and returns nothing. The API looks the token up by
 SHA-256 hash and compares `revoked_at`. Token comparison is a hash lookup, not a
 string comparison, so there is no timing surface on the plaintext. Implementation
 cost: **easy**.
@@ -1302,9 +1320,26 @@ server nothing and a guess costs her phone time rather than the server's. The
 `access` row carries `kdf` (`'argon2id'` or `'pbkdf2-sha256'`), `kdf_salt`, `kdf_iterations`
 or `kdf_memory_cost`, `kdf_parallelism`, and `role = 'owner'`. The server compares
 SHA-256 hashes of the presented token and never re-derives anything. The passphrase
-never appears in a request body; only the derived token does, in an
-`Authorization: Bearer <token>` header. Implementation cost: **moderate** (the
+never appears in a request. The derived token appears in the setup body once, and after
+that only in an `Authorization: Bearer <token>` header. Implementation cost: **moderate** (the
 strength check and the derivation are security-critical and need their own tests).
+
+**Setting up and coming back (owner decision, 2026-12-22, §10 Q15).** The salt is made on
+the owner's device at setup, from 16 bytes of `crypto.getRandomValues()`. Setup sends the
+derived token with the KDF identifier, the salt and the cost parameters. A new phone has
+none of these, and without them the right passphrase gives the wrong token. So
+`GET /api/setup` returns them to anyone who asks, with no token. With no owner token
+stored, the client asks it once when the app opens: an answer of `null` means SC-03/setup,
+anything else means SC-03/recovery with those exact parameters.
+
+**What that reveals.** Anyone who has the app's address can tell that a garden exists, and
+can read a salt. A salt is not a secret: it opens nothing without the passphrase, and the
+token's hash never leaves the server. No other response says whether a garden exists.
+
+**Setup works once.** `POST /api/setup` has no token to check, so it MUST refuse with `409`
+when an owner row exists, in the same statement that inserts the row. Otherwise anyone with
+the address could take the garden over. On a `409` the client shows SC-03/recovery. This
+also covers a setup whose reply was lost: the same passphrase then opens the garden.
 
 ---
 
@@ -1325,7 +1360,7 @@ strength check and the derivation are security-critical and need their own tests
 |---|---|---|
 | `title` | `<Variety> <Family> bloomed` — e.g. "Purple foxglove bloomed" | Identifies the plant. The partner will see this exact plant in the garden. |
 | `body` | A fixed, pleasant sentence per event type — e.g. "Something new is in flower." | Carries no habit, no count, no date. |
-| `url` | `<base>/g/<viewer-token>` | Tapping opens the garden, fetch-on-load. |
+| `url` | `<base>/g/` | Tapping opens the garden, fetch-on-load. The page reads the token from his `localStorage` (R-20), because the server holds only its hash. |
 | `icon` / `badge` | Static assets | No per-user content. |
 
 For a cross: `title` is `"A new hybrid: <hybrid variety>"` and the body names the two
@@ -1359,6 +1394,14 @@ the app. The send happens after the write succeeds and its failure is caught
 gesture, and on iOS it requires the Home Screen web app [3] — so the garden page must
 show an install prompt *before* the subscribe button (D7 / C11). Implementation cost:
 **easy**.
+
+**Who saves the sign-up (owner decision, 2026-12-22, §10 Q14).** The subscription is made on
+the partner's phone, which holds only the viewer token. So that token may save and delete
+**one** thing: the sign-up made with it. There is one sign-up per link; a new one replaces
+the one before. The owner token cannot save one, because she gets no notifications (R-26).
+The sign-up holds a push address and two keys, and touches no garden or habit table. The
+page offers "Notify me" until he turns notifications on, then "Turn off". The browser's own
+permission and the link the sign-up was made with, both known on his phone, decide which.
 
 ---
 
@@ -1739,9 +1782,9 @@ schema row exists for a deferred feature, and it is specified in the stack
 | **C.** Specify the table, write nothing, and describe the write path as a schema-level extension point | Exactly the stack's position, and the prompt's instruction: "describe the partner's deferred write path as a schema-level extension point, not a screen." |
 
 **Approved: C.** The `decorations` table exists in the schema, is **empty and
-unwritten** in the MVP, and **no endpoint in the entire application accepts a write
-from a viewer token**. The set of endpoints reachable with a viewer token is exactly
-one: `GET /api/garden`.
+unwritten** in the MVP, and **no endpoint lets a viewer token write to the garden or the
+habit log**. A viewer token reaches exactly three endpoints: `GET /api/garden`, and
+`POST` and `DELETE /api/push/subscribe` for his own phone's sign-up (§10 Q14).
 
 The table is specified as:
 
@@ -1762,7 +1805,7 @@ it is not in the MVP), and a projection that composes decorations with plants �
 migration", as the stack puts it.
 
 **Reasoning.** Option A is rejected as a settled owner decision (D12), and because
-of what it buys: with no viewer write path, "there is no write path for the habit
+of what it buys: with no viewer write path into the garden, "there is no write path for the habit
 log to leak through", and the content-moderation question disappears entirely
 because there is no free-form text in the system.
 
@@ -1779,8 +1822,8 @@ cost should be paid knowingly. It is recorded in §11.
 
 **Runtime/constraint implication.** The table is created by the initial migration and
 is never written. A deterministic check asserts that no request handler contains an
-`INSERT INTO decorations` and that no route other than `GET /api/garden` accepts a
-viewer token. Implementation cost in the MVP: **none** (one DDL statement).
+`INSERT INTO decorations` and that no route other than the three above accepts a viewer
+token. Implementation cost in the MVP: **none** (one DDL statement).
 
 ---
 
@@ -1893,14 +1936,14 @@ navigation.
 
 | State | Rendered when | Required content |
 |---|---|---|
-| `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle; the lighting: follow the clock, always day or always night); **About** (the product name, the version, and the stack summary). |
-| `SC-03/setup` | First run, before the garden exists. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
+| `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, masked, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action; on a device with no copy of the link, one "Make a new link" action and a line saying it replaces any earlier link); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle; the lighting: follow the clock, always day or always night); **About** (the product name, the version, and the stack summary). |
+| `SC-03/setup` | First run: `GET /api/setup` returned `null`, so no garden exists yet. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
 | `SC-03/passphrase-weak` | The entered passphrase does not meet the minimum. | A plain message naming the specific shortfall ("12 characters or more", "or use a 20-character phrase"). The "Create my garden" action remains disabled. |
 | `SC-03/setup-error` | The setup request failed. | An inline message naming the cause + a "Try again" action. The passphrase field retains its value. |
-| `SC-03/recovery` | The owner has the app but not the derived token (a new phone). | A passphrase field; the statement that this passphrase is the only way back in; the statement that the garden's data is safe and only the access is not. On success the owner enters SC-01. |
+| `SC-03/recovery` | The device holds no owner token and `GET /api/setup` returned the KDF parameters (a new phone). | A passphrase field; the statement that this passphrase is the only way back in; the statement that the garden's data is safe and only the access is not. On success the owner enters SC-01. |
 | `SC-03/recovery-failed` | The submitted passphrase did not match. | "That passphrase doesn't match." with no further detail. The field retains its value. |
 | `SC-03/rotating` | A viewer-link rotation is in flight. | The Rotate action in a loading state; the link row dimmed. |
-| `SC-03/link-rotated` | A rotation has just succeeded. | The new capability link, shown **once**, with a "Copy link" action and the warning that the old link no longer works. |
+| `SC-03/link-rotated` | A rotation has just succeeded. | The new capability link, shown in full **once** and kept on this device for "Copy link", with a "Copy link" action and, when it replaced one, the warning that the old link no longer works. |
 | `SC-03/export-info` | The export section is expanded. | The export's path, format, schedule, and what the export does **not** contain (the passphrase and the tokens). A statement of how to restore it. |
 
 #### SC-04 — The partner's garden
@@ -1908,9 +1951,9 @@ navigation.
 | State | Rendered when | Required content |
 |---|---|---|
 | `SC-04/loading` | The projection request is in flight. | A skeleton of the garden with the season label. |
-| `SC-04/populated` | The projection has loaded. | The season label; every plot with its plant, its stage, and whether it is in flower; the two avatars (R-28); the varieties found, through the same collection entry as SC-01 but with variety names only — no habit, no marks, no counts; any cross invitations, **as information only**. No counts, no windows, no habit names, no per-habit anything. |
+| `SC-04/populated` | The projection has loaded. | The season label; every plot with its plant, its stage, and whether it is in flower; the two avatars (R-28); the varieties found, through the same collection entry as SC-01 but with variety names only — no habit, no marks, no counts; any cross invitations, **as information only**. When notifications are on, one line says so, with a "Turn off" action. No counts, no windows, no habit names, no per-habit anything. |
 | `SC-04/empty` | The projection has loaded and the garden has no plants. | The season label, the empty plots and the two avatars, rendered exactly as the owner would see them. A neutral line. |
-| `SC-04/install-prompt` | The app is running in a browser tab (not installed) and push is available. | A plain, non-nagging line above the garden: "Add this to your Home Screen to get notified when something blooms." With an install action where the platform offers one. |
+| `SC-04/install-prompt` | Push is not on for this phone and has not been declined. | A plain, non-nagging line above the garden. In a browser tab that cannot receive push until it is installed (iOS): "Add this to your Home Screen to get notified when something blooms.", with an install action where the platform offers one. Where push already works, the installed app included: "Get notified when something blooms." and the "Notify me" action. |
 | `SC-04/push-denied` | The partner declined the notification permission. | A single line: "Notifications are off." with no further prompting and no repeat request. The garden is unaffected. |
 | `SC-04/invalid-token` | The token in the URL is unknown, revoked, or malformed. | "This garden link doesn't work any more." + a plain line. **No** hint about whether the garden exists. |
 | `SC-04/error` | The projection request failed for a reason other than an invalid token. | An inline message + a "Try again" action. |
@@ -2042,7 +2085,7 @@ the requirement table itself.
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-076** | The system SHALL serve the partner's view from exactly one endpoint, `GET /api/garden`, and that endpoint SHALL be the ONLY endpoint reachable with a viewer token. | MUST | R-19, C17 | SC-04/populated | deterministic check (enumerate the Worker's routes; assert exactly one accepts a viewer token and that it is a GET) |
+| **FR-076** | The system SHALL serve the partner's view from exactly one endpoint, `GET /api/garden`. A viewer token SHALL reach that endpoint and `POST` and `DELETE /api/push/subscribe`, and no other. | MUST | R-19, R-22, C17 | SC-04/populated | deterministic check (enumerate the Worker's routes; assert the set that accepts a viewer token is exactly those three) |
 | **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, per-habit count, growth number, or plant id. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day (the projection's own `day`, which is today, excepted), a habit id or a habit name, that no plant carries an `id` or a `growth`, and that every plot id is one of `plot.01` to `plot.12`) |
 | **FR-078** | The system SHALL build the garden projection from the `plants` table alone, and the projection query SHALL NOT join to the `checkins` table or the `habit_family` table. | MUST | R-19, D3 | — | integration test (instrument the D1 binding; assert the projection query's SQL contains neither `checkins` nor `habit_family`) |
 | **FR-079** | The system SHALL define the projection response with a Zod schema that has no field capable of holding a habit identifier, so that adding one is a type error. | MUST | R-19, D3 | — | deterministic check (parse the projection schema; assert no field name or type admits a habit id) |
@@ -2050,7 +2093,7 @@ the requirement table itself.
 | **FR-081** | The system SHALL NOT implement any realtime transport: no websocket, no SSE, no long-polling, and no polling interval on the partner's page. | MUST | R-19, C6, D2 | SC-04/populated | deterministic check (grep the source for `setInterval`, `EventSource`, `new WebSocket`, `navigator.sendBeacon`; assert zero hits) |
 | **FR-082** | The system SHALL load the partner's garden in a single request, with no second request for the variety catalogue or any other data the projection contains. | MUST | R-19, R-01 | SC-04/populated | integration test (count the requests made by a cold load of the partner's route; assert exactly one API request) |
 | **FR-083** | The system SHALL NOT update the partner's garden while his page is open. No request that changes the rendered garden MAY be issued without a navigation or an explicit user action. | MUST | R-19, D13 | SC-04/populated | integration test (load the partner's page, wait 60 s, assert no further API request was issued) |
-| **FR-084** | The system SHALL NOT expose a write path for the partner: the `decorations` table SHALL be created by the initial migration and SHALL NOT be written by any request handler in the MVP. | MUST | R-29, D12, C17 | — | deterministic check (grep the Worker source for `INSERT INTO decorations` and for any route other than `GET /api/garden` that accepts a viewer token; assert zero hits) |
+| **FR-084** | The system SHALL NOT expose a write path for the partner into the garden or the habit log. The only rows a viewer token may write are those of `push_subscriptions` made with that token. The `decorations` table SHALL be created by the initial migration and SHALL NOT be written by any request handler in the MVP. | MUST | R-29, D12, C17 | — | deterministic check (grep the Worker source for `INSERT INTO decorations` ; assert zero hits); integration test (sign up and turn off with a viewer token; assert only `push_subscriptions` changed) |
 | **FR-085** | The system SHALL render the partner's garden with no count, no window, no target, and no habit reference of any kind, and SHALL show cross invitations as information only, with no action attached. | MUST | R-19, R-22 | SC-04/populated | manual inspection (render the partner's view; assert no numeric count and no clickable cross action) |
 | **FR-086** | The system SHALL NOT expose the owner's per-family plant counts, the owner's timezone, or the owner's check-in dates in the projection. | MUST | R-19 | SC-04/populated | integration test (assert the projection JSON contains no `created_at`, no `planted_on` for check-ins, and no timezone field) |
 | **FR-087** | The system SHALL include in the projection the distinct varieties that have reached `bloom`, each with its family, and the cross invitations currently available, so that the partner's view is a complete picture of the garden. | MUST | R-19, R-08 | SC-04/populated | integration test (assert `varieties_found` and `crosses_available` are present and non-empty for a seeded garden, and that a variety whose only plant is not yet in bloom is absent) |
@@ -2063,20 +2106,20 @@ the requirement table itself.
 | **FR-043** | The system SHALL derive the owner token on the owner's device from her passphrase using Argon2id or high-iteration PBKDF2, and SHALL transmit only the derived value. | MUST | R-21, D4 | SC-03/setup | unit test (assert the derivation function is called with the passphrase and that the request body contains no passphrase field) |
 | **FR-044** | The system SHALL NOT transmit, store, log, or export the passphrase, and SHALL NOT include it in any request payload. | MUST | R-21, D4 | SC-03/setup | deterministic check (grep the client and Worker source for any passphrase transmission; assert the passphrase appears only in the derivation call) |
 | **FR-045** | The system SHALL store only a SHA-256 hash of the owner token on the server, and SHALL compare hashes rather than plaintexts. | MUST | R-21, D4 | — | integration test (assert the `access` row's `token_hash` is not the presented token and that a correct token authenticates) |
-| **FR-046** | The system SHALL record the KDF identifier, the KDF salt, and the KDF cost parameters in the owner access row, so that a change of parameters is a migration rather than a mystery. | MUST | R-21, D4 | SC-03/default | integration test (assert the owner access row carries `kdf`, `kdf_salt`, and the cost columns) |
+| **FR-046** | At setup the system SHALL send and store, in the owner access row, the KDF identifier, the KDF salt (16 bytes from `crypto.getRandomValues()`, made on the device) and the KDF cost parameters, so that the owner token can be derived again on a new device and a change of parameters is a migration. `POST /api/setup` SHALL respond `409` and change nothing when an owner row exists, checked in the same statement that inserts the row. | MUST | R-21, D4 | SC-03/setup | integration test (set up; assert the owner access row carries `kdf`, `kdf_salt`, and the cost columns; set up again, and twice at once on an empty database; assert one owner row and `409` for every other attempt) |
 | **FR-047** | The system SHALL refuse at setup a passphrase shorter than 12 characters, or a passphrase of 12–19 characters containing fewer than 3 distinct character classes, and SHALL accept any passphrase of 20 characters or more. | MUST | R-21 | SC-03/passphrase-weak | unit test (assert acceptance and rejection over a fixed passphrase corpus) |
 | **FR-048** | The system SHALL state in the setup and recovery screens, in plain words, that the passphrase is the only way back into the garden, and that there is no email, no reset link, and no recovery code. | MUST | R-21 | SC-03/setup, SC-03/recovery | manual inspection (read the setup and recovery copy; assert it names the passphrase as the sole recovery route) |
 | **FR-049** | The system SHALL derive the owner token with parameters that take no less than 200 ms on the reference mid-range phone, so that guessing the stored hash is expensive. | MUST | R-21, D4 | SC-03/setup | deterministic check (measure the derivation in a headless browser on the reference device profile; assert ≥ 200 ms) |
 | **FR-050** | The system SHALL generate the viewer token from 128 bits of `crypto.getRandomValues()` entropy, encoded in Crockford Base32 to exactly 26 characters, and SHALL NOT use `Math.random()`. | MUST | R-20, C4 | SC-03/default | unit test (generate 1000 tokens; assert 26 characters, Crockford alphabet membership, and full distinctness) |
-| **FR-051** | The system SHALL store the viewer token only as a SHA-256 hash in the `access` table, and SHALL hold its plaintext only in the capability URL and in the partner's `localStorage`. | MUST | R-20 | SC-03/default | integration test (assert the stored hash is not the token and that the plaintext appears nowhere in the database) |
-| **FR-052** | The system SHALL reject a revoked viewer token with `401`, and SHALL continue to reject it after the owner's device is cleared. | MUST | R-20 | SC-04/invalid-token | integration test (revoke, then request with the token; assert 401) |
-| **FR-053** | The system SHALL support rotating the viewer token: rotation SHALL set `revoked_at` on the existing viewer access row, insert a new row with a new hash, and return the new capability link exactly once. | MUST | R-20 | SC-03/link-rotated | integration test (rotate; assert the old token is 401, the new token is 200, and the old row is retained with `revoked_at` set) |
-| **FR-054** | The system SHALL revoke a viewer token by setting `revoked_at` on its access row and SHALL NOT delete the row. | MUST | R-20 | SC-03/default | integration test (revoke; assert the row still exists and carries a non-null `revoked_at`) |
+| **FR-051** | The system SHALL store the viewer token only as a SHA-256 hash in the `access` table, and SHALL hold its plaintext only in the capability URL, in the partner's `localStorage` and, as a copy of the link, in the owner's. | MUST | R-20 | SC-03/default | integration test (assert the stored hash is not the token and that the plaintext appears nowhere in the database) |
+| **FR-052** | The system SHALL reject a revoked viewer token with `401`, and SHALL continue to reject it after the owner's device is cleared. | MUST | R-20 | SC-04/invalid-token | integration test (revoke, then request with the token; assert 401 on `GET /api/garden` and on both push endpoints) |
+| **FR-053** | The system SHALL support rotating the viewer token: rotation SHALL, in one transaction, set `revoked_at` on the existing viewer access row if there is one, delete the push subscription made with it, insert a new row with a new hash, and return the new capability link exactly once. | MUST | R-20 | SC-03/link-rotated | integration test (rotate; assert the old token is 401, the new token is 200, the old row is retained with `revoked_at` set, and its push subscription is gone; rotate with no link yet; assert a first link) |
+| **FR-054** | The system SHALL revoke a viewer token by setting `revoked_at` on its access row, SHALL delete the push subscription made with it, and SHALL NOT delete the access row. | MUST | R-20 | SC-03/default | integration test (revoke; assert the row still exists and carries a non-null `revoked_at`, and that the next bloom sends no push) |
 | **FR-055** | The system SHALL NOT place the owner token in any URL, and SHALL NOT offer the owner a share link that contains it. | MUST | R-21 | SC-03/default | deterministic check (grep the client source for the owner token being written into a URL or a query string) |
 | **FR-056** | The system SHALL NOT send the owner token to any host other than the application's own origin. | MUST | R-21, D4 | — | deterministic check (assert the token appears only in an `Authorization` header sent to a same-origin path) |
 | **FR-057** | The system SHALL NOT implement an account, a session, a login, a registration, or a third-party identity, and the dependency list SHALL NOT contain an auth library. | MUST | R-21, C4 | SC-03/setup | deterministic check (assert `package.json` contains none of `next-auth`, `auth.js`, `@clerk/*`, `@supabase/*`, `firebase`) |
-| **FR-058** | The system SHALL enable the owner to recover access to an existing garden by entering the passphrase on a new device, deriving the same owner token, and authenticating with it. | MUST | R-21, D4 | SC-03/recovery | integration test (derive the token in a fresh context and authenticate; assert 200 on `/api/habits`) |
-| **FR-059** | The system SHALL respond with a generic failure message when a submitted passphrase does not match, and SHALL NOT reveal whether a garden exists. | MUST | R-21 | SC-03/recovery-failed | integration test (submit a wrong passphrase; assert the error body is identical to the body's shape for any other rejection) |
+| **FR-058** | The system SHALL enable the owner to recover access to an existing garden by entering the passphrase on a new device, fetching the garden's KDF identifier, salt and cost parameters from `GET /api/setup`, deriving the same owner token, and authenticating with it. | MUST | R-21, D4 | SC-03/recovery | integration test (in a fresh context, fetch the parameters, derive the token and authenticate; assert 200 on `/api/habits`) |
+| **FR-059** | The system SHALL respond with a generic failure message when a submitted passphrase does not match. `GET /api/setup` SHALL be the only response that shows whether a garden exists, and SHALL return nothing but the KDF identifier, salt and cost parameters, or `null` before setup. | MUST | R-21 | SC-03/recovery-failed | integration test (submit a wrong passphrase; assert the error body is identical to the body's shape for any other rejection; assert the response of `GET /api/setup` holds no token, hash or timezone) |
 
 ### 5.6 Notifications
 
@@ -2084,11 +2127,11 @@ the requirement table itself.
 |---|---|---|---|---|---|
 | **FR-071** | The system SHALL send the partner a Web Push notification when a check-in brings a plant of a family now in flower to the `bloom` stage, and when a hybrid is created, once for each event, and SHALL send no other notification. | MUST | R-12, R-22, D7 | SC-04/populated | integration test (bloom an in-season plant, then create a hybrid; assert exactly one push send for each with the correct event type; bloom an out-of-season plant and assert none) |
 | **FR-072** | The system SHALL send the push only after the check-in write has succeeded, and a push failure SHALL NOT fail, roll back, or delay the write. | MUST | R-12, D7 | SC-01/tapped | integration test (stub the push send to throw; assert the check-in returns 200 and the plant exists) |
-| **FR-073** | The system SHALL construct the notification payload from the plant row and the projection's display names only, and the payload SHALL NOT contain a habit id, a habit name, a target, a count, a window, or a date of completion. | MUST | R-22, D3 | SC-04/populated | integration test (capture the push payload; assert no field or value matches a habit identifier or a completion date) |
+| **FR-073** | The system SHALL construct the notification payload from the plant row and the projection's display names only, with `<base>/g/` as its address, and the payload SHALL NOT contain the viewer token, a habit id, a habit name, a target, a count, a window, or a date of completion. | MUST | R-22, D3 | SC-04/populated | integration test (capture the push payload; assert no field or value matches a habit identifier or a completion date) |
 | **FR-074** | The system SHALL delete a push subscription whose endpoint returns `404` or `410`, and SHALL NOT retry it. | MUST | R-22, D7 | — | integration test (stub the push service to return 410; assert the subscription row is deleted and the next send skips it) |
-| **FR-075** | The system SHALL show the partner an install prompt before the push-subscribe action, and SHALL NOT request push permission from a page load without a direct user gesture. | MUST | R-22, D7, C11 | SC-04/install-prompt | manual inspection (load the partner's page; assert the install prompt precedes the subscribe control and that no permission dialog appears unprompted) |
+| **FR-075** | Where the browser can receive push only once the app is installed, the system SHALL show the partner the install prompt before the push-subscribe action. The partner's pages SHALL link a web app manifest with no `start_url`, so the installed app opens his link. The system SHALL NOT request push permission from a page load without a direct user gesture. | MUST | R-20, R-22, D7, C11 | SC-04/install-prompt | manual inspection (on an iPhone, open the link, add it to the Home Screen and open it from there; assert the garden loads, "Notify me" is offered, and no permission dialog appears unprompted; tap a notification; assert the garden opens) |
 | **FR-076a** | The system SHALL NOT send any notification to the owner in the MVP. | MUST | R-26, D7 | — | deterministic check (grep the Worker source for a notification path that selects the owner role; assert zero hits) |
-| **FR-076b** | The system SHALL request the push subscription inside a direct user gesture, using `PushManager.subscribe()` with the application's VAPID public key. | MUST | R-22, D7 | SC-04/install-prompt | deterministic check (assert the `subscribe` call is inside an event handler for a click) |
+| **FR-076b** | The system SHALL request the push subscription inside a direct user gesture, using `PushManager.subscribe()` with the application's VAPID public key, and SHALL save it with the viewer token. Each viewer token SHALL hold at most one subscription: a new one replaces it, and "Turn off" SHALL delete it. An owner token SHALL get `403`. | MUST | R-22, D7 | SC-04/install-prompt, SC-04/populated | deterministic check (assert the `subscribe` call is inside an event handler for a click); integration test (subscribe twice; assert one row holding the second address; turn off; assert none; subscribe with the owner token; assert 403) |
 
 ### 5.7 The daily loop & offline
 
@@ -2108,8 +2151,8 @@ the requirement table itself.
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-050a** | The system SHALL provide the owner with a control that copies the viewer's capability link to the clipboard. | MUST | R-20 | SC-03/default | manual inspection (press Copy; assert the clipboard holds a `/g/` URL containing the 26-character token) |
-| **FR-050b** | The system SHALL show the capability link's secret only once, after a rotation, and SHALL NOT display the plaintext token in any list of access rows. | MUST | R-20 | SC-03/link-rotated | integration test (assert the access-row listing endpoint returns only hashes and roles) |
+| **FR-050a** | The system SHALL keep the viewer's capability link on the owner's device when it is made, and SHALL provide a control that copies it to the clipboard. When the settings sheet opens, the system SHALL check the copy with `GET /api/garden` and delete it on a `401`. On a device with no copy the control SHALL offer to make a new link instead. | MUST | R-20 | SC-03/default | manual inspection (press Copy; assert the clipboard holds a `/g/` URL containing the 26-character token); integration test (rotate from a second device; assert the first deletes its copy and offers a new link) |
+| **FR-050b** | The system SHALL show the capability link in full only once, when it is made, and SHALL show it masked everywhere else. No response except the rotation's SHALL carry a viewer token. | MUST | R-20 | SC-03/link-rotated | integration test (call every endpoint after a rotation; assert the token appears in the rotation's response only) |
 | **FR-061** | The system SHALL show the export's last run date and the row counts of the three exported tables in the settings sheet. | MUST | R-30 | SC-03/default | integration test (assert the export-status endpoint returns the date and the counts) |
 | **FR-062** | The system SHALL write the export as four files — `garden/plants.csv`, `garden/checkins.csv`, `garden/habit-family.csv`, `garden/manifest.json` — committed to a Git repository on a daily schedule. | MUST | R-30, D6 | — | deterministic check (assert the scheduled handler writes exactly those four paths and that the manifest parses) |
 | **FR-063** | The system SHALL generate every CSV with a CSV library rather than by string concatenation, and each CSV SHALL have a header row. | MUST | R-30 | — | deterministic check (assert the export imports a CSV writer from `package.json` and that no hand-rolled escape function is used) |
@@ -2136,8 +2179,8 @@ the requirement table itself.
 |---|---|---|---|---|---|
 | **FR-100** | The system SHALL validate every request body and query parameter with a shared Zod schema before any handler logic runs, and SHALL reject an invalid payload with `400` and no state change. | MUST | R-19 | — | integration test (POST a malformed check-in; assert 400 and no row written) |
 | **FR-101** | The system SHALL use one shared schema module for the request and response shapes of every endpoint in §8, imported by both the client and the Worker. | MUST | R-19 | — | deterministic check (assert the shared schema module is the only file declaring the endpoint contracts, and that both sides import it) |
-| **FR-102** | The system SHALL respond `401` to a request carrying no token or an unknown token, and `403` to a request carrying a valid viewer token for an owner-only endpoint. | MUST | R-19, R-21 | SC-04/invalid-token | integration test (assert 401 with no token, 401 with an unknown token, and 403 with a viewer token on `/api/habits`) |
-| **FR-103** | The system SHALL respond `404` to a request for an unknown endpoint, and SHALL NOT disclose whether a garden exists in the response body. | MUST | R-20 | SC-04/invalid-token | integration test (request an unknown path and an unknown token; assert the two bodies are identical) |
+| **FR-102** | The system SHALL respond `401` to a request carrying no token or an unknown token, and `403` to a request carrying a valid viewer token for an owner-only endpoint, or a valid owner token for a viewer-only one. | MUST | R-19, R-21 | SC-04/invalid-token | integration test (assert 401 with no token, 401 with an unknown token, and 403 with a viewer token on `/api/habits`) |
+| **FR-103** | The system SHALL respond `404` to a request for an unknown endpoint, and SHALL NOT disclose whether a garden exists in any error body. | MUST | R-20 | SC-04/invalid-token | integration test (request an unknown path and an unknown token; assert the two bodies are identical) |
 | **FR-104** | The system SHALL respond `405` to a method that is not supported on an existing path, and SHALL NOT treat it as an authentication failure. | MUST | R-19 | — | integration test (POST to `/api/garden`; assert 405) |
 | **FR-105** | The system SHALL include a machine-readable error code in every error response body, drawn from a fixed enum. | MUST | R-19 | — | integration test (assert every error response body carries a `code` in the declared enum) |
 | **FR-106** | The system SHALL NOT include a stack trace, an SQL fragment, or an internal identifier in any error response body. | MUST | R-19 | — | deterministic check (grep the error-mapping code for the strings `trace`, `sqlite`, `SQLITE`, `at Object.` and assert the response builder does not include them) |
@@ -2238,8 +2281,8 @@ carries a `family`, never a `habit_id`; the mapping from habit to family lives h
 and the viewer endpoint never joins it.
 
 **Who can write these tables.** Only the owner token. There is no code path that
-writes `checkins` or `habit_family` for a viewer token, because there is no
-code path that accepts a write for a viewer token at all (R-29 / C17).
+writes `checkins` or `habit_family` for a viewer token. The only write a viewer token can
+make is its own row in `push_subscriptions` (R-22, R-29 / C17).
 
 ### 7.2 The garden projection — what the partner receives
 
@@ -2350,9 +2393,9 @@ CREATE TABLE access (
   revoked_at      INTEGER           -- NULL while live; set on revocation
 );
 
--- The partner's push subscriptions.
+-- The partner's push subscription: at most one per viewer token (R-22).
 CREATE TABLE push_subscriptions (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  viewer_token_hash TEXT PRIMARY KEY, -- the viewer `access` row it was made with
   endpoint    TEXT NOT NULL,       -- the push service's capability URL; a secret
   p256dh      TEXT NOT NULL,
   auth        TEXT NOT NULL,
@@ -2380,7 +2423,7 @@ endpoint, and it is never exported (R-30, FR-065).
 | `plants` | **Garden projection** | Yes, as a projection | Yes |
 | `decorations` | Garden projection (unwritten) | Not applicable — no viewer write path | Yes, when the deferred feature lands |
 | `access` | Access control | Never | Yes — the owner's own rows only |
-| `push_subscriptions` | Notification delivery | Never | Yes |
+| `push_subscriptions` | Notification delivery | Its own row only: saved and deleted, never returned | Never returned |
 
 **How the separation is kept.** Three times over, in this order:
 
@@ -2429,7 +2472,7 @@ six-table model for no benefit.
 | Data | Where | Lifetime | Persisted to the server? |
 |---|---|---|---|
 | The owner token | `localStorage` | Until the user clears it | No — the server holds only its hash |
-| The viewer token | `localStorage` on the partner's device | Until the user clears it | No — the server holds only its hash |
+| The viewer token | `localStorage` on the partner's device, and a copy of the link on the owner's | Until the user clears it; the owner's copy goes when the link is replaced or revoked | No — the server holds only its hash |
 | The garden projection snapshot | Client memory | Until the next fetch | No |
 | Pending writes | Client memory | Until the write is confirmed or rolled back | No — and **never queued** |
 | The evening wind-down hour | `localStorage` | Until changed | No |
@@ -2454,41 +2497,47 @@ by both the client and the Worker (FR-101).
 
 | Method | Path | Token | Purpose |
 |---|---|---|---|
-| `POST` | `/api/setup` | none | Create the garden: set the passphrase-derived owner token and the owner's timezone. |
+| `GET` | `/api/setup` | none | Whether a garden exists and, if so, the KDF identifier, salt and cost parameters a new device needs. |
+| `POST` | `/api/setup` | none | Create the garden, once: set the passphrase-derived owner token, its KDF parameters and the owner's timezone. |
 | `GET` | `/api/habits` | owner | The owner's habit log: the twelve habits, their targets, their rolling windows, and their history. |
 | `POST` | `/api/checkin` | owner | Record one habit's completion for one day. |
 | `POST` | `/api/cross` | owner | Create a hybrid on a plot from two mature plants that plot has grown. |
-| `GET` | `/api/garden` | owner **or** viewer | The garden projection. **The only endpoint reachable with a viewer token.** |
-| `POST` | `/api/access/viewer/rotate` | owner | Revoke the current viewer token and issue a new one. Returns the new link once. |
+| `GET` | `/api/garden` | owner **or** viewer | The garden projection. **The only data a viewer token can read.** |
+| `POST` | `/api/access/viewer/rotate` | owner | Revoke the current viewer token, if there is one, and issue a new one. Returns the new link once. |
 | `POST` | `/api/access/viewer/revoke` | owner | Revoke the viewer token without issuing a new one. |
-| `POST` | `/api/push/subscribe` | owner | Register the partner's push subscription. |
-| `DELETE` | `/api/push/subscribe` | owner | Remove a push subscription. |
+| `POST` | `/api/push/subscribe` | viewer | Save the partner's push subscription, replacing the one made with the same token. |
+| `DELETE` | `/api/push/subscribe` | viewer | Delete the push subscription made with this token. |
 | `GET` | `/api/export/status` | owner | The export's last run date and row counts. |
 | `GET` | `/api/health` | none | Liveness. Returns `{"ok":true}`. |
 
-There is **no endpoint that accepts a viewer token and writes anything**. The
-viewer-reachable set is exactly one GET (FR-076).
+There is **no endpoint that lets a viewer token write to the garden or the habit log**. The
+viewer-reachable set is exactly these three: one GET for the garden, and the two that save
+and delete his own notification sign-up (FR-076, §10 Q14).
 
 ### 8.1 Client → server
 
 | Request | Body | Sent when |
 |---|---|---|
-| `POST /api/setup` | `{ token: string, timezone: string }` | First run, after the passphrase has been derived on the device. `token` is the **derived** owner token; the passphrase is never sent. `timezone` is an IANA zone name. |
+| `POST /api/setup` | `{ token: string, timezone: string, kdf: string, kdf_salt: string, kdf_iterations: integer, kdf_memory_cost: integer \| null, kdf_parallelism: integer \| null }` | First run, after the passphrase has been derived on the device. `token` is the **derived** owner token; the passphrase is never sent. `timezone` is an IANA zone name. The `kdf` fields are the ones used to derive the token; the two that are Argon2id's own are `null` for PBKDF2. |
 | `POST /api/checkin` | `{ habit_id: string, day: string }` | On a tap. `day` is computed on the client in the owner's timezone (R-24). `created_at` is set by the server. |
 | `POST /api/cross` | `{ parent_a: integer, parent_b: integer }` | On accepting a cross invitation. The server validates that both parents are mature, of the same core family and not hybrids, that the plant on their plot is not still growing, and that their pair of varieties has not already been crossed. |
 | `POST /api/access/viewer/rotate` | — | On "Rotate link". |
 | `POST /api/access/viewer/revoke` | — | On "Revoke link". |
-| `POST /api/push/subscribe` | `{ endpoint: string, p256dh: string, auth: string }` | On the partner pressing "Notify me", inside a direct user gesture. |
+| `POST /api/push/subscribe` | `{ endpoint: string, p256dh: string, auth: string }` | On the partner pressing "Notify me", inside a direct user gesture. `endpoint` must be an `https:` URL. |
+| `DELETE /api/push/subscribe` | — | On the partner pressing "Turn off". The token says which sign-up. |
 
 ### 8.2 Server → client
 
 | Response | Body | When |
 |---|---|---|
+| `GET /api/setup` | `{ kdf: null }` before setup; after it `{ kdf: string, kdf_salt: string, kdf_iterations: integer, kdf_memory_cost: integer \| null, kdf_parallelism: integer \| null }` | When the owner's app opens on a device with no owner token. Sent `no-store`. |
+| `POST /api/setup` | `{ ok: true }` | On a successful setup. |
 | `GET /api/habits` | `{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, growth, is_cross, planted_on }] }], crosses: [{ family, parent_a: { id, variety }, parent_b: { id, variety } }] }` | On the owner's garden load. **`window` is an integer 0–7. `marks` is seven booleans, oldest day first, today last** (FR-039); `window` is how many are true. `plants` is in the order they were added, so the last one is the plant on show. `growth` and `is_cross` let the client work out at once what a tap will do (FR-004, FR-019, FR-021); `growth` is never displayed (FR-040). A true last mark, or a `planted_on` of today, tells the wind-down which plots grew today (FR-122). `crosses` lists the invitations open to her (FR-019b), with the plant ids that `POST /api/cross` takes. Owner token only: none of this is in the projection. |
 | `GET /api/garden` | The projection, exactly as specified in R-19. | On any garden load. Owner **or** viewer token. |
 | `POST /api/checkin` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, in_flower }, window: integer, crosses }` | On a successful write. `plant` is the one on the plot after it: grown by a day, or newly planted. `window` is the habit's updated rolling-window count. `crosses` is the full list as `GET /api/habits` gives it, so an invitation earned by this tap appears at once, and one that must wait goes (R-09). |
 | `POST /api/cross` | `{ ok: true, plant: { id, plot_id, family, variety, stage, growth, in_flower }, crosses }` | On a successful cross. `plant` is the hybrid. `crosses` is the full, updated list. |
 | `POST /api/access/viewer/rotate` | `{ link: string }` | On a successful rotation. **Returned exactly once** (FR-053). |
+| `POST` / `DELETE /api/push/subscribe` | `{ ok: true }` | On success. Deleting a sign-up that is already gone succeeds too. |
 | `GET /api/export/status` | `{ exported_at: string, row_counts: { plants: integer, checkins: integer, habit_family: integer } }` | On the settings sheet's export section. |
 | `GET /api/health` | `{ ok: true }` | On a liveness probe. |
 
@@ -2542,15 +2591,16 @@ Every error response has the same shape:
 |---|---|---|---|
 | `400` | `invalid_request` | The body or query failed schema validation. | A neutral message; the client does not retry automatically. |
 | `401` | `unauthorized` | No token, an unknown token, or a revoked token. | For the owner: the recovery screen (SC-03/recovery). For the partner: SC-04/invalid-token. |
-| `403` | `forbidden` | A viewer token on an owner-only endpoint. | Nothing — the partner's build never calls one. |
+| `403` | `forbidden` | A viewer token on an owner-only endpoint, or an owner token on a viewer-only one. | Nothing — neither build calls one. |
 | `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103). |
 | `405` | `method_not_allowed` | A method the path does not support. | A neutral message. |
-| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, include a hybrid, stand on a plot whose plant is still growing, or have a pair of varieties already crossed. | A neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
+| `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, include a hybrid, stand on a plot whose plant is still growing, or have a pair of varieties already crossed. Also a setup when a garden already exists (FR-046). | For a setup, the recovery screen (SC-03/recovery). For a cross, a neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
 | `429` | `rate_limited` | The Workers daily quota has been hit (Error 1027) or the client has exceeded a local retry budget. | "The garden is busy. Try again later." — **never** "you have used your quota". |
 | `500` | `internal_error` | An unexpected server failure. | SC-01/error with a "Try again" action. |
 
 **Error bodies never contain** a stack trace, a SQL fragment, an internal
-identifier, a row count, or a hint about whether a garden exists (FR-106, FR-108).
+identifier, a row count, or a hint about whether a garden exists (FR-106, FR-108). The one
+exception is the `409` to a second setup, which says no more than `GET /api/setup` does.
 
 ### 8.4 Protocol invariants
 
@@ -2584,7 +2634,7 @@ including while idle (C1, C2)**, **no app store (C3)**, **no accounts (C4)**, **
 habit-to-family mapping never leaves the server (C7)**, **check-ins idempotent per
 (habit, date) (C8)**, **the tap does not wait for the server (C9)**, **history is
 recoverable from a plain export (C10)**, **no realtime transport (C6)**, **the
-partner writes nothing (C17, C18)** — plus the product's own hard constraints:
+partner writes nothing to the garden (C17, C18)** — plus the product's own hard constraints:
 **no currency, no score, no streak, no variable-ratio reward, no decay, no death,
 and no shame state** (habit research §6).
 
@@ -2766,6 +2816,9 @@ reach this document.
 | **Q11** | **May a plot id name its habit?** Decided 22 December 2026. The ids were built from habit names, and the partner's projection carries them. | Keep the ids / neutral numbers | **Neutral numbers, `plot.01` to `plot.12`.** | R-07 and FR-001 list the new ids; FR-077's test checks the projection's values. The plot-to-habit table stays out of the partner's build. This closes a conflict with NFR-011. |
 | **Q12** | **Where do two plants of one family come from, when each core family has one plot?** Decided 22 December 2026. The invitation was drawn between two plots that cannot both exist. | Two plants the same plot has grown / leave crossing out of the MVP | **The same plot.** | R-09, R-10, R-12, FR-009 and FR-019b to FR-019d say so. The hybrid opens on that plot. A pair of varieties crosses once, and a hybrid is never a parent, so 36 stays the full set. |
 | **Q13** | **What does the next day's tap do to a plant?** Decided 22 December 2026. The rules said both that every tap seeds a plant and that plants grow over days, and tied growth to the habit's window, so at five days a week nothing could ever bloom. | A new plant each tap, sized by the window / each plant grows with its own completed days | **Each plant grows with its own completed days.** | It blooms on its seventh, a missed day only makes it wait, and the next tap starts a new plant. R-01, R-02, R-04, R-05, R-14 and FR-004 to FR-010 and FR-018 are rewritten. `plants.growth` replaces `plants.stage`. The rolling window stays the only measure shown and no longer affects growth. |
+| **Q14** | **May the partner's phone save its own notification sign-up?** Decided 22 December 2026. The sign-up was an owner-only endpoint, but only his phone can make one, and it holds only the viewer token. | One narrow exception / no notifications in the MVP | **One exception.** | His link may save and delete the sign-up made with it, and nothing else. He still cannot change the garden or read a habit. R-22, R-29, FR-076, FR-076b and FR-084 say so. This narrows D12 / C17. |
+| **Q15** | **How does a new phone get the salt?** Decided 22 December 2026. The passphrase gives the right token only with the salt from setup, which was never sent to the server or handed out. | Save it at setup and serve it without a token / no recovery | **Save it and serve it.** | `GET /api/setup` returns it, so anyone with the app's address can tell that a garden exists. R-21, FR-046, FR-058 and FR-059 say so. Setup works once. |
+| **Q16** | **What does "Copy link" copy?** Decided 22 December 2026. The server keeps only the link's hash, so the link could not be shown or sent again. | A copy on the owner's device / a new link every time | **A copy on the owner's device.** | A device with no copy offers a new link. The notification opens `<base>/g/`, which uses the token on his phone. R-20, R-22, FR-050a, FR-050b, FR-051 and FR-073 say so. |
 
 
 ---
@@ -2906,9 +2959,9 @@ path — which is where the specification deliberately spends its detail.
 | R-17 | FR-011, FR-019d |
 | R-18 | FR-019f |
 | R-19 | FR-012, FR-042, FR-076 – FR-083, FR-085 – FR-088, FR-100 – FR-102, FR-104 – FR-106, FR-110, FR-111, FR-128, NFR-003, NFR-011, NFR-016, NFR-017, NFR-020, NFR-027, NFR-028 |
-| R-20 | FR-050, FR-050a, FR-050b, FR-051 – FR-054, FR-103, FR-108, FR-116 |
+| R-20 | FR-050, FR-050a, FR-050b, FR-051 – FR-054, FR-075, FR-103, FR-108, FR-116 |
 | R-21 | FR-043 – FR-049, FR-055 – FR-059, FR-102, FR-115, NFR-016, NFR-022 |
-| R-22 | FR-071, FR-073 – FR-075, FR-076b, FR-085, FR-113 |
+| R-22 | FR-071, FR-073 – FR-075, FR-076, FR-076b, FR-085, FR-113 |
 | R-23 | FR-020 – FR-022, FR-027, FR-028, FR-039, FR-070, FR-110, NFR-001, NFR-002, NFR-006, NFR-007, NFR-009, NFR-014, NFR-015, NFR-023 – NFR-026 |
 | R-24 | FR-035 – FR-037, NFR-004 |
 | R-25 | FR-069, FR-070, FR-120 – FR-122, NFR-007, NFR-023 |
@@ -2930,7 +2983,7 @@ path — which is where the specification deliberately spends its detail.
 | Requirements with no rule | 0 | Every requirement cites a rule. |
 | Requirements with no RFC 2119 keyword | 0 | Asserted by the build script. |
 | Duplicate requirement IDs | 0 | Asserted by the build script. |
-| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the thirteen owner questions in §10 were answered between 20 and 22 December 2026. |
+| Rules awaiting a decision | 0 | All 30 rules are decided in §3; the sixteen owner questions in §10 were answered between 20 and 22 December 2026. |
 
 ---
 

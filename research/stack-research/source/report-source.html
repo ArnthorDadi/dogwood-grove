@@ -228,7 +228,7 @@
 <tr><td>C14</td><td>AI-agent implementability is a first-class selection criterion</td><td>Prompt</td><td><span class="tag t-warn">Weighted</span></td><td>§3 — a score per layer, plus a CI-gate list in §8</td></tr>
 <tr><td>C15</td><td>One stack, one hosting path, no parallel variants</td><td>Prompt</td><td><span class="tag t-rej">Hard</span></td><td>§6 — one recommendation, one runner-up</td></tr>
 <tr><td>C16</td><td>Scale to ~50 gardens (a 25× spike over the expected one) at $0.00</td><td>Scale math</td><td><span class="tag t-warn">Target</span></td><td>§4 — the arithmetic is shown per service</td></tr>
-<tr><td>C17</td><td>The partner writes nothing in the MVP: no decoration endpoint, no viewer write path</td><td>Owner decision D12</td><td><span class="tag t-rej">Hard</span></td><td>§3.7, §3.8 — the viewer token grants exactly one read</td></tr>
+<tr><td>C17</td><td>The partner writes nothing in the MVP: no decoration endpoint, no viewer write path. <em>Narrowed by the owner on 22 December 2026 (FRD §10 Q14): his link may also save and delete his own phone's notification sign-up.</em></td><td>Owner decision D12</td><td><span class="tag t-rej">Hard</span></td><td>§3.7, §3.8 — the viewer token grants exactly one read</td></tr>
 <tr><td>C18</td><td>The partner's view is read-only and fetch-on-load; there is no live view, ever — no live behaviour anywhere</td><td>Owner decision D13; R1</td><td><span class="tag t-rej">Hard</span></td><td>§3.5 — plain HTTP, and no partner writes</td></tr>
 </tbody>
 </table>
@@ -636,7 +636,7 @@ class GardenStore {
 <thead><tr><th>Token</th><th>Who holds it</th><th>What it grants</th><th>How it is stored</th></tr></thead>
 <tbody>
 <tr><td><strong>Owner token</strong></td><td>Her</td><td>Everything: record check-ins, read the garden, read the habit log, see per-habit rolling windows, create crosses</td><td><strong>Derived on her device from her passphrase.</strong> The derived value is kept in <code>localStorage</code>; the passphrase itself is never stored anywhere and never sent to the server</td></tr>
-<tr><td><strong>Viewer token</strong></td><td>Him, on his phone</td><td><strong>Exactly one thing: read the garden projection. Nothing else.</strong> The partner writes nothing in the MVP — decorations are deferred (Wall 3, §9)</td><td><code>localStorage</code> on his device</td></tr>
+<tr><td><strong>Viewer token</strong></td><td>Him, on his phone</td><td><strong>Exactly one thing: read the garden projection. Nothing else.</strong> The partner writes nothing in the MVP — decorations are deferred (Wall 3, §9). <em>Narrowed by the owner on 22 December 2026 (FRD §10 Q14): his link may also save and delete his own phone's notification sign-up.</em></td><td><code>localStorage</code> on his device</td></tr>
 </tbody>
 </table>
 </div>
@@ -741,7 +741,7 @@ CREATE TABLE access (
 </table>
 </div>
 <p><strong>(judgment)</strong> The separation is enforced three times over, and that redundancy is deliberate: (1) at the authorisation layer — the <code>/api/habits</code> handler checks the role and returns 403; (2) at the schema layer — the projection query physically cannot join to <code>checkins</code>, because the garden tables have no habit column to join on; (3) at the type layer — the Zod schema for the projection has no field for a habit id, so a serialiser change that added one would be a type error.</p>
-<p><strong>And in the MVP there is no write endpoint that accepts a viewer token at all.</strong> The partner writes nothing, so the set of endpoints reachable with a viewer token is a single <code>GET</code>. <strong>(judgment)</strong> That is the strongest form the separation can take: not "he could write but the projection does not leak" but "he has no write path to leak from".</p>
+<p><strong>And in the MVP there is no write endpoint that accepts a viewer token at all.</strong> The partner writes nothing, so the set of endpoints reachable with a viewer token is a single <code>GET</code>. <strong>(judgment)</strong> That is the strongest form the separation can take: not "he could write but the projection does not leak" but "he has no write path to leak from". <em>Narrowed by the owner on 22 December 2026 (FRD §10 Q14): his link may also save and delete his own phone's notification sign-up.</em> That row is in a table of its own and touches neither the garden nor the habit log, so the separation holds.</p>
 <p><strong>The test that proves it:</strong> a single test that fetches <code>/api/garden</code> with the viewer token, serialises the entire response body, and asserts that no substring of it appears in the <code>checkins</code> table and that no field name matches a habit identifier. That test is the enforcement mechanism, and it belongs in the repository from the first commit.</p>
 
 <h4>8.3 Why D1 and not the alternatives</h4>
@@ -1637,7 +1637,7 @@ CREATE TABLE access (
 <tr>
 <td><strong>D12</strong></td>
 <td><strong>The partner writes nothing in the MVP.</strong> <em>Decided by the owner.</em></td>
-<td>No decoration endpoint, no partner write path of any kind. The viewer token grants exactly one read: the garden projection. The <code>decorations</code> table is specified but unwritten (§3.8).</td>
+<td>No decoration endpoint, no partner write path of any kind. The viewer token grants exactly one read: the garden projection. The <code>decorations</code> table is specified but unwritten (§3.8). <em>Narrowed by the owner on 22 December 2026 (FRD §10 Q14): his link may also save and delete his own phone's notification sign-up.</em></td>
 <td>Forecloses §8.5's "he can leave something in the garden" for the MVP. <strong>What it buys:</strong> the C7 projection separation stops being a discipline and becomes a structural fact — there is no write path for the habit log to leak through — and the content-moderation question disappears entirely, because there is no free-form text in the system. <strong>Revisit if:</strong> the partner's warmth contribution is wanted back; the schema already supports it and it would be a matter of adding a write endpoint.</td>
 </tr>
 <tr>

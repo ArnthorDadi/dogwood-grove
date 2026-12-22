@@ -858,11 +858,11 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
   <button class="btn btn--ghost">Rotate</button>
 </div>
 ```
-**Variants.** `default` (the link is masked; only the last four characters are shown) · `rotating` (the Rotate action is disabled and shows a spinner; the row dims) · `rotated` (the **new** link is shown in full, **once**, with a Copy action and the warning that the old link no longer works).
+**Variants.** `default` (the link is masked; only the last four characters are shown) · `rotating` (the Rotate action is disabled and shows a spinner; the row dims) · `rotated` (the **new** link is shown in full, **once**, with a Copy action and, when it replaced one, the warning that the old link no longer works) · `no-copy` (this device holds no copy of the link: no masked link, the hint **"A new link replaces any earlier one."** and one action, **"Make a new link"**, which runs the rotation).
 **States.** `default` · `rotating` · `rotated` · `copied` (the label reads "Copied" for 2 s).
-**The link is masked by default and shown in full exactly once.** FRD FR-050b requires the plaintext token to be shown only after a rotation, and FRD FR-053 requires the new link to be returned exactly once. The masked form shows **"…/g/••••••••••••"** — the length, so she can tell a link from a link, and not the secret.
+**The link is masked by default and shown in full exactly once.** FRD FR-050b requires the link to be shown in full only when it is made, and FRD FR-053 requires the server to return it exactly once. **Copy link** still works later, because this device keeps its own copy (FRD FR-050a). The masked form shows **"…/g/••••••••••••"** — the length, so she can tell a link from a link, and not the secret.
 **The hint says what the link grants and nothing more.** "Anyone with this link can see the garden." It does not say "and nothing else", it does not mention habits, and it does not warn. The warning on the **rotated** row is different and factual: **"The old link no longer works."** — one sentence, no apology.
-**Accessibility.** The Copy action's accessible name is "Copy the view link"; on the rotated row it is "Copy the new view link". The Rotate action's is "Rotate the view link".
+**Accessibility.** The Copy action's accessible name is "Copy the view link"; on the rotated row it is "Copy the new view link". The Rotate action's is "Rotate the view link"; on `no-copy` the action's is "Make a new view link".
 
 ### 6.15 `ExportPanel`
 
@@ -875,14 +875,14 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 ### 6.16 `NotificationPermissionCard`
 
-**Purpose.** The one-time invitation to receive push notifications — **on the partner's screen only**.
-**Used by.** SC-04/install-prompt, SC-04/push-denied.
-**Anatomy.** A strip above the garden: a small bell glyph, **"Add this to your Home Screen to get notified when something blooms."**, and two actions: **"Add to Home Screen"** (primary, only when the platform offers it) and **"Notify me"** (secondary, the `PushManager.subscribe()` call, which FRD FR-076b requires to be inside a direct user gesture).
-**Variants.** `install-prompt` (the app is running in a browser tab and push is available) · `push-denied` (the partner declined) · `hidden` (installed, or push unavailable).
+**Purpose.** The invitation to receive push notifications, and the way to turn them off — **on the partner's screen only**.
+**Used by.** SC-04/install-prompt, SC-04/populated (when notifications are on), SC-04/push-denied.
+**Anatomy.** A strip above the garden: a small bell glyph, one line, and one action. The line and the action depend on the variant.
+**Variants.** `install` (a browser tab that cannot receive push until the app is installed, as on iOS): **"Add this to your Home Screen to get notified when something blooms."** with **"Add to Home Screen"**, only where the platform offers it · `subscribe` (push works here, the installed app included): **"Get notified when something blooms."** with **"Notify me"**, the `PushManager.subscribe()` call, which FRD FR-076b requires to be inside a direct user gesture · `on` (this phone is signed up with the current link): **"Notifications are on."** with **"Turn off"**, which brings back `subscribe` · `push-denied` (the partner declined) · `hidden` (push unavailable even when installed).
 **States.** `default` · `dismissed` (the partner dismissed it; it does not return for the session) · `denied`.
-**The ordering is the design.** FRD FR-075 requires the install prompt to precede the push-subscribe control, because on iOS web push requires the app to be on the Home Screen **[SOURCED 10]**. The card therefore shows the install line first and the subscribe action second, and the subscribe action is only enabled once the app is installed.
+**The ordering is the design.** FRD FR-075 requires the install prompt to precede the push-subscribe control, because on iOS web push requires the app to be on the Home Screen **[SOURCED 10]**. The `install` variant therefore comes first there, and `subscribe` appears when he opens the garden from the Home Screen icon. Both belong to SC-04/install-prompt.
 **The denied state is one line and no more.** **"Notifications are off."** FRD FR-113 requires no repeat request and no degradation of the garden. The card does not disappear in a way that reads as the garden being wrong; it stays, saying one neutral thing.
-**Accessibility.** The strip is `role="region"` with `aria-label="Notifications"`. The install action's accessible name is "Add Dogwood Grove to your Home Screen".
+**Accessibility.** The strip is `role="region"` with `aria-label="Notifications"`. The install action's accessible name is "Add Dogwood Grove to your Home Screen"; the off action's is "Turn off notifications".
 
 ### 6.17 `PartnerGardenFrame`
 
@@ -891,7 +891,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 **Anatomy.** The `GardenCanvas` at the same scale ladder, the same season and band and the same sprites as SC-01, with:
 - **variety planks** instead of habit planks (e.g. "Purple foxglove");
 - **no info affordance**, **no watered "done today" soil** and **no door** — the house's door is drawn, not a button;
-- **no tap targets** — the plots are `<div>`s, because the partner writes nothing (FRD FR-084);
+- **no tap targets** — the plots are `<div>`s, because the partner writes nothing to the garden (FRD FR-084);
 - **no rolling window, no count, no habit name** anywhere (FRD FR-085, NFR-011);
 - **both figures**: he sits on the porch and she walks the path, following his scroll the same way she follows hers.
 
@@ -1251,14 +1251,14 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 | FRD state | Rendering |
 |---|---|
-| `SC-03/default` | The five sections, including the `LinkRow` (§6.14), the `ExportPanel` (§6.15) and the `SettingRow` (§6.18): **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action — the *change* action itself is a proposed addition per FRD §11, so the row shows the identifier and a disabled-looking "Change passphrase" that is honest about being unavailable); **Sharing** (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action); **Export** (the export's last date and row counts); **Preferences** (the Lighting choice; the evening wind-down hour; the audio toggle); **About** (the product name, the version, and the stack summary). |
+| `SC-03/default` | The five sections, including the `LinkRow` (§6.14), the `ExportPanel` (§6.15) and the `SettingRow` (§6.18): **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action — the *change* action itself is a proposed addition per FRD §11, so the row shows the identifier and a disabled-looking "Change passphrase" that is honest about being unavailable); **Sharing** (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action; on a device with no copy of the link, the `no-copy` variant); **Export** (the export's last date and row counts); **Preferences** (the Lighting choice; the evening wind-down hour; the audio toggle); **About** (the product name, the version, and the stack summary). |
 | `SC-03/setup` | The `PassphraseField` (§6.13); **the strength requirement stated in plain words**; **the statement that the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is **disabled** until the passphrase meets the minimum. |
 | `SC-03/passphrase-weak` | A plain message from the `PassphraseField` (§6.13) naming the specific shortfall: **"Use at least 12 characters, or a phrase of 20."** and, when the length is there but the classes are not, **"Use three of: lowercase, capitals, digits, a symbol."** The "Create my garden" action remains disabled. The field keeps its value. |
 | `SC-03/setup-error` | An inline `StateBanner` variant `alert`: **"The garden couldn't be created just now."** with **"Try again"**. **The `PassphraseField` retains its value** (FRD FR-115). |
 | `SC-03/recovery` | A `PassphraseField` (§6.13); the statement that **this passphrase is the only way back in**; the statement that **the garden's data is safe and only the access is not**. On success the owner enters SC-01. |
-| `SC-03/recovery-failed` | The `PassphraseField` shows **"That passphrase doesn't match."** with no further detail — FRD FR-059 requires a generic message that does not reveal whether a garden exists. The field retains its value. |
+| `SC-03/recovery-failed` | The `PassphraseField` shows **"That passphrase doesn't match."** with no further detail — FRD FR-059 requires a generic message. The field retains its value. |
 | `SC-03/rotating` | The `LinkRow` (§6.14)'s Rotate action in a **loading** state (a spinner in place of its label); **the link row dimmed**. FRD FR-116 requires the action to be disabled for the duration and re-enabled if the rotation fails. |
-| `SC-03/link-rotated` | The `LinkRow` (§6.14) shows the **new** capability link, shown **once**, in full, with a "Copy link" action (which confirms with the `Toast`, §6.22) and the warning that the old link no longer works: **"The old link no longer works."** FRD FR-053 requires the new link to be returned exactly once, and FRD FR-050b requires the plaintext to be shown only here. |
+| `SC-03/link-rotated` | The `LinkRow` (§6.14) shows the **new** capability link, shown **once**, in full, with a "Copy link" action (which confirms with the `Toast`, §6.22) and, when it replaced one, the warning that the old link no longer works: **"The old link no longer works."** FRD FR-053 requires the new link to be returned exactly once, and FRD FR-050b requires the plaintext to be shown only here. |
 | `SC-03/export-info` | The `ExportPanel` (§6.15) expanded: the export's path, format, schedule, **and what the export does *not* contain** — the passphrase and the tokens — plus the restore procedure: **"To restore, create the tables from the DDL in manifest.json, then load the CSVs."** FRD SC-03/export-info requires all four. |
 
 **The passphrase statements, verbatim.** FRD FR-048 requires the setup and recovery screens to say plainly that the passphrase is the only way back in, that there is no email, no reset link and no recovery code, and that the garden's data is safe but its access is not. The copy is:
@@ -1290,9 +1290,9 @@ That sentence is the reason SC-03 exists in its own right. It is the least pleas
 | FRD state | Rendering |
 |---|---|
 | `SC-04/loading` | A `Skeleton` of the yard with the season sign. The season is known from the clock, so the sign is real immediately; the plots are soil-patch skeletons until the projection lands. |
-| `SC-04/populated` | The season sign; every plot with its plant, its stage, and **whether it is in flower**, with a variety plank; both figures; the varieties found, behind the porch's "View collection" note as a carousel of blooms and names; any cross invitations, **as information only**. **No counts, no windows, no habit names, no per-habit anything** (FRD FR-085). |
+| `SC-04/populated` | The season sign; every plot with its plant, its stage, and **whether it is in flower**, with a variety plank; both figures; the varieties found, behind the porch's "View collection" note as a carousel of blooms and names; any cross invitations, **as information only**. When notifications are on, the `NotificationPermissionCard` (§6.16) shows its `on` variant. **No counts, no windows, no habit names, no per-habit anything** (FRD FR-085). |
 | `SC-04/empty` | The season sign, both figures and the empty plots, **rendered exactly as the owner would see them** (FRD FR-111), with no collection note. One neutral line: **"Nothing's growing yet."** — never "the garden is empty", never "there's nothing here". |
-| `SC-04/install-prompt` | The `NotificationPermissionCard` (§6.16): a plain, non-nagging line above the garden: **"Add this to your Home Screen to get notified when something blooms."** With an install action where the platform offers one, and — because FRD FR-075 requires the install prompt to precede the subscribe action — the "Notify me" action enabled only once the app is installed. |
+| `SC-04/install-prompt` | The `NotificationPermissionCard` (§6.16), a plain, non-nagging line above the garden. Before the app is installed, where push needs that: **"Add this to your Home Screen to get notified when something blooms."**, with an install action where the platform offers one. Where push works: **"Get notified when something blooms."** and **"Notify me"** (FRD FR-075, FRD FR-076b). |
 | `SC-04/push-denied` | The `NotificationPermissionCard` (§6.16) in its denied variant: a single line: **"Notifications are off."** With **no further prompting and no repeat request** (FRD FR-113). The garden is unaffected — every plant, every stage, every wildflower ring is exactly as it was. |
 | `SC-04/invalid-token` | **"This garden link doesn't work any more."** + a plain line: **"Ask for a new link."** **No hint about whether the garden exists** (FRD FR-108, FRD FR-103 — the 401 body and the 404 body are identical). |
 | `SC-04/error` | An inline `StateBanner` variant `alert`: **"Something went wrong loading the garden."** with **"Try again"**. **The last successfully loaded projection is not discarded** (FRD FR-112) — on a transient failure the garden he was already looking at stays on screen under the message. |
@@ -1303,7 +1303,7 @@ That sentence is the reason SC-03 exists in its own right. It is the least pleas
 |---|---|
 | Any habit name | NFR-011, FRD FR-085. The projection has no field that could carry one. |
 | Any window, count or number | FRD FR-085, FRD FR-040. The projection has no field that could carry one. |
-| Any tap target inside the garden | FRD FR-084 — the partner writes nothing, so nothing is a button. |
+| Any tap target inside the garden | FRD FR-084 — the partner writes nothing to the garden, so nothing in it is a button. |
 | Any "N of the last 7" | The `RollingWindowIndicator` is never rendered on SC-04. |
 | Any "done today" | FRD R-19 excludes the flag from the projection, so no plot on SC-04 ever shows watered soil. |
 | Any comparison, and any second person | FRD FR-019, research §8.2. There is no "you" and no "she" anywhere in the partner's build. |
@@ -1340,18 +1340,19 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Banner | `The old link no longer works.` | SC-03/link-rotated |
 | Banner | `Ask for a new link.` | SC-04/invalid-token |
 | Action | `Try again` | four screens |
-| Action | `Copy link` / `Copy the new view link` | SC-03 |
+| Action | `Copy link` / `Copy the new view link` / `Make a new link` | SC-03 |
 | Action | `Rotate link` | SC-03 |
 | Action | `Revoke link` | SC-03 |
 | Action | `Create my garden` | SC-03/setup |
 | Action | `Add to Home Screen` | SC-04 |
-| Action | `Notify me` | SC-04 |
+| Action | `Notify me` / `Turn off` | SC-04 |
 | Action | `Cross` | SC-01 |
 | Action | `Close` | SC-02 |
 | Setup | `Your passphrase is the only way back into this garden. There is no email, no reset link, and no recovery code. The garden's data stays safe; access to it does not.` | SC-03/setup, SC-03/recovery |
 | Setup | `Use at least 12 characters, or a phrase of 20.` | SC-03/passphrase-weak |
 | Setup | `Use three of: lowercase, capitals, digits, a symbol.` | SC-03/passphrase-weak |
 | Sharing | `Anyone with this link can see the garden.` | SC-03 |
+| Sharing | `A new link replaces any earlier one.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |
 | Preferences | `Lighting` · `Follow the clock` · `Always day` · `Always night` | SC-03 |
 | Dev mode | `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01, SC-04 (development builds) |
@@ -1361,6 +1362,8 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | About | `Dogwood Grove 1.0.0` | SC-03 |
 | Partner, empty | `Nothing's growing yet.` | SC-04/empty |
 | Partner, install | `Add this to your Home Screen to get notified when something blooms.` | SC-04/install-prompt |
+| Partner, notify | `Get notified when something blooms.` | SC-04/install-prompt |
+| Partner, notify | `Notifications are on.` | SC-04/populated |
 | Partner, cross | `A purple foxglove and a white foxglove could cross.` | SC-04/populated |
 | Accessible name, bed | `Read. Foxglove, bud. Today is done.` | SC-01 |
 | Accessible name, bed (partner) | `Foxglove, in flower.` | SC-04 |
@@ -1541,7 +1544,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | The mark row's marks | 20 × 20 | **Not interactive.** The mark row is a readout, not a control |
 | Every button in SC-02 and SC-03 | 48 px tall minimum | `--spacing-touch-min` is 44 px; the buttons are 48 px because they carry a label |
 | The passphrase reveal toggle | 44 × 44 | A 20 px glyph in a 44 px target |
-| The partner's plots | n/a | **Not interactive.** FRD FR-084: the partner writes nothing |
+| The partner's plots | n/a | **Not interactive.** FRD FR-084: the partner writes nothing to the garden |
 
 **The plot no longer needs a hit-area extension.** The first pass drew 32 px beds and extended them with a pseudo-element to reach 44 px. The plot frame is now 40 art px wide at a minimum of 2×, so the drawn plot is itself bigger than the floor at every rung. The cost is that not all twelve plots fit on one screen, which the owner accepted: the yard scrolls (§7.1).
 

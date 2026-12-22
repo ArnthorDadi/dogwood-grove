@@ -146,7 +146,7 @@ blooms.
   (FRD §5.6; R-22).
 
 **Exit criteria.**
-- [ ] G6 green. Every non-garden path returns 403 for a viewer token.
+- [ ] G6 green. Every path but the three in FR-076 returns 403 for a viewer token.
 - [ ] NFR-011: no string, accessible name, route bundle or payload a viewer token can
       reach names a habit (checked against the built bundle, not just source).
 - [ ] The §6.4 Push (iOS) and Screen reader rows pass for SC-04.

@@ -976,7 +976,7 @@ if "Habit log" not in sections[7]["body"] or "Garden projection" not in sections
     )
 
 # 3y. §8 must enumerate the endpoint set, and the viewer-reachable set must be
-# exactly one GET.
+# exactly the three endpoints the owner approved (§10 Q14).
 _epi = re.search(r"\| Method \| Path \| Token \| Purpose \|", sections[8]["body"])
 if not _epi:
     raise SystemExit("BUILD FAILED — §8 has no endpoint table with the expected columns")
@@ -986,28 +986,26 @@ if len(_endpoint_rows) < 5:
         "BUILD FAILED — §8 declares only %d endpoints; expected at least 5"
         % len(_endpoint_rows)
     )
-# The rule is: exactly one endpoint is reachable with a viewer token, and it is
-# a GET. An endpoint whose Token column names both owner and viewer is
-# viewer-reachable; one naming only owner is not.
-_viewer_reachable = [
-    (meth, p) for (meth, p, tok) in _endpoint_rows
+# The rule is an exact set, compared both ways: the garden projection, and the two
+# endpoints for the partner's own notification sign-up. An endpoint whose Token
+# column names the viewer is viewer-reachable; one naming only owner is not.
+_VIEWER_ALLOWED = {
+    ("GET", "/api/garden"),
+    ("POST", "/api/push/subscribe"),
+    ("DELETE", "/api/push/subscribe"),
+}
+_viewer_reachable = {
+    (meth.upper(), p) for (meth, p, tok) in _endpoint_rows
     if "viewer" in tok.lower()
-]
-_viewer_gets = [p for (meth, p) in _viewer_reachable if meth.upper() == "GET"]
-if len(_viewer_gets) != 1:
+}
+if _viewer_reachable != _VIEWER_ALLOWED:
     raise SystemExit(
-        "BUILD FAILED — §8 declares %d viewer-reachable GET endpoints (%s); "
-        "the MVP has exactly one (D12 / C17)"
-        % (len(_viewer_gets), ", ".join(_viewer_gets) or "none")
-    )
-_viewer_writes = [
-    p for (meth, p) in _viewer_reachable if meth.upper() in ("POST", "PUT", "PATCH", "DELETE")
-]
-if _viewer_writes:
-    raise SystemExit(
-        "BUILD FAILED — §8 declares a viewer-reachable write endpoint: %s. "
-        "The partner writes nothing in the MVP (D12 / C17)."
-        % ", ".join(_viewer_writes)
+        "BUILD FAILED — §8's viewer-reachable endpoints must be exactly the three "
+        "in FR-076 (D12 / C17, §10 Q14). Not allowed: %s. Absent: %s."
+        % (
+            sorted(_viewer_reachable - _VIEWER_ALLOWED) or "none",
+            sorted(_VIEWER_ALLOWED - _viewer_reachable) or "none",
+        )
     )
 
 # 3z. The output must not reference an external resource — checked again on the

@@ -356,7 +356,7 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Every FRD state has a specified rendering. None invented.</div></div>
   <div class="stat good"><div class="k">Contrast failures</div><div class="v">0</div>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
-  <div class="stat good"><div class="k">Copy strings</div><div class="v">58</div>
+  <div class="stat good"><div class="k">Copy strings</div><div class="v">61</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
   <div class="stat"><div class="k">Sprite budget</div><div class="v">276 KB</div>
     <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.5 % used.</div></div>
@@ -2325,17 +2325,17 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
   &lt;button class="btn btn--secondary"&gt;Copy link&lt;/button&gt;
   &lt;button class="btn btn--ghost"&gt;Rotate&lt;/button&gt;
 &lt;/div&gt;</code></pre>
-<p><strong>Variants.</strong> <code>default</code> (the link is masked; only the last four characters are shown) · <code>rotating</code> (the Rotate action is disabled and shows a spinner; the row dims) · <code>rotated</code> (the <strong>new</strong> link is shown in full, <strong>once</strong>, with a Copy action and the warning that the old link no longer works). <strong>States.</strong> <code>default</code> · <code>rotating</code> · <code>rotated</code> · <code>copied</code> (the label reads "Copied" for 2 s). <strong>The link is masked by default and shown in full exactly once.</strong> FRD FR-050b requires the plaintext token to be shown only after a rotation, and FRD FR-053 requires the new link to be returned exactly once. The masked form shows <strong>"…/g/••••••••••••"</strong> — the length, so she can tell a link from a link, and not the secret. <strong>The hint says what the link grants and nothing more.</strong> "Anyone with this link can see the garden." It does not say "and nothing else", it does not mention habits, and it does not warn. The warning on the <strong>rotated</strong> row is different and factual: <strong>"The old link no longer works."</strong> — one sentence, no apology. <strong>Accessibility.</strong> The Copy action's accessible name is "Copy the view link"; on the rotated row it is "Copy the new view link". The Rotate action's is "Rotate the view link".</p>
+<p><strong>Variants.</strong> <code>default</code> (the link is masked; only the last four characters are shown) · <code>rotating</code> (the Rotate action is disabled and shows a spinner; the row dims) · <code>rotated</code> (the <strong>new</strong> link is shown in full, <strong>once</strong>, with a Copy action and, when it replaced one, the warning that the old link no longer works) · <code>no-copy</code> (this device holds no copy of the link: no masked link, the hint <strong>"A new link replaces any earlier one."</strong> and one action, <strong>"Make a new link"</strong>, which runs the rotation). <strong>States.</strong> <code>default</code> · <code>rotating</code> · <code>rotated</code> · <code>copied</code> (the label reads "Copied" for 2 s). <strong>The link is masked by default and shown in full exactly once.</strong> FRD FR-050b requires the link to be shown in full only when it is made, and FRD FR-053 requires the server to return it exactly once. <strong>Copy link</strong> still works later, because this device keeps its own copy (FRD FR-050a). The masked form shows <strong>"…/g/••••••••••••"</strong> — the length, so she can tell a link from a link, and not the secret. <strong>The hint says what the link grants and nothing more.</strong> "Anyone with this link can see the garden." It does not say "and nothing else", it does not mention habits, and it does not warn. The warning on the <strong>rotated</strong> row is different and factual: <strong>"The old link no longer works."</strong> — one sentence, no apology. <strong>Accessibility.</strong> The Copy action's accessible name is "Copy the view link"; on the rotated row it is "Copy the new view link". The Rotate action's is "Rotate the view link"; on <code>no-copy</code> the action's is "Make a new view link".</p>
 <h3 id="6-15-exportpanel">6.15 <code>ExportPanel</code></h3>
 <p><strong>Purpose.</strong> The export section of the settings sheet — what is written, where, and how to get it back. <strong>Used by.</strong> SC-03/default (collapsed summary), SC-03/export-info (expanded). <strong>Anatomy.</strong> A summary line — <strong>"Last export 19 December · 128 plants, 412 check-ins"</strong> — and a disclosure that expands into the full explanation. <strong>Variants.</strong> <code>summary</code> · <code>expanded</code>. <strong>States.</strong> <code>default</code> · <code>loading</code> (the counts are in flight) · <code>error</code> (the last export date is unknown). <strong>The expanded copy says what the export does <em>not</em> contain.</strong> FRD SC-03/export-info requires it. <strong>"The export never contains your passphrase, your tokens, or your notification address."</strong> That is a security statement about a <em>positive</em> thing — the export is complete — and it is the honest framing. It is not phrased as a warning and it does not mention loss.</p>
 <h3 id="6-16-notificationpermissioncard">6.16 <code>NotificationPermissionCard</code></h3>
-<p><strong>Purpose.</strong> The one-time invitation to receive push notifications — <strong>on the partner's screen only</strong>. <strong>Used by.</strong> SC-04/install-prompt, SC-04/push-denied. <strong>Anatomy.</strong> A strip above the garden: a small bell glyph, <strong>"Add this to your Home Screen to get notified when something blooms."</strong>, and two actions: <strong>"Add to Home Screen"</strong> (primary, only when the platform offers it) and <strong>"Notify me"</strong> (secondary, the <code>PushManager.subscribe()</code> call, which FRD FR-076b requires to be inside a direct user gesture). <strong>Variants.</strong> <code>install-prompt</code> (the app is running in a browser tab and push is available) · <code>push-denied</code> (the partner declined) · <code>hidden</code> (installed, or push unavailable). <strong>States.</strong> <code>default</code> · <code>dismissed</code> (the partner dismissed it; it does not return for the session) · <code>denied</code>. <strong>The ordering is the design.</strong> FRD FR-075 requires the install prompt to precede the push-subscribe control, because on iOS web push requires the app to be on the Home Screen <strong>[SOURCED 10]</strong>. The card therefore shows the install line first and the subscribe action second, and the subscribe action is only enabled once the app is installed. <strong>The denied state is one line and no more.</strong> <strong>"Notifications are off."</strong> FRD FR-113 requires no repeat request and no degradation of the garden. The card does not disappear in a way that reads as the garden being wrong; it stays, saying one neutral thing. <strong>Accessibility.</strong> The strip is <code>role="region"</code> with <code>aria-label="Notifications"</code>. The install action's accessible name is "Add Dogwood Grove to your Home Screen".</p>
+<p><strong>Purpose.</strong> The invitation to receive push notifications, and the way to turn them off — <strong>on the partner's screen only</strong>. <strong>Used by.</strong> SC-04/install-prompt, SC-04/populated (when notifications are on), SC-04/push-denied. <strong>Anatomy.</strong> A strip above the garden: a small bell glyph, one line, and one action. The line and the action depend on the variant. <strong>Variants.</strong> <code>install</code> (a browser tab that cannot receive push until the app is installed, as on iOS): <strong>"Add this to your Home Screen to get notified when something blooms."</strong> with <strong>"Add to Home Screen"</strong>, only where the platform offers it · <code>subscribe</code> (push works here, the installed app included): <strong>"Get notified when something blooms."</strong> with <strong>"Notify me"</strong>, the <code>PushManager.subscribe()</code> call, which FRD FR-076b requires to be inside a direct user gesture · <code>on</code> (this phone is signed up with the current link): <strong>"Notifications are on."</strong> with <strong>"Turn off"</strong>, which brings back <code>subscribe</code> · <code>push-denied</code> (the partner declined) · <code>hidden</code> (push unavailable even when installed). <strong>States.</strong> <code>default</code> · <code>dismissed</code> (the partner dismissed it; it does not return for the session) · <code>denied</code>. <strong>The ordering is the design.</strong> FRD FR-075 requires the install prompt to precede the push-subscribe control, because on iOS web push requires the app to be on the Home Screen <strong>[SOURCED 10]</strong>. The <code>install</code> variant therefore comes first there, and <code>subscribe</code> appears when he opens the garden from the Home Screen icon. Both belong to SC-04/install-prompt. <strong>The denied state is one line and no more.</strong> <strong>"Notifications are off."</strong> FRD FR-113 requires no repeat request and no degradation of the garden. The card does not disappear in a way that reads as the garden being wrong; it stays, saying one neutral thing. <strong>Accessibility.</strong> The strip is <code>role="region"</code> with <code>aria-label="Notifications"</code>. The install action's accessible name is "Add Dogwood Grove to your Home Screen"; the off action's is "Turn off notifications".</p>
 <h3 id="6-17-partnergardenframe">6.17 <code>PartnerGardenFrame</code></h3>
 <p><strong>Purpose.</strong> The frame around SC-04 that makes the partner's page feel like <em>the same yard</em>, not like a dashboard. <strong>Used by.</strong> SC-04 in all seven states. <strong>Anatomy.</strong> The <code>GardenCanvas</code> at the same scale ladder, the same season and band and the same sprites as SC-01, with:</p>
 <ul>
 <li><strong>variety planks</strong> instead of habit planks (e.g. "Purple foxglove");</li>
 <li><strong>no info affordance</strong>, <strong>no watered "done today" soil</strong> and <strong>no door</strong> — the house's door is drawn, not a button;</li>
-<li><strong>no tap targets</strong> — the plots are <code>&lt;div&gt;</code>s, because the partner writes nothing (FRD FR-084);</li>
+<li><strong>no tap targets</strong> — the plots are <code>&lt;div&gt;</code>s, because the partner writes nothing to the garden (FRD FR-084);</li>
 <li><strong>no rolling window, no count, no habit name</strong> anywhere (FRD FR-085, NFR-011);</li>
 <li><strong>both figures</strong>: he sits on the porch and she walks the path, following his scroll the same way she follows hers.</li>
 </ul>
@@ -2658,7 +2658,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr></thead><tbody>
 <tr>
 <td><code>SC-03/default</code></td>
-<td>The five sections, including the <code>LinkRow</code> (§6.14), the <code>ExportPanel</code> (§6.15) and the <code>SettingRow</code> (§6.18): <strong>Passphrase</strong> (the current passphrase's KDF identifier, and a "Change passphrase" action — the <em>change</em> action itself is a proposed addition per FRD §11, so the row shows the identifier and a disabled-looking "Change passphrase" that is honest about being unavailable); <strong>Sharing</strong> (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action); <strong>Export</strong> (the export's last date and row counts); <strong>Preferences</strong> (the Lighting choice; the evening wind-down hour; the audio toggle); <strong>About</strong> (the product name, the version, and the stack summary).</td>
+<td>The five sections, including the <code>LinkRow</code> (§6.14), the <code>ExportPanel</code> (§6.15) and the <code>SettingRow</code> (§6.18): <strong>Passphrase</strong> (the current passphrase's KDF identifier, and a "Change passphrase" action — the <em>change</em> action itself is a proposed addition per FRD §11, so the row shows the identifier and a disabled-looking "Change passphrase" that is honest about being unavailable); <strong>Sharing</strong> (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action; on a device with no copy of the link, the <code>no-copy</code> variant); <strong>Export</strong> (the export's last date and row counts); <strong>Preferences</strong> (the Lighting choice; the evening wind-down hour; the audio toggle); <strong>About</strong> (the product name, the version, and the stack summary).</td>
 </tr>
 <tr>
 <td><code>SC-03/setup</code></td>
@@ -2678,7 +2678,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-03/recovery-failed</code></td>
-<td>The <code>PassphraseField</code> shows <strong>"That passphrase doesn't match."</strong> with no further detail — FRD FR-059 requires a generic message that does not reveal whether a garden exists. The field retains its value.</td>
+<td>The <code>PassphraseField</code> shows <strong>"That passphrase doesn't match."</strong> with no further detail — FRD FR-059 requires a generic message. The field retains its value.</td>
 </tr>
 <tr>
 <td><code>SC-03/rotating</code></td>
@@ -2686,7 +2686,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-03/link-rotated</code></td>
-<td>The <code>LinkRow</code> (§6.14) shows the <strong>new</strong> capability link, shown <strong>once</strong>, in full, with a "Copy link" action (which confirms with the <code>Toast</code>, §6.22) and the warning that the old link no longer works: <strong>"The old link no longer works."</strong> FRD FR-053 requires the new link to be returned exactly once, and FRD FR-050b requires the plaintext to be shown only here.</td>
+<td>The <code>LinkRow</code> (§6.14) shows the <strong>new</strong> capability link, shown <strong>once</strong>, in full, with a "Copy link" action (which confirms with the <code>Toast</code>, §6.22) and, when it replaced one, the warning that the old link no longer works: <strong>"The old link no longer works."</strong> FRD FR-053 requires the new link to be returned exactly once, and FRD FR-050b requires the plaintext to be shown only here.</td>
 </tr>
 <tr>
 <td><code>SC-03/export-info</code></td>
@@ -2721,7 +2721,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-04/populated</code></td>
-<td>The season sign; every plot with its plant, its stage, and <strong>whether it is in flower</strong>, with a variety plank; both figures; the varieties found, behind the porch's "View collection" note as a carousel of blooms and names; any cross invitations, <strong>as information only</strong>. <strong>No counts, no windows, no habit names, no per-habit anything</strong> (FRD FR-085).</td>
+<td>The season sign; every plot with its plant, its stage, and <strong>whether it is in flower</strong>, with a variety plank; both figures; the varieties found, behind the porch's "View collection" note as a carousel of blooms and names; any cross invitations, <strong>as information only</strong>. When notifications are on, the <code>NotificationPermissionCard</code> (§6.16) shows its <code>on</code> variant. <strong>No counts, no windows, no habit names, no per-habit anything</strong> (FRD FR-085).</td>
 </tr>
 <tr>
 <td><code>SC-04/empty</code></td>
@@ -2729,7 +2729,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-04/install-prompt</code></td>
-<td>The <code>NotificationPermissionCard</code> (§6.16): a plain, non-nagging line above the garden: <strong>"Add this to your Home Screen to get notified when something blooms."</strong> With an install action where the platform offers one, and — because FRD FR-075 requires the install prompt to precede the subscribe action — the "Notify me" action enabled only once the app is installed.</td>
+<td>The <code>NotificationPermissionCard</code> (§6.16), a plain, non-nagging line above the garden. Before the app is installed, where push needs that: <strong>"Add this to your Home Screen to get notified when something blooms."</strong>, with an install action where the platform offers one. Where push works: <strong>"Get notified when something blooms."</strong> and <strong>"Notify me"</strong> (FRD FR-075, FRD FR-076b).</td>
 </tr>
 <tr>
 <td><code>SC-04/push-denied</code></td>
@@ -2759,7 +2759,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>Any tap target inside the garden</td>
-<td>FRD FR-084 — the partner writes nothing, so nothing is a button.</td>
+<td>FRD FR-084 — the partner writes nothing to the garden, so nothing in it is a button.</td>
 </tr>
 <tr>
 <td>Any "N of the last 7"</td>
@@ -2904,7 +2904,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>Action</td>
-<td><code>Copy link</code> / <code>Copy the new view link</code></td>
+<td><code>Copy link</code> / <code>Copy the new view link</code> / <code>Make a new link</code></td>
 <td>SC-03</td>
 </tr>
 <tr>
@@ -2929,7 +2929,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>Action</td>
-<td><code>Notify me</code></td>
+<td><code>Notify me</code> / <code>Turn off</code></td>
 <td>SC-04</td>
 </tr>
 <tr>
@@ -2960,6 +2960,11 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>Sharing</td>
 <td><code>Anyone with this link can see the garden.</code></td>
+<td>SC-03</td>
+</tr>
+<tr>
+<td>Sharing</td>
+<td><code>A new link replaces any earlier one.</code></td>
 <td>SC-03</td>
 </tr>
 <tr>
@@ -3006,6 +3011,16 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>Partner, install</td>
 <td><code>Add this to your Home Screen to get notified when something blooms.</code></td>
 <td>SC-04/install-prompt</td>
+</tr>
+<tr>
+<td>Partner, notify</td>
+<td><code>Get notified when something blooms.</code></td>
+<td>SC-04/install-prompt</td>
+</tr>
+<tr>
+<td>Partner, notify</td>
+<td><code>Notifications are on.</code></td>
+<td>SC-04/populated</td>
 </tr>
 <tr>
 <td>Partner, cross</td>
@@ -3467,7 +3482,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>The partner's plots</td>
 <td>n/a</td>
-<td><strong>Not interactive.</strong> FRD FR-084: the partner writes nothing</td>
+<td><strong>Not interactive.</strong> FRD FR-084: the partner writes nothing to the garden</td>
 </tr>
 </tbody></table></div>
 <p><strong>The plot no longer needs a hit-area extension.</strong> The first pass drew 32 px beds and extended them with a pseudo-element to reach 44 px. The plot frame is now 40 art px wide at a minimum of 2×, so the drawn plot is itself bigger than the floor at every rung. The cost is that not all twelve plots fit on one screen, which the owner accepted: the yard scrolls (§7.1).</p>
