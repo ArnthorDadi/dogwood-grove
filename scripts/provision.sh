@@ -202,6 +202,8 @@ run_wizard() {
 
 # Run from the repository root: every command below uses its wrangler config.
 cd "$(dirname "$0")/.."
+# Not .env: wrangler reads .env into its generated types and its dev bindings.
+ENV_FILE=.provision.env
 export WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true
 wr() { pnpm exec wrangler "$@"; }
 
@@ -302,9 +304,10 @@ fi
 pause "Press Enter to continue."
 
 stage "First deploy: production"
-say "Deploys the same build to $PRODUCTION_URL"
+say "Builds the app and deploys it to $PRODUCTION_URL"
 warn "Until she sets her passphrase there, anyone with the address can create the garden (ENGINEERING §7.1 step 7)."
 if confirm "Deploy production now?"; then
+  pnpm build
   wr deploy --env production --message "first deploy from scripts/provision.sh"
   scripts/health-check.sh "$PRODUCTION_URL" || SKIPPED+=("production health check (re-run: scripts/health-check.sh $PRODUCTION_URL)")
 else

@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   rollback:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -33,8 +34,6 @@ jobs:
       group: deploy-${{ inputs.environment }}
       cancel-in-progress: false
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: "false"
       TARGET_ENV: ${{ inputs.environment }}
       VERSION_ID: ${{ inputs.version_id }}
@@ -45,6 +44,9 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Deployments before
         run: pnpm exec wrangler deployments list --env "$TARGET_ENV"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Roll back
         run: |
           if [ -n "$VERSION_ID" ]; then
@@ -52,6 +54,12 @@ jobs:
           else
             pnpm exec wrangler rollback --env "$TARGET_ENV" --message "$REASON" --yes
           fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - run: scripts/health-check.sh "$BASE_URL"
       - name: Deployments after
         run: pnpm exec wrangler deployments list --env "$TARGET_ENV"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

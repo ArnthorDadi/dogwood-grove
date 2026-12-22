@@ -356,7 +356,10 @@ only; its Worker name is never deployed.
 **Run `scripts/provision.sh`** from the repository root. It walks steps 1–6
 below, opens each page, writes the database ids into `wrangler.jsonc`, and sets
 the GitHub secrets and variables CI reads. Commit `wrangler.jsonc` afterwards;
-database ids are not secrets.
+database ids are not secrets. Provision **before** the PR that adds the
+environments merges: until the secrets exist and the ids are committed, the
+staging deploy on `main` fails. The wizard's first deploys run from the local
+checkout; this is the one exception to "production only from the workflow".
 
 1. **Cloudflare account** on the free plan — no payment method is required and
    none should be added.
@@ -376,6 +379,10 @@ database ids are not secrets.
 6. **Deploy**: `pnpm deploy:staging`, then `pnpm deploy:production`; verify
    with `scripts/health-check.sh <url>` that `GET /api/health` returns
    `{"ok":true}`.
+6a. **Phone check on staging**: open the staging URL on the iPhone from the
+   Home Screen icon, set a throwaway passphrase, tap Read once (the plant
+   appears), tap again (nothing new is sent). Confirm one row with
+   `wrangler d1 execute DB --remote --env staging --command "SELECT * FROM checkins"`.
 
 Later tickets add their own provisioning (stack §9.1, §3.10, D8), each to both
 environments:
@@ -410,8 +417,9 @@ environments:
   migrations to the staging D1, deploys with `--env staging`, and runs
   `scripts/health-check.sh` against `STAGING_URL`.
 - Production: once staging has been looked at, Actions → "Deploy production" →
-  Run workflow on `main`. Same steps against the production D1 and
-  `PRODUCTION_URL`.
+  Run workflow on `main`. It refuses a commit without a successful CI run on
+  `main` (checks, e2e, staging deploy), then runs the same steps against the
+  production D1 and `PRODUCTION_URL`.
 - **Migrations** are explicit steps, never automatic-and-destructive:
   - additive only; no `DROP TABLE`, no drop-and-recreate (G2);
   - apply before the code that needs the new column/table is deployed;
@@ -421,7 +429,10 @@ environments:
   lists deployments before and after, runs `wrangler rollback`, and checks
   health. By hand: `wrangler deployments list --env <env>` →
   `wrangler rollback [version-id] --env <env>`. Either reverts the Worker code
-  only. D1 has no rollback: a bad migration is recovered
+  only. A rollback needs an earlier version: after the first deploy there is
+  only one. Record each rollback (date, environment, from and to version ids,
+  reason) as a comment on the ticket or PR that caused it; the workflow run
+  keeps the deployments list before and after. D1 has no rollback: a bad migration is recovered
   forward, or in the worst case from the daily export (§7.4). Never run a
   destructive migration.
 
