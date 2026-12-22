@@ -100,7 +100,7 @@ Morrison's Game Design Canvas (2011) boxes, filled in from existing decisions.
 | Box | Dogwood Grove |
 |---|---|
 | Core experience | A short evening visit to a garden that reflects her week |
-| Base mechanics | Tap a plot → seedling → sprout → bud → bloom over a 7-day window |
+| Base mechanics | Tap a plot → seedling → sprout → bud → bloom over a plant's own seven completed days |
 | Reward and punishment | Reward: growth, varieties, hybrids, new plots. Punishment: none |
 | Long-term incentive | Carry her through the ~66 days in which habits become automatic, then stay a garden she likes. Not permanent engagement (habit research §11) |
 | Aesthetic layout | A golden-hour farmyard lit by the clock; warm palette, no red; refined 32 px pixel art with soil plots set into the grass (design §1–§3, §11) |

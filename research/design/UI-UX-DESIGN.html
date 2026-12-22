@@ -1224,7 +1224,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>A rolled-back write</td>
 <td>terracotta</td>
-<td>the plant is gone; the soil is plain</td>
+<td>the plant and the soil are as they were before the tap</td>
 <td>the paper banner's text names the cause</td>
 </tr>
 </tbody></table></div>
@@ -2572,7 +2572,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-01/write-failed</code></td>
-<td>The affected plot shows its <strong>prior state</strong> — the plant is removed and the soil returns to its previous frame (FRD FR-025, FRD SC-01/write-failed). Her figure, if still walking there, stops and stands; she does not react. A <code>StateBanner</code> variant <code>alert</code>: <strong>"The garden couldn't be updated just now."</strong> with a single <strong>"Try again"</strong> action. <strong>No apology, no "you failed", no red.</strong></td>
+<td>The affected plot shows its <strong>prior state</strong> — a new seedling is taken away and the plant that stood there before is back, or a plant that had grown returns to its earlier stage, and the soil returns to its previous frame (FRD FR-025, FRD SC-01/write-failed). Her figure, if still walking there, stops and stands; she does not react. A <code>StateBanner</code> variant <code>alert</code>: <strong>"The garden couldn't be updated just now."</strong> with a single <strong>"Try again"</strong> action. <strong>No apology, no "you failed", no red.</strong></td>
 </tr>
 <tr>
 <td><code>SC-01/offline</code></td>
@@ -3196,10 +3196,10 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>The write-failed rollback</td>
-<td>the plant's <code>opacity</code> 1→0 and <code>transform: scale(1) → scale(0.9)</code></td>
+<td>a cross-fade from the plant shown to the one that stood there before the tap, or to bare soil if there was none; the soil frame swaps back</td>
 <td>200 ms</td>
 <td><code>--ease-standard-accelerate</code></td>
-<td><strong>Instant removal.</strong> The plant is gone; the bed is empty</td>
+<td><strong>Instant swap</strong> to how the plot looked before the tap</td>
 </tr>
 <tr>
 <td>The banner's entrance</td>
@@ -3274,7 +3274,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tbody></table></div>
 <h3 id="8-3-three-motion-decisions-and-the-reasoning">8.3 Three motion decisions, and the reasoning</h3>
 <p><strong>The tap → sprout is a <em>rise</em>, and it is 420 ms.</strong> Habit research §3.4 requires feedback within about two seconds of the tap, and the FRD's NFR-001 measures the same thing (tap → first painted animation frame, ≤ 2000 ms, without a server round trip). The research also names the sound design principle: "When routine actions sound good, players stop noticing the repetition and start enjoying the ritual" <strong>[SOURCED 1]</strong>. The animation's job is to make the <em>repetition</em> enjoyable, so it has to be long enough to be noticed and short enough not to be waited for. <strong>[INFERENCE]</strong> 420 ms is the point at which a sprout reads as a plant rather than as a state change: below about 250 ms it is a repaint, and above about 700 ms it is something she is waiting for. It is also short enough that tapping six beds in a row feels like six quick taps rather than six animations in sequence — and the six taps in a row are the real ritual.</p>
-<p><strong>The stage transitions are cross-fades, and there is no "while you were away" reveal.</strong> FRD R-04 makes a plant's stage <strong>monotone</strong> — it advances and never regresses — so a stage change happens at most once per day per plant and the plant's <em>old</em> state is always wrong. Two options: a one-shot "while you were away" reveal that plays once when the app opens, or a gentle cross-fade at the moment of the change. <strong>The cross-fade wins</strong>, for a reason that is about the product's voice rather than about taste: a "while you were away" reveal is a <em>summary of her absence</em>, and the product's whole position is that absence is not an event. <strong>[INFERENCE]</strong> The window can go from 3 to 4 overnight and the plant's stage goes from <code>sprout</code> to <code>bud</code>, and the design should render that as <em>the garden being slightly further along this morning</em> — which is exactly what a 300 ms cross-fade at the moment the app opens reads as, and exactly what a fanfare does not.</p>
+<p><strong>The stage transitions are cross-fades, and there is no "while you were away" reveal.</strong> FRD R-04 makes a plant's stage <strong>monotone</strong> — it advances and never regresses — so a stage change happens at most once per day per plant and the plant's <em>old</em> state is always wrong. Two options: a one-shot "while you were away" reveal that plays once when the app opens, or a gentle cross-fade at the moment of the change. <strong>The cross-fade wins</strong>, for a reason that is about the product's voice rather than about taste: a "while you were away" reveal is a <em>summary of her absence</em>, and the product's whole position is that absence is not an event. <strong>[INFERENCE]</strong> A stage changes with a tap, with one exception: a plant that finished growing in winter opens when spring comes (FRD R-14). The design renders that as <em>the garden being slightly further along this morning</em> — it is simply in bloom when the app opens, with no reveal, which is exactly what a fanfare would not be.</p>
 <p><strong>The season change is a slow, ambient drift.</strong> FRD R-13 makes the season change the seasonal backdrop, and the research wants a "slow seasonal cycle" that gives a rhythm novelty cannot <strong>[SOURCED 1]</strong>. 1200 ms with a linear easing and no other motion is the whole treatment: the old ground cross-fades into the new over a second and a bit, the sign's word changes, and nothing else happens. <strong>[INFERENCE]</strong> There is no falling-leaf animation, no snowfall, no "summer is here" message. The season's arrival is carried by <strong>the fact that the yard looks different</strong>, which is the way a real season arrives. In practice she sees it once, on the first open of a new season.</p>
 <p><strong>Why the number in "N of the last 7" never animates.</strong> This is the rule from the sibling design that carries over most directly: <em>nothing that represents an authoritative value may be animated</em>. A tween between two window values shows a number that is not the number, in order to show it more prettily. The window is a fact about the last seven days, and the only honest way to show a fact is to show it.</p>
 <h3 id="8-4-the-forbidden-list">8.4 The forbidden list</h3>
@@ -3282,7 +3282,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <ol>
 <li><strong>Bouncing, elastic overshoot, or any spring curve.</strong> The sprout settles; it does not bounce. A plant that bounces is a cartoon of a plant, and the whole aesthetic is that the pixel art is <em>made</em>, not animated. <strong>[INFERENCE]</strong></li>
 <li><strong>Confetti, streamers, particle bursts, or a sparkle.</strong> A cross-bloom gets a new colour opening and nothing else. The watered soil's glints are drawn pixels in the soil frame, not a sparkle effect: they do not move. Research §6.2 forbids variable-ratio reward theatrics and §7's cozy principles forbid the shiny-and-jingly register <strong>[SOURCED 1]</strong>. <strong>[INFERENCE]</strong> The cross is the rarest event in the game; a fireworks display for it would be the single loudest thing in a product whose thesis is that nothing needs to be loud.</li>
-<li><strong>A shake, a flash, or a red flash on an error.</strong> The write-failed state is a banner and a plant that quietly disappears. <strong>[INFERENCE]</strong> A shake on a failure is the interaction's way of saying <em>this is your fault</em>, and the product has already decided that it is not.</li>
+<li><strong>A shake, a flash, or a red flash on an error.</strong> The write-failed state is a banner and a plot that quietly goes back to how it was. <strong>[INFERENCE]</strong> A shake on a failure is the interaction's way of saying <em>this is your fault</em>, and the product has already decided that it is not.</li>
 <li><strong>A count-up, count-down, or odometer tween on any number.</strong> §8.3.</li>
 <li><strong>A streak flame, a progress ring, a percentage sweep, or a fill animation on a bar.</strong> These are not merely unused; they are the vocabulary of the product this one refuses to be.</li>
 <li><strong>A looping animation anywhere except the pending marker, the busy spinner, the night lanterns and the figures' idles.</strong> Each is slow, small and on one element; there is no looping ambient particle, no drifting cloud, no swaying field. <strong>[INFERENCE]</strong> A busier loop would be the point at which the garden becomes a screensaver.</li>
@@ -3338,7 +3338,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tbody></table></div>
 <p><strong>There is no sound for a cross</strong> beyond the ordinary blooming sound. <strong>[INFERENCE]</strong> A special sound for the rarest event would make it a <em>reward tier</em>, which is the thing the whole design refuses.</p>
 <p><strong>Haptics.</strong> The Vibration API is "Limited availability" on MDN and "does nothing if the device doesn't support it" <strong>[SOURCED 13]</strong>, and iOS Safari does not support it, so haptics are an Android-only enhancement and the design must be complete without them. The MVP ships <strong>no haptics</strong>: FRD §1.2 lists sound effects and audio cues as out of scope for the MVP, and the FRD's own §11 is a list of things that are out of scope. <strong>[INFERENCE]</strong> Adding haptics would be a second reward channel for the same event, and the product already has exactly one: the plant.</p>
-<p><strong>The rule.</strong> No sound and no haptic is ever the only channel for an event. The tap's feedback is the sprout, which is visible and is what the FRD's NFR-001 measures.</p>
+<p><strong>The rule.</strong> No sound and no haptic is ever the only channel for an event. The tap's feedback is the watered soil, with the plant's own change on the days it has one. It is visible and is what the FRD's NFR-001 measures.</p>
 <hr>
 <h3>Motion specimens</h3>
 <p>Each animation at its real duration and easing curve. The spinner is the one that keeps running under <code>prefers-reduced-motion</code> &mdash; it is a progress indicator, not decoration.</p>
