@@ -300,6 +300,19 @@ describe("pnpm gates", () => {
       expect(found(sql)).toEqual([]);
     });
 
+    it.each([
+      ["a line comment", "DROP -- y\n TABLE decorations; CREATE TABLE decorations (x);"],
+      ["a block comment", "DROP/*x*/TABLE decorations; CREATE TABLE decorations (x);"],
+    ])("fails a DROP TABLE split by %s (G2)", (_name, sql) => {
+      expect(found(sql)).toEqual(["G2 destructive migration: DROP TABLE (split by a comment)"]);
+    });
+
+    it("reports a plain DROP TABLE once", () => {
+      expect(found("DROP TABLE decorations; CREATE TABLE decorations (x);")).toEqual([
+        "G2 destructive migration: DROP TABLE",
+      ]);
+    });
+
     it("does not read ATTACH in a string, a comment or a quoted name as a statement", () => {
       expect(found(`-- never ATTACH\nSELECT 'ATTACH', 1 AS "vacuum", 2 AS [detach];`)).toEqual([]);
     });

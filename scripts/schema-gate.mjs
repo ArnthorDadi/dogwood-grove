@@ -194,6 +194,20 @@ export function checkMigrations(migrations) {
     };
     for (const { path, text } of [...migrations].sort((a, b) => a.path.localeCompare(b.path))) {
       const { words, parameter, statements } = scanSql(text);
+      // G2 reads the raw text for DROP TABLE; a comment between the two
+      // words hides it from that regex but not from SQLite, so check the
+      // scanned words too (reported here only when the regex missed it).
+      if (
+        !/\bDROP\s+TABLE\b/i.test(text) &&
+        words.some((w, i) => w === "drop" && words[i + 1] === "table")
+      )
+        found.push({
+          rule: "G2 destructive migration",
+          path,
+          line: 0,
+          found: "DROP TABLE (split by a comment)",
+          why: "Migrations never drop a table (AGENTS.md, G2). Add a new migration that keeps the data.",
+        });
       const banned = words.find((w) => OUT_OF_BOUNDS.has(w));
       if (banned)
         return refuse(

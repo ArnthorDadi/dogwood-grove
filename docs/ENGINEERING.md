@@ -184,7 +184,7 @@ and `private/` stay out), plus `dist/` when a build exists, and prints one
 |---|---|---|
 | G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket*` (incl. `WebSocketPair`), `sendBeacon`; comments count |
 | D15 effect hooks | same | second line of defence behind ESLint |
-| G2 `DROP TABLE` | `migrations/*.sql` | |
+| G2 `DROP TABLE` | `migrations/*.sql` | also when a comment splits the two words (read from the SQL scanner in `scripts/schema-gate.mjs`) |
 | NFR-027 six tables | all migrations, applied in order to an in-memory SQLite (`node:sqlite`, `scripts/schema-gate.mjs`), one statement at a time | exactly `access`, `checkins`, `decorations`, `habit_family`, `plants`, `push_subscriptions`, read back from `sqlite_master`. A migration fails if SQLite refuses it, if `ATTACH`, `DETACH`, `VACUUM` or `load_extension` appears as an unquoted word (D1 refuses these, and they reach outside the checked database; a column named `vacuum` must be quoted), or if a parameter marker `$ @ : ?` appears outside a string (one tokenising pass reads strings, quoted names and comments as SQLite does) |
 | NFR-022 personal data | the same SQLite, read after every statement, generated columns included | no column containing mail, phone, birth, bday, surname, nickname, address, name, profile or mobile, nor the word tel or dob (`userdob` too). Deliberately wide, with no allow-list: an exception is a code change with its reason. A column added then dropped still fails, in the same migration or a later one: applied migrations are never edited |
 | G3 secrets | every file git tracks or would track, except `pnpm-lock.yaml` | GitHub tokens, private keys, `*_TOKEN` / `VAPID_PRIVATE_KEY` literals in env, YAML or JSON form |
@@ -233,7 +233,7 @@ pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
 pnpm lint         # eslint (effect-hook ban included) + prettier --check
 pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
-pnpm gates        # content gates G1–G5, NFR-009, NFR-010, effect ban (§4.2.1)
+pnpm gates        # content gates G1–G5, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
 pnpm deploy       # wrangler deploy
 ```
 
