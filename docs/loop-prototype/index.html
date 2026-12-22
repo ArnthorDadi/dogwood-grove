@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-band="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#04121e">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#82a256">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,35 +19,26 @@
   no passphrase/token, no partner view. Everything else holds: NFR-007,
   NFR-009, NFR-010, no setInterval, no network, reduced motion honoured.
 
-  Colours: values copied from research/design/design-tokens.css (dark
-  theme) under the same token names; plant placeholder colours are each
-  family's first variety from design §3.8. No other colour appears.
+  The look is the golden-hour farmyard (design §1, §3.10, §6, §11).
+  Colours: values copied from research/design/design-tokens.css under the
+  same names; flowers are the variety colours of design §3.8; the only
+  others are the two figures' skin, hair and clothes (SPRITE-BRIEF §2.1).
 -->
 <style>
   :root {
-    /* Primitive and semantic token values, dark theme, copied verbatim. */
-    --c-surface-page: #04121e;
-    --c-surface-raised: #062034;
-    --c-surface-sunken: #093351;
-    --c-border-default: #008c74;
-    --c-text-primary: #fcede2;
-    --c-text-secondary: #efc099;
-    --c-text-tertiary: #c58549;
-    --c-brand: #63a86e;
-    --c-brand-subtle: #061408;
-    --c-field-moss: #448a48;
-    --c-field-wood: #a9651b;
-    --c-field-clay: #cf7c63;
-    --c-field-sky: #569cd4;
-    --c-mark-present: #63a86e;
-    --c-mark-absent: #008c74;
+    /* Primitives used by the scene and the sheet. */
+    --color-grass-400: #82a256;
+    --color-sand-50: #f4f0e6;
+    --color-wood-100: #f2dbc4;
+    --color-wood-700: #623b04;
+    --color-wood-950: #190e03;
+    --color-sign-plank: #e9c39c;
+    --color-sign-ink: #190e03;
+    --color-lantern-100: #f4ddb2;
+    --color-lantern-200: #ecc47c;
+    --color-glow: #d9a845;
 
-    /* Plant sprite colours live in the SPRITE palette in the script:
-       moss / clay / sky / wood ramp values from the token file, and the
-       family variety colours from design §3.8. */
-
-    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --text-2xs: 0.6875rem;
+    --font-sans: ui-rounded, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --text-sm: 0.875rem;
     --text-base: 1rem;
     --text-lg: 1.25rem;
@@ -63,9 +54,53 @@
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
     --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
-    --tile: 32px;
-    color-scheme: dark;
+    /* The scale ladder (design §11.1): whole numbers only. */
+    --scale: 3;
+    --px: calc(1px * var(--scale));
+    --yard-w: calc(120 * var(--px));
+    /* The yard's left edge, a whole CSS pixel; the script sets it. */
+    --x0: calc((100vw - var(--yard-w)) / 2);
+    --y0: env(safe-area-inset-top, 0px);
   }
+  @media (max-width: 359px) { :root { --scale: 2; } }
+  @media (min-width: 768px) { :root { --scale: 4; } }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --c-surface-page: #e7dfcc;
+    --c-surface-raised: #f4f0e6;
+    --c-surface-sunken: #d7c9aa;
+    --c-border-default: #80500c;
+    --c-text-primary: #190e03;
+    --c-text-secondary: #452905;
+    --c-text-tertiary: #623b04;
+    --c-text-inverse: #f4f0e6;
+    --c-brand: #006a6a;
+    --c-field-wood: #80500c;
+    --c-mark-present: #006a6a;
+    --c-mark-absent: #80500c;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --c-surface-page: #0c101c;
+    --c-surface-raised: #171d31;
+    --c-surface-sunken: #252e4d;
+    --c-border-default: #bd894f;
+    --c-text-primary: #f4f0e6;
+    --c-text-secondary: #d7c9aa;
+    --c-text-tertiary: #c0b088;
+    --c-text-inverse: #0c101c;
+    --c-brand: #37a8a8;
+    --c-field-wood: #bd894f;
+    --c-mark-present: #37a8a8;
+    --c-mark-absent: #bd894f;
+  }
+
+  /* The four lighting bands (design §3.10), set once on page load. */
+  [data-band="morning"] { --band-color: #feece5; --band-opacity: 0.3; }
+  [data-band="day"]     { --band-color: #f4f0e6; --band-opacity: 0; }
+  [data-band="golden"]  { --band-color: #ecc47c; --band-opacity: 0.42; }
+  [data-band="night"]   { --band-color: #49598e; --band-opacity: 0.78; }
 
   * { box-sizing: border-box; }
 
@@ -79,333 +114,313 @@
     text-size-adjust: 100%;
   }
 
-  /* Scene scale: integer ladder only (2x narrow, 3x when it fits). */
-  :root {
-    --scale: 2;
-    --tile-scaled: calc(var(--tile) * var(--scale));
-    --vine-w: calc(8px * var(--scale));
-    --plot-w: calc(var(--tile-scaled) + 4px);
-    --path-w: calc(20px * var(--scale));
-    /* Scene colours: token ramp values (design-tokens.css). */
-    --c-grass: #163918;      /* moss-800 */
-    --c-path: #492701;       /* wood-800 */
-    --c-path-edge: #2e1802;  /* wood-900 */
-    --c-soil: #4d2214;       /* clay-800 */
-    --c-soil-furrow: #6d301d;/* clay-700 */
-    --c-soil-wet: #32150c;   /* clay-900 */
-    --c-plank: #663800;      /* wood-700 */
-    --c-plank-edge: #a9651b; /* wood-500 */
-    --c-plank-dark: #2e1802; /* wood-900 */
-    --c-paper: #fcede2;      /* text-primary (dark) */
-    --c-ink: #1b0d02;        /* text-primary (light) */
-  }
-  @media (min-width: 360px) {
-    :root { --scale: 3; }
-  }
-
-  body {
+  /* ── The yard (design §6.1) ──────────────────────────────────────────────
+     The one stacking context of the scene. The lawn is its background, so
+     the tint covers it, and at night the planks can rise above the tint.
+     It scrolls down the page, never sideways. */
+  .garden-canvas {
+    position: relative;
+    isolation: isolate;
+    display: block;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: calc(env(safe-area-inset-top, 0px) + var(--spacing-4))
-             calc(var(--vine-w) + var(--spacing-1))
-             calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
-    /* The evening lawn, with a dirt path down the middle. The grass tile is
-       set from the script (a generated pixel tile). */
-    background-color: var(--c-grass);
-    background-image: var(--grass-tile, none);
-    background-size: calc(32px * var(--scale)) calc(32px * var(--scale));
-    background-attachment: fixed;
-    image-rendering: pixelated; /* keeps the grass tile's pixels square */
+    overflow-x: clip;
+    padding-top: var(--y0);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: var(--color-grass-400);
+    background-image: var(--img-lawn, none);
+    background-size: calc(64 * var(--px)) calc(64 * var(--px));
+    background-position: var(--x0) var(--y0);
+    image-rendering: pixelated;
   }
-  html { background-color: var(--c-grass); }
-
-  /* The dirt path down the middle of the lawn. */
+  .yard {
+    position: relative;
+    width: var(--yard-w);
+    height: calc(444 * var(--px));
+    margin-left: var(--x0);
+  }
+  /* The sand path runs to the bottom of the lawn at any height. */
   .path {
-    position: fixed;
-    top: 0;
+    position: absolute;
+    top: calc(var(--y0) + 72 * var(--px));
     bottom: 0;
-    left: 50%;
-    width: var(--path-w);
-    margin-left: calc(var(--path-w) / -2);
-    background-color: var(--c-path);
-    background-image: var(--path-tile, none);
-    background-size: calc(8px * var(--scale)) calc(8px * var(--scale));
-    border-left: calc(1px * var(--scale)) solid var(--c-path-edge);
-    border-right: calc(1px * var(--scale)) solid var(--c-path-edge);
+    left: calc(var(--x0) + 49 * var(--px));
+    width: calc(22 * var(--px));
+    background-image: var(--img-path, none);
+    background-size: 100% calc(72 * var(--px));
     image-rendering: pixelated;
     pointer-events: none;
   }
 
-  /* Vines down both edges of the screen: decoration, static (design §8.4
-     allows no third looping animation). */
-  .vine {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    width: var(--vine-w);
-    background-repeat: repeat-y;
-    background-size: var(--vine-w) calc(96px * var(--scale));
+  /* Every sprite sits on the art-pixel grid: --x, --y, --w, --h are art
+     pixels. No filter, no blur, no fractional position (NFR-012). */
+  .sprite {
+    position: absolute;
+    left: calc(var(--x) * var(--px));
+    top: calc(var(--y) * var(--px));
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
     image-rendering: pixelated;
     pointer-events: none;
-    z-index: 1;
-  }
-  .vine--l { left: 0; background-image: var(--vine-l, none); }
-  .vine--r {
-    right: 0;
-    background-image: var(--vine-r, none);
-    background-position: 0 calc(-48px * var(--scale));
   }
 
-  main {
-    position: relative; /* above the path */
-    max-width: 24rem;
-    margin: 0 auto;
-  }
+  .yard__plots { list-style: none; margin: 0; padding: 0; }
 
-  :focus-visible {
-    outline: 3px solid var(--c-brand);
-    outline-offset: 2px;
+  /* A plot (design §6.2): a 40 x 32 frame with soil cut into the lawn. No
+     border, no box. The whole frame is the tap target. */
+  .plot-slot {
+    position: absolute;
+    left: calc(var(--x) * var(--px));
+    top: calc(var(--y) * var(--px));
+    width: calc(40 * var(--px));
+    height: calc(32 * var(--px));
   }
-
-  /* The grove (design §6.1, as a scene): beds down the left and right,
-     the path and the notice board between them. Not a scroll container. */
-  .garden {
-    display: grid;
-    grid-template-columns: var(--plot-w) 1fr var(--plot-w);
-    grid-auto-rows: auto;
-    grid-template-rows: repeat(3, auto);
-    column-gap: var(--spacing-2);
-    row-gap: var(--spacing-4);
-    align-items: start;
-    /* Spread the three rows of beds over the screen instead of leaving the
-       bottom third empty; never taller than the screen. */
-    align-content: space-evenly;
-    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
-                - var(--spacing-4) - var(--spacing-6));
-  }
-
-  .cell {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing-1);
-  }
-
-  /* Plot (design §6.2): a raised wooden bed of turned soil. The whole bed
-     is the tap target. */
   .plot {
     appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     margin: 0;
     padding: 0;
-    font: inherit;
-    color: inherit;
+    background: transparent;
+    border: 0;
     cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: var(--plot-w); /* 2px frame each side: the soil is one whole tile */
-    min-height: 44px;
-    /* Light from the top-left: lit top and left plank, dark bottom and right. */
-    border: 2px solid var(--c-plank-dark);
-    border-top-color: var(--c-plank-edge);
-    border-left-color: var(--c-plank-edge);
-    border-radius: var(--radius-xs);
-    background-color: var(--c-plank);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
-
   .plot__soil {
-    position: relative;
-    height: var(--tile-scaled);
-    overflow: hidden;
-    /* Furrows (a generated pixel tile) under a one-pixel shadow cast by
-       the plank rim, so the soil sits inside the bed. */
-    background-color: var(--c-soil);
-    background-image:
-      linear-gradient(to bottom, var(--c-plank-dark) 0,
-        var(--c-plank-dark) calc(1px * var(--scale)), transparent 0),
-      var(--soil-dry, none);
-    background-size: 100% 100%, calc(32px * var(--scale)) calc(16px * var(--scale));
+    position: absolute;
+    inset: 0;
+    background-image: var(--soil-dry, none);
+    background-size: 100% 100%;
     image-rendering: pixelated;
-    transition: background-color 100ms var(--ease-standard);
   }
-  /* Done today: the bed has been watered. Darker soil plus a few light
-     glints on the furrow tops, so it reads as wet, not as a hole. */
-  .plot--done .plot__soil {
-    background-color: var(--c-soil-wet);
-    background-image:
-      linear-gradient(to bottom, var(--c-plank-dark) 0,
-        var(--c-plank-dark) calc(1px * var(--scale)), transparent 0),
-      var(--soil-wet, none);
-  }
-  .plot:active .plot__soil {
-    background-color: color-mix(in oklab, var(--c-soil) 94%, var(--c-surface-page) 6%);
-  }
+  /* Done today: watered soil, darker, with drawn glints. A press shows the
+     same shade while the finger is down. */
+  .plot--done .plot__soil,
+  .plot:active .plot__soil { background-image: var(--soil-wet, none); }
 
-  /* Pixel-art plant: one 32x32 sprite drawn as SVG rects, scaled by the
-     integer --scale. crispEdges keeps every pixel square; no filter, no
-     transform on the sprite layer (NFR-012). */
+  .plot__plant {
+    position: absolute;
+    left: calc(4 * var(--px));
+    bottom: calc(5 * var(--px));
+    width: calc(32 * var(--px));
+    height: calc(32 * var(--px));
+    pointer-events: none;
+  }
   .plant {
     position: absolute;
     inset: 0;
     display: block;
-    width: var(--tile-scaled);
-    height: var(--tile-scaled);
+    width: 100%;
+    height: 100%;
     shape-rendering: crispEdges;
-    pointer-events: none;
+    transform-origin: 50% 100%;
   }
 
-  /* Cross-fade on stage change (design §8.2). Opacity only: no transform
-     on the sprite layer (NFR-012). All under 2 s (NFR-001). */
-  .plant--in  { animation: fade-in  var(--dur, 300ms) var(--ease, var(--ease-standard)) both; }
-  .plant--out { animation: fade-out var(--dur, 300ms) var(--ease, var(--ease-standard)) both; }
-  .plant--to-0 { --dur: 420ms; --ease: var(--ease-emphasized); }
-  .plant--to-1, .plant--to-2 { --dur: 300ms; }
-  .plant--to-3 { --dur: 900ms; --ease: var(--ease-emphasized); }
+  /* Stage changes (design §8.2): the seedling rises, the sprout unfurls, the
+     bud cross-fades, the bloom opens. All under a second. */
+  .plant--to-0 { animation: sprout 420ms var(--ease-emphasized) both; }
+  .plant--to-1 { animation: unfurl 420ms var(--ease-emphasized) both; }
+  .plant--to-2 { animation: fade-in 300ms var(--ease-standard) both; }
+  .plant--to-3 { animation: bloom 900ms var(--ease-emphasized) both; }
+  .plant--out  { animation: fade-out 300ms var(--ease-standard) both; }
+  @keyframes sprout {
+    from { opacity: 0; transform: translateY(4px) scaleY(0.4); }
+    60%  { opacity: 1; }
+    to   { opacity: 1; transform: translateY(0) scaleY(1); }
+  }
+  @keyframes unfurl { from { transform: scale(0.6); } to { transform: scale(1); } }
+  @keyframes bloom {
+    from { opacity: 0; transform: scale(0.72); }
+    to   { opacity: 1; transform: scale(1); }
+  }
   @keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 
-  @media (max-width: 359px) { /* 2x beds: the family name must fit */
-    .plot .plot__caption { letter-spacing: 0; text-transform: none; }
-  }
-  .plot__caption {
-    display: block;
-    padding: 2px var(--spacing-1) 3px;
-    font-size: var(--text-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-align: center;
-    color: var(--c-paper);
-    background-color: var(--c-plank-dark);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  /* A plant leans one art pixel each way as she walks past. */
+  .plot__plant--sway { animation: sway 600ms steps(1, end) 1; }
+  @keyframes sway {
+    0%, 100% { translate: 0 0; }
+    33% { translate: var(--px) 0; }
+    66% { translate: calc(-1 * var(--px)) 0; }
   }
 
-  /* The bed's sign (design §6.9, the info affordance): a wooden plank with
-     the habit's name. It opens the habit sheet. */
-  .info {
+  /* The name plank inside its own button (design §6.4, §6.9): it opens the
+     habit's sheet. The button reaches 44 px whatever the plank's size. */
+  .plot__info {
+    --hit: max(44px, calc(9 * var(--px)));
     appearance: none;
-    margin: 0;
-    min-height: 44px;
-    width: var(--plot-w);
-    padding: 0 var(--spacing-1);
+    position: absolute;
+    inset-inline: calc(-4 * var(--px));
+    margin: 0 auto;
+    width: fit-content;
+    min-width: 44px;
+    min-height: var(--hit);
+    top: calc(34.5 * var(--px) - var(--hit) / 2);
+    padding: calc((var(--hit) - 9 * var(--px)) / 2) 0;
     font: inherit;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--c-paper);
-    background-color: var(--c-plank);
-    border: 2px solid var(--c-plank-dark);
-    border-top-color: var(--c-plank-edge);
-    border-radius: var(--radius-xs);
-    line-height: 1.15;
+    background: transparent;
+    border: 0;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
-  .info__mark {
-    display: inline-block;
-    width: 1.1em;
-    height: 1.1em;
-    margin-right: 0.25em;
-    line-height: 1.1em;
-    font-size: var(--text-2xs);
-    font-weight: 600;
-    text-align: center;
-    vertical-align: 0.1em;
-    border: 1px solid var(--c-text-secondary);
-    border-radius: 50%;
-    color: var(--c-text-secondary);
+  @media (max-width: 359px) {
+    .plot__info { inset-inline: calc(-8 * var(--px)); }
   }
-
-  /* The notice board, on the path between the first two beds. Scenery:
-     it carries the empty-garden line and nothing else. */
-  .board {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    width: 100%;
-    max-width: calc(40px * var(--scale));
-    margin-top: var(--spacing-2);
+  .plot__plank {
     position: relative;
+    display: grid;
+    place-items: center;
+    min-width: calc(26 * var(--px));
+    min-height: calc(9 * var(--px));
+    padding-inline: calc(2 * var(--px));
+    color: var(--color-sign-ink);
+    background-color: var(--color-sign-plank);
+    border: var(--px) solid var(--color-wood-700);
+    /* The lit top edge, one art pixel, no blur. */
+    box-shadow: inset 0 var(--px) 0 var(--color-wood-100);
+    font-size: max(11px, calc(4 * var(--px)));
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
   }
-  .board__frame {
-    padding: calc(2px * var(--scale));
-    background-color: var(--c-plank);
-    border: calc(1px * var(--scale)) solid var(--c-plank-dark);
-    border-top-color: var(--c-plank-edge);
-    border-radius: var(--radius-xs);
-    min-height: calc(26px * var(--scale));
-    /* Plank seams, so the board reads as wood with or without a note. */
-    background-image: repeating-linear-gradient(to bottom,
-      transparent 0, transparent calc(5px * var(--scale)),
-      var(--c-plank-dark) calc(5px * var(--scale)),
-      var(--c-plank-dark) calc(6px * var(--scale)));
-  }
-  .board::before, .board::after { /* the two posts */
+  .plot__plank::before, .plot__plank::after { /* the two short legs */
     content: "";
     position: absolute;
-    bottom: calc(-10px * var(--scale));
-    width: calc(2px * var(--scale));
-    height: calc(10px * var(--scale));
-    background-color: var(--c-plank-dark);
+    top: 100%;
+    margin-top: var(--px);
+    width: calc(2 * var(--px));
+    height: calc(2 * var(--px));
+    background-color: var(--color-wood-700);
   }
-  .board::before { left: 22%; }
-  .board::after { right: 22%; }
-  /* A small lantern standing on the board's top-right corner: static warm
-     pixels, no glow, no flicker. */
-  .board__lantern {
-    position: absolute;
-    top: calc(-6px * var(--scale));
-    right: calc(1px * var(--scale));
-    width: calc(5px * var(--scale));
-    height: calc(6px * var(--scale));
-    background-image: var(--lantern, none);
-    background-size: 100% 100%;
-    image-rendering: pixelated;
-    pointer-events: none;
+  .plot__plank::before { left: calc(3 * var(--px)); }
+  .plot__plank::after { right: calc(3 * var(--px)); }
+  @media (hover: hover) {
+    .plot__info:hover .plot__plank { text-decoration: underline; }
   }
-  /* Lamp posts on the path between the lower beds: scenery, static. */
-  .lamp {
-    grid-column: 2;
-    align-self: center;
-    justify-self: center;
-    width: calc(9px * var(--scale));
-    height: calc(32px * var(--scale));
-    background-image: var(--lamp, none);
-    background-size: 100% 100%;
-    image-rendering: pixelated;
-    pointer-events: none;
-  }
-  .lamp--a { grid-row: 2; margin-left: calc(-8px * var(--scale)); }
-  .lamp--b { grid-row: 3; margin-right: calc(-8px * var(--scale)); }
+
+  /* SC-01/empty: one paper note pinned at the top of the scene. */
   .hint {
-    position: relative;
-    margin: calc(1px * var(--scale)) auto 0;
-    padding: var(--spacing-2);
-    font-size: var(--text-sm);
+    position: absolute;
+    z-index: 10; /* above the tint in every band: it is an instruction */
+    top: calc(var(--y0) + var(--spacing-3));
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--spacing-4));
+    margin: 0;
+    translate: -50% 0;
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--text-base);
+    font-weight: 500;
     line-height: 1.25;
     text-align: center;
-    color: var(--c-ink);
-    background-color: var(--c-paper);
-    border-radius: 2px;
-  }
-  .hint::before { /* the pin */
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 50%;
-    width: calc(2px * var(--scale));
-    height: calc(2px * var(--scale));
-    margin-left: calc(-1px * var(--scale));
-    background-color: var(--c-plank-edge);
+    color: var(--color-sign-ink);
+    background-color: var(--color-sand-50);
+    border: 2px solid var(--color-wood-700);
+    border-radius: var(--radius-xs);
+    pointer-events: none;
   }
   .hint[hidden] { display: none; }
-  @media (max-width: 359px) {
-    .hint { padding: var(--spacing-1); font-size: var(--text-xs, 0.75rem); }
+
+  /* ── Figures (design §6.23, §6.24) ───────────────────────────────────────
+     Scenery: they carry no data and never react to what was tapped or not.
+     --col and --row pick the frame. */
+  .figure {
+    background-size: calc(var(--cols) * var(--w) * var(--px)) auto;
+    background-position:
+      calc(-1 * var(--col, 0) * var(--w) * var(--px))
+      calc(-1 * var(--row, 0) * var(--h) * var(--px));
+  }
+  .figure--owner { background-image: var(--img-owner, none); }
+  [data-band="night"] .figure--owner { background-image: var(--img-owner-night, none); }
+  .figure--owner.is-idle { animation: blink 5s steps(1, end) infinite; }
+  @keyframes blink {
+    0%, 96% { background-position-x: 0; }
+    97%, 99% { background-position-x: calc(-1 * var(--w) * var(--px)); }
+    100% { background-position-x: 0; }
+  }
+  .figure--partner {
+    background-image: var(--img-partner, none);
+    animation: porch 16s steps(1, end) infinite;
+  }
+  @keyframes porch {
+    0%, 28% { background-position-x: 0; }
+    29% { background-position-x: calc(-1 * var(--w) * var(--px)); }
+    30%, 61% { background-position-x: 0; }
+    62% { background-position-x: calc(-2 * var(--w) * var(--px)); }
+    64% { background-position-x: calc(-3 * var(--w) * var(--px)); }
+    72% { background-position-x: calc(-2 * var(--w) * var(--px)); }
+    74%, 88% { background-position-x: 0; }
+    89% { background-position-x: calc(-1 * var(--w) * var(--px)); }
+    90%, 100% { background-position-x: 0; }
   }
 
-  /* Sheet (design §6.12) for SC-02, minimal. */
+  /* While she walks off screen: a paper bubble with her face at the edge
+     she is coming from, outside the tint. Fixed to the screen. */
+  .coming {
+    position: fixed;
+    z-index: 5;
+    left: calc(var(--x0) + 52 * var(--px));
+    width: calc(16 * var(--px));
+    height: calc(26 * var(--px));
+    background-image: var(--img-coming, none);
+    background-size: calc(64 * var(--px)) 100%;
+    background-position-x: calc(-16 * var(--col, 0) * var(--px));
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  [data-band="night"] .coming { background-image: var(--img-coming-night, none); }
+  .coming[hidden] { display: none; }
+  .coming--above { top: calc(env(safe-area-inset-top, 0px) + 4 * var(--px)); }
+  .coming--below { bottom: calc(env(safe-area-inset-bottom, 0px) + 4 * var(--px)); }
+
+  /* ── Light (design §6.27) ────────────────────────────────────────────────
+     Two layers blended over the sprites; the sprites are never filtered. */
+  .yard__tint, .yard__glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .yard__tint {
+    mix-blend-mode: multiply;
+    background-color: var(--band-color);
+    opacity: var(--band-opacity);
+  }
+  .yard__glow { mix-blend-mode: screen; }
+  [data-band="morning"] .yard__glow, [data-band="day"] .yard__glow { display: none; }
+  [data-band="golden"] .yard__glow { opacity: 0.5; }
+  [data-band="night"] .yard__glow--lamps { animation: lantern-pulse 4000ms steps(2, jump-none) infinite; }
+  @keyframes lantern-pulse { from { opacity: 0.88; } to { opacity: 1; } }
+  /* Her hand lantern's own pool, moved with her. Night only. */
+  .yard__glow--hand {
+    inset: auto;
+    left: calc(var(--x0) + (var(--hx, 0) - 26) * var(--px));
+    top: calc(var(--y0) + (var(--hy, 0) - 14) * var(--px));
+    width: calc(52 * var(--px));
+    height: calc(52 * var(--px));
+  }
+  [data-band="golden"] .yard__glow--hand { display: none; }
+  [data-band="night"] .plot__plank { z-index: 10; }
+
+  /* Focus (design §9.1): paper inside, near-black wood outside, above the
+     tint, so one of the two bands clears 3:1 on any ground. */
+  .plot:focus-visible, .plot__info:focus-visible {
+    outline: 3px solid var(--color-sand-50);
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--color-wood-950);
+    border-radius: var(--radius-sm);
+    z-index: 10;
+  }
+  .plot:focus-visible + .plot__info { z-index: 10; }
+  :focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+
+  /* ── Sheet (design §6.12) for SC-02, minimal: paper with a wood edge. ── */
   dialog.sheet {
     position: fixed;
     inset: auto 0 0 0;
@@ -414,20 +429,27 @@
     max-width: 30rem;
     max-height: 90dvh;
     overflow-y: auto;
-    padding: var(--spacing-6) var(--spacing-4)
+    padding: var(--spacing-3) var(--spacing-4)
              calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
     color: var(--c-text-primary);
     background-color: var(--c-surface-raised);
-    border: 1px solid var(--c-border-default);
-    border-bottom: 0;
+    border: 0;
+    border-top: 3px solid var(--c-field-wood);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
   dialog.sheet[open] { animation: sheet-up 350ms var(--ease-emphasized) both; }
   dialog.sheet::backdrop {
-    background-color: color-mix(in oklab, var(--c-surface-page) 70%, transparent);
+    background-color: color-mix(in oklab, #0c101c 60%, transparent);
   }
   @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
+  .sheet__twine { /* a short length of twine where a grab handle would be */
+    width: 44px;
+    height: 4px;
+    margin: 0 auto var(--spacing-3);
+    background-image: repeating-linear-gradient(115deg,
+      var(--c-field-wood) 0 4px, var(--c-surface-sunken) 4px 6px);
+    border-radius: 2px;
+  }
   .sheet__title {
     margin: 0 0 var(--spacing-4);
     font-size: var(--text-lg);
@@ -436,10 +458,7 @@
   .sheet__title:focus { outline: none; }
 
   /* RollingWindowIndicator, full variant (design §6.5): seven identical marks. */
-  .mark-row {
-    display: flex;
-    gap: var(--spacing-2);
-  }
+  .mark-row { display: flex; gap: var(--spacing-2); }
   .mark {
     width: 20px;
     height: 20px;
@@ -456,45 +475,32 @@
     color: var(--c-text-secondary);
   }
 
-  .actions {
-    display: flex;
-    gap: var(--spacing-3);
-    flex-wrap: wrap;
-  }
+  .actions { display: flex; gap: var(--spacing-3); flex-wrap: wrap; }
   .btn {
     appearance: none;
     min-height: 44px;
     min-width: 44px;
     padding: 0 var(--spacing-4);
     font: inherit;
+    font-weight: 500;
     color: var(--c-text-primary);
-    background-color: var(--c-surface-sunken);
+    background-color: var(--c-surface-raised);
     border: 1px solid var(--c-border-default);
     border-radius: var(--radius-md);
     cursor: pointer;
     touch-action: manipulation;
+  }
+  .btn[aria-pressed="true"] {
+    color: var(--c-text-inverse);
+    background-color: var(--c-brand);
+    border-color: var(--c-brand);
   }
   .btn--quiet {
     color: var(--c-text-tertiary);
     background-color: transparent;
     font-size: var(--text-sm);
   }
-  .btn--quiet[data-copied] {
-    border-color: var(--c-brand);
-    color: var(--c-brand);
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  .btn--quiet[data-copied] { border-color: var(--c-brand); color: var(--c-brand); }
 
   /* Developer menu — prototype-only, rendered only on localhost / file://.
      Never present on the published page. */
@@ -502,7 +508,7 @@
     position: fixed;
     right: calc(env(safe-area-inset-right, 0px) + var(--spacing-3));
     bottom: calc(env(safe-area-inset-bottom, 0px) + var(--spacing-3));
-    z-index: 10;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -511,7 +517,7 @@
   }
   .dev__panel {
     display: grid;
-    grid-template-columns: repeat(3, auto);
+    grid-template-columns: repeat(6, 1fr);
     gap: var(--spacing-2);
     padding: var(--spacing-3);
     background-color: var(--c-surface-raised);
@@ -525,12 +531,14 @@
     color: var(--c-text-secondary);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  .dev .btn { font-size: var(--text-sm); padding: 0 var(--spacing-3); }
-  .dev__wide { grid-column: span 3; }
-  .dev__toggle { border-style: dashed; color: var(--c-text-tertiary); }
+  .dev .btn { font-size: var(--text-sm); padding: 0 var(--spacing-2); grid-column: span 2; }
+  .dev .dev__half { grid-column: span 3; }
+  .dev .dev__wide { grid-column: 1 / -1; }
+  .dev .dev__toggle { padding: 0 var(--spacing-3); border-style: dashed; }
 
-  /* prefers-reduced-motion (design §8.5): the end state is the information;
-     the plant and the sheet appear at once, with no movement. */
+  /* prefers-reduced-motion (design §8.5): the end state is the information.
+     Plants and the sheet appear at once; the script places her instead of
+     walking her; nothing loops. */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -538,27 +546,26 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    .figure--owner.is-idle, .figure--partner,
+    .plot__plant--sway, .yard__glow--lamps { animation: none !important; }
   }
 </style>
 </head>
 <body>
-<div class="path" aria-hidden="true"></div>
-<div class="vine vine--l" aria-hidden="true"></div>
-<div class="vine vine--r" aria-hidden="true"></div>
-<main>
-  <div id="grove" class="garden" role="group" aria-label="The grove">
-    <div class="board">
-      <div class="board__lantern" aria-hidden="true"></div>
-      <div class="board__frame">
-        <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
-      </div>
-    </div>
-    <div class="lamp lamp--a" aria-hidden="true"></div>
-    <div class="lamp lamp--b" aria-hidden="true"></div>
+<main class="garden-canvas" id="canvas">
+  <div class="path" aria-hidden="true"></div>
+  <div class="yard" id="yard" role="group" aria-label="The grove">
+    <ol class="yard__plots" id="plots"></ol>
   </div>
+  <div class="yard__tint" aria-hidden="true"></div>
+  <div class="yard__glow yard__glow--lamps" id="glow" aria-hidden="true"></div>
+  <div class="yard__glow yard__glow--hand" id="hand-glow" aria-hidden="true"></div>
+  <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
 </main>
+<div id="coming" class="coming" aria-hidden="true" hidden></div>
 
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet__twine" aria-hidden="true"></div>
   <h2 id="sheet-title" class="sheet__title" tabindex="-1"></h2>
   <div id="sheet-marks" class="mark-row" role="img"></div>
   <p id="sheet-window" class="window"></p>
@@ -584,6 +591,7 @@
   var STATE_KEY = "dg-loop-v1";
   var LOG_KEY = "dg-loop-log-v1";
   var CLOCK_KEY = "dg-loop-debug-days"; // prototype-only debug clock
+  var BAND_KEY = "dg-loop-debug-band"; // prototype-only light band
 
   // ── Storage (LOOP-PROTOTYPE §4: localStorage is an allowed deviation) ───
   function read(key, fallback) {
@@ -680,27 +688,26 @@
   }
 
   // ── Pixel-art sprites (prototype art, not the M4 sheets) ────────────────
-  // Every sprite is a 32x32 grid. The plant stands on a clay mound (rows
+  // Every sprite is a 32x32 grid. The plant stands on a soil mound (rows
   // 30-31), its stem on column 15, and its top row is at 30 - H, with
   // H = 8 / 14 / 20 / 26 for seedling / sprout / bud / bloom (design §6.3).
   // Stamps are ASCII: "." is empty; lower-case keys are shared colours,
   // upper-case keys are the family's own (design §3.8 variety colours).
   var SHARED = {
-    l: "#8bc18c", // moss-300  leaf light
-    m: "#68a76a", // moss-400  leaf mid
-    g: "#448a48", // moss-500  leaf
-    s: "#2d6c32", // moss-600  stem
-    d: "#1f5123", // moss-700  leaf shadow
-    o: "#8f432b", // clay-600  soil
-    O: "#6d301d", // clay-700  soil shadow
-    e: "#2e1802"  // wood-900  petal edge: shared, so a hybrid tint leaves it alone
+    l: "#bcd4a0", // grass-200 leaf light
+    m: "#a0bd7b", // grass-300 leaf mid
+    g: "#82a256", // grass-400 leaf
+    s: "#63842f", // grass-500 stem
+    d: "#4a6718", // grass-600 leaf shadow
+    o: "#a06841", // soil-500  mound
+    O: "#613a1e"  // soil-700  mound shadow
   };
   var FAMILY = {
     foxglove:  { A: "#7a4a86", B: "#c76a92", C: "#e8e2d0", D: "#a86a94" },
     sunflower: { A: "#d8a328", B: "#e0a52c", C: "#6b4423", D: "#c08a26", E: "#8e4a2c" },
-    bluebell:  { A: "#4a7fb5", B: "#5f86c0", C: "#3f96b8", D: "#2d7db9" },
+    bluebell:  { A: "#4a7fb5", B: "#5f86c0", C: "#3f96b8", D: "#4a7fb5" },
     tomato:    { A: "#b8452f", B: "#c9543f", C: "#d1bf53", D: "#8e4a2c" },
-    marigold:  { A: "#d18a20", B: "#e0a52c", C: "#c98a2e", D: "#a9651b" },
+    marigold:  { A: "#d18a20", B: "#e0a52c", C: "#c98a2e", D: "#c08a26" },
     iris:      { A: "#6e56b1", B: "#8e74b4", C: "#d1bf53", D: "#7a4a86" }
   };
   var HEIGHT = [8, 14, 20, 26];
@@ -783,6 +790,11 @@
     { 12: 8, 13: 12, 17: 11, 18: 7 },
     { 12: 10, 13: 15, 17: 14, 18: 9 }];
 
+  function shade(hex) { // 58 % of each channel: the same hue, darker
+    return "#" + [1, 3, 5].map(function (i) {
+      return ("0" + Math.round(parseInt(hex.substr(i, 2), 16) * 0.58).toString(16)).slice(-2);
+    }).join("");
+  }
   var spriteCache = {};
   function spriteSvg(family, stage) {
     var key = family + stage;
@@ -853,7 +865,8 @@
 
     // Petal edge (owner decision, 2026-12-21): light comes from the top-left,
     // so an empty pixel just below or right of a flower pixel takes the
-    // shared dark edge. Upper-case keys are the family's flower colours.
+    // petal's own outline shade, a darker step of the family's flower colour
+    // (SPRITE-BRIEF §2 rule 6). Upper-case keys are the flower colours.
     if (stage >= 2) {
       var isFlower = function (c) { return c >= "A" && c <= "Z" && c !== "O"; };
       var edge = [];
@@ -868,7 +881,7 @@
       edge.forEach(function (i) { grid[i] = "e"; });
     }
 
-    // The clay mound.
+    // The soil mound.
     for (var x = 12; x <= 18; x++) put(x, 30, "o");
     for (x = 10; x <= 20; x++) put(x, 31, "O");
 
@@ -883,7 +896,7 @@
         while (rx + run < 32 && grid[ry * 32 + rx + run] === ch) run++;
         if (ch !== ".") {
           rects += '<rect x="' + rx + '" y="' + ry + '" width="' + run +
-            '" height="1" fill="' + (pal[ch] || SHARED[ch]) + '"/>';
+            '" height="1" fill="' + (ch === "e" ? shade(pal.A) : pal[ch] || SHARED[ch]) + '"/>';
         }
         rx += run;
       }
@@ -895,183 +908,517 @@
   }
   window.dgSprite = spriteSvg; // for the dev contact sheet check
 
-  // ── DOM ─────────────────────────────────────────────────────────────────
-  var grove = document.getElementById("grove");
-  var hint = document.getElementById("hint");
-  var beds = {};
-
-  // ── Scenery tiles: grass and vines, drawn once to a canvas ──────────────
-  var SCENE = {
-    a: "#1f5123", // moss-700  grass tuft
-    b: "#2d6c32", // moss-600  grass tuft, vine stem
-    g: "#448a48", // moss-500  vine leaf
-    m: "#68a76a", // moss-400  vine leaf light
-    d: "#0d240e", // moss-900  vine shadow
-    x: "#2e1802", // wood-900  path pebble shadow
-    y: "#663800", // wood-700  path pebble
-    P: "#8e74b4", // perennial lavender (design §3.8)
-    K: "#c76a92", // foxglove pink (design §3.8)
-    c: "#6d301d", // clay-700  furrow, wet-soil glint
-    r: "#4d2214", // clay-800  wet furrow
-    n: "#2e1802", // wood-900  lamp frame, shadow side
-    w: "#874b00", // wood-600  lamp post, lit side
-    v: "#663800", // wood-700  lamp cap
-    L: "#dda471", // wood-300  lamp glass
-    W: "#efc099"  // wood-200  lamp light (stays below the notice paper)
+  // ── Scene art: drawn once at load into image tiles and sprites ──────────
+  // The page is DOM elements with sprite backgrounds, not a live canvas. All
+  // coordinates are art pixels in a yard 120 wide (design §11.1).
+  var C = {
+    grass: "#82a256", grassD: "#63842f", grassL: "#a0bd7b", grassDD: "#4a6718",
+    soil: "#804f2c", soilD: "#613a1e", soilL: "#a06841", wet: "#613a1e", wetD: "#452915", glint: "#d5a686",
+    sand: "#d7c9aa", sandD: "#c0b088", sandL: "#e7dfcc",
+    wood: "#a16a25", woodD: "#623b04", woodL: "#bd894f", woodDD: "#452905",
+    paper: "#f4f0e6", ink: "#190e03",
+    wall: "#f2dbc4", wallD: "#e9c39c",
+    roof: "#b15c3d", roofD: "#8e4328", roofL: "#ce7d60",
+    teal: "#006a6a", tealD: "#005050", tealL: "#008989", tealP: "#6ac2c2",
+    lit: "#f4ddb2", glow: "#ecc47c", glowD: "#d9a845", dark: "#49598e", darkD: "#36426c",
+    pink: "#c76a92", gold: "#e0a52c", lilac: "#8e74b4", // design §3.8
+    // The figures' own tones (design §6.23, §6.24; SPRITE-BRIEF §3.7, §3.8).
+    skin: "#f1c7a3", skinD: "#d9a47f", cheek: "#e7a68f", mouth: "#c9806d",
+    hair: "#6b4426", hairD: "#4e2f1a", hairL: "#86593a",
+    sweater: "#a13a5c", sweaterD: "#782a45", sweaterL: "#bf5577",
+    jeans: "#4b5a7a", jeansD: "#3a4762",
+    wine: "#7a2e3a", wineD: "#5a2029", wineL: "#94404b", shirt: "#5e7a52", shirtD: "#475e3e"
   };
-  var GRASS = [
-    "................", "..a.........b...", ".aba............", "................",
-    "........a.......", ".......a.a......", "................", "...b............",
-    "..............a.", ".............a.a", "................", ".....a..........",
-    "....a.b.........", "................", "..........b.....", ".........a.a...."
-  ];
-  var VINE = [
-    "d..b....", "d.mb....", "dmgb....", "d.gb....", "d..b....", "d...b...", "d...bg..",
-    "d...bgm.", "d...bg..", "d...b...", "d..b....", "dP.b....", "PKPb....", "dP.b....",
-    "d..b....", "d...b...", "d...b...", "d.mgb...", "d.gdb...", "d...b...", "d...b...",
-    "d..b....", "d..bg...", "d..bgm..", "d..b....", "d..b....", "d..b....", "d...b...",
-    "d...bK..", "d...b...", "d..b....", "d..b...."
-  ];
-  // A second grass tile; the lawn tile is the two composed with a mirror,
-  // so the repeat is 32 px and harder to spot.
-  var GRASS_B = [
-    "................", "......b.........", ".....aba........", "................",
-    ".a..............", "a.a.........a...", "...........a.a..", "................",
-    "........b.......", "................", "..a.............", ".aba........a...",
-    "...........a.a..", "................", "......a.........", ".....a.a........"
-  ];
-  function mirrorRows(rows) {
-    return rows.map(function (r) { return r.split("").reverse().join(""); });
+  function hash(x, y) {
+    var n = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
   }
-  var LAWN = GRASS.map(function (r, i) { return r + mirrorRows(GRASS_B)[i]; })
-    .concat(GRASS_B.map(function (r, i) { return r + mirrorRows(GRASS)[i]; }));
-  // Three vine variants stacked. Each starts and ends with the stem on
-  // column 3, so they join without a seam.
-  function vineVariant(start, flowers) {
-    var rows = VINE.slice(start).concat(VINE.slice(0, start))
-      .map(function (r) { return r.replace(/[PK]/g, "."); });
-    flowers.forEach(function (f) {
-      var r = rows[f[0]].split(""); r[f[1]] = f[2]; rows[f[0]] = r.join("");
-    });
-    return rows;
-  }
-  var VINES = VINE
-    .concat(vineVariant(12, [[6, 5, "K"], [6, 6, "P"]]))
-    .concat(vineVariant(24, [[9, 1, "P"], [10, 1, "K"], [10, 2, "P"], [11, 1, "P"]]));
-  // Soil, 32x16: furrow rows every fourth pixel; the wet tile adds four
-  // light glints on the furrow tops (four per bed).
-  var SOIL_DRY = [], SOIL_WET = [];
-  for (var sy = 0; sy < 16; sy++) {
-    var furrow = sy % 4 === 3;
-    SOIL_DRY.push(furrow ? new Array(33).join("c") : new Array(33).join("."));
-    SOIL_WET.push(furrow ? new Array(33).join("r") : new Array(33).join("."));
-  }
-  [[2, 6], [2, 23], [10, 14], [10, 28]].forEach(function (g) {
-    var r = SOIL_WET[g[0]].split(""); r[g[1]] = "c"; r[g[1] + 1] = "c"; SOIL_WET[g[0]] = r.join("");
-  });
-  // Warm lights: a lantern for the board, a lamp post for the path.
-  var LANTERN = ["..n..", ".nvn.", "nLWLn", "nWWWn", "nLWLn", ".nnn."];
-  var LAMP = ["...nnn...", "..nvvvn..", ".nvvvvvn.", "..nLWLn..", "..nWWWn..", "..nLWLn..",
-    "..nnnnn..", "...nwn..."];
-  for (var ly = 0; ly < 22; ly++) LAMP.push("...wwn...");
-  LAMP.push("..nwwwn..", ".nnwwwnn.");
-  var PATH = ["........", ".y......", ".x...y..", "......x.", "...y....", "........", "y.....y.", "x....x.."];
-  function tileUrl(rows, mirror) {
+  // Draws with paint(R) on a w x h grid; R(x, y, w, h, colour, alpha?).
+  function image(w, h, paint) {
     var c = document.createElement("canvas");
-    c.width = rows[0].length;
-    c.height = rows.length;
+    c.width = w; c.height = h;
     var ctx = c.getContext("2d");
     if (!ctx) return "none";
-    rows.forEach(function (row, y) {
-      for (var x = 0; x < row.length; x++) {
-        var ch = row.charAt(mirror ? row.length - 1 - x : x);
-        if (ch === ".") continue;
-        ctx.fillStyle = SCENE[ch];
-        ctx.fillRect(x, y, 1, 1);
-      }
+    paint(function (x, y, rw, rh, col, a) {
+      ctx.globalAlpha = a || 1;
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(rw), Math.floor(rh));
     });
     return 'url("' + c.toDataURL("image/png") + '")';
   }
-  var rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--grass-tile", tileUrl(LAWN, false));
-  rootStyle.setProperty("--path-tile", tileUrl(PATH, false));
-  rootStyle.setProperty("--vine-l", tileUrl(VINES, false));
-  rootStyle.setProperty("--vine-r", tileUrl(VINES, true));
-  rootStyle.setProperty("--soil-dry", tileUrl(SOIL_DRY, false));
-  rootStyle.setProperty("--soil-wet", tileUrl(SOIL_WET, false));
-  rootStyle.setProperty("--lantern", tileUrl(LANTERN, false));
-  rootStyle.setProperty("--lamp", tileUrl(LAMP, false));
+  function shifted(R, dx, dy) {
+    return function (x, y, w, h, c, a) { R(x + dx, y + dy, w, h, c, a); };
+  }
+  function shadow(R, x, y, w, h) { R(x, y, w, h, C.grassDD, 0.45); }
 
-  HABITS.forEach(function (h, index) {
-    var cell = document.createElement("div");
-    cell.className = "cell";
-    // Beds down the left and right; DOM order is row by row, so focus
-    // order follows the picture.
-    cell.style.gridColumn = index % 2 ? "3" : "1";
-    cell.style.gridRow = String(Math.floor(index / 2) + 1);
+  var rootStyle = document.documentElement.style;
+
+  // The lawn: a 64 px tile that wraps, so the repeat has no seam.
+  rootStyle.setProperty("--img-lawn", image(64, 64, function (R) {
+    for (var y = 0; y < 64; y++) for (var x = 0; x < 64; x++) {
+      var v = hash(x, y);
+      if (v < 0.045) R(x, y, 1, 1, C.grassD, 0.55);
+      else if (v > 0.95) R(x, y, 1, 1, C.grassL);
+    }
+    for (var i = 0; i < 34; i++) {
+      var bx = Math.floor(hash(i, 1) * 64), by = Math.floor(hash(i, 2) * 64);
+      R(bx, by, 1, 1, C.grassD);
+      R(bx, (by + 1) % 64, 1, 1, C.grassD);
+      R((bx + 1) % 64, (by + 63) % 64, 1, 1, C.grassL);
+    }
+  }));
+  // The sand path: ragged edges and flat stepping stones, 72 px repeat.
+  rootStyle.setProperty("--img-path", image(22, 72, function (R) {
+    for (var y = 0; y < 72; y++) {
+      var l = 1 + Math.round(hash(1, y >> 2)), r = 21 - Math.round(hash(2, y >> 2));
+      R(l, y, r - l, 1, C.sand);
+      R(l, y, 1, 1, C.sandD);
+      R(r - 1, y, 1, 1, C.sandD);
+    }
+    for (var k = 0; k < 8; k++) {
+      var sx = 4 + (k % 2) * 8, sy = 3 + k * 9;
+      R(sx, sy, 5, 3, C.sandD);
+      R(sx + 1, sy, 3, 1, C.sandL);
+    }
+  }));
+
+  // Soil cut into the lawn, 40 x 32, ragged so no two plots match.
+  function soilImage(seed, wet) {
+    var base = wet ? C.wet : C.soil, dark = wet ? C.wetD : C.soilD;
+    return image(40, 32, function (R0) {
+      var R = shifted(R0, 3, 3), W = 34, H = 26;
+      for (var y = 0; y < H; y++) {
+        var edge = y < 2 || y > H - 3;
+        var inset = edge ? 2 + Math.round(hash(seed, y) * 2) : Math.round(hash(seed, y) * 1.4);
+        R(inset, y, W - inset * 2, 1, base);
+        if (y % 6 === 3) {
+          for (var x = inset + 2; x < W - inset - 2; x++) if (hash(x, y) > 0.3) R(x, y, 1, 1, dark);
+        }
+        R(inset, y, 1, 1, dark);
+        if (y === 0) R(inset, y, W - inset * 2, 1, dark);
+      }
+      for (var k = 0; k < 14; k++) { // grass fringe over the edge
+        var gx = Math.floor(hash(k, seed + 9) * (W - 1)), gy = k % 2 ? -1 : H - 2;
+        R(gx, gy, 1, 2, C.grassD);
+        R(gx + 1, gy, 1, 1, C.grassL);
+      }
+      if (wet) {
+        for (var j = 0; j < 8; j++) {
+          R(4 + Math.floor(hash(j, seed) * 26), 3 + Math.floor(hash(seed, j) * 20), 1, 1, C.glint);
+        }
+      }
+    });
+  }
+  // A plot that is not open: wild grass and a stake. Scenery here.
+  function wildImage(seed) {
+    return image(40, 32, function (R0) {
+      var R = shifted(R0, 3, 3);
+      for (var k = 0; k < 30; k++) {
+        var gx = 3 + Math.floor(hash(seed, k) * 28), gy = 2 + Math.floor(hash(k, seed) * 22);
+        R(gx, gy, 1, 2, C.grassDD);
+        R(gx, gy + 2, 1, 1, C.grassD);
+        R(gx - 1, gy + 1, 1, 1, C.grassL);
+      }
+      shadow(R, 19, 18, 4, 2);
+      R(16, 6, 3, 14, C.woodD); R(17, 5, 1, 14, C.wood);
+    });
+  }
+
+  function drawHouse(R0, lit) { // 120 x 72, placed at y 6
+    var R = shifted(R0, -5, -6);
+    shadow(R, 18, 72, 100, 4);
+    R(15, 36, 100, 36, C.wall); R(15, 62, 100, 10, C.wallD);
+    R(15, 36, 1, 36, C.wallD); R(114, 36, 1, 36, C.wallD);
+    for (var i = 0; i < 30; i++) {
+      R(8 + i * 1.6, 38 - i, 114 - i * 3.2, 1, i % 4 === 0 ? C.roofD : i > 24 ? C.roofL : C.roof);
+    }
+    R(8, 38, 114, 3, C.roofD); R(8, 38, 114, 1, C.roofL);
+    R(88, 8, 8, 16, C.roofD); R(89, 8, 6, 1, C.roofL);
+    [25, 89].forEach(function (x) {
+      var y = 45;
+      R(x - 1, y - 1, 18, 16, C.woodD);
+      R(x, y, 16, 14, lit ? C.glow : C.dark); R(x, y + 10, 16, 4, lit ? C.glowD : C.darkD);
+      if (lit) R(x + 1, y + 1, 5, 4, C.lit);
+      R(x + 7, y, 2, 14, C.woodD); R(x, y + 6, 16, 2, C.woodD);
+      R(x - 2, y + 15, 20, 3, C.woodD); R(x - 2, y + 15, 20, 1, C.wood);
+      for (var f = 0; f < 4; f++) R(x + f * 4, y + 13, 3, 2, f % 2 ? C.gold : C.pink);
+    });
+    R(57, 46, 16, 26, C.woodD); R(58, 47, 14, 25, C.wood); R(58, 47, 14, 1, C.woodL);
+    R(65, 48, 1, 24, C.woodD, 0.5); R(69, 60, 1, 1, C.glow);
+  }
+  function drawPorch(R0, lit) { // 52 x 52, placed at x -5, y 66
+    var R = shifted(R0, 0, -66);
+    shadow(R, 6, 114, 44, 3);
+    R(3, 80, 45, 32, C.woodD); R(4, 81, 43, 30, C.wood);
+    for (var y = 83; y < 111; y += 3) R(4, y, 43, 1, C.woodL);
+    R(4, 75, 43, 12, C.wallD); // the wall behind the bench
+    R(12, 86, 26, 4, C.woodD); R(12, 90, 26, 2, C.woodDD);
+    R(13, 92, 2, 5, C.woodDD); R(35, 92, 2, 5, C.woodDD);
+    R(3, 72, 3, 42, C.woodDD); R(45, 72, 3, 42, C.woodDD);
+    for (var i = 0; i < 6; i++) R(1 + i, 72 - i, 49 - i * 2, 1, i % 2 ? C.tealD : i > 3 ? C.tealL : C.teal);
+    R(1, 72, 49, 3, C.tealD); R(1, 72, 49, 1, C.tealL);
+    R(40, 75, 1, 2, C.woodDD); R(39, 77, 3, 4, lit ? C.glow : C.dark); // porch lamp
+    R(39, 77, 3, 1, C.woodDD); if (lit) R(40, 78, 1, 2, C.lit);
+    R(3, 101, 45, 2, C.woodDD); R(3, 101, 45, 1, C.woodL); R(3, 108, 45, 2, C.woodDD);
+    for (var x = 6; x < 46; x += 5) R(x, 103, 1, 5, C.woodD);
+  }
+  function drawDogHouse(R0) { // 44 x 42, placed at x 80, y 76
+    var R = shifted(R0, -85, -76);
+    shadow(R, 90, 113, 36, 3);
+    R(90, 92, 34, 22, C.woodD); R(91, 93, 32, 21, C.woodL);
+    for (var y = 96; y < 114; y += 4) R(91, y, 32, 1, C.wood);
+    for (var i = 0; i < 16; i++) {
+      R(86 + i, 94 - i, 42 - i * 2, 1, i % 3 === 0 ? C.tealD : i > 11 ? C.tealL : C.teal);
+    }
+    R(101, 101, 12, 13, C.woodDD); R(102, 99, 10, 2, C.woodDD);
+    R(92, 107, 8, 5, C.wood); R(92, 107, 8, 1, C.woodD); // flower box
+    R(93, 106, 1, 1, C.pink); R(95, 105, 1, 2, C.gold); R(97, 106, 1, 1, C.pink); R(98, 105, 1, 2, C.gold);
+  }
+  function drawLamp(R, lit) { // 8 x 48; the post is on columns 2-3
+    shadow(R, 4, 45, 4, 2);
+    R(2, 7, 2, 40, C.woodD); R(2, 7, 1, 40, C.wood);
+    R(1, 0, 4, 1, C.woodDD); R(0, 1, 6, 7, C.woodDD);
+    R(1, 2, 4, 5, lit ? C.glow : C.dark); R(1, 6, 4, 1, lit ? C.glowD : C.darkD);
+    if (lit) R(2, 3, 2, 2, C.lit);
+  }
+
+  // Her sheet: 5 columns (stand, blink, step, step, water) by 4 rows
+  // (down, up, right, left), 16 x 24 each.
+  var FACES = { down: 0, up: 1, right: 2, left: 3 };
+  function drawOwner(R0, row, col, lantern) {
+    var side = row >= 2, back = row === 1, flip = row === 3;
+    var water = col === 4, blink = col === 1;
+    var step = col === 2 ? 0 : col === 3 ? 1 : -1;
+    function Q(x, y, w, h, c) { R0(col * 16 + (flip ? 16 - x - w : x), row * 24 + y, w, h, c); }
+    Q(4, 1, 8, 2, C.hair); Q(3, 2, 10, 3, C.hair); Q(4, 1, 4, 1, C.hairL);
+    Q(3, 5, 1, 5, C.hair); Q(12, 5, 1, 5, C.hair);
+    if (back) {
+      Q(3, 3, 10, 6, C.hair); Q(5, 4, 2, 5, C.hairL);
+    } else if (side) {
+      Q(5, 4, 7, 6, C.skin); Q(4, 4, 4, 6, C.hair); Q(5, 4, 7, 1, C.hair);
+      Q(9, 7, 1, 1, blink ? C.skinD : C.ink); Q(10, 8, 1, 1, C.cheek); Q(10, 9, 1, 1, C.mouth);
+    } else {
+      Q(4, 4, 8, 6, C.skin);
+      Q(4, 4, 8, 1, C.hair); Q(4, 5, 2, 1, C.hair); Q(10, 5, 2, 1, C.hair); Q(7, 4, 1, 1, C.hairL);
+      Q(5, 7, 2, 1, blink ? C.skinD : C.ink); Q(9, 7, 2, 1, blink ? C.skinD : C.ink);
+      Q(5, 8, 1, 1, C.cheek); Q(10, 8, 1, 1, C.cheek); Q(7, 9, 2, 1, C.mouth);
+    }
+    Q(4, 10, 8, 7, C.sweater); Q(4, 16, 8, 1, C.sweaterD); Q(5, 10, 6, 1, C.sweaterL); Q(7, 12, 2, 1, C.sweaterD);
+    if (!back) Q(7, 10, 2, 1, C.skin);
+    Q(3, 11, 1, 5, C.sweater);
+    if (water) {
+      Q(12, 11, 2, 2, C.sweater); Q(13, 12, 1, 2, C.skin);
+      Q(12, 14, 3, 3, C.tealL); Q(12, 14, 3, 1, C.tealP); Q(15, 14, 1, 1, C.tealL); // the can
+      Q(15, 16, 1, 1, C.tealP); Q(14, 18, 1, 1, C.tealP); Q(15, 20, 1, 1, C.tealP); // drops
+    } else {
+      Q(12, 11, 1, 5, C.sweater); Q(3, 16, 1, 1, C.skin); Q(12, 16, 1, 1, C.skin);
+    }
+    if (lantern) {
+      var lx = water ? 0 : 12;
+      Q(lx + 1, 15, 1, 2, C.woodDD); Q(lx, 17, 3, 4, C.woodDD); Q(lx + 1, 18, 1, 2, C.lit);
+    }
+    if (back) { Q(3, 9, 10, 5, C.hair); Q(4, 14, 8, 1, C.hairD); Q(5, 9, 2, 4, C.hairL); }
+    else if (side) { Q(3, 10, 3, 4, C.hair); Q(3, 14, 3, 1, C.hairD); }
+    else { Q(3, 10, 2, 4, C.hair); Q(11, 10, 2, 4, C.hair); Q(3, 14, 2, 1, C.hairD); Q(11, 14, 2, 1, C.hairD); }
+    if (step === 0) { Q(5, 17, 3, 4, C.jeans); Q(8, 17, 3, 3, C.jeansD); Q(5, 21, 3, 2, C.woodDD); Q(8, 20, 3, 2, C.woodDD); }
+    else if (step === 1) { Q(5, 17, 3, 3, C.jeansD); Q(8, 17, 3, 4, C.jeans); Q(5, 20, 3, 2, C.woodDD); Q(8, 21, 3, 2, C.woodDD); }
+    else { Q(5, 17, 3, 4, C.jeans); Q(8, 17, 3, 4, C.jeansD); Q(5, 21, 3, 2, C.woodDD); Q(8, 21, 3, 2, C.woodDD); }
+  }
+  function ownerSheet(lantern) {
+    return image(80, 96, function (R) {
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) drawOwner(R, r, c, lantern);
+    });
+  }
+  // His sheet: seated, blink, mug lifted, sip. 17 x 26 each.
+  function drawPartner(R0, col) {
+    var R = shifted(R0, col * 17 - 17, -74), blink = col === 1;
+    R(20, 75, 8, 2, C.wine); R(19, 76, 10, 5, C.wine); R(20, 75, 3, 1, C.wineL);
+    R(20, 77, 8, 6, C.skin); R(20, 77, 8, 1, C.wine);
+    R(22, 79, 1, 1, blink ? C.skinD : C.ink); R(25, 79, 1, 1, blink ? C.skinD : C.ink);
+    R(20, 81, 8, 3, C.wine); R(21, 84, 6, 1, C.wineD); R(23, 82, 2, 1, C.skinD);
+    R(19, 85, 10, 6, C.shirt); R(19, 90, 10, 1, C.shirtD);
+    R(18, 86, 1, 4, C.shirt); R(18, 90, 1, 1, C.skin);
+    R(20, 91, 8, 3, C.jeansD); R(20, 94, 3, 4, C.jeansD); R(25, 94, 3, 4, C.jeansD);
+    R(20, 98, 3, 1, C.woodDD); R(25, 98, 3, 1, C.woodDD);
+    if (col < 2) { R(29, 86, 1, 4, C.shirt); R(29, 90, 1, 1, C.skin); R(30, 88, 3, 3, C.paper); R(31, 88, 1, 1, C.wood); }
+    else {
+      var my = col === 2 ? 84 : 81;
+      R(28, my + 2, 2, 88 - my, C.shirt); R(28, my + 1, 1, 1, C.skin);
+      R(col === 2 ? 28 : 26, my, 3, 3, C.paper);
+    }
+  }
+  // Four frames: tail up x2 (she comes from above), tail down x2.
+  function comingSheet(night) {
+    return image(64, 26, function (R0) {
+      for (var f = 0; f < 4; f++) (function (f) {
+        var Q = shifted(R0, f * 16, 0), up = f < 2, s = f % 2;
+        var by = up ? 2 : 10, rim = C.woodD, pap = night ? C.lit : C.paper, fp = night ? C.glowD : C.woodD;
+        Q(4, by, 8, 1, rim); Q(2, by + 1, 12, 1, rim); Q(1, by + 2, 14, 2, rim); Q(0, by + 4, 16, 6, rim);
+        Q(1, by + 10, 14, 2, rim); Q(2, by + 12, 12, 1, rim); Q(4, by + 13, 8, 1, rim);
+        Q(4, by + 1, 8, 12, pap); Q(2, by + 2, 12, 10, pap); Q(1, by + 4, 14, 6, pap);
+        if (up) { Q(6, by - 1, 4, 1, rim); Q(7, by - 2, 2, 1, rim); Q(6, by, 4, 1, pap); }
+        else { Q(6, by + 14, 4, 1, rim); Q(7, by + 15, 2, 1, rim); Q(6, by + 13, 4, 1, pap); }
+        var y = by + 2;
+        Q(5, y, 6, 2, C.hair); Q(4, y + 1, 8, 2, C.hair);
+        Q(5, y + 3, 6, 6, C.skin); Q(5, y + 3, 6, 1, C.hair); Q(5, y + 4, 1, 1, C.hair); Q(10, y + 4, 1, 1, C.hair);
+        Q(7, y + 2, 1, 1, C.hairL); Q(6, y + 5, 1, 1, C.ink); Q(9, y + 5, 1, 1, C.ink);
+        Q(5, y + 6, 1, 1, C.cheek); Q(10, y + 6, 1, 1, C.cheek); Q(7, y + 7, 2, 1, C.mouth);
+        Q(5, y + 9, 6, 1, C.sweater);
+        Q(4, y + 3, 1, 7, C.hair); Q(11, y + 3, 1, 7, C.hair);
+        if (night) { Q(12, y + 5, 1, 1, C.woodDD); Q(11, y + 6, 3, 4, C.woodDD); Q(12, y + 7, 1, 2, C.glow); }
+        var near = up ? 19 : 5, far = up ? 23 : 1;
+        Q(5, s ? near : far, 2, 2, fp); Q(9, s ? far : near, 2, 2, fp);
+      })(f);
+    });
+  }
+  rootStyle.setProperty("--img-owner", ownerSheet(false));
+  rootStyle.setProperty("--img-owner-night", ownerSheet(true));
+  rootStyle.setProperty("--img-partner", image(68, 26, function (R) { for (var c = 0; c < 4; c++) drawPartner(R, c); }));
+  rootStyle.setProperty("--img-coming", comingSheet(false));
+  rootStyle.setProperty("--img-coming-night", comingSheet(true));
+
+  // ── Light bands (design §3.10): chosen once, on page load ───────────────
+  var BANDS = ["morning", "day", "golden", "night"];
+  function bandOf(hour) {
+    return hour < 5 || hour >= 20 ? "night" : hour < 10 ? "morning" : hour < 17 ? "day" : "golden";
+  }
+  var devBand = read(BAND_KEY, null); // the dev menu's override; never set on the phone
+  var band = BANDS.indexOf(devBand) !== -1 ? devBand : bandOf(new Date().getHours());
+  var lit = band === "golden" || band === "night";
+  document.documentElement.dataset.band = band;
+  document.documentElement.dataset.theme = lit ? "dark" : "light";
+
+  // ── DOM ─────────────────────────────────────────────────────────────────
+  var canvas = document.getElementById("canvas");
+  var yard = document.getElementById("yard");
+  var plotList = document.getElementById("plots");
+  var hint = document.getElementById("hint");
+  var beds = {};
+  var ROW0 = 133, ROW_STEP = 52, LEFT_X = 2, RIGHT_X = 78;
+
+  function sprite(x, y, w, h, img, before) {
+    var el = document.createElement("div");
+    el.className = "sprite";
+    el.setAttribute("aria-hidden", "true");
+    [["--x", x], ["--y", y], ["--w", w], ["--h", h]].forEach(function (p) { el.style.setProperty(p[0], p[1]); });
+    if (img) el.style.backgroundImage = img;
+    yard.insertBefore(el, before || null);
+    return el;
+  }
+  sprite(0, 6, 120, 72, image(120, 72, function (R) { drawHouse(R, lit); }), plotList);
+  sprite(-5, 66, 52, 52, image(52, 52, function (R) { drawPorch(R, lit); }), plotList);
+  sprite(80, 76, 44, 42, image(44, 42, drawDogHouse), plotList);
+  var him = sprite(12, 74, 17, 26, null, plotList);
+  him.classList.add("figure", "figure--partner");
+  him.style.setProperty("--cols", 4);
+
+  var lampImg = image(8, 48, function (R) { drawLamp(R, lit); });
+  var lamps = [];
+  function slotX(i) { return i % 2 ? RIGHT_X : LEFT_X; }
+  function slotY(i) { return ROW0 + Math.floor(i / 2) * ROW_STEP; }
+
+  // The six bonus plots stay lawn with a stake: scenery, nothing to tap.
+  for (var b = HABITS.length; b < 12; b++) sprite(slotX(b), slotY(b), 40, 32, wildImage(b), plotList);
+
+  HABITS.forEach(function (h, i) {
+    var x = slotX(i), y = slotY(i), lampX = i % 2 ? 72 : 42;
+    sprite(lampX, y - 14, 8, 48, lampImg, plotList);
+    lamps.push([lampX + 3, y - 10]);
+
+    var slot = document.createElement("li");
+    slot.className = "plot-slot";
+    slot.style.setProperty("--x", x);
+    slot.style.setProperty("--y", y);
 
     var plot = document.createElement("button");
     plot.type = "button";
     plot.className = "plot";
-    plot.dataset.plot = "plot." + h.id;
-
+    plot.dataset.plot = "plot." + pad(i + 1);
     var soil = document.createElement("span");
     soil.className = "plot__soil";
     soil.setAttribute("aria-hidden", "true");
-
-    var caption = document.createElement("span");
-    caption.className = "plot__caption";
-    caption.setAttribute("aria-hidden", "true");
-
+    soil.style.setProperty("--soil-dry", soilImage(i, false));
+    soil.style.setProperty("--soil-wet", soilImage(i, true));
+    var bed = document.createElement("span");
+    bed.className = "plot__plant";
+    bed.setAttribute("aria-hidden", "true");
+    bed.addEventListener("animationend", function (e) {
+      if (e.target === bed) bed.classList.remove("plot__plant--sway");
+    });
     plot.appendChild(soil);
-    plot.appendChild(caption);
+    plot.appendChild(bed);
     plot.addEventListener("click", function () { tap(h.id); });
 
     var info = document.createElement("button");
     info.type = "button";
-    info.className = "info";
-    var mark = document.createElement("span");
-    mark.className = "info__mark";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "i";
-    info.appendChild(mark);
-    info.appendChild(document.createTextNode(h.name));
+    info.className = "plot__info";
+    info.setAttribute("aria-label", h.name + ". Details.");
+    var plank = document.createElement("span");
+    plank.className = "plot__plank";
+    plank.setAttribute("aria-hidden", "true");
+    plank.textContent = h.name;
+    info.appendChild(plank);
     info.addEventListener("click", function () { openSheet(h.id, info); });
 
-    cell.appendChild(plot);
-    cell.appendChild(info);
-    grove.appendChild(cell);
-    beds[h.id] = { plot: plot, soil: soil, caption: caption, habit: h, shown: null };
+    slot.appendChild(plot);
+    slot.appendChild(info);
+    plotList.appendChild(slot);
+    beds[h.id] = { plot: plot, bed: bed, habit: h, shown: null, index: i };
   });
 
+  // Each lamp's light: a small bright core, a halo, and a pool that falls
+  // mostly downward (design §6.27).
+  function lampLight(x, y, x0, y0, k, pane) {
+    function at(dy) { return "calc(" + x0 + " + " + x + " * var(--px)) calc(" + y0 + " + " + (y + dy) + " * var(--px))"; }
+    function c(name, pct) { return "color-mix(in srgb, var(--color-" + name + ") " + Math.round(pct * k) + "%, transparent)"; }
+    return [
+      pane ? "none" : "radial-gradient(circle calc(3.4 * var(--px)) at " + at(0) + ", " + c("lantern-100", 90) + ", " + c("lantern-200", 45) + " 50%, transparent)",
+      "radial-gradient(circle calc(9 * var(--px)) at " + at(0) + ", " + c("lantern-200", 42) + ", transparent)",
+      "radial-gradient(ellipse calc(16 * var(--px)) calc(24 * var(--px)) at " + at(11) + ", " + c("glow", 42) + ", " + c("glow", 18) + " 50%, transparent)"
+    ].join(", ");
+  }
+  if (lit) {
+    // Windows glow without a core, so their panes stay readable.
+    var spots = lamps.concat([[28, 46, true], [92, 46, true], [35, 79]]); // windows, porch lamp
+    document.getElementById("glow").style.backgroundImage =
+      spots.map(function (s) { return lampLight(s[0], s[1], "var(--x0)", "var(--y0)", 1, s[2]); }).join(", ");
+    document.getElementById("hand-glow").style.backgroundImage = lampLight(26, 14, "0px", "0px", 0.95);
+  }
+
+  // ── Her figure (design §6.23): follows the scroll, waters what is tapped ─
+  var PATH_X = 52, MIN_Y = 116, MAX_Y = 414, PACE = 40, STEP_MS = 160; // 40 art px per second
+  var her = sprite(PATH_X, MIN_Y, 16, 24, null);
+  her.classList.add("figure", "figure--owner");
+  her.style.setProperty("--cols", 5);
+  var handGlow = document.getElementById("hand-glow");
+  var coming = document.getElementById("coming");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var fig = { x: PATH_X, y: MIN_Y, face: "down", route: [], then: null, moving: false, last: 0, walked: 0, timer: 0 };
+  var WALK = [2, 0, 3, 0];
+
+  function scale() { return parseFloat(getComputedStyle(canvas).getPropertyValue("--scale")) || 3; }
+  function pose(col) {
+    var x = Math.round(fig.x), y = Math.round(fig.y);
+    her.style.setProperty("--x", x);
+    her.style.setProperty("--y", y);
+    her.style.setProperty("--row", FACES[fig.face]);
+    her.style.setProperty("--col", col);
+    her.classList.toggle("is-idle", !fig.moving && col === 0);
+    var handX = fig.face === "left" ? 2.5 : 13.5;
+    if (col === 4) handX = 16 - handX; // the can is in that hand now
+    handGlow.style.setProperty("--hx", x + handX);
+    handGlow.style.setProperty("--hy", y + 19);
+  }
+  function showComing(frame) {
+    var r = her.getBoundingClientRect();
+    var above = r.bottom <= 0, below = r.top >= window.innerHeight;
+    coming.hidden = !(fig.moving && (above || below));
+    if (coming.hidden) return;
+    coming.className = "coming " + (above ? "coming--above" : "coming--below");
+    coming.style.setProperty("--col", (above ? 0 : 2) + frame % 2);
+  }
+  function sway(fromY, toY) { // plants whose row she has just reached
+    Object.keys(beds).forEach(function (id) {
+      var row = slotY(beds[id].index) + 4;
+      if ((fromY < row && toY >= row) || (fromY > row && toY <= row)) beds[id].bed.classList.add("plot__plant--sway");
+    });
+  }
+  function walk(route, then) {
+    clearTimeout(fig.timer);
+    fig.route = route.slice();
+    fig.then = then || null;
+    if (still.matches) { // reduced motion: she is placed, not walked
+      var end = route[route.length - 1];
+      fig.x = end[0]; fig.y = end[1]; fig.route = [];
+      arrive();
+      return;
+    }
+    if (!fig.moving) { fig.moving = true; fig.last = 0; requestAnimationFrame(stride); }
+  }
+  function arrive() {
+    fig.moving = false;
+    fig.face = "down";
+    pose(0);
+    coming.hidden = true;
+    var then = fig.then;
+    fig.then = null;
+    if (then) then();
+  }
+  function stride(t) {
+    if (!fig.moving) return;
+    var dt = fig.last ? Math.min(t - fig.last, 100) : 0;
+    fig.last = t;
+    fig.walked += dt;
+    var left = PACE * dt / 1000;
+    while (fig.route.length) {
+      var p = fig.route[0], dx = p[0] - fig.x, dy = p[1] - fig.y;
+      if (!dx && !dy) { fig.route.shift(); continue; }
+      if (left <= 0) break;
+      var axis = dx ? "x" : "y", d = dx || dy, go = Math.min(left, Math.abs(d)), was = fig.y;
+      fig.face = axis === "x" ? (d < 0 ? "left" : "right") : (d < 0 ? "up" : "down");
+      fig[axis] = go === Math.abs(d) ? (axis === "x" ? p[0] : p[1]) : fig[axis] + (d < 0 ? -go : go);
+      left -= go;
+      if (axis === "y") sway(was, fig.y);
+    }
+    if (!fig.route.length) { arrive(); return; }
+    var frame = Math.floor(fig.walked / STEP_MS);
+    pose(WALK[frame % 4]);
+    showComing(frame);
+    requestAnimationFrame(stride);
+  }
+  function middleY() {
+    var top = yard.getBoundingClientRect().top;
+    return Math.round(Math.max(MIN_Y, Math.min(MAX_Y, (window.innerHeight / 2 - top) / scale() - 12)));
+  }
+  function followScroll() { walk([[PATH_X, fig.y], [PATH_X, middleY()]]); }
+  function goWater(id) {
+    var i = beds[id].index, y = slotY(i) + 5, right = i % 2 === 1;
+    // Nothing waits for her: the plant has already changed.
+    walk([[PATH_X, fig.y], [PATH_X, y], [right ? 56 : 48, y]], function () {
+      fig.face = right ? "right" : "left";
+      pose(4);
+      fig.timer = setTimeout(function () { fig.face = "down"; pose(0); }, still.matches ? STEP_MS : 1000);
+    });
+  }
+  function layout() { // a whole-pixel left edge keeps the art grid sharp
+    var w = document.documentElement.clientWidth;
+    rootStyle.setProperty("--x0", Math.floor((w - 120 * scale()) / 2) + "px");
+  }
+  layout();
+  window.addEventListener("resize", layout);
+  var scrollTimer = 0;
+  window.addEventListener("scroll", function () {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(followScroll, 160); // once, after scrolling stops
+  }, { passive: true });
+  fig.y = middleY();
+  pose(0);
+
+  // ── Plants and plot states ──────────────────────────────────────────────
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function setPlant(bed, stage, animate) {
-    var soil = bed.soil;
-    var prev = bed.shown;
-    if (prev === stage) return;
+    var box = bed.bed;
+    if (bed.shown === stage) return;
     bed.shown = stage;
-
     if (!animate) {
-      soil.textContent = "";
-      if (stage >= 0) soil.appendChild(makePlant(bed.habit.family, stage));
+      box.textContent = "";
+      if (stage >= 0) box.appendChild(makePlant(bed.habit.family, stage));
       return;
     }
-    // Cross-fade: the old block fades out while the new one fades in.
-    // Only the newest block is kept for the fade; anything older (a fade
+    // Only the newest plant is kept for the fade; anything older (a fade
     // whose animationend never fired, e.g. in a background tab) goes now.
-    while (soil.children.length > 1) soil.firstElementChild.remove();
-    var old = soil.firstElementChild;
+    while (box.children.length > 1) box.firstElementChild.remove();
+    var old = box.firstElementChild;
     if (old) {
-      old.setAttribute("class", "plant plant--out plant--to-" + stage);
+      old.setAttribute("class", "plant plant--out");
       old.addEventListener("animationend", function () { old.remove(); }, { once: true });
     }
-    if (stage >= 0) {
-      var el = makePlant(bed.habit.family, stage);
-      el.setAttribute("class", "plant plant--in plant--to-" + stage);
-      el.addEventListener("animationend", function () { el.setAttribute("class", "plant"); }, { once: true });
-      soil.appendChild(el);
-    }
+    var el = makePlant(bed.habit.family, stage);
+    el.setAttribute("class", "plant plant--to-" + stage);
+    el.addEventListener("animationend", function () { el.setAttribute("class", "plant"); }, { once: true });
+    box.appendChild(el);
   }
   function makePlant(family, stage) {
     var tpl = document.createElement("template");
@@ -1089,17 +1436,14 @@
       var stage = state.stages[h.id];
       var done = state.checkins[h.id].indexOf(today) !== -1;
       if (stage >= 0) anyPlant = true;
-
       setPlant(bed, stage, animateId === h.id);
-      bed.plot.classList.toggle("plot--empty", stage < 0);
       bed.plot.classList.toggle("plot--done", done);
 
-      // Captions: design §7.5 — `today`, `ready`, or the family name.
-      bed.caption.textContent = done ? "today" : stage < 0 ? "ready" : h.family;
-
       // Accessible name (design §6.2): habit, plant state, today.
-      var label = h.name + ".";
-      if (stage >= 0) label += " " + cap(h.family) + ", " + STAGES[stage] + ".";
+      var label = h.name + ". ";
+      if (stage < 0) label += "Ready.";
+      else if (stage === 3) label += cap(h.family) + " in flower.";
+      else label += cap(h.family) + ", " + STAGES[stage] + ".";
       if (done) label += " Today is done.";
       bed.plot.setAttribute("aria-label", label);
       bed.plot.dataset.stage = stage >= 0 ? STAGES[stage] : "";
@@ -1127,6 +1471,7 @@
       window: win, stage: STAGES[after], stageChanged: after !== before
     });
     render(after !== before ? id : null);
+    goWater(id);
   }
 
   // ── Sheet (SC-02, minimal) ──────────────────────────────────────────────
@@ -1234,8 +1579,13 @@
       '<button type="button" class="btn" data-days="-1">\u2212 1 day</button>' +
       '<button type="button" class="btn" data-days="1">+ 1 day</button>' +
       '<button type="button" class="btn" data-days="7">+ 7 days</button>' +
-      '<button type="button" class="btn dev__wide" data-act="tapall">Tap every bed</button>' +
-      '<button type="button" class="btn dev__wide" data-act="reset">Reset clock</button>' +
+      '<button type="button" class="btn dev__half" data-act="tapall">Tap every bed</button>' +
+      '<button type="button" class="btn dev__half" data-act="reset">Reset clock</button>' +
+      BANDS.map(function (b) {
+        return '<button type="button" class="btn dev__half" data-band-pick="' + b + '" aria-pressed="' +
+          (devBand === b) + '">' + b + "</button>";
+      }).join("") +
+      '<button type="button" class="btn dev__wide" data-band-pick="" aria-pressed="' + !devBand + '">Follow the clock</button>' +
       '<button type="button" class="btn dev__wide" data-act="clear">Clear all data</button>' +
     '</div>' +
     '<button type="button" class="btn dev__toggle" id="dev-toggle" aria-expanded="false" aria-controls="dev-panel">Dev</button>';
@@ -1256,6 +1606,11 @@
   panel.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.bandPick !== undefined) {
+      write(BAND_KEY, b.dataset.bandPick || null); // the band is read on load
+      location.reload();
+      return;
+    }
     if (b.dataset.days) {
       window.dgDebug.addDays(+b.dataset.days);
     } else if (b.dataset.act === "reset") {
@@ -1264,7 +1619,7 @@
       HABITS.forEach(function (h) { tap(h.id); });
     } else if (b.dataset.act === "clear") {
       if (!window.confirm("Clear every check-in, stage, log entry and the debug clock?")) return;
-      [STATE_KEY, LOG_KEY, CLOCK_KEY].forEach(function (k) { localStorage.removeItem(k); });
+      [STATE_KEY, LOG_KEY, CLOCK_KEY, BAND_KEY].forEach(function (k) { localStorage.removeItem(k); });
       location.reload();
       return;
     }

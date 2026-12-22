@@ -54,26 +54,26 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
   CSS. It copies the values it needs from `research/design/design-tokens.css`,
-  because GitHub Pages serves only `docs/` and cannot reach `research/`. The copied
-  values are from the token file before the redesign. The plant sprites use each
-  family's variety colours from design §3.8. No framework, no
+  because GitHub Pages serves only `docs/` and cannot reach `research/`. The plant
+  sprites use each family's variety colours from design §3.8. The only colours
+  outside those two sources are the two figures' skin, hair and clothes
+  (SPRITE-BRIEF §2.1). No framework, no
   build, no dependency. Nothing is added to `package.json`.
 - **SC-01 only, simplified:** the six core plots (`plot.01`, `plot.02`,
-  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions,
-  on one screen at 390 px, dark theme. **Layout (owner decision, 2026-12-21):** a
-  garden scene rather than a framed grid. An evening lawn with a dirt path down the
-  middle and static vines down both screen edges. The beds are raised wooden beds of
-  turned soil down the left and right, each with a plank sign bearing the habit's
-  name. A notice board stands on the path. Tapping a bed still records the habit in
-  one tap (R-23). The sign opens the habit sheet. The board is scenery: it carries
-  the empty-garden line and is not a way to record. A board or menu where habits are
-  ticked off was considered and rejected, because R-23 rejects a form, a checklist
-  and a separate log, and pillar 1 rules out a ledger. A bed done today shows
-  darker, watered soil.
-- **The look is not up to date yet.** The page was built before the golden-hour
-  farmyard redesign (design §1, §6.2, §11). It still has raised wooden beds, edge
-  vines, a notice board, bed captions and the earlier colour values, none of which
-  the design has now. It adopts the new look before the week of use starts.
+  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions, in the
+  golden-hour farmyard of design §1, §6 and §11. The farmhouse, the porch and the
+  dog house are at the top. A sand path runs down the middle, with three plots, their
+  name planks and lantern posts on each side. The yard scrolls down, never sideways;
+  at 390 × 844 all six plots are on the first screen. Tapping a bed records the
+  habit (R-23), and tapping its plank opens the habit sheet. A bed done today shows
+  darker, watered soil. The six bonus plots are drawn as wild grass with a stake.
+  They are scenery, with nothing to tap.
+- **Light** follows the clock once, on page load: morning, day, golden hour or
+  night (design §3.10). The sheet is light in the first two and dark in the last two.
+- **Two figures, as scenery** (FRD R-28). She walks the path to the middle of the
+  screen when scrolling stops, and waters the bed that was just tapped. The plant
+  changes at once and never waits for her. He sits on the porch. Neither reacts to
+  what has or hasn't been done. With reduced motion she is placed, not walked.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
@@ -81,30 +81,27 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 - **Stage** = `seedling` / `sprout` / `bud` / `bloom` on the plant's 1st / 3rd / 5th / 7th
   completed day (R-01, R-05). Stages never go down (R-04). Within one week this is the same
   number as the window, so a prototype that reads the stage from the window behaves the same.
-- **Feedback** is a cross-fade on the tapped bed, under 2 s, local and synchronous
+- **Feedback** is watered soil and, on a stage change, a short plant animation, under 2 s, local and synchronous
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
-- **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
+- **The habit detail sheet, minimal:** tapping a bed's name plank opens a sheet
   showing the habit's name and `N of the last 7`, with `Close`.
 - **Prototype pixel art** (owner decision, 2026-12-21; this replaces the flat
   placeholder blocks): each family has its own simple sprite for each of the four
   stages, drawn in the page as a 32 × 32 grid (inline SVG, `crispEdges`, integer
-  scale), with the stage heights 8 / 14 / 20 / 26 px and the stem on a clay mound.
+  scale), with the stage heights 8 / 14 / 20 / 26 px and the stem on a soil mound.
   The stages stay the FRD's four (R-01); there is no extra growth step. This is
   not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets,
   and nothing here becomes a sprite sheet. The debrief should note that the art may
-  have coloured the verdict on the loop. After the art research
-  ([`ART-RESEARCH.md`](../research/art-research/ART-RESEARCH.md)) the scene also
-  has light from the top-left on the beds, a plank-rim shadow and wet-soil glints,
-  petal edges, varied grass and vine tiles, and static warm lights: a lantern on
-  the board and two lamp posts on the path (owner decisions, 2026-12-21).
-  None of it moves.
+  have coloured the verdict on the loop. The house, soil, path and figures are
+  drawn by the page's script when it loads.
 - **A local usage log** (§5) for the debrief.
 
 ## 4. Scope — what it is not
 
 Not in the prototype: varieties (R-08), crosses (R-09–R-12), seasons (R-13–R-15),
 bonus plots (R-16–R-18), the wind-down (R-25), reminders, sound, the partner view,
-setup and passphrase, settings, export, error states, light theme.
+setup and passphrase, settings, export, error states. The season sign, the collection
+note and the Settings door are not in the yard; the door is only drawn.
 
 **Deliberate deviations from the app's invariants.** These are allowed here
 *only* because the prototype is thrown away. Each one is listed so that none of them
@@ -123,9 +120,7 @@ tokens), **NFR-010** (only strings from design §7.5, plus the six habit names a
 44 × 44 px tap targets (NFR-007).
 
 Copy used, all from design §7.5: the name plank (the habit's name),
-`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`. The
-page as built also shows the captions `today`, `ready` and the family name; they go
-when it adopts the new look.
+`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`.
 
 ---
 
@@ -136,12 +131,13 @@ The prototype stores, on the stand-in's device only:
 - each **open**: a local timestamp (on `load` and on `visibilitychange` to visible);
 - each **tap**: local timestamp, habit, and whether it recorded or was a no-op.
 
-The info sheet has a small `Copy log` action. It is a prototype-only debug control,
+The habit sheet has a small `Copy log` action. It is a prototype-only debug control,
 not product copy, so it is not added to design §7.5; it still passes the NFR-010
 regex. The stand-in copies the log into `DECISION.md` on day 8.
 
 For building and checking the prototype, a **developer menu** (a dashed `Dev`
-button: move the clock by days, tap every bed, reset the clock, clear all data)
+button: move the clock by days, tap every bed, reset the clock, pick a light band,
+clear all data)
 renders only when the page is served from `localhost`, `127.0.0.1` or `file://`.
 A static page cannot read `.env`, so the local origin is the dev switch. The
 published HTTPS page never shows it. It is not product copy and is not added to
