@@ -290,12 +290,16 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         garden: replaceHabit(current.garden, restored),
         pending,
         writeFailed: habitId,
-        motion: {
-          habitId,
-          kind: "rollback",
-          seq: ++motionSeq,
-          ...(leaving === undefined ? {} : { leaving }),
-        },
+        // Nothing to cross-fade when the plot looks as it did: keep the motion
+        // as it was, so the restored plant is not remounted and does not blink.
+        motion: looksAlike
+          ? current.motion
+          : {
+              habitId,
+              kind: "rollback",
+              seq: ++motionSeq,
+              ...(leaving === undefined ? {} : { leaving }),
+            },
       });
     },
   };

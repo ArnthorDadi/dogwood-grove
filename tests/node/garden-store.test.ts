@@ -162,6 +162,15 @@ describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
     expect(markup(store.getSnapshot())).toContain("plot__plant--leaving");
   });
 
+  it("fades a new seedling out over bare soil", async () => {
+    const { store } = await openStore(() => Promise.reject(new TypeError("Failed to fetch")));
+    await store.recordHabit("core.read");
+    const after = garden(store.getSnapshot());
+    expect(read(after)?.plants).toEqual([]);
+    expect(after.motion).toMatchObject({ kind: "rollback", leaving: { growth: 1 } });
+    expect(markup(store.getSnapshot())).toContain("plot__plant--leaving");
+  });
+
   it("fades nothing out when the rolled-back plant looked the same", async () => {
     let answer = () => Promise.resolve(jsonRes(seedling));
     const clock = { now: NOON };
@@ -169,10 +178,11 @@ describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
     await store.recordHabit("core.read");
     clock.now += 86_400_000;
     answer = () => Promise.reject(new TypeError("Failed to fetch"));
+    const shownBefore = garden(store.getSnapshot()).motion;
     await store.recordHabit("core.read"); // growth 2 is still a seedling
     const after = garden(store.getSnapshot());
-    expect(after.motion).toMatchObject({ kind: "rollback" });
-    expect(after.motion?.leaving).toBeUndefined();
+    expect(after.motion).toBe(shownBefore); // no remount, no blink
+    expect(markup(store.getSnapshot())).not.toContain("plot__plant--rollback");
     expect(read(after)?.marks.slice(-2)).toEqual([true, false]);
   });
 
