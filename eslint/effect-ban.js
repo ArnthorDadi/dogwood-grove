@@ -17,5 +17,9 @@ export const effectBanRules = {
       selector: `MemberExpression[property.name=/^(${BANNED.join("|")})$/]`,
       message: MESSAGE,
     },
+    {
+      selector: `ObjectPattern > Property[key.name=/^(${BANNED.join("|")})$/]`,
+      message: MESSAGE,
+    },
   ],
 };

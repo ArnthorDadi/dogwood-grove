@@ -1,6 +1,8 @@
 /**
- * The fixed error-code enum (FRD §8.3, FR-105). The 401 and 404 bodies are
- * identical (FR-103), so they share one message.
+ * The fixed error-code enum (FRD §8.3, FR-105). Messages are for the API body
+ * only; the client shows the design §7.5 copy, never these strings. 401 and 404
+ * share a message; whether their bodies must be fully identical (FR-103 vs the
+ * two codes in §8.3) is settled by the auth ticket.
  */
 const UNKNOWN = "That link doesn't work.";
 
