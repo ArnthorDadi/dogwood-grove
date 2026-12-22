@@ -83,12 +83,20 @@ export async function deriveForSetup(
   const kdf_salt = newSalt();
   const primary: KdfParams = { ...ARGON2_PRIMARY, kdf_salt };
   const started = now();
+  let slow: string | null = null;
   try {
     const token = await derive(passphrase, primary);
     if (now() - started <= FALLBACK_AFTER_MS) return { token, params: primary };
+    slow = token;
   } catch {
     // Could not allocate 64 MiB: fall through to Q1's fallback.
   }
   const fallback: KdfParams = { ...ARGON2_FALLBACK, kdf_salt };
-  return { token: await derive(passphrase, fallback), params: fallback };
+  try {
+    return { token: await derive(passphrase, fallback), params: fallback };
+  } catch (cause) {
+    // A slow 64 MiB token is still a good one.
+    if (slow !== null) return { token: slow, params: primary };
+    throw cause;
+  }
 }

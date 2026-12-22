@@ -115,6 +115,21 @@ describe("deriving the owner token (FR-043, FR-046, FR-049)", () => {
     expect(params).toMatchObject(ARGON2_FALLBACK);
   });
 
+  it("keeps a slow 64 MiB token when the fallback cannot run", async () => {
+    let clock = 0;
+    const { token, params } = await deriveForSetup(
+      "a sentence of twenty",
+      (_p, prm) => {
+        if (prm.kdf_memory_cost === ARGON2_FALLBACK.kdf_memory_cost)
+          return Promise.reject(new RangeError("no"));
+        clock += 1501;
+        return Promise.resolve("s".repeat(43));
+      },
+      () => clock,
+    );
+    expect({ token, params }).toMatchObject({ token: "s".repeat(43), params: ARGON2_PRIMARY });
+  });
+
   it("keeps 64 MiB when it finishes within 1.5 s", async () => {
     let clock = 0;
     const { params } = await deriveForSetup(

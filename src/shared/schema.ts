@@ -23,6 +23,8 @@ export const Timezone = z
   .string()
   .min(1)
   .max(64)
+  // An IANA zone name (§8.1), never a bare UTC offset such as "+05:00".
+  .regex(/^[A-Za-z][A-Za-z0-9_+\-/]*$/)
   .refine((zone) => {
     try {
       new Intl.DateTimeFormat("en", { timeZone: zone });

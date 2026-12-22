@@ -136,6 +136,7 @@ describe("POST /api/setup (FR-045, FR-046)", () => {
     ["a passphrase field", { ...validSetup(), passphrase: "correct horse battery staple" }],
     ["a short token", { ...validSetup(), token: "abc" }],
     ["an unknown timezone", { ...validSetup(), timezone: "Mars/Olympus" }],
+    ["a UTC offset in place of a zone name", { ...validSetup(), timezone: "+05:00" }],
     ["a 15-byte salt", { ...validSetup(), kdf_salt: bytesToBase64(new Uint8Array(15)) }],
     ["an unknown KDF", { ...validSetup(), kdf: "md5" }],
     ["a cheap Argon2id", { ...validSetup(), kdf_memory_cost: 1024 }],
