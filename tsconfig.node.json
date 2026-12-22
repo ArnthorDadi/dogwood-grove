@@ -5,5 +5,5 @@
     "types": [],
     "allowJs": true
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "eslint/effect-ban.js", "tests/node"]
+  "include": ["vite.config.ts", "vitest.config.ts", "eslint/effect-ban.js", "scripts", "tests/node"]
 }

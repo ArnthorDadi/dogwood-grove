@@ -42,3 +42,7 @@ __pycache__/
 
 # Her real-use notes, feedback and trial log (MILESTONES: owner decisions). Never commit.
 private/
+
+# Claude Code: personal settings and agent worktrees
+.claude/settings.local.json
+.claude/worktrees/

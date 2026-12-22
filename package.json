@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "build": "vite build",
+    "gates": "node scripts/gates.mjs",
     "deploy": "vite build && wrangler deploy",
     "prepare": "husky"
   },
@@ -49,7 +50,7 @@
     ]
   },
   "lint-staged": {
-    "*.{ts,tsx,js}": [
+    "*.{ts,tsx,js,mjs}": [
       "eslint --max-warnings=0 --no-warn-ignored",
       "prettier --write"
     ],

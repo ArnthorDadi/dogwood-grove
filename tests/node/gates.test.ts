@@ -1,0 +1,143 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { deflateSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { checkPng, checkText } from "../../scripts/gate-rules.mjs";
+import { runGates } from "../../scripts/gates.mjs";
+
+function tree(files: Record<string, string | Buffer>) {
+  const root = mkdtempSync(join(tmpdir(), "gates-"));
+  for (const [path, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), body);
+  }
+  return root;
+}
+
+const rules = (root: string) => runGates(root).map((v) => `${v.rule} ${v.path}:${v.line}`);
+
+const CLEAN = {
+  "package.json": JSON.stringify({ dependencies: { react: "19.3.1" } }, null, 2),
+  "src/client/App.tsx": 'export const App = () => <p className="x">Foxglove, in flower.</p>;\n',
+  "src/client/index.css": "html { background-color: var(--color-surface-page); }\n",
+};
+
+// A 1×1 PNG of one colour, as RGB (type 2) or indexed (type 3).
+function png(rgb: [number, number, number], indexed: boolean) {
+  const chunk = (name: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    return Buffer.concat([len, Buffer.from(name, "latin1"), data, Buffer.alloc(4)]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(1, 0);
+  ihdr.writeUInt32BE(1, 4);
+  ihdr[8] = 8;
+  ihdr[9] = indexed ? 3 : 2;
+  const pixels = indexed ? Buffer.from([0, 0]) : Buffer.from([0, ...rgb]);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    ...(indexed ? [chunk("PLTE", Buffer.from(rgb))] : []),
+    chunk("IDAT", deflateSync(pixels)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+describe("pnpm gates", () => {
+  it("passes on a clean tree", () => {
+    expect(rules(tree(CLEAN))).toEqual([]);
+  });
+
+  it.each([
+    [
+      "a planted useEffect",
+      "src/client/A.tsx",
+      'import { useEffect } from "react";\n',
+      "D15 effect hook src/client/A.tsx:1",
+    ],
+    [
+      "a planted setInterval",
+      "src/client/poll.ts",
+      "setInterval(load, 5000);\n",
+      "G1 realtime src/client/poll.ts:1",
+    ],
+    [
+      "a planted #FFFFFF",
+      "src/client/x.css",
+      "a {\n  color: #FFFFFF;\n}\n",
+      "NFR-009 colour src/client/x.css:2",
+    ],
+    [
+      "shorthand white",
+      "src/client/y.css",
+      "a { color: #fff }\n",
+      "NFR-009 colour src/client/y.css:1",
+    ],
+    [
+      "a WebSocket in the Worker",
+      "src/worker/ws.ts",
+      "new WebSocket(url);\n",
+      "G1 realtime src/worker/ws.ts:1",
+    ],
+    [
+      "deficit copy in JSX",
+      "src/client/Copy.tsx",
+      "export const C = () => <p>You missed a day</p>;\n",
+      "NFR-010 copy src/client/Copy.tsx:1",
+    ],
+    [
+      "deficit copy in a string",
+      "src/shared/copy.ts",
+      'export const s = "Sorry, try again";\n',
+      "NFR-010 copy src/shared/copy.ts:1",
+    ],
+    [
+      "DROP TABLE in a migration",
+      "migrations/0002_x.sql",
+      "DROP TABLE plants;\n",
+      "G2 destructive migration migrations/0002_x.sql:1",
+    ],
+    [
+      "a committed GitHub token",
+      "notes.txt",
+      `token ghp_${"a".repeat(36)}\n`,
+      "G3 secret notes.txt:1",
+    ],
+  ])("fails on %s", (_name, path, body, expected) => {
+    expect(rules(tree({ ...CLEAN, [path]: body }))).toContain(expected);
+  });
+
+  it.each([["zustand"], ["@clerk/clerk-react"], ["next-auth"], ["@tanstack/react-query"]])(
+    "fails on the %s dependency",
+    (name) => {
+      const pkg = JSON.stringify({ dependencies: { react: "19.3.1", [name]: "1.0.0" } }, null, 2);
+      expect(runGates(tree({ ...CLEAN, "package.json": pkg })).map((v) => v.found)).toEqual([name]);
+    },
+  );
+
+  it("fails on pure white or red in a sprite PNG, RGB or indexed", () => {
+    expect(checkPng("public/a.png", png([255, 255, 255], false))[0]?.found).toBe(
+      "pixel #ffffff at 0,0",
+    );
+    expect(checkPng("public/b.png", png([255, 0, 0], true))[0]?.found).toBe("palette #ff0000");
+    expect(checkPng("public/c.png", png([244, 240, 230], false))).toEqual([]);
+  });
+
+  it("allows what only looks like a violation", () => {
+    // Word boundaries: "flower" contains "owe".
+    expect(checkText("src/client/a.tsx", "export const a = <p>Foxglove, in flower.</p>;")).toEqual(
+      [],
+    );
+    // Alpha and transparent hexes are other colours; so is near-white.
+    expect(checkText("src/client/a.css", "a { box-shadow: 0 0 1px #0009; color: #0000; }")).toEqual(
+      [],
+    );
+    expect(checkText("src/client/a.css", "a { color: #fffdf5; }")).toEqual([]);
+    // Tests and tooling may name the banned APIs; only shipped source is gated.
+    expect(checkText("tests/node/x.test.ts", "setInterval(useEffect)")).toEqual([]);
+    // Identifiers are not copy: only strings and JSX text are.
+    expect(checkText("src/client/a.ts", "const failed = false;")).toEqual([]);
+  });
+});

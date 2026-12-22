@@ -172,6 +172,40 @@ appear:
 The FRD's `deterministic check` column is the authoritative list — when a
 requirement names one, it belongs in the pipeline.
 
+### 4.2.1 `pnpm gates` today, and the Claude Code hooks
+
+`scripts/gates.mjs` holds the content gates; the rules themselves live in
+`scripts/gate-rules.mjs` so every caller shares one definition. It walks the
+working tree (including `dist/` when a build exists) and prints one
+`file:line` entry per violation, naming the rule and the requirement.
+
+| Check | Scope | Notes |
+|---|---|---|
+| G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket`, `sendBeacon` |
+| D15 effect hooks | same | second line of defence behind ESLint |
+| G2 `DROP TABLE` | `migrations/*.sql` | ready for the first migration |
+| G3 secrets | every file except `pnpm-lock.yaml` and `dist/` | GitHub tokens, private keys, `*_TOKEN=` / `VAPID_PRIVATE_KEY=` literals |
+| G4 / G5 | `package.json` | auth and state libraries |
+| NFR-009 | `src/`, `public/`, `dist/`, `index.html`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours in 3/4/6/8-digit opaque form, and PNG palettes and opaque pixels. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be 8-bit indexed, RGB or RGBA |
+| NFR-010 | strings and JSX text in `src/client/`, `src/shared/`; `index.html` text | word-bounded, so "flower" passes |
+
+Still to add as their subjects appear: NFR-005/006 budgets, NFR-011 viewer
+bundle, NFR-012 sprite CSS, NFR-022 PII columns, NFR-027 six tables.
+
+`pnpm gates` runs in CI after the build, and in the husky pre-commit hook after
+lint-staged. Claude Code runs the same rules through the project hooks in
+`.claude/settings.json` (scripts in `scripts/hooks/`):
+
+- **PreToolUse `Edit|Write|MultiEdit`:** blocks an edit whose new text breaks
+  a gate in its file's scope, and any edit to a generated `research/*/*.html`.
+- **PreToolUse `Bash`:** blocks installing a G4/G5 package.
+- **PostToolUse `Edit|Write|MultiEdit`:** Prettier on the edited file.
+- **Stop:** when code changed, runs `tsc` on the three configs, `eslint` and
+  the gates, and refuses newly added `.skip(` / `.only(` / `.todo(` / `xit(`
+  tests. Vitest is left to pre-commit and CI. Guarded by `stop_hook_active`.
+
+The hook scripts run on the system Node, so they never call `wrangler`.
+
 ### 4.3 Guard discipline
 
 A gate is never deleted, skipped or weakened to make a change pass. If a gate
@@ -191,6 +225,7 @@ pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
 pnpm lint         # eslint (effect-hook ban included) + prettier --check
 pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
+pnpm gates        # content gates G1–G5, NFR-009, NFR-010, effect ban (§4.2.1)
 pnpm deploy       # wrangler deploy
 ```
 
