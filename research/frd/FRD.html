@@ -310,7 +310,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
     <li><a href="#s7" data-target="s7" data-label="7 · Data model"><span class="num">7</span><span><span class="lbl">Data model</span><span class="sub">D1 schema · export format</span></span></a></li>
     <li><a href="#s8" data-target="s8" data-label="8 · Protocol / API"><span class="num">8</span><span><span class="lbl">Protocol / API</span><span class="sub">11 endpoints · 2 projections</span></span></a></li>
     <li><a href="#s9" data-target="s9" data-label="9 · Constraint collisions"><span class="num">9</span><span><span class="lbl">Constraint collisions</span><span class="sub">Where the constraints bite</span></span></a></li>
-    <li><a href="#s10" data-target="s10" data-label="10 · Owner decisions"><span class="num">10</span><span><span class="lbl">Owner decisions</span><span class="sub">10 decisions, answered</span></span></a></li>
+    <li><a href="#s10" data-target="s10" data-label="10 · Owner decisions"><span class="num">10</span><span><span class="lbl">Owner decisions</span><span class="sub">11 decisions, answered</span></span></a></li>
     <li><a href="#s11" data-target="s11" data-label="11 · Proposed additions"><span class="num">11</span><span><span class="lbl">Proposed additions</span><span class="sub">Out of scope, for later</span></span></a></li>
     <li><a href="#s12" data-target="s12" data-label="12 · Traceability"><span class="num">12</span><span><span class="lbl">Traceability</span><span class="sub">Coverage · bibliography</span></span></a></li>
   </ol>
@@ -358,7 +358,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
   <div class="stat"><div class="k">MUST</div><div class="v">149</div><div class="d">Required for the MVP. No SHOULD and no MAY requirements — see §5.</div></div>
   <div class="stat"><div class="k">SHOULD / MAY</div><div class="v">0 / 0</div><div class="d">Every optional item is a recorded decision in §10 or an addition in §11.</div></div>
   <div class="stat"><div class="k">Rules</div><div class="v">30</div><div class="d">All 30 implemented by at least one requirement.</div></div>
-  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All 30 decided; the 10 owner questions were answered on 20 and 21 December 2026.</div></div>
+  <div class="stat"><div class="k">Rules awaiting decision</div><div class="v">0</div><div class="d">All 30 decided; the 11 owner questions were answered on 20 and 21 December 2026.</div></div>
   <div class="stat"><div class="k">Screens</div><div class="v">4</div><div class="d">27 distinct states, each a buildable render state.</div></div>
   <div class="stat gap"><div class="k">Constraint collisions</div><div class="v">4</div><div class="d">Each resolved, with the cost of the difference stated.</div></div>
   <div class="stat good"><div class="k">Orphan requirements</div><div class="v">0</div><div class="d">Every requirement has a rule, a screen and a verification method.</div></div>
@@ -1045,79 +1045,80 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 </tr></thead>
 <tbody>
 <tr>
-<td><code>plot.read</code></td>
+<td><code>plot.01</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>foxglove</code></td>
 </tr>
 <tr>
-<td><code>plot.exercise</code></td>
+<td><code>plot.02</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>sunflower</code></td>
 </tr>
 <tr>
-<td><code>plot.hydrate</code></td>
+<td><code>plot.03</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>bluebell</code></td>
 </tr>
 <tr>
-<td><code>plot.cook</code></td>
+<td><code>plot.04</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>tomato</code></td>
 </tr>
 <tr>
-<td><code>plot.house</code></td>
+<td><code>plot.05</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>marigold</code></td>
 </tr>
 <tr>
-<td><code>plot.paint</code></td>
+<td><code>plot.06</code></td>
 <td>core</td>
 <td>always</td>
 <td><code>iris</code></td>
 </tr>
 <tr>
-<td><code>plot.greenhouse</code></td>
+<td><code>plot.07</code></td>
 <td>bonus</td>
 <td>Tidy up</td>
 <td><code>perennial</code></td>
 </tr>
 <tr>
-<td><code>plot.kitchen</code></td>
+<td><code>plot.08</code></td>
 <td>bonus</td>
 <td>Cook something new</td>
 <td><code>perennial</code></td>
 </tr>
 <tr>
-<td><code>plot.bench</code></td>
+<td><code>plot.09</code></td>
 <td>bonus</td>
 <td>Call a friend</td>
 <td><code>perennial</code></td>
 </tr>
 <tr>
-<td><code>plot.music</code></td>
+<td><code>plot.10</code></td>
 <td>bonus</td>
 <td>Music practice</td>
 <td><code>perennial</code></td>
 </tr>
 <tr>
-<td><code>plot.stone</code></td>
+<td><code>plot.11</code></td>
 <td>bonus</td>
 <td>Stretch</td>
 <td><code>perennial</code></td>
 </tr>
 <tr>
-<td><code>plot.desk</code></td>
+<td><code>plot.12</code></td>
 <td>bonus</td>
 <td>Journal</td>
 <td><code>perennial</code></td>
 </tr>
 </tbody></table></div>
 <p><strong>Owner decision, 2026-12-20:</strong> Move renamed Exercise; Paint (iris) added as the sixth core habit; Walk the dog and the Dog Path plot removed. Paint's target (15 minutes) and its family are owner decisions, not habit-research findings.</p>
+<p><strong>Plot ids are neutral numbers (owner decision, 2026-12-22, §10 Q11).</strong> The ids are in the partner's projection, so an id must never contain a habit's name or hint at one. They are zero-padded, so sorting by id gives the yard's order. The bonus plots' place names (Greenhouse, Kitchen Garden, Bench, Music Grove, Stone Circle, Writing Desk) stay in these documents as descriptions only: they are never an id, a label or a string in the partner's build. The table above, which ties a plot to its habit, is known only to the server and the owner's build.</p>
 <p>The <strong>bonus plot ids and their unlock sources are a constant of the product</strong>, not user data. The mapping from bonus habit to bonus plot is fixed at <code>habit_family</code> on the server (D3) and is never sent to the partner.</p>
 <p><strong>Reasoning.</strong> The research's bonus mapping is deliberately thematic and the plot names are already fixed in §4.4, so A costs nothing and preserves the narrative the research argues for ("unlocking the Bench plot because you called a friend gives the garden a narrative of her life"). Option B is scope creep with a data model attached — placement is the classic v2 feature, and §11 names it as a proposed addition rather than an MVP requirement. Option C throws away the progression the research built the bonus set around.</p>
 <p>The family column matters for the cross mechanic: the six core plots map to six distinct families, so a cross is possible within a family and impossible between families (R-12). Bonus plots all share the <code>perennial</code> family (R-17), which is why they are excluded from crossing (OQ-K).</p>
@@ -1484,7 +1485,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <p><strong>Reasoning.</strong> A is the research's own rule and the reason the research gives for it is the right one: with the 7-day window as the only progress measure in the game, "one tap, the plot is there, and it stays there" is the only unlock rule that does not add a counter.</p>
 <p>The "the unlock completion also seeds a plant" clause is a small addition the research does not spell out, and it is included because the alternative — an unlock that produces no plant — creates a habit completion that is <em>invisible</em> in the garden, which breaks the design thesis that "the garden is a readable record of what she actually did" (habit research §3.3). The first tidy-up of the day should be visible in the garden.</p>
 <p>The plot containing "one plant of the perennial family" rather than "a plant of the bonus habit's own family" is a consequence of the research's §5.2 table, which maps the whole bonus set to "Mixed perennials" with varieties "lavender, foxglove, cosmos".</p>
-<p><strong>Runtime/constraint implication.</strong> The unlock is a <strong>derived fact</strong>, computed by asking whether the bonus habit has any check-in at all — one indexed existence query, or a <code>COUNT</code> folded into the habit response. It is <strong>not</strong> stored in a separate "unlocks" table, because it is derivable and a second source of truth would be a divergence risk. The plant is a normal row in <code>plants</code> with <code>plot_id = 'plot.greenhouse'</code> etc. and <code>family = 'perennial'</code>. Implementation cost: <strong>easy</strong>.</p>
+<p><strong>Runtime/constraint implication.</strong> The unlock is a <strong>derived fact</strong>, computed by asking whether the bonus habit has any check-in at all — one indexed existence query, or a <code>COUNT</code> folded into the habit response. It is <strong>not</strong> stored in a separate "unlocks" table, because it is derivable and a second source of truth would be a divergence risk. The plant is a normal row in <code>plants</code> with <code>plot_id = 'plot.07'</code> etc. and <code>family = 'perennial'</code>. Implementation cost: <strong>easy</strong>.</p>
 <hr>
 <h4>R-17 — Do bonus plots ever affect core habits, and do bonus plants differ from core plants?</h4>
 <p><strong>Options considered.</strong></p>
@@ -2466,7 +2467,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <th>Screen / State</th>
 <th>Verification</th>
 </tr></thead><tbody>
-<tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-04" data-orphan="0"><td class="rid">FR-001</td><td class="statement">The system SHALL maintain a fixed set of twelve plots — six core (<code>plot.read</code>, <code>plot.exercise</code>, <code>plot.hydrate</code>, <code>plot.cook</code>, <code>plot.house</code>, <code>plot.paint</code>) and six bonus (<code>plot.greenhouse</code>, <code>plot.kitchen</code>, <code>plot.bench</code>, <code>plot.music</code>, <code>plot.stone</code>, <code>plot.desk</code>) — with the ids and unlock sources given in R-07.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-04</span></td><td class="verif">unit test (assert the plot set constant equals the twelve specified ids and kinds)</td></tr>
+<tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-04" data-orphan="0"><td class="rid">FR-001</td><td class="statement">The system SHALL maintain a fixed set of twelve plots — six core (<code>plot.01</code>, <code>plot.02</code>, <code>plot.03</code>, <code>plot.04</code>, <code>plot.05</code>, <code>plot.06</code>) and six bonus (<code>plot.07</code>, <code>plot.08</code>, <code>plot.09</code>, <code>plot.10</code>, <code>plot.11</code>, <code>plot.12</code>) — with the ids and unlock sources given in R-07.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-07</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-04</span></td><td class="verif">unit test (assert the plot set constant equals the twelve specified ids and kinds)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-02" data-orphan="0"><td class="rid">FR-002</td><td class="statement">The system SHALL render a plant's stage as one of exactly four values — <code>seedling</code>, <code>sprout</code>, <code>bud</code>, <code>bloom</code> — and SHALL advance a plant from <code>seedling</code> to <code>sprout</code> to <code>bud</code> to <code>bloom</code> only.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-01, R-05</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-02</span></td><td class="verif">unit test (assert the stage enum has four members and that no transition leaves the ordering)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01 SC-02" data-orphan="0"><td class="rid">FR-003</td><td class="statement">The system SHALL derive a habit's rolling-window count as the number of distinct check-in days for that habit within the 7-day span ending on the current day, inclusive, and SHALL return a value between 0 and 7.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-06</td><td class="screencell"><span class="sc">SC-01</span><span class="sc">SC-02</span></td><td class="verif">unit test (fixture a check-in set spanning 10 days; assert the window is the correct count)</td></tr>
 <tr data-priority="MUST" data-area="Garden &amp; plant growth" data-screens="SC-01" data-orphan="0"><td class="rid">FR-004</td><td class="statement">The system SHALL advance a plant's stage when its habit's rolling-window count reaches 1, 3, 5, or 7, and SHALL NOT advance it to any other value.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-01, R-05</td><td class="screencell"><span class="sc">SC-01</span></td><td class="verif">unit test (assert the stage for window values 0–7 is exactly seedling×2, sprout×2, bud×2, bloom)</td></tr>
@@ -2509,7 +2510,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tr data-priority="MUST" data-area="Habit log &amp; rolling window" data-screens="SC-02" data-orphan="0"><td class="rid">FR-041</td><td class="statement">The system SHALL show, in the habit detail sheet, the plants that habit has produced, listed by variety, and SHALL NOT show a completion-date timeline beyond the 7-day mark row.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-06</td><td class="screencell"><span class="sc">SC-02</span></td><td class="verif">manual inspection (open a habit with 9 completions; assert the mark row shows 7 days and the plant list shows the varieties)</td></tr>
 <tr data-priority="MUST" data-area="Habit log &amp; rolling window" data-screens="" data-orphan="0"><td class="rid">FR-042</td><td class="statement">The system SHALL respond <code>403</code> to a request for the habit log made with a viewer token, on every path and for every method.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"></td><td class="verif">integration test (GET <code>/api/habits</code> with the viewer token; assert 403 and an empty body)</td></tr>
 <tr data-priority="MUST" data-area="The two-player boundary" data-screens="SC-04" data-orphan="0"><td class="rid">FR-076</td><td class="statement">The system SHALL serve the partner's view from exactly one endpoint, <code>GET /api/garden</code>, and that endpoint SHALL be the ONLY endpoint reachable with a viewer token.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"><span class="sc">SC-04</span></td><td class="verif">deterministic check (enumerate the Worker's routes; assert exactly one accepts a viewer token and that it is a GET)</td></tr>
-<tr data-priority="MUST" data-area="The two-player boundary" data-screens="SC-04" data-orphan="0"><td class="rid">FR-077</td><td class="statement">The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, or per-habit count.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"><span class="sc">SC-04</span></td><td class="verif">integration test (fetch <code>/api/garden</code> with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day)</td></tr>
+<tr data-priority="MUST" data-area="The two-player boundary" data-screens="SC-04" data-orphan="0"><td class="rid">FR-077</td><td class="statement">The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, or per-habit count.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"><span class="sc">SC-04</span></td><td class="verif">integration test (fetch <code>/api/garden</code> with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day, a habit id or a habit name, and that every plot id is one of <code>plot.01</code> to <code>plot.12</code>)</td></tr>
 <tr data-priority="MUST" data-area="The two-player boundary" data-screens="" data-orphan="0"><td class="rid">FR-078</td><td class="statement">The system SHALL build the garden projection from the <code>plants</code> table alone, and the projection query SHALL NOT join to the <code>checkins</code> table or the <code>habit_family</code> table.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"></td><td class="verif">integration test (instrument the D1 binding; assert the projection query's SQL contains neither <code>checkins</code> nor <code>habit_family</code>)</td></tr>
 <tr data-priority="MUST" data-area="The two-player boundary" data-screens="" data-orphan="0"><td class="rid">FR-079</td><td class="statement">The system SHALL define the projection response with a Zod schema that has no field capable of holding a habit identifier, so that adding one is a type error.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"></td><td class="verif">deterministic check (parse the projection schema; assert no field name or type admits a habit id)</td></tr>
 <tr data-priority="MUST" data-area="The two-player boundary" data-screens="SC-04" data-orphan="0"><td class="rid">FR-080</td><td class="statement">The system SHALL serve the garden projection with <code>Cache-Control: no-store</code>.</td><td><span class="tag t-must">MUST</span></td><td class="rulecell">R-19</td><td class="screencell"><span class="sc">SC-04</span></td><td class="verif">integration test (assert the response header on <code>/api/garden</code>)</td></tr>
@@ -3354,7 +3355,7 @@ CREATE TABLE push_subscriptions (
   "day": "2026-12-16",             // the owner's current date — the only date present
   "plots": [
     {
-      "id": "plot.read",
+      "id": "plot.01",
       "kind": "core",              // 'core'|'bonus'
       "locked": false,
       "plant": {                   // null on an empty or locked plot
@@ -3573,6 +3574,13 @@ CREATE TABLE push_subscriptions (
 <td>No scroll / vertical scroll / free scroll</td>
 <td><strong>Vertical scroll; never horizontal.</strong></td>
 <td>Plots keep fixed positions by plot id. NFR-025 (no horizontal scroll at 320 px) is unchanged.</td>
+</tr>
+<tr>
+<td><strong>Q11</strong></td>
+<td><strong>May a plot id name its habit?</strong> Decided 22 December 2026. The ids were built from habit names, and the partner's projection carries them.</td>
+<td>Keep the ids / neutral numbers</td>
+<td><strong>Neutral numbers, <code>plot.01</code> to <code>plot.12</code>.</strong></td>
+<td>R-07 and FR-001 list the new ids; FR-077's test checks the projection's values. The plot-to-habit table stays out of the partner's build. This closes a conflict with NFR-011.</td>
 </tr>
 </tbody></table></div>
 <hr>
@@ -3981,7 +3989,7 @@ CREATE TABLE push_subscriptions (
 <div class="sb-row"><span class="lab">Rules defined</span><span class="val">30</span></div>
 <div class="sb-row"><span class="lab">Screens / states</span><span class="val">4 / 27</span></div>
 <div class="sb-row"><span class="lab">Constraint collisions</span><span class="val">4</span></div>
-<div class="sb-row"><span class="lab">Owner decisions</span><span class="val">10</span></div>
+<div class="sb-row"><span class="lab">Owner decisions</span><span class="val">11</span></div>
 </div>
 </div>
 </main>
