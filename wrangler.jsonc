@@ -38,7 +38,7 @@
         {
           "binding": "DB",
           "database_name": "dogwood-grove-staging",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "d1883e64-66f4-4b6d-8693-5e2f64edc86d",
           "migrations_dir": "migrations",
         },
       ],
@@ -49,7 +49,7 @@
         {
           "binding": "DB",
           "database_name": "dogwood-grove",
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "063b342f-fa37-45d9-ba69-dbe9a62b7e2d",
           "migrations_dir": "migrations",
         },
       ],
