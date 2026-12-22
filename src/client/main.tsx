@@ -1,16 +1,24 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { createOwnerStore } from "./owner-store";
 import { applyStoredTheme } from "./theme";
 import "./index.css";
 
 applyStoredTheme(document.documentElement, window.localStorage);
 
+// The first fetch starts here, outside React (D15).
+const store = createOwnerStore({
+  fetch: (input, init) => window.fetch(input, init),
+  storage: window.localStorage,
+});
+void store.boot();
+
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <App store={store} />
     </StrictMode>,
   );
 }
