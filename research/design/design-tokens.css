@@ -724,6 +724,14 @@
     background: transparent;
     border: 0;
   }
+  /* A bloom rises 5 art px above the frame, and a tap on it is a tap on the
+     plot. This ends 1.5 art px below the one-line plank button of the row
+     above at 2x, and further away at 3x and 4x. */
+  .plot::before {
+    content: "";
+    position: absolute;
+    inset: calc(-5 * var(--px)) 0 0 0;
+  }
 
   /* The house door (Settings): a clear button over the door sprite. The house
      places it; the 44 px floor is NFR-007's. */
@@ -738,11 +746,12 @@
   /* The soil frame (plot-soil.png): tilled, watered, wild, wildflowers. */
   .plot__soil { inset: 0; }
 
-  /* The plant stands on the soil, centred, its base 2 art px above the
-     bottom of its 32 px tile, overhanging the patch upward. */
+  /* The plant stands near the middle of the soil: its tile's bottom edge is
+     9 art px above the frame's, so soil shows in front of it. A bloom, 26 art
+     px tall, rises 5 art px above the frame. */
   .plot__plant {
     left: calc(4 * var(--px));
-    bottom: calc(3 * var(--px));
+    bottom: calc(9 * var(--px));
     width: calc(32 * var(--px));
     height: calc(32 * var(--px));
   }

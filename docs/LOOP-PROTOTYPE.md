@@ -89,8 +89,7 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   placeholder blocks): each family has its own simple sprite for each of the four
   stages, drawn in the page as a 32 × 32 grid (inline SVG, `crispEdges`, integer
   scale), with the stage heights 8 / 14 / 20 / 26 px and the stem on a soil mound.
-  The plants stand near the middle of the soil (owner decision, 2026-12-22), 6 px
-  higher than design §6.2 places them.
+  The plants stand near the middle of the soil, where design §6.3 places them.
   The stages stay the FRD's four (R-01); there is no extra growth step. This is
   not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets,
   and nothing here becomes a sprite sheet. The debrief should note that the art may

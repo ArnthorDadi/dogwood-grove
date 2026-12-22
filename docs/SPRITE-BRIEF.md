@@ -284,8 +284,9 @@ and is applied as a tint over the whole scene (design §3, §8).
 
 - 128 × 32 px, 4 frames, frame order fixed.
 - Stage heights 8 / 14 / 20 / 26 px; stem base on the bottom 2 px row; centred.
-- One plant per plot: the plant tile sits over the plot's soil patch with some
-  soil showing around it.
+- One plant per plot: the plant stands near the middle of the plot's soil patch,
+  the tile's bottom edge 9 px above the bottom of the 40 × 32 frame (design §6.3).
+  Soil shows around it and in front of it.
 - Each plant must read as **the same plant** across its three varieties — only
   the flower/variety colour changes. A variety must not look like a different
   species.
@@ -341,7 +342,7 @@ border, no frame line, no halo.
 - **wild** — the locked bonus plot: wild grass and a small wooden stake. A
   place that exists and is simply not planted yet. **No fence, no padlock.**
 - **wildflower-ring** — an overlay of small wildflowers around the plant's
-  base, for a plant in flower. It sits on top of `tilled` or `watered`.
+  base, just below the middle of the patch (§3.1), for a plant in flower. It sits on top of `tilled` or `watered`.
 
 A planted plot is `tilled` or `watered` with the plant tile on top. The
 in-flight write shows the `watered` frame; any pending mark is DOM (design §6).

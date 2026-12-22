@@ -607,7 +607,7 @@ The reasons, in order of weight:
 
 **Purpose.** One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from.
 **Used by.** SC-01 (all states), SC-04 (all states; never the `done-today` or `pending` variant, because the projection carries no "done today" flag — FRD R-19).
-**Anatomy.** A `<button>` (a `<div>` on SC-04) in a **40 × 32 art px frame**: a soil patch about 34 × 26 art px cut into the lawn (a frame of `plot-soil.png`), inside an `<li class="plot-slot">` that places it in the yard; the plant's `PlantSprite` (§6.3) standing on it and overhanging its top edge, a lantern post on the path side. The habit's `PlotCaption` (§6.4) plank stands in front, in the plank's own button (§6.9), a sibling of the plot.
+**Anatomy.** A `<button>` (a `<div>` on SC-04) in a **40 × 32 art px frame**: a soil patch about 34 × 26 art px cut into the lawn (a frame of `plot-soil.png`), inside an `<li class="plot-slot">` that places it in the yard; the plant's `PlantSprite` (§6.3) standing near the middle of it, a lantern post on the path side. The habit's `PlotCaption` (§6.4) plank stands in front, in the plank's own button (§6.9), a sibling of the plot.
 
 **Variants.** `core` · `bonus` · `locked` · `empty` · `planted` · `done-today` · `pending` · `in-flower` · `dormant` · `cross-invited` · `disabled`.
 
@@ -629,7 +629,7 @@ The reasons, in order of weight:
 
 **States.** `default` · `hover` (pointer devices only: the lantern brightens one step) · `pressed` (the soil frame steps one shade darker) · `focus-visible` (the yard's two-band ring, §9.1, at `--radius-sm` around the whole frame — the one time a plot has an outline, because a keyboard user must see where focus is) · `disabled` (offline).
 
-**Tap target.** The frame is 40 × 32 art px: 80 × 64 CSS px at 2×, 120 × 96 at 3×, 160 × 128 at 4×. Every rung clears NFR-007's 44 × 44 without a hit-area extension. **[MEASURED]** The build asserts the frame size and the scale ladder (§11.1).
+**Tap target.** The frame is 40 × 32 art px: 80 × 64 CSS px at 2×, 120 × 96 at 3×, 160 × 128 at 4×. Every rung clears NFR-007's 44 × 44 without a hit-area extension. The tap area also reaches 5 art px above the frame, as high as a bloom stands, so a tap on the flower is a tap on the plot. It never overlaps a one-line plank's button in the row above, and leaves a two-line plank's button at least 44 CSS px of its height. **[MEASURED]** The build asserts the frame size and the scale ladder (§11.1).
 
 **Accessibility.** The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: **"Read. Foxglove, bud. Today is done."** For a locked bonus plot: **"Tidy up. This bed is not open yet."** For a plot in flower: **"Exercise. Sunflower in flower."** NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. **[INFERENCE]** On **SC-04** the habit name is *absent* — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces **"Foxglove, in flower."** and nothing else.
 
@@ -639,7 +639,9 @@ The reasons, in order of weight:
 
 **Purpose.** The plant itself: the sprite, its four growth stages, and its state treatment.
 **Used by.** `Plot` (§6.2) in every state; the collection carousel (§6.26); the habit detail sheet's plant list (§6.7); the cross-bloom moment (§6.11).
-**Anatomy.** An `<img>` with `class="garden-sprite plot__plant"`, `width` and `height` equal to `--tile` (32), placed on the soil patch so the plant's base sits on the soil and its top overhangs the patch, with `alt=""` because the plot's accessible name carries the meaning.
+**Anatomy.** An `<img>` with `class="garden-sprite plot__plant"`, `width` and `height` equal to `--tile` (32), placed near the middle of the soil patch, with `alt=""` because the plot's accessible name carries the meaning.
+
+**Placement.** The tile is centred across the plot, and its bottom edge sits **9 art px above the bottom of the 40 × 32 frame**. The plant's base is then just below the middle of the soil, with soil showing in front of it. A seedling and a sprout stand inside the patch; a bud's tip stands 2 art px above the soil's top edge, still inside the frame, and a bloom rises 5 art px above the frame. **The owner chose this on 2026-12-22**, after seeing the plants lower down in the loop prototype. The position is the same for every family and stage, so a plant grows upward from one fixed spot.
 
 **Variants — the four growth stages (FRD R-01).** `seedling` · `sprout` · `bud` · `bloom`. Each stage is a distinct frame of the plant's 128 × 32 sheet, and each family × variety has all four. A hybrid has all four too.
 
@@ -1552,7 +1554,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | The passphrase reveal toggle | 44 × 44 | A 20 px glyph in a 44 px target |
 | The partner's plots | n/a | **Not interactive.** FRD FR-084: the partner writes nothing to the garden |
 
-**The plot no longer needs a hit-area extension.** The first pass drew 32 px beds and extended them with a pseudo-element to reach 44 px. The plot frame is now 40 art px wide at a minimum of 2×, so the drawn plot is itself bigger than the floor at every rung. The cost is that not all twelve plots fit on one screen, which the owner accepted: the yard scrolls (§7.1).
+**The plot no longer needs a hit-area extension to reach 44 px.** The first pass drew 32 px beds and extended them with a pseudo-element to reach 44 px. The plot frame is now 40 art px wide at a minimum of 2×, so the drawn plot is itself bigger than the floor at every rung. The cost is that not all twelve plots fit on one screen, which the owner accepted: the yard scrolls (§7.1).
 
 ### 9.4 Focus and the keyboard model
 
@@ -1715,7 +1717,7 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 
 **The frame order within a plant sheet is fixed**: `seedling`, `sprout`, `bud`, `bloom`, left to right. FRD R-01 fixes the four names and their order, so the sprite frame index *is* the stage index.
 
-**The base line.** Every plant sprite is authored with its base on the **bottom 2 px** of the tile and centred horizontally, so placing it on a soil patch needs no per-sprite offsets. **[INFERENCE]** The stem's base must be the same pixel row in all 57 plant sheets, or the plants will look like they stand at different depths.
+**The base line.** Every plant sprite is authored with its base on the **bottom 2 px** of the tile and centred horizontally, so placing it on a soil patch needs no per-sprite offsets: one position serves them all (§6.3). **[INFERENCE]** The stem's base must be the same pixel row in all 57 plant sheets, or the plants will look like they stand at different depths.
 
 **Dropped from the first pass.** The pixel-font atlas (§11.4), the bordered plot-bed strip and the ground gradient strip.
 
