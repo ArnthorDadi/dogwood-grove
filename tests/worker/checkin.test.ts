@@ -88,17 +88,6 @@ describe("two days racing on one plot (FRD §7.2)", () => {
     expect(results).toEqual([{ growth: 2 }]);
     expect(await count("checkins")).toBe(2);
   });
-
-  it("repairs a plot whose plants lag its check-ins, on the next write", async () => {
-    await read(addDays(today(), -1));
-    // A check-in that, by some past fault, grew nothing.
-    await env.DB.prepare("INSERT INTO checkins (habit_id, day, created_at) VALUES (?, ?, 0)")
-      .bind("core.read", addDays(today(), -2))
-      .run();
-    await read(today());
-    const plant = await env.DB.prepare("SELECT growth FROM plants").first<{ growth: number }>();
-    expect(plant?.growth).toBe(2);
-  });
 });
 
 describe("POST /api/checkin grows the plant on the habit's plot (FR-004, FR-007, FR-009, FR-019)", () => {

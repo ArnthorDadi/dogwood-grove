@@ -135,24 +135,45 @@ describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
   });
 
   it("rolls a grown plant back to its earlier stage, and fades the grown one out", async () => {
-    let answer = Promise.resolve(jsonRes(seedling));
+    const grown = (growth: number) =>
+      jsonRes({ ...seedling, plant: { ...seedling.plant, growth } });
+    let answer = () => Promise.resolve(grown(1));
     const clock = { now: NOON };
     let comeBack = () => {};
-    const { store } = await openStore(() => answer, clock, {
+    const { store } = await openStore(() => answer(), clock, {
       onReturn: (callback) => {
         comeBack = callback;
       },
     });
     await store.recordHabit("core.read");
-    clock.now += 86_400_000; // she comes back the next day
-    comeBack();
-    answer = Promise.reject(new TypeError("Failed to fetch"));
-    const before = garden(store.getSnapshot()).garden;
+    clock.now += 86_400_000;
+    answer = () => Promise.resolve(grown(2));
     await store.recordHabit("core.read");
+
+    // A day of growth inside one stage draws nothing new, so nothing fades.
+    clock.now += 86_400_000; // she comes back the third day
+    comeBack();
+    answer = () => Promise.reject(new TypeError("Failed to fetch"));
+    const before = garden(store.getSnapshot()).garden;
+    await store.recordHabit("core.read"); // growth 3 would be a sprout
     const after = garden(store.getSnapshot());
     expect(after.garden).toEqual(before);
-    expect(after.motion).toMatchObject({ kind: "rollback", leaving: { growth: 2 } });
+    expect(after.motion).toMatchObject({ kind: "rollback", leaving: { growth: 3 } });
     expect(markup(store.getSnapshot())).toContain("plot__plant--leaving");
+  });
+
+  it("fades nothing out when the rolled-back plant looked the same", async () => {
+    let answer = () => Promise.resolve(jsonRes(seedling));
+    const clock = { now: NOON };
+    const { store } = await openStore(() => answer(), clock);
+    await store.recordHabit("core.read");
+    clock.now += 86_400_000;
+    answer = () => Promise.reject(new TypeError("Failed to fetch"));
+    await store.recordHabit("core.read"); // growth 2 is still a seedling
+    const after = garden(store.getSnapshot());
+    expect(after.motion).toMatchObject({ kind: "rollback" });
+    expect(after.motion?.leaving).toBeUndefined();
+    expect(read(after)?.marks.slice(-2)).toEqual([true, false]);
   });
 
   it("records again on Try again", async () => {

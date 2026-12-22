@@ -6,14 +6,16 @@
  * The passphrase is never held here. It is passed to an action, derived, and
  * dropped; only the derived token is stored or sent (FR-044).
  *
- * Once in, the garden changes only through `recordHabit` (NFR-014): the tap
- * shows at once, the write follows, and a failed write is rolled back with
- * nothing kept to send later (FR-021, FR-025, FR-126).
+ * Once in, `recordHabit` is the one path that records anything (NFR-014): the
+ * tap shows at once, the write follows, and a failed write is rolled back with
+ * nothing kept to send later (FR-021, FR-025, FR-126). The only other change
+ * to the garden is the return listener, which re-dates what the client
+ * already holds when the date has moved on (FR-128), and records nothing.
  */
 import { apiFetch, type Fetch } from "./api";
 import { type Derive, deriveForSetup, deriveToken } from "./auth/kdf";
 import { passphraseShortfall } from "./auth/strength";
-import { dayIn, type Plant } from "../shared/garden";
+import { dayIn, type Plant, stageFor } from "../shared/garden";
 import { CheckinResponse, HabitsResponse, type KdfParams, SetupState } from "../shared/schema";
 import {
   advanceTo,
@@ -269,10 +271,23 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         return set({ ...current, garden: confirmed(current.garden, habitId, result), pending });
       }
       // FR-025: the plot goes back to how it stood before the tap.
-      const leaving = current.garden.habits.find((h) => h.habit_id === habitId)?.plants.at(-1);
+      // The bed as it stood, carried to the garden's date now, in case she came
+      // back after midnight while the write was in flight (FR-128).
+      const restored =
+        advanceTo({ ...garden, habits: [prior] }, current.garden.today).habits[0] ?? prior;
+      // The plant the tap showed fades out, unless it looks the same as the one
+      // restored (design §8.2): a day of growth inside one stage draws nothing new.
+      const shownByTap = current.garden.habits.find((h) => h.habit_id === habitId)?.plants.at(-1);
+      const before = prior.plants.at(-1);
+      const looksAlike =
+        shownByTap !== undefined &&
+        before !== undefined &&
+        shownByTap.variety === before.variety &&
+        stageFor(shownByTap, current.garden.today) === stageFor(before, current.garden.today);
+      const leaving = looksAlike ? undefined : shownByTap;
       set({
         ...current,
-        garden: replaceHabit(current.garden, prior),
+        garden: replaceHabit(current.garden, restored),
         pending,
         writeFailed: habitId,
         motion: {
