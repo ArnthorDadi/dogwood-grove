@@ -19,13 +19,13 @@ export default tseslint.config(
       "@typescript-eslint/no-unnecessary-type-assertion": "error",
     },
   },
-  { files: ["**/*.js"], ...tseslint.configs.disableTypeChecked },
+  { files: ["**/*.{js,mjs}"], ...tseslint.configs.disableTypeChecked },
   {
     files: ["src/client/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["*.config.{js,ts}", "eslint/**/*.js", "tests/node/**/*.ts"],
+    files: ["*.config.{js,ts}", "eslint/**/*.js", "scripts/**/*.mjs", "tests/node/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
 );
