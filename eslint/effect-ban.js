@@ -2,6 +2,7 @@
 // Read external state with useSyncExternalStore; do DOM work in event handlers
 // or ref callbacks; start the initial fetch in the store module.
 const BANNED = ["useEffect", "useLayoutEffect", "useInsertionEffect"];
+const PATTERN = `/^(${BANNED.join("|")})$/`;
 const MESSAGE =
   "Effect hooks are banned (D15, AGENTS.md invariant 14). Use useSyncExternalStore, an event handler or a ref callback.";
 
@@ -13,13 +14,11 @@ export const effectBanRules = {
   ],
   "no-restricted-syntax": [
     "error",
-    {
-      selector: `MemberExpression[property.name=/^(${BANNED.join("|")})$/]`,
-      message: MESSAGE,
-    },
-    {
-      selector: `ObjectPattern > Property[key.name=/^(${BANNED.join("|")})$/]`,
-      message: MESSAGE,
-    },
+    // React.useEffect and React["useEffect"]
+    { selector: `MemberExpression[property.name=${PATTERN}]`, message: MESSAGE },
+    { selector: `MemberExpression[property.value=${PATTERN}]`, message: MESSAGE },
+    // const { useEffect } = React and const { "useEffect": e } = React
+    { selector: `ObjectPattern > Property[key.name=${PATTERN}]`, message: MESSAGE },
+    { selector: `ObjectPattern > Property[key.value=${PATTERN}]`, message: MESSAGE },
   ],
 };

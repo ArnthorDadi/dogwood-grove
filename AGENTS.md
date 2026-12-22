@@ -245,9 +245,12 @@ pnpm deploy         # wrangler deploy
 ```
 
 After changing `wrangler.jsonc`, run `pnpm types` and commit
-`worker-configuration.d.ts`. Tailwind scans only `src/client` and `index.html`
-(the `@source` lines in `src/client/index.css`); a new client folder outside
-those needs a line there.
+`worker-configuration.d.ts`. Tailwind's automatic source detection stays on
+(the token file holds the plain `@import "tailwindcss";`), so
+`src/client/index.css` keeps a deny-list of `@source not` lines for the docs,
+the Worker, the tests and the generated types. A new top-level folder that holds
+class-like text needs a `@source not` line there, or its stray CSS can carry
+banned colours into the build (NFR-009); check the built CSS.
 
 Documentation builds — edit the source, then rebuild:
 

@@ -24,6 +24,8 @@ describe("effect-hook ban (D15)", () => {
     ['import React from "react"; React.useEffect(() => {});'],
     ['import * as R from "react"; R.useLayoutEffect(() => {});'],
     ['import React from "react"; const { useEffect: e } = React; e(() => {});'],
+    ['import React from "react"; const { "useEffect": e } = React; e(() => {});'],
+    ['import React from "react"; React["useLayoutEffect"](() => {});'],
   ])("flags %s", (code) => {
     expect(lint(code).length).toBeGreaterThan(0);
   });

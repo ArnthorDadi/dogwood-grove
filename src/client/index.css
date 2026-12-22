@@ -16,8 +16,8 @@
 @source "../../index.html";
 @source "./";
 
-html,
-body {
-  margin: 0;
+/* The token file paints body; paint html too so overscroll shows no other
+   colour. Tailwind's preflight already resets the margins. */
+html {
   background-color: var(--color-surface-page);
 }

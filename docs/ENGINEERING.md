@@ -187,9 +187,9 @@ The scripts (see `package.json`; `AGENTS.md` § Commands has one line each):
 pnpm install
 pnpm dev          # vite build, then wrangler dev (workerd) on :8787
 pnpm dev:ui       # Vite dev server + HMR, proxying /api to a wrangler dev on :8787
-pnpm typecheck    # tsc --noEmit
-pnpm lint         # eslint
-pnpm test         # vitest run (unit + workers pool)
+pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
+pnpm lint         # eslint (effect-hook ban included) + prettier --check
+pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
 pnpm deploy       # wrangler deploy
 ```
