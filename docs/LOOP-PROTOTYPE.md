@@ -55,8 +55,8 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
   CSS. It copies the values it needs from `research/design/design-tokens.css`,
   because GitHub Pages serves only `docs/` and cannot reach `research/`. The plant
-  sprites use each family's variety colours from design §3.8. The only colours
-  outside those two sources are the two figures' skin, hair and clothes
+  sprites use each family's variety colours from design §3.8, and darker shades of
+  them for petal edges (SPRITE-BRIEF §2 rule 6). The only other colours are the two figures' skin, hair and clothes
   (SPRITE-BRIEF §2.1). No framework, no
   build, no dependency. Nothing is added to `package.json`.
 - **SC-01 only, simplified:** the six core plots (`plot.01`, `plot.02`,
@@ -64,7 +64,8 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   golden-hour farmyard of design §1, §6 and §11. The farmhouse, the porch and the
   dog house are at the top. A sand path runs down the middle, with three plots, their
   name planks and lantern posts on each side. The yard scrolls down, never sideways;
-  at 390 × 844 all six plots are on the first screen. Tapping a bed records the
+  at 390 × 844 all six beds are on the first screen, though on a phone with a tall
+  status bar the last row's planks need a short scroll. Tapping a bed records the
   habit (R-23), and tapping its plank opens the habit sheet. A bed done today shows
   darker, watered soil. The six bonus plots are drawn as wild grass with a stake.
   They are scenery, with nothing to tap.
@@ -79,8 +80,8 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   no second animation (R-03).
 - **Window** = distinct days recorded in the 7 days ending today (R-06).
 - **Stage** = `seedling` / `sprout` / `bud` / `bloom` on the plant's 1st / 3rd / 5th / 7th
-  completed day (R-01, R-05). Stages never go down (R-04). Within one week this is the same
-  number as the window, so a prototype that reads the stage from the window behaves the same.
+  completed day (R-01, R-05), counted over all days, not the window. Stages never go
+  down (R-04). A plant that has bloomed stays; the next tap does not start a new one.
 - **Feedback** is watered soil and, on a stage change, a short plant animation, under 2 s, local and synchronous
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
 - **The habit detail sheet, minimal:** tapping a bed's name plank opens a sheet
@@ -101,7 +102,7 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 
 Not in the prototype: varieties (R-08), crosses (R-09–R-12), seasons (R-13–R-15),
 bonus plots (R-16–R-18), the wind-down (R-25), reminders, sound, the partner view,
-setup and passphrase, settings, export, error states. The season sign, the collection
+setup and passphrase, settings, export, error states other than a tap that can't be saved. The season sign, the collection
 note and the Settings door are not in the yard; the door is only drawn.
 
 **Deliberate deviations from the app's invariants.** These are allowed here
@@ -121,7 +122,9 @@ tokens), **NFR-010** (only strings from design §7.5, plus the six habit names a
 44 × 44 px tap targets (NFR-007).
 
 Copy used, all from design §7.5: the name plank (the habit's name),
-`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`.
+`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`, and `The garden couldn't be updated
+just now.` if a tap can't be saved. That tap is then not shown as done. The
+accessible names are the ones in design §6 and §7.5.
 
 ---
 
@@ -130,7 +133,7 @@ Copy used, all from design §7.5: the name plank (the habit's name),
 The prototype stores, on the stand-in's device only:
 
 - each **open**: a local timestamp (on `load` and on `visibilitychange` to visible);
-- each **tap**: local timestamp, habit, and whether it recorded or was a no-op.
+- each **tap**: local timestamp, habit, and whether it recorded, was a no-op or could not be saved.
 
 The habit sheet has a small `Copy log` action. It is a prototype-only debug control,
 not product copy, so it is not added to design §7.5; it still passes the NFR-010

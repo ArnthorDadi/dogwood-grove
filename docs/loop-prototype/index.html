@@ -21,8 +21,8 @@
 
   The look is the golden-hour farmyard (design §1, §3.10, §6, §11).
   Colours: values copied from research/design/design-tokens.css under the
-  same names; flowers are the variety colours of design §3.8; the only
-  others are the two figures' skin, hair and clothes (SPRITE-BRIEF §2.1).
+  same names; flowers are the variety colours of design §3.8 and darker
+  shades of them (SPRITE-BRIEF §2 rule 6); the only others are the two figures' skin, hair and clothes (SPRITE-BRIEF §2.1).
 -->
 <style>
   :root {
@@ -42,7 +42,6 @@
     --text-sm: 0.875rem;
     --text-base: 1rem;
     --text-lg: 1.25rem;
-    --spacing-1: 4px;
     --spacing-2: 8px;
     --spacing-3: 12px;
     --spacing-4: 16px;
@@ -332,6 +331,7 @@
     border-radius: var(--radius-xs);
     pointer-events: none;
   }
+  .hint--pinned { position: fixed; }
   .hint[hidden] { display: none; }
 
   /* ── Figures (design §6.23, §6.24) ───────────────────────────────────────
@@ -567,7 +567,7 @@
   <div class="yard__tint" aria-hidden="true"></div>
   <div class="yard__glow yard__glow--lamps" id="glow" aria-hidden="true"></div>
   <div class="yard__glow yard__glow--hand" id="hand-glow" aria-hidden="true"></div>
-  <p id="hint" class="hint" hidden>Tap a bed to plant something.</p>
+  <p id="hint" class="hint" role="status" hidden></p>
 </main>
 <div id="coming" class="coming" aria-hidden="true" hidden></div>
 
@@ -610,7 +610,8 @@
     }
   }
   function write(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or blocked */ }
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; } // storage full or blocked
   }
 
   var state = read(STATE_KEY, null);
@@ -668,12 +669,13 @@
     span.forEach(function (d) { if (set.indexOf(d) !== -1) n++; });
     return n;
   }
-  // R-01, R-05: thresholds 1 / 3 / 5 / 7. Returns -1 for a window of 0.
-  function stageFor(win) {
-    if (win >= 7) return 3;
-    if (win >= 5) return 2;
-    if (win >= 3) return 1;
-    if (win >= 1) return 0;
+  // R-01, R-05: the plant's own completed days, 1 / 3 / 5 / 7, never the
+  // window. Returns -1 before the first.
+  function stageFor(completed) {
+    if (completed >= 7) return 3;
+    if (completed >= 5) return 2;
+    if (completed >= 3) return 1;
+    if (completed >= 1) return 0;
     return -1;
   }
 
@@ -685,7 +687,7 @@
     // One open, not two, when load and a visibility change arrive together.
     var last = log[log.length - 1];
     if (entry.type === "open" && last && last.type === "open" &&
-        Date.now() - (last.ms || 0) < 3000) return;
+        Math.abs(Date.now() - (last.ms || 0)) < 3000) return;
     entry.ms = Date.now();
     entry.at = localStamp(new Date()); // the real wall clock
     if (debugDays()) entry.debugDays = debugDays();
@@ -963,14 +965,13 @@
     spriteCache[key] = svg;
     return svg;
   }
-  window.dgSprite = spriteSvg; // for the dev contact sheet check
 
   // ── Scene art: drawn once at load into image tiles and sprites ──────────
   // The page is DOM elements with sprite backgrounds, not a live canvas. All
   // coordinates are art pixels in a yard 120 wide (design §11.1).
   var C = {
-    grass: "#82a256", grassD: "#63842f", grassL: "#a0bd7b", grassDD: "#4a6718",
-    soil: "#804f2c", soilD: "#613a1e", soilL: "#a06841", wet: "#613a1e", wetD: "#452915", glint: "#d5a686",
+    grassD: "#63842f", grassL: "#a0bd7b", grassDD: "#4a6718",
+    soil: "#804f2c", soilD: "#613a1e", wet: "#613a1e", wetD: "#452915", glint: "#d5a686",
     sand: "#d7c9aa", sandD: "#c0b088", sandL: "#e7dfcc",
     wood: "#a16a25", woodD: "#623b04", woodL: "#bd894f", woodDD: "#452905",
     paper: "#f4f0e6", ink: "#190e03",
@@ -978,7 +979,7 @@
     roof: "#b15c3d", roofD: "#8e4328", roofL: "#ce7d60",
     teal: "#006a6a", tealD: "#005050", tealL: "#008989", tealP: "#6ac2c2",
     lit: "#f4ddb2", glow: "#ecc47c", glowD: "#d9a845", dark: "#49598e", darkD: "#36426c",
-    pink: "#c76a92", gold: "#e0a52c", lilac: "#8e74b4", // design §3.8
+    pink: "#c76a92", gold: "#e0a52c", // design §3.8
     // The figures' own tones (design §6.23, §6.24; SPRITE-BRIEF §3.7, §3.8).
     skin: "#f1c7a3", skinD: "#d9a47f", cheek: "#e7a68f", mouth: "#c9806d",
     hair: "#6b4426", hairD: "#4e2f1a", hairL: "#86593a",
@@ -1252,6 +1253,7 @@
   var plotList = document.getElementById("plots");
   var hint = document.getElementById("hint");
   var beds = {};
+  // The frame starts 3 above the soil, so the soil starts at design §6.1's 136.
   var ROW0 = 133, ROW_STEP = 52, LEFT_X = 2, RIGHT_X = 78;
 
   function sprite(x, y, w, h, img, before) {
@@ -1404,6 +1406,7 @@
   }
   function stride(t) {
     if (!fig.moving) return;
+    if (still.matches) { walk(fig.route, fig.then); return; } // switched on mid-walk
     var dt = fig.last ? Math.min(t - fig.last, 100) : 0;
     fig.last = t;
     fig.walked += dt;
@@ -1431,6 +1434,7 @@
   function followScroll() { walk([[PATH_X, fig.y], [PATH_X, middleY()]]); }
   function goWater(id) {
     var i = beds[id].index, y = slotY(i) + 5, right = i % 2 === 1;
+    clearTimeout(scrollTimer); // a scroll that just ended must not call her away
     // Nothing waits for her: the plant has already changed.
     walk([[PATH_X, fig.y], [PATH_X, y], [right ? 56 : 48, y]], function () {
       fig.face = right ? "right" : "left";
@@ -1505,7 +1509,13 @@
       bed.plot.setAttribute("aria-label", label);
       bed.plot.dataset.stage = stage >= 0 ? STAGES[stage] : "";
     });
-    hint.hidden = anyPlant; // SC-01/empty only
+    showNote(anyPlant ? "" : "Tap a bed to plant something.", false); // SC-01/empty only
+  }
+  // The one paper note. A failed save pins it to the screen until the next render.
+  function showNote(text, pinned) {
+    if (hint.textContent !== text) hint.textContent = text;
+    hint.hidden = !text;
+    hint.classList.toggle("hint--pinned", pinned);
   }
 
   // ── The tap (R-23 step 3; R-03 idempotent second tap; no undo) ──────────
@@ -1520,9 +1530,16 @@
     var before = state.stages[id];
     var win = windowOf(id, day);
     // R-04: the stage only ever goes up.
-    var after = Math.max(before, stageFor(win));
+    var after = Math.max(before, stageFor(days.length));
     state.stages[id] = after;
-    write(STATE_KEY, state);
+    if (!write(STATE_KEY, state)) { // nothing was saved, so nothing may look saved
+      days.pop();
+      state.stages[id] = before;
+      record({ type: "tap", habit: id, result: "not-saved", day: day });
+      render(null);
+      showNote("The garden couldn't be updated just now.", true);
+      return;
+    }
     record({
       type: "tap", habit: id, result: "recorded", day: day,
       window: win, stage: STAGES[after], stageChanged: after !== before
@@ -1538,8 +1555,9 @@
   var sheetWindow = document.getElementById("sheet-window");
   var copyBtn = document.getElementById("copy-log");
   var opener = null;
+  var sheetId = null; // the habit the sheet shows
 
-  function openSheet(id, from) {
+  function fillSheet(id) {
     var h = beds[id].habit;
     var today = dayOf(now());
     var set = state.checkins[id];
@@ -1554,6 +1572,10 @@
     });
     sheetMarks.setAttribute("aria-label", win + " of the last 7 days");
     sheetWindow.textContent = win + " of the last 7"; // never animated
+  }
+  function openSheet(id, from) {
+    sheetId = id;
+    fillSheet(id);
     copyBtn.removeAttribute("data-copied");
     opener = from;
     sheet.showModal();
@@ -1562,7 +1584,11 @@
   function closeSheet() { if (sheet.open) sheet.close(); }
   sheet.addEventListener("close", function () { if (opener) opener.focus(); });
   document.getElementById("sheet-close").addEventListener("click", closeSheet);
-  sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); }); // scrim
+  sheet.addEventListener("click", function (e) {
+    if (e.target !== sheet) return;
+    var r = sheet.getBoundingClientRect(); // the scrim, not the sheet's own padding
+    if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) closeSheet();
+  });
 
   // ── Copy log ────────────────────────────────────────────────────────────
   function logText() {
@@ -1601,14 +1627,16 @@
   // ── Opens (LOOP-PROTOTYPE §5) ───────────────────────────────────────────
   record({ type: "open", via: "load" });
   render(null);
+  function reopened(via) {
+    record({ type: "open", via: via });
+    render(null); // the day may have rolled over while hidden
+    if (sheet.open) fillSheet(sheetId);
+  }
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") {
-      record({ type: "open", via: "visible" });
-      render(null); // the day may have rolled over while hidden
-    }
+    if (document.visibilityState === "visible") reopened("visible");
   });
   window.addEventListener("pageshow", function (e) {
-    if (e.persisted) { record({ type: "open", via: "pageshow" }); render(null); }
+    if (e.persisted) reopened("pageshow");
   });
 
   // ── Prototype-only debug clock: console, plus the localhost dev menu. ──
@@ -1627,6 +1655,7 @@
   var devMode = location.protocol === "file:" ||
     host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1";
   if (!devMode) return;
+  window.dgSprite = spriteSvg; // to look at every stage from the console
 
   var dev = document.createElement("div");
   dev.className = "dev";
