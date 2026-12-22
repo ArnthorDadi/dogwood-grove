@@ -55,8 +55,8 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
   CSS. It links `research/design/design-tokens.css` for colour. No framework, no
   build, no dependency. Nothing is added to `package.json`.
-- **SC-01 only, simplified:** the six core plots (`plot.read`, `plot.exercise`,
-  `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`), in fixed positions,
+- **SC-01 only, simplified:** the six core plots (`plot.01`, `plot.02`,
+  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions,
   on one screen at 390 px, dark theme.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with

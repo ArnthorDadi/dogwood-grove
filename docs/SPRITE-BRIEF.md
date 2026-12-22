@@ -483,7 +483,7 @@ judged inside the real yard, not only on a contact sheet.
 
 ### 6.1 Prototype scope
 
-- **One plant family: `foxglove`** — the first core plot's family (plot.read),
+- **One plant family: `foxglove`** — the first core plot's family (`plot.01`),
   the first family in FRD R-07/R-08 — in all three varieties:
   `foxglove-purple.png`, `foxglove-white.png`, `foxglove-pink.png` (12 frames
   total), and **its six hybrid sheets**, generated from the tint rule:

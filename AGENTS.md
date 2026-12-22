@@ -138,6 +138,8 @@ a detail. Do not add one silently.
 
 - **One shared definitions module** holds the twelve habits and twelve plots,
   imported by both the client and the Worker — never declared twice (FR-013).
+  The partner's build must not pull in its habits: plot ids are neutral numbers
+  (`plot.01` to `plot.12`) and never name one (R-07, FRD §10 Q11).
 - **The client never sends a plant, family, stage or window.** It sends
   `{habit_id, day}`; the server decides everything else (protocol invariants).
 - **The client computes `day` once, at the moment of the tap**, in the owner's

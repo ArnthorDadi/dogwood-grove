@@ -1711,22 +1711,22 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 
 ### 11.3 The twelve plots
 
-FRD R-07 fixes the plot set. The design fixes the geometry and the look.
+FRD R-07 fixes the plot set. The design fixes the geometry and the look. The ids are numbers, in this order, because the partner's page receives them (FRD §10 Q11).
 
 | Plot id | Kind | Unlocked by | Family | Row, side | Sprite |
 |---|---|---|---|---|---|
-| `plot.read` | core | always | `foxglove` | 1, left | foxglove |
-| `plot.exercise` | core | always | `sunflower` | 1, right | sunflower |
-| `plot.hydrate` | core | always | `bluebell` | 2, left | bluebell |
-| `plot.cook` | core | always | `tomato` | 2, right | tomato |
-| `plot.house` | core | always | `marigold` | 3, left | marigold |
-| `plot.paint` | core | always | `iris` | 3, right | iris |
-| `plot.greenhouse` | bonus | Tidy up | `perennial` | 4, left | perennial |
-| `plot.kitchen` | bonus | Cook something new | `perennial` | 4, right | perennial |
-| `plot.bench` | bonus | Call a friend | `perennial` | 5, left | perennial |
-| `plot.music` | bonus | Music practice | `perennial` | 5, right | perennial |
-| `plot.stone` | bonus | Stretch | `perennial` | 6, left | perennial |
-| `plot.desk` | bonus | Journal | `perennial` | 6, right | perennial |
+| `plot.01` | core | always | `foxglove` | 1, left | foxglove |
+| `plot.02` | core | always | `sunflower` | 1, right | sunflower |
+| `plot.03` | core | always | `bluebell` | 2, left | bluebell |
+| `plot.04` | core | always | `tomato` | 2, right | tomato |
+| `plot.05` | core | always | `marigold` | 3, left | marigold |
+| `plot.06` | core | always | `iris` | 3, right | iris |
+| `plot.07` | bonus | Tidy up | `perennial` | 4, left | perennial |
+| `plot.08` | bonus | Cook something new | `perennial` | 4, right | perennial |
+| `plot.09` | bonus | Call a friend | `perennial` | 5, left | perennial |
+| `plot.10` | bonus | Music practice | `perennial` | 5, right | perennial |
+| `plot.11` | bonus | Stretch | `perennial` | 6, left | perennial |
+| `plot.12` | bonus | Journal | `perennial` | 6, right | perennial |
 
 **Six rows of two, either side of the path, in plot-id order.** The core plots fill the three rows nearest the house and the bonus plots the three rows below. Her yard therefore reads from the house outward: the plots she tends every day are at the front door, and each bonus plot she opens is a new patch further down the path — the Valheim biome-unlock rhythm the research asks for, "each new plot is a new visual region of the same world" **[SOURCED 1]**.
 

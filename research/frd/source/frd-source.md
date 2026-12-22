@@ -461,20 +461,28 @@ server's value wins on reconciliation. Implementation cost: **easy**.
 
 | Plot id | Kind | Unlocked by | Family |
 |---|---|---|---|
-| `plot.read` | core | always | `foxglove` |
-| `plot.exercise` | core | always | `sunflower` |
-| `plot.hydrate` | core | always | `bluebell` |
-| `plot.cook` | core | always | `tomato` |
-| `plot.house` | core | always | `marigold` |
-| `plot.paint` | core | always | `iris` |
-| `plot.greenhouse` | bonus | Tidy up | `perennial` |
-| `plot.kitchen` | bonus | Cook something new | `perennial` |
-| `plot.bench` | bonus | Call a friend | `perennial` |
-| `plot.music` | bonus | Music practice | `perennial` |
-| `plot.stone` | bonus | Stretch | `perennial` |
-| `plot.desk` | bonus | Journal | `perennial` |
+| `plot.01` | core | always | `foxglove` |
+| `plot.02` | core | always | `sunflower` |
+| `plot.03` | core | always | `bluebell` |
+| `plot.04` | core | always | `tomato` |
+| `plot.05` | core | always | `marigold` |
+| `plot.06` | core | always | `iris` |
+| `plot.07` | bonus | Tidy up | `perennial` |
+| `plot.08` | bonus | Cook something new | `perennial` |
+| `plot.09` | bonus | Call a friend | `perennial` |
+| `plot.10` | bonus | Music practice | `perennial` |
+| `plot.11` | bonus | Stretch | `perennial` |
+| `plot.12` | bonus | Journal | `perennial` |
 
 **Owner decision, 2026-12-20:** Move renamed Exercise; Paint (iris) added as the sixth core habit; Walk the dog and the Dog Path plot removed. Paint's target (15 minutes) and its family are owner decisions, not habit-research findings.
+
+**Plot ids are neutral numbers (owner decision, 2026-12-22, §10 Q11).** The ids are
+in the partner's projection, so an id must never contain a habit's name or hint at
+one. They are zero-padded, so sorting by id gives the yard's order. The bonus plots'
+place names (Greenhouse, Kitchen Garden, Bench, Music Grove, Stone Circle, Writing
+Desk) stay in these documents as descriptions only: they are never an id, a label
+or a string in the partner's build. The table above, which ties a plot to its habit,
+is known only to the server and the owner's build.
 
 The **bonus plot ids and their unlock sources are a constant of the product**, not
 user data. The mapping from bonus habit to bonus plot is fixed at
@@ -986,7 +994,7 @@ asking whether the bonus habit has any check-in at all — one indexed existence
 query, or a `COUNT` folded into the habit response. It is **not** stored in a
 separate "unlocks" table, because it is derivable and a second source of truth
 would be a divergence risk. The plant is a normal row in `plants` with
-`plot_id = 'plot.greenhouse'` etc. and `family = 'perennial'`. Implementation cost:
+`plot_id = 'plot.07'` etc. and `family = 'perennial'`. Implementation cost:
 **easy**.
 
 ---
@@ -1921,7 +1929,7 @@ the requirement table itself.
 
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
-| **FR-001** | The system SHALL maintain a fixed set of twelve plots — six core (`plot.read`, `plot.exercise`, `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`) and six bonus (`plot.greenhouse`, `plot.kitchen`, `plot.bench`, `plot.music`, `plot.stone`, `plot.desk`) — with the ids and unlock sources given in R-07. | MUST | R-07 | SC-01/populated, SC-04/populated | unit test (assert the plot set constant equals the twelve specified ids and kinds) |
+| **FR-001** | The system SHALL maintain a fixed set of twelve plots — six core (`plot.01`, `plot.02`, `plot.03`, `plot.04`, `plot.05`, `plot.06`) and six bonus (`plot.07`, `plot.08`, `plot.09`, `plot.10`, `plot.11`, `plot.12`) — with the ids and unlock sources given in R-07. | MUST | R-07 | SC-01/populated, SC-04/populated | unit test (assert the plot set constant equals the twelve specified ids and kinds) |
 | **FR-002** | The system SHALL render a plant's stage as one of exactly four values — `seedling`, `sprout`, `bud`, `bloom` — and SHALL advance a plant from `seedling` to `sprout` to `bud` to `bloom` only. | MUST | R-01, R-05 | SC-01/populated, SC-02/default | unit test (assert the stage enum has four members and that no transition leaves the ordering) |
 | **FR-003** | The system SHALL derive a habit's rolling-window count as the number of distinct check-in days for that habit within the 7-day span ending on the current day, inclusive, and SHALL return a value between 0 and 7. | MUST | R-06 | SC-01/populated, SC-02/default | unit test (fixture a check-in set spanning 10 days; assert the window is the correct count) |
 | **FR-004** | The system SHALL advance a plant's stage when its habit's rolling-window count reaches 1, 3, 5, or 7, and SHALL NOT advance it to any other value. | MUST | R-01, R-05 | SC-01/populated | unit test (assert the stage for window values 0–7 is exactly seedling×2, sprout×2, bud×2, bloom) |
@@ -1979,7 +1987,7 @@ the requirement table itself.
 | ID | Requirement | Priority | Rule | Screen / State | Verification |
 |---|---|---|---|---|---|
 | **FR-076** | The system SHALL serve the partner's view from exactly one endpoint, `GET /api/garden`, and that endpoint SHALL be the ONLY endpoint reachable with a viewer token. | MUST | R-19, C17 | SC-04/populated | deterministic check (enumerate the Worker's routes; assert exactly one accepts a viewer token and that it is a GET) |
-| **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, or per-habit count. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day) |
+| **FR-077** | The system SHALL serialise the garden projection with exactly the fields listed in R-19 and SHALL NOT include any habit id, habit name, target, rolling-window count, check-in, completion date, or per-habit count. | MUST | R-19, D3 | SC-04/populated | integration test (fetch `/api/garden` with the viewer token; assert no field name matches a habit identifier and no value matches a check-in day, a habit id or a habit name, and that every plot id matches `plot.NN`) |
 | **FR-078** | The system SHALL build the garden projection from the `plants` table alone, and the projection query SHALL NOT join to the `checkins` table or the `habit_family` table. | MUST | R-19, D3 | — | integration test (instrument the D1 binding; assert the projection query's SQL contains neither `checkins` nor `habit_family`) |
 | **FR-079** | The system SHALL define the projection response with a Zod schema that has no field capable of holding a habit identifier, so that adding one is a type error. | MUST | R-19, D3 | — | deterministic check (parse the projection schema; assert no field name or type admits a habit id) |
 | **FR-080** | The system SHALL serve the garden projection with `Cache-Control: no-store`. | MUST | R-19 | SC-04/populated | integration test (assert the response header on `/api/garden`) |
@@ -2397,7 +2405,7 @@ partner's client receives:
   "day": "2026-12-16",             // the owner's current date — the only date present
   "plots": [
     {
-      "id": "plot.read",
+      "id": "plot.01",
       "kind": "core",              // 'core'|'bonus'
       "locked": false,
       "plant": {                   // null on an empty or locked plot
@@ -2664,6 +2672,7 @@ reach this document.
 | **Q8** | **Are any people drawn in the MVP?** R-28 kept the dog and the figures out. | No one / the owner's figure only / the owner's and the partner's figures | **The owner's and the partner's figures — two avatars.** The owner's figure walks the yard and waters the plot she taps; the partner's figure sits on the porch. The dog and every other figure stay deferred. | FR-090 is amended and R-28 gains the avatars' rules: always present, never reacting to performance, carrying no data, absent from the projection. FR-093's discriminator and FR-092 are unchanged. |
 | **Q9** | **Where does "N of the last 7" live?** The garden showed it under every core plot. | On the garden / in the habit sheet only / in the habit sheet and a collection | **In the habit detail sheet (SC-02) and, as the 7 day marks, on the habit's card in a new collection.** The garden shows the plant and the habit's name only. | The collection is one card per variety found — one that has reached `bloom` — opened from a single entry on SC-01 and SC-04; a bonus flower's card lists every habit that has grown it; the partner's cards carry variety names only. `varieties_found` therefore carries each variety's family, and the evening summary opens from the same entry. FR-038 leaves SC-01; FR-039 joins it. FR-040 is unchanged: no other per-habit count appears anywhere. |
 | **Q10** | **May the garden scroll?** The earlier design fitted every plot on one screen. | No scroll / vertical scroll / free scroll | **Vertical scroll; never horizontal.** | Plots keep fixed positions by plot id. NFR-025 (no horizontal scroll at 320 px) is unchanged. |
+| **Q11** | **May a plot id name its habit?** Decided 22 December 2026. The ids were built from habit names, and the partner's projection carries them. | Keep the ids / neutral numbers | **Neutral numbers, `plot.01` to `plot.12`.** | R-07 and FR-001 list the new ids; FR-077's test checks the projection's values. The plot-to-habit table stays out of the partner's build. This closes a conflict with NFR-011. |
 
 
 ---
