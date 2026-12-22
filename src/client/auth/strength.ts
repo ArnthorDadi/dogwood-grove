@@ -5,7 +5,9 @@
  */
 export type Shortfall = "length" | "classes";
 
-export function passphraseShortfall(passphrase: string): Shortfall | null {
+export function passphraseShortfall(raw: string): Shortfall | null {
+  // Counted on the same NFC text the derivation uses (kdf.ts).
+  const passphrase = raw.normalize("NFC");
   const length = Array.from(passphrase).length;
   if (length >= 20) return null;
   if (length < 12) return "length";

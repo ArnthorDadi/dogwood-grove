@@ -78,17 +78,20 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
     }
   };
 
-  /** No usable token: ask whether a garden exists (R-21, §10 Q15). */
-  const askSetup = async (): Promise<void> => {
+  /**
+   * No usable token: ask whether a garden exists (R-21, §10 Q15). When the
+   * question gets no answer, show `otherwise`.
+   */
+  const askSetup = async (otherwise: Screen = { name: "unreachable" }): Promise<void> => {
     try {
       const res = await apiFetch(deps.fetch, "/api/setup", { method: "GET" });
       const parsed = res.ok ? SetupState.safeParse(await res.json()) : null;
-      if (!parsed?.success) return set({ name: "unreachable" });
+      if (!parsed?.success) return set(otherwise);
       const state = parsed.data;
       if (state.kdf === null) return set({ name: "setup", status: "idle" });
       set({ name: "recovery", params: state, status: "idle" });
     } catch {
-      set({ name: "unreachable" });
+      set(otherwise);
     }
   };
 
@@ -126,7 +129,9 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
           return set({ name: "garden" });
         }
         // A garden already exists, or this setup's reply was lost: come back in.
-        if (res.status === 409) return askSetup();
+        // If that question goes unanswered, stay on setup so the typed
+        // passphrase is kept.
+        if (res.status === 409) return askSetup({ name: "setup", status: "error" });
       } catch {
         // A derivation or request that throws shows the same banner.
       }

@@ -3,9 +3,20 @@ import type { OwnerStore } from "./owner-store";
 import { AccessScreen } from "./screens/AccessScreen";
 import { StateBanner } from "./screens/StateBanner";
 
+/** The browser's own online and offline events: no polling (invariant 1). */
+function subscribeOnline(listener: () => void) {
+  window.addEventListener("online", listener);
+  window.addEventListener("offline", listener);
+  return () => {
+    window.removeEventListener("online", listener);
+    window.removeEventListener("offline", listener);
+  };
+}
+
 /** The app shell: setup, recovery, or the garden (which arrives in later tickets). */
 export function App({ store }: { store: OwnerStore }) {
   const screen = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine);
 
   if (screen.name === "setup" || screen.name === "recovery") {
     return <AccessScreen store={store} screen={screen} />;
@@ -17,13 +28,16 @@ export function App({ store }: { store: OwnerStore }) {
       className="bg-surface-page text-text-primary flex min-h-dvh items-center justify-center p-6 font-sans"
     >
       {screen.name === "garden" ? <p className="text-base">Tap a bed to plant something.</p> : null}
-      {screen.name === "unreachable" ? (
+      {screen.name === "unreachable" && !online ? (
         <StateBanner
-          message={
-            navigator.onLine
-              ? "Something went wrong loading the garden."
-              : "You're offline. The garden can't be updated right now."
-          }
+          variant="quiet"
+          message="You're offline. The garden can't be updated right now."
+        />
+      ) : null}
+      {screen.name === "unreachable" && online ? (
+        <StateBanner
+          variant="alert"
+          message="Something went wrong loading the garden."
           onRetry={() => void store.boot()}
         />
       ) : null}

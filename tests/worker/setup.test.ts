@@ -2,6 +2,7 @@ import { env, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bytesToBase64, bytesToBase64Url, bytesToHex } from "../../src/shared/encoding";
 import { ErrorBody, HabitsResponse, SetupState } from "../../src/shared/schema";
+import { RECOVERY } from "./recovery-fixture";
 
 const BASE = "https://dogwood-grove.test";
 
@@ -55,6 +56,24 @@ describe("GET /api/setup (FR-058, FR-059)", () => {
       kdf_parallelism: setup.kdf_parallelism,
     });
     expect(SetupState.safeParse(body).success).toBe(true);
+  });
+});
+
+describe("recovery in a fresh context (FR-058)", () => {
+  it("hands back the parameters that re-derive a token /api/habits accepts", async () => {
+    // Setup, as her first device made it. The node project proves this
+    // passphrase and these parameters derive RECOVERY.token with Argon2id.
+    const made = await post("/api/setup", {
+      token: RECOVERY.token,
+      timezone: "Atlantic/Reykjavik",
+      ...RECOVERY.params,
+    });
+    expect(made.status).toBe(200);
+
+    // A new device: nothing stored, only the passphrase in her head.
+    const res = await SELF.fetch(`${BASE}/api/setup`);
+    expect(await res.json()).toEqual(RECOVERY.params);
+    expect((await getWith("/api/habits", RECOVERY.token)).status).toBe(200);
   });
 });
 

@@ -67,20 +67,28 @@ export function newSalt(): string {
 
 export type Derive = (passphrase: string, params: KdfParams) => Promise<string>;
 
+/** Q1: fall back when 64 MiB cannot be done within this long. */
+export const FALLBACK_AFTER_MS = 1500;
+
 /**
- * Derive a new garden's token with Q1's parameters, falling back to 19 MiB
- * when the device cannot allocate 64 MiB (the derivation throws).
+ * Derive a new garden's token with Q1's parameters, falling back to 19 MiB on
+ * a device that cannot allocate 64 MiB within 1.5 s: the derivation throws,
+ * or takes longer than that. The salt is the same either way.
  */
 export async function deriveForSetup(
   passphrase: string,
   derive: Derive = deriveToken,
+  now: () => number = () => performance.now(),
 ): Promise<{ token: string; params: KdfParams }> {
   const kdf_salt = newSalt();
   const primary: KdfParams = { ...ARGON2_PRIMARY, kdf_salt };
+  const started = now();
   try {
-    return { token: await derive(passphrase, primary), params: primary };
+    const token = await derive(passphrase, primary);
+    if (now() - started <= FALLBACK_AFTER_MS) return { token, params: primary };
   } catch {
-    const fallback: KdfParams = { ...ARGON2_FALLBACK, kdf_salt };
-    return { token: await derive(passphrase, fallback), params: fallback };
+    // Could not allocate 64 MiB: fall through to Q1's fallback.
   }
+  const fallback: KdfParams = { ...ARGON2_FALLBACK, kdf_salt };
+  return { token: await derive(passphrase, fallback), params: fallback };
 }

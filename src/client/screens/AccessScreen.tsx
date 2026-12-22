@@ -63,6 +63,7 @@ export function AccessScreen({ store, screen }: Props) {
 
         {screen.status === "error" ? (
           <StateBanner
+            variant="alert"
             message={
               setup
                 ? "The garden couldn't be created just now."
@@ -108,7 +109,15 @@ export function AccessScreen({ store, screen }: Props) {
           aria-busy={busy}
           className="bg-brand text-text-inverse focus-visible:outline-brand min-h-9 rounded-md px-4 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
         >
-          {setup ? "Create my garden" : "Open my garden"}
+          <span className="inline-flex items-center justify-center gap-2">
+            {busy ? (
+              <span
+                aria-hidden="true"
+                className="spinner animate-spin size-4 rounded-full border-2 border-current border-t-brand"
+              />
+            ) : null}
+            {setup ? "Create my garden" : "Open my garden"}
+          </span>
         </button>
       </form>
     </main>

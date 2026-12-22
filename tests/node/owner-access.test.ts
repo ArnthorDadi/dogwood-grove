@@ -12,6 +12,7 @@ import { passphraseShortfall } from "../../src/client/auth/strength";
 import { createOwnerStore, OWNER_TOKEN_KEY } from "../../src/client/owner-store";
 import type { KdfParams } from "../../src/shared/schema";
 import { SetupRequest } from "../../src/shared/schema";
+import { RECOVERY } from "../worker/recovery-fixture";
 
 const root = join(import.meta.dirname, "../..");
 
@@ -96,6 +97,39 @@ describe("deriving the owner token (FR-043, FR-046, FR-049)", () => {
     expect(
       SetupRequest.safeParse({ token: "x".repeat(43), timezone: "UTC", ...params }).success,
     ).toBe(true);
+  });
+
+  it("falls back to 19 MiB when 64 MiB takes longer than 1.5 s (Q1)", async () => {
+    let clock = 0;
+    const seen: number[] = [];
+    const { params } = await deriveForSetup(
+      "a sentence of twenty",
+      (_p, prm) => {
+        seen.push(prm.kdf_memory_cost ?? 0);
+        clock += prm.kdf_memory_cost === ARGON2_PRIMARY.kdf_memory_cost ? 1501 : 400;
+        return Promise.resolve("x".repeat(43));
+      },
+      () => clock,
+    );
+    expect(seen).toEqual([ARGON2_PRIMARY.kdf_memory_cost, ARGON2_FALLBACK.kdf_memory_cost]);
+    expect(params).toMatchObject(ARGON2_FALLBACK);
+  });
+
+  it("keeps 64 MiB when it finishes within 1.5 s", async () => {
+    let clock = 0;
+    const { params } = await deriveForSetup(
+      "a sentence of twenty",
+      () => {
+        clock += 1500;
+        return Promise.resolve("x".repeat(43));
+      },
+      () => clock,
+    );
+    expect(params).toMatchObject(ARGON2_PRIMARY);
+  });
+
+  it("derives the recovery fixture's token from its passphrase and parameters (FR-058)", async () => {
+    expect(await deriveToken(RECOVERY.passphrase, RECOVERY.params)).toBe(RECOVERY.token);
   });
 
   it("makes a different salt every time", async () => {
@@ -209,6 +243,24 @@ describe("the owner's way in, as the client makes it (FR-043, FR-044, FR-055, FR
     await store.boot();
     await store.createGarden(PASSPHRASE, "UTC");
     expect(store.getSnapshot()).toEqual({ name: "recovery", params, status: "idle" });
+  });
+
+  it("stays on setup, passphrase kept, when the 409's follow-up question goes unanswered", async () => {
+    const worker = fakeWorker({
+      "GET /api/setup": (() => {
+        let n = 0;
+        return () => (n++ === 0 ? jsonRes({ kdf: null }) : jsonRes({}, 503));
+      })(),
+      "POST /api/setup": () => jsonRes({ error: { code: "conflict", message: "x" } }, 409),
+    });
+    const store = createOwnerStore({
+      fetch: worker.fetch,
+      storage: memoryStorage(),
+      derive: fakeDerive,
+    });
+    await store.boot();
+    await store.createGarden(PASSPHRASE, "UTC");
+    expect(store.getSnapshot()).toEqual({ name: "setup", status: "error" });
   });
 
   it("shows the setup banner when the setup cannot be made", async () => {
