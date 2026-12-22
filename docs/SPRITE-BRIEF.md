@@ -221,7 +221,9 @@ colour. The palette is recorded with its hexes in the decision record so the
 build can scan it:
 
 - at most 64 entries in the master palette;
-- every entry drawn from the token ramps;
+- every scenery entry drawn from the token ramps; the only entries outside them
+  are the plant variety colours (§2.3) and the avatars' skin, hair and clothing
+  tones (§3.7, §3.8);
 - the 36 hybrid petal colours computed by §3.3, never hand-picked;
 - no `#000000`, `#FFFFFF`, `#FF0000`.
 
@@ -314,8 +316,9 @@ colour(a, b):
   are the hybrid colour; the **bud** gets the hybrid colour; the seedling and
   sprout stay in the family's own colours. The petal outline is a darker shade
   of the hybrid colour, computed the same way for every hybrid.
-- The chroma bump is bounded so **no hybrid is brighter than the accent** —
-  the accent stays the brightest thing on screen.
+- The chroma bump is bounded by `C_MAX`, so a hybrid is never more saturated
+  than the rest of the yard. The bloom, not the UI accent, is the brightest
+  thing on screen (design §2).
 - The hybrid's display name is "Purple-white foxglove" — parents in the
   family's order, hyphenated.
 - The 36 files are generated; no hybrid is hand-drawn.
@@ -377,7 +380,7 @@ small rose mark, not a dark one, so she cannot read as bearded at 16 px.
 is on her way: three 16 × 32 frames — a round paper bubble (sand-50 paper,
 wood-700 rim) with her face in it and a short tail pointing up (she is coming
 down the path from above), the same bubble with the tail pointing down (she is
-coming up from below), and two pairs of footprints in sand colours. The
+coming up from below), and two brown footprint dots (wood-700). The
 footprints sit between the bubble and the middle of the screen and alternate
 with her walk cycle. Nothing else: no arrow, no glow, no text. In the app the bubble sits 4 art px
 in from the screen edge, never touching the frame.
@@ -521,7 +524,8 @@ away.
       failure.
 - [ ] The owner's walk cycle reads as walking at 2×, faces the right way in
       each direction, and stays calm — no pose reads as tired or sad.
-- [ ] The palette is **at most 64 shared colours**, all from the token ramps,
+- [ ] The palette is **at most 64 shared colours**, from the token ramps
+      plus the listed variety and avatar colours,
       plus the computed hybrid petal colours; outlines are coloured, never
       black; light comes from the top left; no `#000000`/`#FFFFFF`/`#FF0000`;
       PNG is palette-indexed with a transparent background; no anti-aliasing.

@@ -20,8 +20,8 @@ to habits (FRD R-28, FR-090). No other figures.
 | Document | What it decides |
 |---|---|
 | [`research/frd/FRD.html`](research/frd/FRD.html) | **The contract.** 30 product rules, 149 requirements, 4 screens / 27 states, the six-table data model, the API, the NFRs. Every ticket cites an FR-## / NFR-## / R-##. |
-| [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 22 components, motion, copy, layout, accessibility limits, the sprite model. |
-| [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 240 design tokens. The single source of colour, type, spacing, radius, motion. |
+| [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 28 components, motion, copy, layout, accessibility limits, the sprite model. |
+| [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 253 design tokens. The single source of colour, type, spacing, radius, motion. |
 | [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D15, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
 | [`research/habit-research/HABIT-RESEARCH.html`](research/habit-research/HABIT-RESEARCH.html) | The product thesis and the anti-patterns the product exists to avoid. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Toolchain, CI pipeline, testing strategy, deploy and runbook. |

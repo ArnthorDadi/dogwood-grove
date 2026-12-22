@@ -150,11 +150,6 @@ CHROMA = {
     "clay": 1.0, "teal": 0.9, "lantern": 1.35, "dusk": 0.8,
 }
 
-# The five FIELD families are the ground of the yard; teal is the UI accent;
-# lantern is light; dusk is the night and the quiet states.
-FIELD_FAMILIES = ["grass", "soil", "wood", "sand", "clay"]
-STATUS_FAMILIES = ["clay", "dusk"]
-
 
 def family_steps(fam):
     hue = FAMILIES[fam]
@@ -341,8 +336,13 @@ def emit():
 def check():
     css = (ROOT / "design-tokens.css").read_text(encoding="utf-8")
     problems = []
-    expected = all_hex()
-    for name, hexv in expected.items():
+    # Every primitive, season, scene and band colour is declared once in the
+    # file, with the generator's value.
+    colours = dict(all_hex())
+    colours.update(season_values())
+    colours.update(scene_values())
+    colours.update({name: hexv for name, (hexv, _op) in band_values().items()})
+    for name, hexv in colours.items():
         m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})\s*;", css)
         if not m:
             problems.append("%s is missing from design-tokens.css" % name)
@@ -380,27 +380,11 @@ def check():
                     "%s is %s in the %s theme, the generator says %s"
                     % (plain, mm.group(1), theme, value)
                 )
-    for name, hexv in season_values().items():
-        m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})\s*;", css)
-        if not m:
-            problems.append("%s is missing from design-tokens.css" % name)
-        elif m.group(1).lower() != hexv:
-            problems.append(
-                "%s is %s in the CSS file, the generator says %s"
-                % (name, m.group(1), hexv)
-            )
-    for name, (hexv, op) in band_values().items():
-        m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})\s*;", css)
-        if not m or m.group(1).lower() != hexv:
-            problems.append("%s should be %s" % (name, hexv))
+    for name, (_hexv, op) in band_values().items():
         oname = "--band-%s-opacity" % name[len("--color-band-"):]
         m = re.search(re.escape(oname) + r":\s*([0-9.]+)\s*;", css)
         if not m or abs(float(m.group(1)) - op) > 1e-9:
             problems.append("%s should be %s" % (oname, op))
-    for name, hexv in scene_values().items():
-        m = re.search(re.escape(name) + r":\s*(#[0-9a-fA-F]{6})\s*;", css)
-        if not m or m.group(1).lower() != hexv:
-            problems.append("%s should be %s" % (name, hexv))
     return problems
 
 

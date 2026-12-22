@@ -116,7 +116,7 @@ research/
       frd-source.md              ← the document's content, in Markdown
   design/
     UI-UX-DESIGN.html         ← the UI/UX design system (open in a browser)
-    design-tokens.css         ← the token deliverable, 240 tokens
+    design-tokens.css         ← the token deliverable, 253 tokens
     build_report.py            ← generates the HTML from the source below
     source/
       design-source.md         ← the document's content, in Markdown
@@ -399,7 +399,7 @@ The substance:
   row of seven identical marks, with three rejected alternatives recorded.
 - **Screens** — SC-01 the garden, SC-02 habit detail, SC-03 settings, SC-04 the
   partner's garden; 27 states, exactly the FRD's set.
-- **Motion** — 24 rules, each with a duration, an easing and a reduced-motion
+- **Motion** — 25 rules, each with a duration, an easing and a reduced-motion
   fallback, including her walk and the figures' idles; a 10-item forbidden list.
 - **Garden** — a golden-hour farmyard: 32 px plant tile, integer scale 2× / 3× /
   4× by viewport width, DOM elements with sprites rather than a `<canvas>`, a

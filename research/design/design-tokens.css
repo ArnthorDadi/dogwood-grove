@@ -650,9 +650,14 @@
     --yard-w: calc(120 * var(--px));
 
     position: relative;
+    /* The one stacking context of the yard. The ground is this element's own
+       background, so the tint layer multiplies it, and every plank, sign and
+       note can be ordered against the tint. */
+    isolation: isolate;
     width: 100%;
-    /* The yard scrolls vertically and never horizontally (NFR-025). */
-    overflow-x: hidden;
+    /* The yard scrolls vertically and never horizontally (NFR-025). `clip`,
+       not `hidden`: `hidden` would make this a scroll container. */
+    overflow-x: clip;
     /* The season's ground tiles repeat to fill any width. */
     background-image: var(--yard-ground);
     background-size: calc(32 * var(--px)) calc(32 * var(--px));
@@ -666,7 +671,9 @@
     .garden-canvas { --scale: 4; }
   }
 
-  /* The yard's own column, centred. Children are placed in art pixels. */
+  /* The yard's own column, centred. Children are placed in art pixels. It and
+     its containers must not form a stacking context (no z-index, isolation,
+     opacity or transform), or the planks could not rise above the tint. */
   .yard {
     position: relative;
     width: var(--yard-w);
@@ -695,8 +702,8 @@
     width: calc(40 * var(--px));
     height: calc(32 * var(--px));
     /* NFR-007: at the smallest rung (scale 2) the plot is 80 × 64 CSS px,
-       well over the 44 px floor. */
-    isolation: isolate;
+       well over the 44 px floor. It forms no stacking context, so its plank
+       is ordered against the yard's tint layer, not trapped under it. */
     background: transparent;
     border: 0;
   }
@@ -705,6 +712,9 @@
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
+    /* The focused plot and its ring rise above the tint, so the ring keeps
+       its contrast in every band. */
+    z-index: var(--z-raised);
   }
 
   /* The soil frame (plot-soil.png): tilled, watered, wild, wildflowers. */
@@ -723,6 +733,7 @@
      name on it is real text, never pixels. The board is a 9-slice of
      name-plank.png, so it grows with its text in whole art pixels. */
   .plot__plank {
+    position: absolute;
     /* Centred by margins, not by a translate, so it never lands between
        device pixels. */
     inset-inline: 0;
@@ -746,6 +757,20 @@
     line-height: 1;
   }
 
+  /* The plank's own button (GardenInfoAffordance, design §6.9): a sibling of
+     the plot, centred on the plank and extended to the 44 px floor. */
+  .plot__info {
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    width: calc(26 * var(--px));
+    min-width: var(--spacing-touch-min);
+    height: max(var(--spacing-touch-min), calc(9 * var(--px)));
+    top: calc(34.5 * var(--px) - max(var(--spacing-touch-min), calc(9 * var(--px))) / 2);
+    background: transparent;
+    border: 0;
+  }
+
   /* The pending marker: a small teal dot on the plank while the write is in
      flight. One of the two loops allowed on the yard. */
   .plot--pending .plot__pending {
@@ -765,8 +790,8 @@
   }
 
   /* The figures. 16 × 32 art px frames, stepped through by background
-     position. Their position is set in whole art pixels by the store's
-     walk loop; it is never a fractional translate. */
+     position. The store sets a destination once; a CSS animation steps the
+     position there in whole art pixels, never a fractional translate. */
   .figure {
     width: calc(16 * var(--px));
     height: calc(32 * var(--px));
@@ -777,13 +802,15 @@
   .lantern--lit { animation: lantern-pulse 4000ms steps(2, jump-none) infinite; }
 
   /* ── LIGHTING LAYERS ────────────────────────────────────────────────────
-     One tint and one glow layer over the whole yard. The band attribute is
+     One tint and one glow layer over the whole canvas, lawn included: they
+     are children of .garden-canvas, after .yard. The band attribute is
      written once on page load. Neither layer takes pointer events; the
      planks, the signs and the collection note sit above them at night. */
   .yard__tint,
   .yard__glow {
     position: absolute;
     inset: 0;
+    z-index: var(--z-base);
     pointer-events: none;
   }
   .yard__tint {
@@ -803,8 +830,7 @@
   [data-band="night"] .plot__plank,
   [data-band="night"] .season-sign,
   [data-band="night"] .collection-note {
-    position: relative;
-    z-index: 2;
+    z-index: var(--z-raised);
   }
 
   /* Hover styles are pointer-only. No affordance may depend on hover alone. */
@@ -908,6 +934,7 @@
   /* The season sign: a small painted board on the house carrying the
      season's word in real text. It is the FRD's season label. */
   .season-sign {
+    position: absolute;
     display: grid;
     place-items: center;
     background-color: var(--color-sign-plank);
@@ -919,15 +946,17 @@
   /* The collection note: one small paper note on the porch post. Its label
      is real text; the whole note is the tap target (NFR-007). */
   .collection-note {
+    position: absolute;
     display: grid;
     place-items: center;
     min-width: var(--spacing-touch-min);
     min-height: var(--spacing-touch-min);
     padding: var(--spacing-1) var(--spacing-2);
-    background-color: var(--color-surface-raised);
-    color: var(--color-text-primary);
+    /* Paper in every theme: the note is a thing in the scene, not chrome. */
+    background-color: var(--color-sand-50);
+    color: var(--color-sign-ink);
     font-size: var(--text-xs);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-bold);
     border-radius: var(--radius-xs);
     box-shadow: var(--shadow-sm);
   }

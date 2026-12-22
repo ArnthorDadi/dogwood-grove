@@ -1113,11 +1113,98 @@ for band in BANDS:
             "BUILD FAILED — sign text on its plank is %.2f:1 in the %s band; "
             "NFR-008 requires 4.5:1" % (ratio, band)
         )
-if not re.search(r'\[data-band="night"\]\s+\.plot__plank', tok):
+
+
+def _rules():
+    """Every innermost (selector list, declarations) pair, comments removed."""
+    css = re.sub(r"/\*.*?\*/", "", tok, flags=re.S)
+    for m in re.finditer(r"([^{};]+)\{([^{}]*)\}", css):
+        decls = dict(
+            (k.strip(), v.strip()) for k, v in
+            (d.split(":", 1) for d in m.group(2).split(";") if ":" in d))
+        yield [s.strip() for s in m.group(1).split(",")], decls
+
+
+def _decls(selector):
+    """The merged declarations of every rule with exactly this selector."""
+    out = {}
+    for sels, decls in _rules():
+        if selector in sels:
+            out.update(decls)
+    return out
+
+
+def _z(selector):
+    v = _decls(selector).get("z-index", "auto")
+    m = re.fullmatch(r"var\((--z-[a-z]+)\)", v)
+    if m:
+        m2 = re.search(re.escape(m.group(1)) + r":\s*(\d+)\s*;", tok)
+        v = m2.group(1) if m2 else "auto"
+    return None if v == "auto" else int(v)
+
+
+# The night row above takes the plank untinted. That is only true if the plank
+# can rise above the tint: raised, positioned, and with no ancestor between it
+# and the canvas that forms a stacking context and traps it.
+_CONTEXT = {"isolation": "auto", "z-index": "auto", "opacity": "1",
+            "transform": "none", "translate": "none", "scale": "none",
+            "rotate": "none", "filter": "none", "backdrop-filter": "none",
+            "perspective": "none", "mix-blend-mode": "normal",
+            "will-change": "auto", "contain": "none", "clip-path": "none",
+            "mask": "none", "container-type": "normal"}
+for sel in (".yard", ".yard__plots", ".yard__house", ".yard__porch", ".plot"):
+    for prop, harmless in _CONTEXT.items():
+        if _decls(sel).get(prop, harmless) != harmless:
+            raise SystemExit(
+                "BUILD FAILED — %s declares %s, which makes a stacking context "
+                "and traps the planks, sign or note under the night tint "
+                "(NFR-008)" % (sel, prop)
+            )
+if _decls(".garden-canvas").get("isolation") != "isolate":
     raise SystemExit(
-        "BUILD FAILED — at night the planks must stack above the tint layer "
-        "([data-band=\"night\"] .plot__plank), or the night contrast check lies."
+        "BUILD FAILED — .garden-canvas must isolate: it is the yard's one "
+        "stacking context (§6.27)."
     )
+for sel in (".plot__plank", ".season-sign", ".collection-note"):
+    raised = _z('[data-band="night"] ' + sel)
+    layers = [_z(".yard__tint"), _z(".yard__glow")]
+    if raised is None or None in layers or raised <= max(layers):
+        raise SystemExit(
+            "BUILD FAILED — at night %s must stack above the tint and glow "
+            "layers, or the night contrast check lies." % sel
+        )
+    if _decls(sel).get("position") not in ("absolute", "relative"):
+        raise SystemExit(
+            "BUILD FAILED — %s has no position, so its z-index does nothing."
+            % sel
+        )
+_note = _decls(".collection-note")
+if (_note.get("color") != "var(--color-sign-ink)"
+        or _note.get("background-color") != "var(--color-sand-50)"):
+    raise SystemExit(
+        "BUILD FAILED — the collection note is sign ink on sand-50 paper (§6.25)."
+    )
+
+# The plank's button (§6.9) at every integer scale: at least 44 × 44, leaving
+# at least 44 px of the plot above it. Lengths are in art pixels.
+_info, _plot = _decls(".plot__info"), _decls(".plot")
+_art = lambda v: [float(x) for x in re.findall(r"([\d.]+) \* var\(--px\)", v or "")]
+if (not _art(_info.get("width")) or not _art(_info.get("height"))
+        or not _art(_info.get("top"))
+        or _info.get("min-width") != "var(--spacing-touch-min)"
+        or "max(var(--spacing-touch-min)" not in _info.get("height", "")):
+    raise SystemExit("BUILD FAILED — .plot__info must state the plank's hit "
+                     "area with the 44 px floor (§6.9, NFR-007).")
+for scale in (2, 3, 4):
+    # The width and height floors are the max()/min-width checked above; what
+    # can still go wrong is the button eating the plot's own tap area.
+    h = max(44.0, _art(_info["height"])[0] * scale)
+    left = _art(_info["top"])[0] * scale - h / 2
+    if left < 44 or _art(_plot.get("width"))[0] * scale < 44:
+        raise SystemExit(
+            "BUILD FAILED — at %d× the plank's button leaves %.0f px of the "
+            "plot to tap; NFR-007 needs 44" % (scale, left)
+        )
 _band_prose = re.findall(
     r"\|\s*`(morning|day|golden|night)`[^\n]*?\|\s*([\d.]+)\s*:\s*1\s*\|\s*$",
     sections[3]["body"], re.M)
@@ -2168,7 +2255,7 @@ body.append("""<div class="stats">
   <div class="stat good"><div class="k">Copy strings</div><div class="v">%d</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
   <div class="stat"><div class="k">Sprite budget</div><div class="v">%d KB</div>
-    <div class="d">%d sheets and 3 sounds against a 2 MB ceiling. %.1f %%%% used.</div></div>
+    <div class="d">%d sheets and 3 sounds against a 2 MB ceiling. %.1f %% used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:%s">%s</div>
     <div class="d">The UI accent: deep teal, the painted trim. The reward is the bloom itself.</div></div>
 </div>

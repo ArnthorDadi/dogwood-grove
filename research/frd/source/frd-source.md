@@ -127,7 +127,7 @@ normative.
 | **Projection separation** | The property that the garden cannot be used to reconstruct the habit log, enforced three times over: authorisation, schema, and type (R-21 / D3 / C7). |
 | **Garden state** | The server's authoritative garden: the plot set, the plants table, the season derived from the date, and the variety catalogue. |
 | **Habit state** | The server's authoritative habit log: the `checkins` table and the `habit_family` mapping. |
-| **Variety catalogue** | The accumulated set of distinct varieties present in the garden. It grows; it never resets. It is part of the projection because it reveals nothing about habits (R-08). |
+| **Variety catalogue** | The accumulated set of distinct varieties that have bloomed in the garden. It grows; it never resets. It is part of the projection because it reveals nothing about habits (R-08). |
 | **Optimistic write** | The client's local application of a tap's effects — sound, sprout animation, plant transition — performed **synchronously, without waiting for the server**, and rolled back visibly if the write fails (R-20 / C9). |
 | **Pending write** | A check-in the client has applied optimistically but the server has not yet confirmed. |
 | **Rollback** | The client's removal of an optimistic transition when its write fails. The failure is surfaced in a non-shaming way; the habit is recorded nowhere (R-20 / D5). |
@@ -1107,7 +1107,7 @@ quantify. Implementation cost: **none**.
 | `plants[].in_flower` | boolean | Computed from family + season + stage (R-13). |
 | `plants[].is_cross` | boolean | |
 | `plants[].parent_varieties` | `[string, string]` \| null | The two parent **variety names**, for a hybrid. Enough to recognise it; contains no habit. |
-| `varieties_found` | array of distinct variety names | The collection. Reveals nothing about habits (R-08). |
+| `varieties_found` | array of distinct `{ family, variety }` | The collection: every variety that has reached `bloom`. The family is needed because two families share a variety name (a white foxglove, a white iris). Reveals nothing about habits (R-08). |
 | `crosses_available` | array of `{ family, parent_a, parent_b }` | A cross invitation he can see but cannot act on — the garden's state, not a write path (D12). |
 
 **Explicitly excluded from the projection:** every habit id, every habit name, every
@@ -1429,9 +1429,9 @@ evening hour (default **21:00**, adjustable between 18:00 and 23:00 in settings)
 
 In that state:
 
-- The garden's **primary focus** changes from the core plots to a **"today in the
-  garden"** summary: the plants that grew today, shown as a small row of the day's
-  plants.
+- The garden's collection entry becomes a **"today in the garden"** summary: it
+  opens the plants that grew today, one card each. The yard itself does not
+  change (amended by the owner on 21 December 2026, §10 Q9).
 - The core plots remain **tappable**. A late completion at 21:30 must still work,
   and must still seed a plant.
 - The summary shows **no counts, no totals, no "you did N of 6"**, and no progress
@@ -1810,7 +1810,7 @@ navigation.
 |---|---|---|
 | `SC-01/empty` | The garden has no plants yet and the owner has never recorded a habit. | The season label; the six core plots as empty slots; the six bonus plots as locked slots; the two avatars (R-28); a single line inviting the first tap. **No empty-state shame.** No "0 of 7", no tutorial gate. |
 | `SC-01/loading` | The garden projection is in flight. | A skeleton of the plots with the season label. No partial plant data. The app shell is already painted. |
-| `SC-01/populated` | The projection has loaded and the garden has at least one plant. | The season label; every core plot with its plant, its stage and the habit's name; every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot; the two avatars (R-28). The tap targets. The yard scrolls vertically, never horizontally. **No window count on the garden** — the rolling window is in SC-02 and on the habit's collection card. The **collection entry**, which opens the collection: one card per variety found, in the fixed order of R-08, each showing the variety and the habit it stands for, with that habit's 7 day marks (FR-039). No collected-of-total count, no silhouettes for varieties not yet found, no per-card count. |
+| `SC-01/populated` | The projection has loaded and the garden has at least one plant. | The season label; every core plot with its plant, its stage and the habit's name; every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot; the two avatars (R-28). The tap targets. The yard scrolls vertically, never horizontally. **No window count on the garden** — the rolling window is in SC-02 and on the habit's collection card. The **collection entry**, which opens the collection: one card per variety found, in the fixed order of R-08, each showing the variety and the habit it stands for, with that habit's 7 day marks (FR-039). A variety is **found** once a plant of it has reached `bloom`. A `perennial` variety can come from several bonus habits; its card lists each habit that has grown it to bloom, with that habit's marks. No collected-of-total count, no silhouettes for varieties not yet found, no per-card count. |
 | `SC-01/tapped` | A tap has been applied optimistically and the write is still pending. | The plot shows the new plant **immediately**. The plot's affordance shows a pending indicator. The animation is running. The rest of the garden is unchanged. |
 | `SC-01/write-failed` | An optimistic write was rolled back. | The affected plot shows its **prior** state. A visible, non-shaming message naming the cause, with a single "Try again" action. No apology, no "you failed". |
 | `SC-01/offline` | `navigator.onLine === false`, or the last projection fetch failed for a network reason. | The garden still renders from the cached shell with the last known projection; a banner reading "You're offline. The garden can't be updated right now." The tap targets are **disabled**, because a tap cannot be recorded (R-27). |
@@ -1829,7 +1829,7 @@ navigation.
 
 | State | Rendered when | Required content |
 |---|---|---|
-| `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle); **About** (the product name, the version, and the stack summary). |
+| `SC-03/default` | The sheet is open, setup is complete. | Sections: **Passphrase** (the current passphrase's KDF identifier, and a "Change passphrase" action); **Sharing** (the viewer's capability link, a "Copy link" action, a "Rotate link" action, and a "Revoke link" action); **Export** (the export's last date and row counts); **Preferences** (the evening wind-down hour; the audio toggle; the lighting: follow the clock, always day or always night); **About** (the product name, the version, and the stack summary). |
 | `SC-03/setup` | First run, before the garden exists. | The passphrase field; the strength requirement stated in plain words; the statement that **the passphrase is the only way back in**; the timezone selector, defaulting to the device's timezone. The "Create my garden" action is disabled until the passphrase meets the minimum. |
 | `SC-03/passphrase-weak` | The entered passphrase does not meet the minimum. | A plain message naming the specific shortfall ("12 characters or more", "or use a 20-character phrase"). The "Create my garden" action remains disabled. |
 | `SC-03/setup-error` | The setup request failed. | An inline message naming the cause + a "Try again" action. The passphrase field retains its value. |
@@ -1989,7 +1989,7 @@ the requirement table itself.
 | **FR-084** | The system SHALL NOT expose a write path for the partner: the `decorations` table SHALL be created by the initial migration and SHALL NOT be written by any request handler in the MVP. | MUST | R-29, D12, C17 | — | deterministic check (grep the Worker source for `INSERT INTO decorations` and for any route other than `GET /api/garden` that accepts a viewer token; assert zero hits) |
 | **FR-085** | The system SHALL render the partner's garden with no count, no window, no target, and no habit reference of any kind, and SHALL show cross invitations as information only, with no action attached. | MUST | R-19, R-22 | SC-04/populated | manual inspection (render the partner's view; assert no numeric count and no clickable cross action) |
 | **FR-086** | The system SHALL NOT expose the owner's per-family plant counts, the owner's timezone, or the owner's check-in dates in the projection. | MUST | R-19 | SC-04/populated | integration test (assert the projection JSON contains no `created_at`, no `planted_on` for check-ins, and no timezone field) |
-| **FR-087** | The system SHALL include in the projection the distinct varieties present in the garden and the cross invitations currently available, so that the partner's view is a complete picture of the garden. | MUST | R-19, R-08 | SC-04/populated | integration test (assert `varieties_found` and `crosses_available` are present and non-empty for a seeded garden) |
+| **FR-087** | The system SHALL include in the projection the distinct varieties that have reached `bloom`, each with its family, and the cross invitations currently available, so that the partner's view is a complete picture of the garden. | MUST | R-19, R-08 | SC-04/populated | integration test (assert `varieties_found` and `crosses_available` are present and non-empty for a seeded garden, and that a variety whose only plant is not yet in bloom is absent) |
 | **FR-088** | The system SHALL show the partner's page the same garden the owner sees at the same moment, and the season shown to the partner SHALL be computed from the same date function as the owner's. | MUST | R-15, R-19 | SC-04/populated | integration test (fetch both projections in the same request batch; assert the seasons and plant counts match) |
 
 ### 5.5 Access, tokens & the passphrase
@@ -2054,7 +2054,7 @@ the requirement table itself.
 | **FR-066** | The system SHALL run the export from the scheduled handler only, and SHALL NOT run it inside a user-facing request handler. | MUST | R-30, D8 | — | deterministic check (assert the export function is reachable only from the cron handler and not from any route handler) |
 | **FR-067** | The system SHALL write the export cumulatively — every row, every run — rather than incrementally. | MUST | R-30 | — | integration test (run the export twice with a new check-in between; assert the second export contains both check-ins) |
 | **FR-068** | The system SHALL document the restore procedure as "create the tables from the DDL in `manifest.json`, then load the CSVs", and SHALL NOT implement a restore button. | MUST | R-30, D6 | SC-03/export-info | manual inspection (read the export-info copy; assert it names the manifest DDL and the CSV files) |
-| **FR-069** | The system SHALL store the owner's preferences — the evening wind-down hour and the audio toggle — in the owner's device `localStorage` only, and SHALL NOT write them to the server. | MUST | R-25 | SC-03/default | deterministic check (assert no route writes a preference row and that the preferences are read from `localStorage`) |
+| **FR-069** | The system SHALL store the owner's preferences — the evening wind-down hour, the audio toggle and the lighting choice — in the owner's device `localStorage` only, and SHALL NOT write them to the server. | MUST | R-25 | SC-03/default | deterministic check (assert no route writes a preference row and that the preferences are read from `localStorage`) |
 | **FR-070** | The system SHALL mute all audio by default and SHALL provide a persistent toggle that is remembered across sessions. | MUST | R-23, R-25 | SC-03/default, SC-01/populated | manual inspection (on first load assert no sound plays; enable the toggle; reload; assert the toggle persisted) |
 
 ### 5.9 Deferred extension points
@@ -2112,7 +2112,7 @@ Every NFR names a target with units, a measurement method, and the target platfo
 | **NFR-005** | The total transferred JavaScript for the application shell SHALL NOT exceed 300 KB gzipped, excluding the lazily-loaded sprite sheets and audio assets. | MUST | ≤ 300 KB gzip | deterministic check — build the production bundle; sum the gzipped size of the entry chunks and all statically imported chunks. | Build-time | — | R-01, D11 |
 | **NFR-006** | The total transferred size of all sprite sheets and audio assets SHALL NOT exceed 2 MB, and each individual asset SHALL NOT exceed 200 KB. | MUST | ≤ 2 MB total; ≤ 200 KB each | deterministic check — sum the gzipped sizes of the files under the sprite and audio asset directories; assert the total and per-file bounds. | Build-time | SC-01/populated | R-01, R-23 |
 | **NFR-007** | Every interactive control on every screen and state SHALL present a tap target of at least 44 × 44 CSS pixels, measured on its rendered box. | MUST | ≥ 44 × 44 px | deterministic check — render each screen and state in a headless browser at a 390 px viewport and assert the bounding box of every `[role="button"]`, `<button>`, and `<a>` is at least 44 × 44. | Reference phone | SC-01/populated, SC-02/default, SC-03/default | R-23, R-25 |
-| **NFR-008** | Text on the garden screen SHALL meet a contrast ratio of at least 4.5:1 against its background, and non-text indicators — the plot outlines, the mark row, the in-flower treatment — SHALL meet at least 3:1. | MUST | ≥ 4.5:1 text; ≥ 3:1 non-text | deterministic check — compute the contrast ratio for every text token against every background token it is used on, and for every non-text token against the plot background; assert the bounds. | Build-time | SC-01/populated, SC-04/populated | R-01, R-13 |
+| **NFR-008** | Text on the garden screen SHALL meet a contrast ratio of at least 4.5:1 against its background, and non-text indicators — the focus ring, the mark row, the in-flower treatment — SHALL meet at least 3:1. | MUST | ≥ 4.5:1 text; ≥ 3:1 non-text | deterministic check — compute the contrast ratio for every text token against every background token it is used on, and for every non-text token against the plot background; assert the bounds. | Build-time | SC-01/populated, SC-04/populated | R-01, R-13 |
 | **NFR-009** | The system SHALL NOT use pure black (#000000), pure white (#FFFFFF), or pure red (#FF0000) anywhere in its rendered output, including the garden's sprites. | MUST | 0 occurrences | deterministic check — scan the CSS custom properties, the Tailwind theme, and the sprite PNGs' palette for those three exact values; assert zero occurrences. | Build-time | SC-01/populated | R-13, R-23 |
 | **NFR-010** | The system SHALL contain no text that expresses a deficit, a failure, or a comparison — a regex over the shipped UI strings covering `behind`, `missed`, `failed`, `streak`, `owe`, `only \d of`, `sorry`, `oops`, `you failed`. | MUST | 0 occurrences | deterministic check — extract every user-visible string from the client source and the locale table; assert the regex has zero matches. | Build-time | SC-01/populated, SC-01/write-failed, SC-02/default | R-04, R-06, R-26, R-27 |
 | **NFR-011** | The system SHALL contain no text that names a habit in any surface reachable with a viewer token — the regex covering all twelve habit display names and their ids. | MUST | 0 occurrences | deterministic check — extract the strings reachable from the partner's route bundle and assert the regex has zero matches; assert the projection schema admits no such field. | Build-time | SC-04/populated | R-19, D3 |
@@ -2314,8 +2314,8 @@ the owner token's hash, the KDF salt, the viewer token, the viewer token's hash,
 every push subscription endpoint. The export contains the garden's history and
 nothing that could be used to *act* on it.
 
-**The owner's preferences** — the evening wind-down hour and the audio toggle — are
-**not** in the database and **not** in the export. They live in the owner's device
+**The owner's preferences** — the evening wind-down hour, the audio toggle and the
+lighting choice — are **not** in the database and **not** in the export. They live in the owner's device
 `localStorage` (FR-069), because they are device preferences rather than garden
 state, and because putting them on the server would add a settings table to a
 six-table model for no benefit.
@@ -2411,7 +2411,11 @@ partner's client receives:
       }
     }
   ],
-  "varieties_found": ["purple", "white", "pink", "purple-white"],
+  "varieties_found": [          // reached bloom at least once
+    { "family": "foxglove", "variety": "purple" },
+    { "family": "foxglove", "variety": "white" },
+    { "family": "foxglove", "variety": "purple-white" }
+  ],
   "crosses_available": [
     { "family": "foxglove", "parent_varieties": ["purple", "white"] }
   ]
@@ -2658,7 +2662,7 @@ reach this document.
 | # | Question | Options | Decision (21 December 2026) | What it means |
 |---|---|---|---|---|
 | **Q8** | **Are any people drawn in the MVP?** R-28 kept the dog and the figures out. | No one / the owner's figure only / the owner's and the partner's figures | **The owner's and the partner's figures — two avatars.** The owner's figure walks the yard and waters the plot she taps; the partner's figure sits on the porch. The dog and every other figure stay deferred. | FR-090 is amended and R-28 gains the avatars' rules: always present, never reacting to performance, carrying no data, absent from the projection. FR-093's discriminator and FR-092 are unchanged. |
-| **Q9** | **Where does "N of the last 7" live?** The garden showed it under every core plot. | On the garden / in the habit sheet only / in the habit sheet and a collection | **In the habit detail sheet (SC-02) and, as the 7 day marks, on the habit's card in a new collection.** The garden shows the plant and the habit's name only. | The collection is one card per variety found, opened from a single entry on SC-01 and SC-04; the partner's cards carry variety names only. FR-038 leaves SC-01; FR-039 joins it. FR-040 is unchanged: no other per-habit count appears anywhere. |
+| **Q9** | **Where does "N of the last 7" live?** The garden showed it under every core plot. | On the garden / in the habit sheet only / in the habit sheet and a collection | **In the habit detail sheet (SC-02) and, as the 7 day marks, on the habit's card in a new collection.** The garden shows the plant and the habit's name only. | The collection is one card per variety found — one that has reached `bloom` — opened from a single entry on SC-01 and SC-04; a bonus flower's card lists every habit that has grown it; the partner's cards carry variety names only. `varieties_found` therefore carries each variety's family, and the evening summary opens from the same entry. FR-038 leaves SC-01; FR-039 joins it. FR-040 is unchanged: no other per-habit count appears anywhere. |
 | **Q10** | **May the garden scroll?** The earlier design fitted every plot on one screen. | No scroll / vertical scroll / free scroll | **Vertical scroll; never horizontal.** | Plots keep fixed positions by plot id. NFR-025 (no horizontal scroll at 320 px) is unchanged. |
 
 

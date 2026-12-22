@@ -356,10 +356,10 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Every FRD state has a specified rendering. None invented.</div></div>
   <div class="stat good"><div class="k">Contrast failures</div><div class="v">0</div>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
-  <div class="stat good"><div class="k">Copy strings</div><div class="v">59</div>
+  <div class="stat good"><div class="k">Copy strings</div><div class="v">58</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
   <div class="stat"><div class="k">Sprite budget</div><div class="v">275 KB</div>
-    <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.4 %% used.</div></div>
+    <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.4 % used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:#37A8A8">#37A8A8</div>
     <div class="d">The UI accent: deep teal, the painted trim. The reward is the bloom itself.</div></div>
 </div>
@@ -1229,7 +1229,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 </tbody></table></div>
 <h3 id="3-7-the-four-seasons">3.7 The four seasons</h3>
-<p>FRD R-13 makes the season change <strong>two</strong> things: which plant families are in flower, and the seasonal backdrop — the world's lighting and the visible season label. The second is this section.</p>
+<p>FRD R-13 makes the season change <strong>two</strong> things: which plant families are in flower, and the seasonal backdrop — the yard's ground and props, and the visible season label. The light follows the time of day, not the season (§3.10). The second is this section.</p>
 <p><strong>The seasons are the same yard in four months.</strong> Each season re-steps the five field ramps, and each has its own <strong>ground tile set</strong> (§11.2) drawn from its palette, plus a few props:</p>
 <div class="scroll"><table><thead><tr>
 <th>Season</th>
@@ -1863,13 +1863,6 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>--duration-sway</code></td>
 <td>600ms</td>
-<td>The "she is coming" peek, while she walks off screen</td>
-<td>the peek's visibility, and the footprint frame swapping with her walk cycle</td>
-<td><code>--duration-step</code> per frame, for as long as she is off screen</td>
-<td><code>steps()</code></td>
-<td><strong>Never shown.</strong> She is placed, so she is never walking off screen</td>
-</tr>
-<tr>
 <td>A plant's sway as she passes</td>
 </tr>
 <tr>
@@ -2111,9 +2104,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
     &lt;div class="yard__doghouse"&gt;         doghouse.png
     &lt;ol class="yard__plots"&gt;             twelve Plots, six rows of two, the path between
     &lt;div class="figure figure--owner"&gt;   the OwnerFigure
-    &lt;div class="yard__tint"&gt;             the LightingLayer (§6.27): multiply tint
-    &lt;div class="yard__glow"&gt;             the LightingLayer (§6.27): lantern glow
   &lt;/div&gt;
+  &lt;div class="yard__tint"&gt;               the LightingLayer (§6.27): multiply tint
+  &lt;div class="yard__glow"&gt;               the LightingLayer (§6.27): lantern glow
 &lt;/main&gt;</code></pre>
 <p><strong>Geometry.</strong> The yard is a column <strong>120 art px wide</strong> at an integer scale — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 (§11.1) — centred, with the season's ground tiles repeating out to both edges of the viewport so the lawn never ends in a box. From the top: the farmhouse (80 art px tall), the porch on its left-front corner and the dog house on its right, then the sand path running down the centre with <strong>six rows of two plots</strong> on either side of it, core plots in the first three rows nearest the house and bonus plots below. <strong>The yard scrolls vertically and never horizontally.</strong> At 390 × 844 the house and the first two rows are on screen on load; the rest is a short scroll down the path.</p>
 <p><strong>Variants.</strong> <code>populated</code> (twelve plots) · <code>empty</code> (six tilled core plots, six wild-grass bonus plots) · <code>loading</code> (twelve soil-patch skeletons, no plants) · <code>partner</code> (the SC-04 build: the planks show variety names only, nothing is a button).</p>
@@ -2123,7 +2116,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Accessibility.</strong> The yard is a <code>&lt;div&gt;</code> with <code>role="group"</code> and <code>aria-label="The grove"</code>. Tab order follows reading order: the door, the collection note, then the plots from the top row down, left before right. The figures, the dog house, the ground and the lighting layers are <code>aria-hidden="true"</code>.</p>
 <p><strong>Forbidden.</strong> The yard never carries a count, a score, a percentage, or a progress meter. A habit's name appears only on its own plank, on the owner's page.</p>
 <h3 id="6-2-plot">6.2 <code>Plot</code></h3>
-<p><strong>Purpose.</strong> One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from. <strong>Used by.</strong> SC-01 (all states), SC-04 (all states). <strong>Anatomy.</strong> A <code>&lt;button&gt;</code> (a <code>&lt;div&gt;</code> on SC-04) in a <strong>40 × 32 art px frame</strong>: a soil patch about 34 × 26 art px cut into the lawn (a frame of <code>plot-soil.png</code>), the plant's <code>PlantSprite</code> (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's <code>PlotCaption</code> (§6.4) plank in front.</p>
+<p><strong>Purpose.</strong> One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from. <strong>Used by.</strong> SC-01 (all states), SC-04 (all states; never the <code>done-today</code> or <code>pending</code> variant, because the projection carries no "done today" flag — FRD R-19). <strong>Anatomy.</strong> A <code>&lt;button&gt;</code> (a <code>&lt;div&gt;</code> on SC-04) in a <strong>40 × 32 art px frame</strong>: a soil patch about 34 × 26 art px cut into the lawn (a frame of <code>plot-soil.png</code>), the plant's <code>PlantSprite</code> (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's <code>PlotCaption</code> (§6.4) plank in front.</p>
 <p><strong>Variants.</strong> <code>core</code> · <code>bonus</code> · <code>locked</code> · <code>empty</code> · <code>planted</code> · <code>done-today</code> · <code>pending</code> · <code>in-flower</code> · <code>dormant</code> · <code>cross-invited</code> · <code>disabled</code>.</p>
 <div class="scroll"><table><thead><tr>
 <th>Variant</th>
@@ -2258,7 +2251,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
   &lt;span class="mark mark--present"&gt;&lt;/span&gt;  &lt;!-- Sun --&gt;
 &lt;/div&gt;</code></pre>
 <p>Plus, in SC-02, a line under it: <strong>"4 of the last 7"</strong> in <code>--text-sm</code>.</p>
-<p><strong>Variants.</strong> <code>full</code> (SC-02: seven marks, day letters beneath, the "N of the last 7" line) · <code>compact</code> (a collection card: seven marks, no letters, and the "N of the last 7" line beneath; never on the yard itself).</p>
+<p><strong>Variants.</strong> <code>full</code> (SC-02: seven marks, day letters beneath, the "N of the last 7" line) · <code>compact</code> (a collection card: seven marks, no letters, and no written count; never on the yard itself).</p>
 <p><strong>States.</strong> <code>default</code> · <code>loading</code> (a skeleton of seven empty marks) · <code>error</code> (the sheet's error state replaces the row entirely).</p>
 <p><strong>The three alternatives, and why each was rejected.</strong> This component was the hardest thing in the document to design, and the reasoning matters more than the result.</p>
 <p><strong>Rejected alternative A — a filled bar.</strong> A seven-segment bar, filled to N. <em>Rejected:</em> a bar has a track and a fill, and a track with a gap in it <strong>is</strong> a deficit drawn as a shape. The moment the fill is shorter than the track, the eye reads "missing". It is a progress bar with the label removed, and the label was the only thing making it honest. Habit research §6.5 forbids a quota bar outright, and FRD FR-039 requires "no progress bar toward a target" <strong>[INFERENCE]</strong>.</p>
@@ -2273,7 +2266,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </ol>
 <p><strong>What happens on a day she missed.</strong> This is the case the component exists to handle. The mark for that day is <strong>hollow</strong>. That is all. There is no change to any other mark, no colour shift, no "reset", no count that drops, no red, no crossed-out leaf, no dimming of the row. The window's <em>number</em> ("N of the last 7") can fall — that is the truth of a rolling window, and FRD R-06 requires the number to be honest — but <strong>the number falling is not dramatised</strong>: the text simply says a smaller number, in the same style, at the same size, with no transition and no emphasis. There is no animation on the number when it changes, because an animated number is a number that is being <em>reacted to</em>.</p>
 <p><strong>Why the mark row is the right shape for the window's semantics.</strong> FRD R-06 defines the window as "the count of distinct <code>day</code> values in <code>checkins</code> for that habit over the 7-day span ending on today, inclusive". A row of seven days, one per day in that span, is a <strong>direct rendering of the span itself</strong>. The number is the count; the row is the evidence. Showing both, with the row first, means the reader sees <em>the week</em> and then <em>the number</em>, rather than the number and then an explanation.</p>
-<p><strong>Accessibility.</strong> The row is <code>role="img"</code> with an <code>aria-label</code> of <strong>"4 of the last 7 days"</strong>, so a screen reader hears one sentence rather than seven mark names. Each mark is <code>aria-hidden="true"</code>. The "N of the last 7" line beneath is visible text and repeats the same fact in words, which satisfies SC 1.4.1 by giving the state a <strong>text</strong> channel as well as a shape-and-colour channel.</p>
+<p><strong>Accessibility.</strong> The row is <code>role="img"</code> with an <code>aria-label</code> of <strong>"4 of the last 7 days"</strong>, so a screen reader hears one sentence rather than seven mark names. Each mark is <code>aria-hidden="true"</code>. In SC-02 the "N of the last 7" line beneath is visible text and repeats the same fact in words, which satisfies SC 1.4.1 by giving the state a <strong>text</strong> channel as well as a shape-and-colour channel.</p>
 <p><strong>Non-text contrast.</strong> NFR-008 requires the mark row to clear 3 : 1 against its background. <strong>[MEASURED]</strong> <code>--color-mark-present</code> on <code>--color-surface-raised</code> is 5.64 : 1 in light and 5.83 : 1 in dark; <code>--color-mark-absent</code> is 6.01 : 1 and 5.46 : 1. Both clear the bar in both themes (§3.6).</p>
 <p><strong>Never used on SC-04.</strong> The partner's garden shows no window, no marks, and no number. FRD FR-085 forbids it and NFR-011 forbids naming a habit there.</p>
 <h3 id="6-6-habitrow">6.6 <code>HabitRow</code></h3>
@@ -2292,14 +2285,14 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <pre><code>&lt;div class="season-sign" role="status" aria-live="polite"&gt;
   &lt;span class="season-sign__word"&gt;spring&lt;/span&gt;
 &lt;/div&gt;</code></pre>
-<p>The board is <code>season-sign.png</code> (32 × 32 art px, one frame per season, with the season's props drawn on it — blossom, sun, leaves, snow). The word is real text in <code>--color-sign-ink</code> on <code>--color-sign-plank</code>, <code>--text-sm</code>, weight 700, lowercase.</p>
+<p>The board is <code>season-sign.png</code> (32 × 32 art px, one blank board; the season's flowers, leaves or snow around it come from <code>season-props.png</code>). The word is real text in <code>--color-sign-ink</code> on <code>--color-sign-plank</code>, <code>--text-sm</code>, weight 700, lowercase.</p>
 <p><strong>Variants.</strong> <code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code>.</p>
 <p><strong>States.</strong> <code>default</code> · <code>lit</code> (the night band: the sign stacks above the tint, beside the house's lit window).</p>
 <p><strong>It replaces the season banner.</strong> The first pass pinned a banner with a sky swatch to the top of the screen. The owner wanted the information in the scene, so the season now hangs on the house, where a farm would put it.</p>
 <p><strong>The season word is never a countdown.</strong> It does not say "3 days left of summer". FRD R-15 makes the season a world clock, not a thing to plan around, and a countdown would turn it into a deadline — which habit research §6.5 forbids.</p>
 <p><strong>Accessibility.</strong> The sign is <code>role="status"</code> with <code>aria-live="polite"</code>, so the season is announced once when the page opens on a new season: <strong>"Spring now."</strong> The board sprite is <code>aria-hidden="true"</code>.</p>
 <h3 id="6-9-gardeninfoaffordance">6.9 <code>GardenInfoAffordance</code></h3>
-<p><strong>Purpose.</strong> The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank. <strong>Used by.</strong> SC-01/populated (SC-02 is reached only from here). <strong>Anatomy.</strong> A second <code>&lt;button&gt;</code>, a sibling of the plot button, laid exactly over the <code>PlotCaption</code> (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet. <strong>Variants.</strong> <code>default</code> · <code>hover</code> (the plank's ink steps to <code>--color-text-secondary</code>'s weight, pointer only) · <code>focus-visible</code> (the <code>--shadow-focus</code> ring around the plank). <strong>States.</strong> <code>default</code> · <code>hidden</code> (SC-04, SC-01/loading and locked plots, which have no habit to inspect). <strong>Why the plank and not a glyph.</strong> The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. <strong>[INFERENCE]</strong> <strong>Tap target.</strong> At 3× the plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44, and the extension stays inside the plot's 64 px frame height. <strong>[MEASURED]</strong> asserted by the build at every rung. <strong>Accessibility.</strong> Its accessible name is <strong>"Read about this plant"</strong> — naming the habit, because on SC-01 naming the habit is allowed. It is never the only way to reach the habit's detail: the habit's card in the collection carousel (§6.26) links to the same sheet.</p>
+<p><strong>Purpose.</strong> The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank. <strong>Used by.</strong> SC-01/populated (SC-02 is reached only from here). <strong>Anatomy.</strong> A second <code>&lt;button&gt;</code>, a sibling of the plot button, laid exactly over the <code>PlotCaption</code> (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet. <strong>Variants.</strong> <code>default</code> · <code>hover</code> (the plank's ink steps to <code>--color-text-secondary</code>'s weight, pointer only) · <code>focus-visible</code> (the <code>--shadow-focus</code> ring around the plank). <strong>States.</strong> <code>default</code> · <code>hidden</code> (SC-04, SC-01/loading and locked plots, which have no habit to inspect). <strong>Why the plank and not a glyph.</strong> The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. <strong>[INFERENCE]</strong> <strong>Tap target.</strong> At 3× the plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. <strong>[MEASURED]</strong> The build computes both from the token file's <code>.plot__info</code> rule at 2×, 3× and 4×, and fails if either is under 44 px. <strong>Accessibility.</strong> Its accessible name is <strong>"Read about this plant"</strong> — naming the habit, because on SC-01 naming the habit is allowed. It is never the only way to reach the habit's detail: the habit's card in the collection carousel (§6.26) links to the same sheet.</p>
 <h3 id="6-10-crossinvitation">6.10 <code>CrossInvitation</code></h3>
 <p><strong>Purpose.</strong> The invitation to cross-pollinate two mature plants of one family — offered, one tap, accepted (FRD R-09). <strong>Used by.</strong> SC-01/populated (on the two plots it names); SC-04/populated (as <strong>information only</strong> — no action, no control). <strong>Anatomy.</strong> A loop of twine (<code>cross-ring.png</code>) tied between the two plots' lantern posts, and a small paper note pinned at the top of the screen:</p>
 <pre><code>┌──────────────────────────────────────────┐
@@ -2341,7 +2334,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Purpose.</strong> The frame around SC-04 that makes the partner's page feel like <em>the same yard</em>, not like a dashboard. <strong>Used by.</strong> SC-04 in all seven states. <strong>Anatomy.</strong> The <code>GardenCanvas</code> at the same scale ladder, the same season and band and the same sprites as SC-01, with:</p>
 <ul>
 <li><strong>variety planks</strong> instead of habit planks (e.g. "Purple foxglove");</li>
-<li><strong>no info affordance</strong> and <strong>no door</strong> — the house's door is drawn, not a button;</li>
+<li><strong>no info affordance</strong>, <strong>no watered "done today" soil</strong> and <strong>no door</strong> — the house's door is drawn, not a button;</li>
 <li><strong>no tap targets</strong> — the plots are <code>&lt;div&gt;</code>s, because the partner writes nothing (FRD FR-084);</li>
 <li><strong>no rolling window, no count, no habit name</strong> anywhere (FRD FR-085, NFR-011);</li>
 <li><strong>both figures</strong>: he sits on the porch and she walks the path, following his scroll the same way she follows hers.</li>
@@ -2357,7 +2350,6 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Purpose.</strong> The evening close — the day's end, as a state of the garden screen rather than an interruption. <strong>Used by.</strong> SC-01/wind-down. <strong>Anatomy.</strong> After the evening hour the porch's <code>CollectionNote</code> (§6.25) changes its words from "View collection" to <strong>"Today in the garden"</strong>, and a tap opens the <code>CollectionCarousel</code> (§6.26) filtered to today:</p>
 <pre><code>┌────────────────────────────────────────┐
 │  Today in the garden                   │
-│  Three plants grew today.              │
 │  ┌──────────┐                          │
 │  │ [bloom]  │  ◀ swipe ▶   one card per │
 │  │ Purple   │              plant that  │
@@ -2365,7 +2357,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 │  └──────────┘                          │
 │  … last card: See the whole collection │
 └────────────────────────────────────────┘</code></pre>
-<p><strong>Variants.</strong> <code>default</code> (something grew today: the note reads "Today in the garden" and the carousel holds today's plants, then one card linking to the full collection) · <code>quiet</code> (nothing grew today: the note stays "View collection" and nothing changes). <strong>States.</strong> <code>default</code> · <code>hidden</code> (outside the evening hour). <strong>What it shows.</strong> FRD FR-122 is exact: only the plants that grew today, and <strong>no counts, no totals, no progress bar, and no reference to what was not done</strong>. The line "Three plants grew today" counts <em>what grew</em>, a record of the good thing, never completions against a target. <strong>[INFERENCE]</strong> <strong>It does not take the screen.</strong> The yard stays where it was, still tappable (FRD FR-121). The only change on the yard is the note's two words; the panel is something she opens, not something that opens on her. <strong>What it must never show.</strong> No "2 of 6". No "3 missed". No row of absent days. No streak. The panel is a list of <em>plants</em>, and a plant is the only unit this product has.</p>
+<p><strong>Variants.</strong> <code>default</code> (something grew today: the note reads "Today in the garden" and the carousel holds today's plants, then one card linking to the full collection) · <code>quiet</code> (nothing grew today: the note stays "View collection" and nothing changes). <strong>States.</strong> <code>default</code> · <code>hidden</code> (outside the evening hour). <strong>What it shows.</strong> FRD FR-122 is exact: only the plants that grew today, and <strong>no counts, no totals, no progress bar, and no reference to what was not done</strong>. The first pass had a line reading "Three plants grew today"; it was a count, so it is gone, and the cards speak for themselves. <strong>It does not take the screen.</strong> The yard stays where it was, still tappable (FRD FR-121). The only change on the yard is the note's two words; the panel is something she opens, not something that opens on her. <strong>What it must never show.</strong> No "2 of 6". No "3 missed". No row of absent days. No streak. The panel is a list of <em>plants</em>, and a plant is the only unit this product has.</p>
 <h3 id="6-20-statebanner">6.20 <code>StateBanner</code></h3>
 <p><strong>Purpose.</strong> The one-line message strip for every non-fatal condition. <strong>Used by.</strong> SC-01/offline, SC-01/error, SC-01/write-failed, SC-02/error, SC-03/setup-error, SC-03/recovery-failed, SC-03/rotating, SC-04/error, SC-04/invalid-token, SC-04/push-denied. <strong>Anatomy.</strong> A paper note pinned at the top of the screen, over the yard: a leading glyph, a message, and an optional trailing action, on paper with a pin. <strong>Variants.</strong> <code>info</code> · <code>quiet</code> · <code>alert</code>. <strong>States.</strong> <code>default</code> · <code>dismissing</code> · <code>hidden</code>.</p>
 <div class="scroll"><table><thead><tr>
@@ -2461,7 +2453,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Variants.</strong> <code>day</code> (the morning, day and golden bands) · <code>lantern</code> (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).</p>
 <p><strong>States.</strong> <code>idle</code> (standing on the path, blinking now and then) · <code>walking</code> (a four-frame walk cycle at <code>--duration-step</code> per frame, moving in whole art pixels) · <code>coming</code> (walking while off screen: see below) · <code>watering</code> (a watering-can pose held for <code>--duration-water</code>) · <code>placed</code> (reduced motion: she appears at her destination without walking).</p>
 <p><strong>She follows the scroll, never in real time.</strong> While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. <strong>When she taps a plot</strong>, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.</p>
-<p><strong>When she is off screen, the yard shows she is coming.</strong> If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small <code>.figure__coming</code> element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It shows a round paper bubble (<code>--color-sand-50</code> paper, a <code>--color-wood-700</code> rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two pairs of footprints in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is <code>placed</code>, so she is never off screen walking and the indicator never shows.</p>
+<p><strong>When she is off screen, the yard shows she is coming.</strong> If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small <code>.figure__coming</code> element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It shows a round paper bubble (<code>--color-sand-50</code> paper, a <code>--color-wood-700</code> rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two brown footprint dots (<code>--color-wood-700</code>) in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is <code>placed</code>, so she is never off screen walking and the indicator never shows.</p>
 <p><strong>At night the bubble carries her lantern.</strong> In the night band the frames come from her lantern sheet: the paper is <code>--color-lantern-100</code>, warm as if lamplit; her lit hand lantern sits in the bubble's lower right beside her face; and the footprints are <code>--color-lantern-300</code> so they read on the dark path. The bubble lives outside the yard's tint layer, so it is never darkened, and her lantern lights the bubble the way a lamp lights the yard: the same core, halo and downward pool (§6.27), centred on the lantern in the bubble, on a screen-blended element laid over it. No filter touches the sprite (NFR-012).</p>
 <p><strong>She never reacts to performance.</strong> The figure has no happy, sad, tired, proud or waiting pose. She looks the same on a full day and on an empty one, after a week away and after a week of every habit. She carries no data, she is not in the projection (FRD FR-090), and nothing about her changes with a habit's state.</p>
 <p><strong>On SC-04 she walks his scroll.</strong> The partner's page shows the same figure following the partner's own scroll. She never walks to a plot there, because nothing on his page is tapped.</p>
@@ -2477,7 +2469,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Purpose.</strong> The one small paper note pinned to the porch railing that opens the collection. <strong>Used by.</strong> SC-01/populated, SC-01/wind-down, SC-01/offline, SC-01/error; SC-04/populated, SC-04/install-prompt, SC-04/push-denied, SC-04/error. <strong>Anatomy.</strong> A <code>&lt;button class="collection-note"&gt;</code> drawn as <code>collection-note.png</code> (32 × 32 art px: a paper slip, a pin and a short length of twine), with the words <strong>"View collection"</strong> in real text in <code>--color-sign-ink</code>, <code>--text-xs</code>, weight 700, and a 44 × 44 CSS px minimum hit area.</p>
 <p><strong>Variants.</strong> <code>collection</code> ("View collection") · <code>today</code> (after the evening hour on SC-01, when something grew today: "Today in the garden", §6.19) · <code>hidden</code> (SC-01/empty, SC-01/loading, SC-04/empty, SC-04/loading: nothing has bloomed, so there is nothing to collect, and no note promises a collection that is not there).</p>
 <p><strong>States.</strong> <code>default</code> · <code>hover</code> · <code>pressed</code> (the paper lifts one art pixel) · <code>focus-visible</code> · <code>lit</code> (the night band: the note stacks above the tint).</p>
-<p><strong>One note replaces two.</strong> The first pass had a season note and an "N of 7" note; the owner replaced both with this single note. The season moved to the house (§6.8) and the window count moved to the collection cards and the habit sheet (§7.1).</p>
+<p><strong>One note replaces two.</strong> The first pass had a season note and an "N of 7" note; the owner replaced both with this single note. The season moved to the house (§6.8). The window's seven marks moved to the collection cards, and its count to the habit sheet (§7.1).</p>
 <p><strong>It carries no count.</strong> "View collection", never "View collection (14)" or "14 found". A count on the note would be a lifetime total, which invariant 8 forbids.</p>
 <p><strong>Accessibility.</strong> The button's accessible name is its text. It opens the carousel in a <code>Sheet</code> (§6.12) and focus moves to the sheet's title.</p>
 <h3 id="6-26-collectioncarousel">6.26 <code>CollectionCarousel</code></h3>
@@ -2487,13 +2479,14 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 │     Purple foxglove      │  --text-lg, 600
 │     Read · 20 minutes    │  owner only: the habit and its target
 │     ● ● ○ ● ● ○ ●        │  owner only: the habit's mark row
-│     4 of the last 7      │  owner only
 └──────────────────────────┘</code></pre>
-<p><strong>Variants.</strong> <code>owner</code> (SC-01: bloom, variety name, the habit it stands for, the habit's seven marks as a compact <code>RollingWindowIndicator</code> (§6.5) and its count) · <code>partner</code> (SC-04: bloom and variety name only — no habit, no marks, no count) · <code>today</code> (SC-01/wind-down: only the plants that grew today, then one last card, "See the whole collection").</p>
+<p><strong>Variants.</strong> <code>owner</code> (SC-01: bloom, variety name, the habit it stands for, the habit's seven marks as a compact <code>RollingWindowIndicator</code> (§6.5), with no written count) · <code>partner</code> (SC-04: bloom and variety name only — no habit, no marks, no count) · <code>today</code> (SC-01/wind-down: only the plants that grew today, then one last card, "See the whole collection").</p>
 <p><strong>States.</strong> <code>default</code> · <code>focus-visible</code> (a card) · <code>empty</code> (never shown: the note that opens the carousel is hidden until something has bloomed).</p>
+<p><strong>A flower counts as found once it has bloomed.</strong> A variety joins the collection when a plant of it first reaches <code>bloom</code>, on both pages (FRD FR-087). Plants never regress and are never deleted, so a card never disappears.</p>
+<p><strong>A bonus flower can stand for several habits.</strong> Each core family belongs to one habit, so its card has one habit row. All six bonus habits grow the same <code>perennial</code> family, so a perennial card shows <strong>one habit row — name, target and seven marks — for each habit that has grown that variety to bloom</strong>, in plot order. A habit that has not grown it is not listed and not hinted at.</p>
 <p><strong>Fixed order, nothing missing.</strong> Cards follow the family order, then each family's variety order (FRD R-08), with each hybrid after its two parents. A new variety takes its place in that order; nothing marks it "new". There is <strong>no counter, no empty silhouette of an undiscovered variety, and no per-card count</strong> of how many of that variety she has. A silhouette is a gap drawn as a shape, and a "12 of 63" is a completion meter (§10).</p>
 <p><strong>Swiping.</strong> Native scroll-snap, so a swipe, a trackpad, the arrow keys and a screen reader's swipe all work without script; each card is at least the sheet's width less a peek of the next card, so the reader can see there is more.</p>
-<p><strong>Accessibility.</strong> The list is <code>role="list"</code> with <code>aria-label="Collection"</code>; each card is a <code>role="listitem"</code> with an accessible name of the variety and, on the owner's page, the habit: <strong>"Purple foxglove. Read."</strong> On SC-04 a card is named by the variety alone: <strong>"Purple foxglove."</strong></p>
+<p><strong>Accessibility.</strong> The list is <code>role="list"</code> with <code>aria-label="Collection"</code>; each card is a <code>role="listitem"</code> with an accessible name of the variety and, on the owner's page, the habit or habits: <strong>"Purple foxglove. Read."</strong>, <strong>"Lavender perennial. Stretch, Journal."</strong> On SC-04 a card is named by the variety alone: <strong>"Purple foxglove."</strong></p>
 <h3 id="6-27-lightinglayer">6.27 <code>LightingLayer</code></h3>
 <p><strong>Purpose.</strong> The clock's light over the yard: a tint for the band and a glow for the lanterns. <strong>Used by.</strong> SC-01 and SC-04 in every state. <strong>Anatomy.</strong> Two sibling elements over the yard's sprite layer, both <code>aria-hidden="true"</code> and <code>pointer-events: none</code>:</p>
 <ul>
@@ -2503,10 +2496,11 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Variants.</strong> <code>morning</code> · <code>day</code> (no tint, no glow) · <code>golden</code> · <code>night</code>.</p>
 <p><strong>States.</strong> <code>default</code> · <code>pulse</code> (night only: each lantern's glow alternates between two steps every <code>--duration-lantern</code>; none under reduced motion).</p>
 <p><strong>Why blend layers and not filters.</strong> NFR-012 forbids <code>filter</code>, <code>blur</code> and sub-pixel transforms on the sprite layer, because they resample pixel art. A blend layer is a separate element composited over the sprites: the sprites' pixels are never resampled, so the grid stays crisp in every band. <strong>[INFERENCE]</strong></p>
-<p><strong>What sits above it.</strong> At night the planks, the season sign and the collection note stack above the tint (<code>--z-raised</code>), so text is never darkened (§3.10). Every other band leaves them under it, and the build checks their contrast as tinted.</p>
+<p><strong>Where it sits.</strong> Both layers are children of <code>.garden-canvas</code>, after the yard's column, so they cover the lawn out to both edges of the viewport. The canvas is the yard's only stacking context: the column, the house, the porch and the plots create none, or their text would be trapped under the tint. The build fails if the token file gives one of them a property that does.</p>
+<p><strong>What sits above it.</strong> At night the planks, the season sign and the collection note stack above both layers (<code>--z-raised</code>), so text is never darkened (§3.10). Every other band leaves them under it, and the build checks their contrast as tinted.</p>
 <p><strong>The band is chosen once.</strong> The store reads the clock on load, picks the band and writes <code>data-band</code>; no timer moves the light while the page is open (invariant 1).</p>
 <h3 id="6-28-devscenepicker">6.28 <code>DevScenePicker</code></h3>
-<p><strong>Purpose.</strong> A development-only control for checking the yard in every band and season without changing the device clock. <strong>Used by.</strong> SC-01 and SC-04 in development builds only, opened from SC-03's About section; never present in a production bundle. <strong>Anatomy.</strong> Two rows of pills in a small panel: <strong>band</strong> (<code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code>) and <strong>season</strong> (<code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code>). A choice rewrites <code>data-band</code> or <code>data-season</code> on the canvas. <strong>Variants.</strong> <code>closed</code> · <code>open</code>. <strong>States.</strong> <code>default</code> · <code>focus-visible</code> · <code>selected</code> (the current band and season, in <code>--color-brand</code>). <strong>It is not a setting.</strong> The owner's own override is the Lighting row in Settings (§6.18); the picker only rewrites what the <code>LightingLayer</code> (§6.27) reads, stored in <code>localStorage</code>. The picker stores nothing, sends nothing and resets on reload; it exists so the four bands and four seasons can be checked by eye and by the contrast test before release. <strong>Gated at build time.</strong> The component is behind <code>import.meta.env.DEV</code>, so a production build tree-shakes it out; the build checks the production bundle for its class name. <strong>Accessibility.</strong> Each row is a <code>radiogroup</code> with a visible label; each pill is a <code>radio</code> at least 44 CSS px tall.</p>
+<p><strong>Purpose.</strong> A development-only control for checking the yard in every band and season without changing the device clock. <strong>Used by.</strong> SC-01 and SC-04 in development builds only, opened with <code>?scene</code> in the page's address on either screen (SC-04 has no Settings to open it from), and from SC-03's About section on SC-01; never present in a production bundle. <strong>Anatomy.</strong> Two rows of pills in a small panel: <strong>band</strong> (<code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code>) and <strong>season</strong> (<code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code>). A choice rewrites <code>data-band</code> or <code>data-season</code> on the canvas. <strong>Variants.</strong> <code>closed</code> · <code>open</code>. <strong>States.</strong> <code>default</code> · <code>focus-visible</code> · <code>selected</code> (the current band and season, in <code>--color-brand</code>). <strong>It is not a setting.</strong> The owner's own override is the Lighting row in Settings (§6.18); stored in <code>localStorage</code>; the picker only rewrites what the <code>LightingLayer</code> (§6.27) reads. The picker stores nothing, sends nothing and resets on reload; it exists so the four bands and four seasons can be checked by eye and by the contrast test before release. <strong>Gated at build time.</strong> The component is behind <code>import.meta.env.DEV</code>, so a production build tree-shakes it out; the build checks the production bundle for its class name. <strong>Accessibility.</strong> Each row is a <code>radiogroup</code> with a visible label; each pill is a <code>radio</code> at least 44 CSS px tall.</p>
 <hr>
 <h3>The yard, drawn</h3>
 <p>A drawn specimen of the yard, in CSS and inline SVG: soil patches cut into the lawn either side of the path, each with its name plank. The first plot is watered (done today) and in flower; the empty plot is freshly tilled; the locked plot is wild lawn with a stake. The four growth stages differ in height and silhouette as well as in colour. The mark row below lives on the collection card and the habit detail sheet, not on the yard. No external assets.</p><div class="grove"><div class="plot done"><span class="soil"></span><span class="ring"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="12" width="2" height="20" fill="#3d7c42"/><rect x="6" y="22" width="10" height="4" fill="#68a76a"/><rect x="16" y="22" width="10" height="4" fill="#5c9a5e"/><rect x="10" y="3" width="12" height="10" fill="#c76a92"/><rect x="4" y="6" width="6" height="4" fill="#d98bab"/><rect x="22" y="6" width="6" height="4" fill="#d98bab"/><rect x="12" y="5" width="8" height="6" fill="#e8e2d0"/><rect x="14" y="7" width="4" height="3" fill="#d8a328"/></svg></span><span class="cap">Read</span></div><div class="plot"><span class="soil"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="12" width="2" height="20" fill="#3d7c42"/><rect x="6" y="22" width="10" height="4" fill="#68a76a"/><rect x="16" y="22" width="10" height="4" fill="#5c9a5e"/><rect x="12" y="5" width="8" height="8" fill="#c76a92"/><rect x="14" y="3" width="4" height="3" fill="#a8557a"/></svg></span><span class="cap">Exercise</span></div><div class="plot"><span class="soil"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="18" width="2" height="14" fill="#3d7c42"/><rect x="6" y="20" width="10" height="4" fill="#68a76a"/><rect x="16" y="20" width="10" height="4" fill="#5c9a5e"/><rect x="14" y="14" width="4" height="4" fill="#87c28f"/></svg></span><span class="cap">Hydrate</span></div><div class="plot"><span class="soil"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="28" width="2" height="4" fill="#3d7c42"/><rect x="9" y="24" width="7" height="4" fill="#68a76a"/><rect x="16" y="24" width="7" height="4" fill="#5c9a5e"/></svg></span><span class="cap">Cook</span></div><div class="plot empty"><span class="soil"></span><span class="cap">Tidy up</span></div><div class="plot locked"><span class="soil"></span><span class="stake"></span></div></div><div class="marks"><i class="on"></i><i class="on"></i><i class="abs"></i><i class="on"></i><i class="on"></i><i class="abs"></i><i class="on"></i></div><div class="marks-labels"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
@@ -2570,7 +2564,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>SC-01/populated</code></td>
-<td><strong>Every</strong> plot with its plant and its stage, on soil, watered soil or lawn as its state says; every locked bonus plot as wild grass with a stake; the name planks, which are also the way to each habit's sheet (<code>GardenInfoAffordance</code>, §6.9); both figures; and the <code>CollectionNote</code> (§6.25) on the porch railing. <strong>The window count is not on the yard</strong>: it lives on the habit's collection card and in its sheet (FRD SC-01/populated, owner decision Q9). Any cross invitation shows as twine between two lanterns and a paper note (<code>CrossInvitation</code>, §6.10); a successful cross opens with the <code>CrossBloom</code> (§6.11).</td>
+<td><strong>Every</strong> plot with its plant and its stage, on soil, watered soil or lawn as its state says; every locked bonus plot as wild grass with a stake; the name planks, which are also the way to each habit's sheet (<code>GardenInfoAffordance</code>, §6.9); both figures; and the <code>CollectionNote</code> (§6.25) on the porch railing. <strong>The window count is not on the yard</strong>: it lives on the habit's collection card as seven marks, and in its sheet in words (FRD SC-01/populated, owner decision Q9). Any cross invitation shows as twine between two lanterns and a paper note (<code>CrossInvitation</code>, §6.10); a successful cross opens with the <code>CrossBloom</code> (§6.11).</td>
 </tr>
 <tr>
 <td><code>SC-01/tapped</code></td>
@@ -2772,6 +2766,10 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>The <code>RollingWindowIndicator</code> is never rendered on SC-04.</td>
 </tr>
 <tr>
+<td>Any "done today"</td>
+<td>FRD R-19 excludes the flag from the projection, so no plot on SC-04 ever shows watered soil.</td>
+</tr>
+<tr>
 <td>Any comparison, and any second person</td>
 <td>FRD FR-019, research §8.2. There is no "you" and no "she" anywhere in the partner's build.</td>
 </tr>
@@ -2811,7 +2809,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>Collection card</td>
-<td><code>Purple foxglove</code> · <code>Read · 20 minutes</code> · <code>4 of the last 7</code></td>
+<td><code>Purple foxglove</code> · <code>Read · 20 minutes</code></td>
 <td>SC-01</td>
 </tr>
 <tr>
@@ -2848,11 +2846,6 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>Cross action</td>
 <td><code>Cross</code></td>
 <td>SC-01</td>
-</tr>
-<tr>
-<td>Wind-down</td>
-<td><code>Three plants grew today.</code></td>
-<td>SC-01/wind-down</td>
 </tr>
 <tr>
 <td>Banner</td>
@@ -3032,7 +3025,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>Accessible name, mark row</td>
 <td><code>4 of the last 7 days</code></td>
-<td>SC-02</td>
+<td>SC-01, SC-02</td>
 </tr>
 <tr>
 <td>Accessible name, action</td>
@@ -3275,7 +3268,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <h3 id="8-3-three-motion-decisions-and-the-reasoning">8.3 Three motion decisions, and the reasoning</h3>
 <p><strong>The tap → sprout is a <em>rise</em>, and it is 420 ms.</strong> Habit research §3.4 requires feedback within about two seconds of the tap, and the FRD's NFR-001 measures the same thing (tap → first painted animation frame, ≤ 2000 ms, without a server round trip). The research also names the sound design principle: "When routine actions sound good, players stop noticing the repetition and start enjoying the ritual" <strong>[SOURCED 1]</strong>. The animation's job is to make the <em>repetition</em> enjoyable, so it has to be long enough to be noticed and short enough not to be waited for. <strong>[INFERENCE]</strong> 420 ms is the point at which a sprout reads as a plant rather than as a state change: below about 250 ms it is a repaint, and above about 700 ms it is something she is waiting for. It is also short enough that tapping six beds in a row feels like six quick taps rather than six animations in sequence — and the six taps in a row are the real ritual.</p>
 <p><strong>The stage transitions are cross-fades, and there is no "while you were away" reveal.</strong> FRD R-04 makes a plant's stage <strong>monotone</strong> — it advances and never regresses — so a stage change happens at most once per day per plant and the plant's <em>old</em> state is always wrong. Two options: a one-shot "while you were away" reveal that plays once when the app opens, or a gentle cross-fade at the moment of the change. <strong>The cross-fade wins</strong>, for a reason that is about the product's voice rather than about taste: a "while you were away" reveal is a <em>summary of her absence</em>, and the product's whole position is that absence is not an event. <strong>[INFERENCE]</strong> The window can go from 3 to 4 overnight and the plant's stage goes from <code>sprout</code> to <code>bud</code>, and the design should render that as <em>the garden being slightly further along this morning</em> — which is exactly what a 300 ms cross-fade at the moment the app opens reads as, and exactly what a fanfare does not.</p>
-<p><strong>The season change is a slow, ambient drift.</strong> FRD R-13 makes the season change the world's lighting, and the research wants a "slow seasonal cycle" that gives a rhythm novelty cannot <strong>[SOURCED 1]</strong>. 1200 ms with a linear easing and no other motion is the whole treatment: the old ground cross-fades into the new over a second and a bit, the sign's word changes, and nothing else happens. <strong>[INFERENCE]</strong> There is no falling-leaf animation, no snowfall, no "summer is here" message. The season's arrival is carried by <strong>the fact that the yard looks different</strong>, which is the way a real season arrives. In practice she sees it once, on the first open of a new season.</p>
+<p><strong>The season change is a slow, ambient drift.</strong> FRD R-13 makes the season change the seasonal backdrop, and the research wants a "slow seasonal cycle" that gives a rhythm novelty cannot <strong>[SOURCED 1]</strong>. 1200 ms with a linear easing and no other motion is the whole treatment: the old ground cross-fades into the new over a second and a bit, the sign's word changes, and nothing else happens. <strong>[INFERENCE]</strong> There is no falling-leaf animation, no snowfall, no "summer is here" message. The season's arrival is carried by <strong>the fact that the yard looks different</strong>, which is the way a real season arrives. In practice she sees it once, on the first open of a new season.</p>
 <p><strong>Why the number in "N of the last 7" never animates.</strong> This is the rule from the sibling design that carries over most directly: <em>nothing that represents an authoritative value may be animated</em>. A tween between two window values shows a number that is not the number, in order to show it more prettily. The window is a fact about the last seven days, and the only honest way to show a fact is to show it.</p>
 <h3 id="8-4-the-forbidden-list">8.4 The forbidden list</h3>
 <p><strong>These animations are forbidden anywhere in this product, with no exceptions:</strong></p>
@@ -3288,7 +3281,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <li><strong>A looping animation anywhere except the pending marker, the night lanterns and the figures' idles.</strong> Each is slow, small and on one element; there is no looping ambient particle, no drifting cloud, no swaying field. <strong>[INFERENCE]</strong> A busier loop would be the point at which the garden becomes a screensaver.</li>
 <li><strong>Any animation that implies a value is settling.</strong> The same rule as the sibling: if the server's value changes, it changes <em>immediately</em>. There is no "correcting" animation, because a correcting animation tells the user the previous value was a guess.</li>
 <li><strong>Any animation on the plant's <em>colour</em>.</strong> A plant does not change colour because it grew; it changes <em>species</em> or it changes <em>size</em>, and both happen in one frame.</li>
-<li><strong>A flip, a rotate, a spin-in, or a 3-D transform on any sprite.</strong> The sprites are placed in a flat garden. A rotation would break the pixel grid and would read as a sticker. Her figure faces left or right by having its own frames, never by <code>scale(-1)</code>.</li>
+<li><strong>A rotate, a spin-in, an animated flip, or a 3-D transform on any sprite.</strong> The sprites are placed in a flat garden. A rotation would break the pixel grid and would read as a sticker. The one mirror allowed is her side walk: it is drawn facing one way and set to <code>scale(-1, 1)</code> for the other, a whole-pixel mirror that never animates.</li>
 <li><strong>A figure that reacts to a habit.</strong> No cheer when she taps, no slump when she does not, no wave from him when something blooms. The figures walk, water, blink and sip, and those are the same every day.</li>
 </ol>
 <h3 id="8-5-prefers-reduced-motion">8.5 <code>prefers-reduced-motion</code></h3>
@@ -3347,7 +3340,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>The bar: WCAG 2.1 Level AA</strong> (the FRD's NFR-023), met for the criteria it enumerates, and <strong>stated honestly where it is not met.</strong> This is a pixel-art, mostly-visual game with a scrolling farmyard, and there are real costs. §9.8 says what they are.</p>
 <h3 id="9-1-contrast">9.1 Contrast</h3>
 <p><strong>NFR-008 sets the floor: text ≥ 4.5 : 1 against its background; non-text indicators ≥ 3 : 1.</strong> Every pair is measured at build time from the token file, in both themes, against the <em>specific</em> surface it actually sits on (§3.6). <strong>There are no documented deviations in this design.</strong> The build asserts that all 29 claimed pairs still pass, and that the sign text clears 4.5 : 1 in all four lighting bands (§3.10).</p>
-<p><strong>The non-text indicators, and what each one is.</strong> NFR-008 names three: the plot outlines, the mark row, and the in-flower treatment. A plot now has no outline (§6.2), so the first row is the focus ring that outlines it under the keyboard, and the plot's other boundary is the soil against the lawn.</p>
+<p><strong>The non-text indicators, and what each one is.</strong> NFR-008 names three: the focus ring, the mark row, and the in-flower treatment. A plot has no outline of its own (§6.2); the ring outlines it under the keyboard, and rises above the tint with the plot it surrounds.</p>
 <div class="scroll"><table><thead><tr>
 <th>Indicator</th>
 <th>Token</th>
@@ -3686,9 +3679,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>porch.png</code></td>
 <td>1</td>
-<td>1 frame</td>
+<td>2 frames, 48 × 48</td>
 <td>96 × 48</td>
-<td>Porch, bench, railing, lamp</td>
+<td>Porch, bench, railing; lamp dark, lamp lit</td>
 </tr>
 <tr>
 <td><code>doghouse.png</code></td>
@@ -3714,9 +3707,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>season-sign.png</code></td>
 <td>1</td>
-<td>4 frames, 8 × 32</td>
+<td>1 frame</td>
 <td>32 × 32</td>
-<td>One board per season</td>
+<td>A blank board; the season's word is real text</td>
 </tr>
 <tr>
 <td><code>collection-note.png</code></td>
@@ -3744,7 +3737,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>1</td>
 <td>20 frames, 16 × 32</td>
 <td>320 × 32</td>
-<td>Idle, blink, walk in three directions, watering, the three coming frames (bubble with tail up, bubble with tail down, footprints)</td>
+<td>Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the three coming frames (bubble with tail up, bubble with tail down, footprints)</td>
 </tr>
 <tr>
 <td><code>owner-avatar-lantern.png</code></td>
@@ -4203,7 +4196,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <p><strong>Cost of the difference.</strong> The design commits to a <strong>DOM-element canvas, not a <code>&lt;canvas&gt;</code></strong>, which is a real architectural decision (§11.7) and it is made <em>because</em> of this requirement rather than in spite of it. The cost of the DOM approach is that the plant count is bounded by what the browser will lay out — which at 150 nodes is nothing — and the benefit is that the tap targets, the focus order and the accessible names come for free rather than being re-implemented.</p>
 <h3 id="frd-conflict-4-the-art-review-s-farmyard-vs-fr-090-sc-01-populated-and-the-single-screen-garden">FRD-CONFLICT-4 — the art review's farmyard vs. FR-090, SC-01/populated and the single-screen garden</h3>
 <p><strong>The conflict.</strong> The owner's art direction puts two figures in the yard, takes the window count off the yard, and makes the yard scroll. The FRD as it stood forbade all three: FR-090 admitted no figure but the deferred dog, SC-01/populated required "the habit's window count ('4 of the last 7')" on the core plots, and the first design pass held that all twelve plots must be on one screen.</p>
-<p><strong>The resolution.</strong> The FRD was amended alongside this document, with the owner's decisions recorded as FRD §10 Q8–Q10 (21 December 2026). <strong>Q8:</strong> FR-090 and R-28 now admit exactly two avatars — the owner's figure and the partner's — which are always present, never react to performance, carry no data, are not in the projection and are not per-habit; the dog and every other figure stay deferred. <strong>Q9:</strong> the window count leaves SC-01's yard and lives on the habit's collection card and in SC-02; FR-038 and FR-039 were adjusted to match, and the count's wording is unchanged. <strong>Q10:</strong> the yard scrolls vertically and never horizontally. The collection carousel is a sheet inside SC-01/populated and SC-04/populated, not a new screen or state, so the four screens and twenty-seven states stand.</p>
+<p><strong>The resolution.</strong> The FRD was amended alongside this document, with the owner's decisions recorded as FRD §10 Q8–Q10 (21 December 2026). <strong>Q8:</strong> FR-090 and R-28 now admit exactly two avatars — the owner's figure and the partner's — which are always present, never react to performance, carry no data, are not in the projection and are not per-habit; the dog and every other figure stay deferred. <strong>Q9:</strong> the window count leaves SC-01's yard: its seven marks are on the habit's collection card and its words in SC-02; FR-038 and FR-039 were adjusted to match, and the count's wording is unchanged. <strong>Q10:</strong> the yard scrolls vertically and never horizontally. The collection carousel is a sheet inside SC-01/populated and SC-04/populated, not a new screen or state, so the four screens and twenty-seven states stand.</p>
 <p><strong>Cost of the difference.</strong> Three FRD edits and a new owner-decision block, and a projection rule (FR-090) that now has to be checked against two drawn people rather than none. The figures are the risk: a figure is the most natural place for a future change to smuggle in a mood. §6.23, §6.24 and §10's anti-pattern 23 are the guard, and FR-090's verification adds a manual check that neither figure changes with habit data.</p>
 <h3 id="what-is-not-a-conflict-but-was-checked">What is <em>not</em> a conflict, but was checked</h3>
 <ul>
@@ -4216,7 +4209,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 </ul>
 <hr>
 <h2 id="s13"><span class="n">13</span> Open questions for you</h2>
-<p><strong>These were the questions where a missing answer would have changed the design. Each carried a stated default, and all eight defaults have been confirmed — so the table below now records decisions rather than open questions. The art-direction review of 21 December 2026 then changed three of the decisions (Q1's reasoning, Q2 and Q3), and the table records the current answer.</strong></p>
+<p><strong>These were the questions where a missing answer would have changed the design. Each carried a stated default, and all eight defaults have been confirmed — so the table below now records decisions rather than open questions. The art-direction review of 21 December 2026 then changed four of the decisions (Q1's reasoning, Q2, Q3 and Q4), and the table records the current answer.</strong></p>
 <p><strong>The "Answered" column is the decision. The reasoning column says why that option is the right one, and what the rejected option would have cost.</strong></p>
 <p><strong>Where an answer moved, the sections it touches were rewritten with it</strong> (§3.2 for Q1, §7.1 and §6.25 for Q2, §6.2 and §11.3 for Q3). The build now checks that each question still carries its answer, so the decisions cannot quietly lapse back into questions.</p>
 <div class="scroll"><table><thead><tr>
@@ -4236,9 +4229,9 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <tr>
 <td><strong>Q2</strong></td>
 <td><strong>Should the "N of the last 7" number appear on the garden screen at all?</strong></td>
-<td>(a) Yes, under each plot; (b) No — on the habit's collection card and in the habit sheet</td>
+<td>(a) Yes, under each plot; (b) No — as marks on the habit's collection card and in words in the habit sheet</td>
 <td><strong>(b) Not on the yard.</strong></td>
-<td>The first answer was (a), because FRD SC-01/populated required it. The owner's art review chose (b): the number under each plot was the one place a scoreboard could start on the yard, and the information now lives on the collection card and in SC-02. The FRD was amended to match (FRD §10 Q9, §12 FRD-CONFLICT-4).</td>
+<td>The first answer was (a), because FRD SC-01/populated required it. The owner's art review chose (b): the number under each plot was the one place a scoreboard could start on the yard, and the information now lives on the collection card, as seven marks, and in SC-02, in words. The FRD was amended to match (FRD §10 Q9, §12 FRD-CONFLICT-4).</td>
 </tr>
 <tr>
 <td><strong>Q3</strong></td>
@@ -4251,8 +4244,8 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <td><strong>Q4</strong></td>
 <td><strong>Should the wind-down panel show "Three plants grew today."?</strong></td>
 <td>(a) Yes, as specified; (b) no number at all</td>
-<td><strong>(a) Yes.</strong></td>
-<td>FRD FR-122 forbids "a completion count, a total, a progress bar, or any reference to what was not done". "Three plants grew today" is a count of <em>additions</em>, not a completion count against a target — but it is a count, and a reviewer could reasonably read it either way. This design keeps it because the number is about <em>what grew</em>, which is the panel's entire subject, and because removing it would leave the panel with nothing to say on a day she did several things. <strong>(b) would make the panel show only the plants, which is arguably purer.</strong></td>
+<td><strong>(b) No number.</strong></td>
+<td>The first answer was (a), on the reading that it counts additions rather than completions. It is still a count, and FRD SC-01/wind-down says "No counts". The owner's art review settled the evening view as today's plants with no counts, so the line is gone: the cards show what grew.</td>
 </tr>
 <tr>
 <td><strong>Q5</strong></td>
@@ -4373,6 +4366,14 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <tr>
 <td>The sign text clears 4.5 : 1 in every lighting band</td>
 <td>The plank colour under each band's multiply tint (untinted at night, where the planks stack above it) against the sign ink; the §3.10 table's numbers must agree</td>
+</tr>
+<tr>
+<td>The planks, sign and note really rise above the night tint</td>
+<td>No yard container, and not <code>.plot</code>, creates a stacking context; the raised rule's z-index beats the tint's</td>
+</tr>
+<tr>
+<td>The plank's hit area is at least 44 × 44 at every scale</td>
+<td>Computed from <code>.plot__info</code> at 2×, 3× and 4×, with at least 44 px of the plot left above it</td>
 </tr>
 <tr>
 <td>The band and scene tokens and selectors exist</td>
