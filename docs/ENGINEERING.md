@@ -184,14 +184,16 @@ and `private/` stay out), plus `dist/` when a build exists, and prints one
 |---|---|---|
 | G1 realtime | `src/`, `public/`, `index.html` | `setInterval`, `EventSource`, `WebSocket*` (incl. `WebSocketPair`), `sendBeacon`; comments count |
 | D15 effect hooks | same | second line of defence behind ESLint |
-| G2 `DROP TABLE` | `migrations/*.sql` | ready for the first migration |
+| G2 `DROP TABLE` | `migrations/*.sql` | |
+| NFR-027 six tables | all migrations together | exactly `access`, `checkins`, `decorations`, `habit_family`, `plants`, `push_subscriptions`; comments ignored |
+| NFR-022 personal data | all migrations together | no `email`, `name`, `phone`, `profile`, `address` or `birthday` column, in `CREATE TABLE` or `ADD COLUMN` |
 | G3 secrets | every file git tracks or would track, except `pnpm-lock.yaml` | GitHub tokens, private keys, `*_TOKEN` / `VAPID_PRIVATE_KEY` literals in env, YAML or JSON form |
 | G4 / G5 | `package.json` | auth (`auth`, `next-auth`, `@clerk/*`, …) and state libraries |
 | NFR-009 | `src/`, `public/` (incl. the web manifest), `dist/`, `index.html`, `vite.config.ts`, `design-tokens.css`; PNGs in `src/`, `public/`, `dist/` | the three exact colours as opaque hex or `rgb()`, as `black`/`white`/`red` keywords in hand-written CSS, and in PNG palettes and opaque pixels. CSS comments are skipped. Alpha forms (`#0009`) and transparent (`#0000`) are other colours and pass. PNGs must be non-interlaced 8-bit indexed, RGB or RGBA |
 | NFR-010 | strings, template literals (holes read as a digit) and JSX text in `src/`; `index.html` text and attribute values | word-bounded, so "flower" passes |
 
 Still to add as their subjects appear: NFR-005/006 budgets, NFR-011 viewer
-bundle, NFR-012 sprite CSS, NFR-022 PII columns, NFR-027 six tables.
+bundle, NFR-012 sprite CSS, and the NFR-027 manifest-DDL half (with the export).
 
 `pnpm gates` runs in CI after the build, and in the husky pre-commit hook after
 lint-staged. Claude Code runs the same rules through the project hooks in

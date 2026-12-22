@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   checkPackageJson,
   checkPng,
+  checkMigrations,
   checkSecrets,
   checkText,
   formatViolation,
@@ -56,6 +57,7 @@ export function listFiles(root) {
 /** @returns {import("./gate-rules.mjs").Violation[]} */
 export function runGates(root) {
   const found = [];
+  const migrations = [];
   for (const path of listFiles(root)) {
     const full = join(root, path);
     if (path.endsWith(".png")) {
@@ -65,9 +67,11 @@ export function runGates(root) {
     if (BINARY.test(path)) continue;
     const text = readFileSync(full, "utf8");
     found.push(...checkText(path, text));
+    if (/^migrations\/.*\.sql$/.test(path)) migrations.push({ path, text });
     if (!NOT_SECRET_SCANNED.test(path)) found.push(...checkSecrets(path, text));
     if (path === "package.json") found.push(...checkPackageJson(path, text));
   }
+  found.push(...checkMigrations(migrations));
   return found;
 }
 
@@ -75,7 +79,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = process.argv[2] ?? process.cwd();
   const found = runGates(root);
   if (found.length === 0) {
-    console.log("✓ gates: G1, G2, G3, G4, G5, NFR-009, NFR-010 and the D15 effect ban all pass.");
+    console.log(
+      "✓ gates: G1, G2, G3, G4, G5, NFR-009, NFR-010, NFR-022, NFR-027 and the D15 effect ban all pass.",
+    );
   } else {
     console.error(found.map(formatViolation).join("\n"));
     console.error(

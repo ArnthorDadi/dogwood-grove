@@ -1331,7 +1331,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Collection, last card | `See the whole collection` | SC-01/wind-down |
 | Garden, empty | `Tap a bed to plant something.` | SC-01/empty |
 | Window, in the sheet | `4 of the last 7` | SC-02 |
-| Habit target | `20 minutes` / `6 glasses` / `1 meal` / `1 task` | SC-02, SC-03/setup |
+| Habit target | `20 minutes` / `6 glasses` / `1 meal` / `1 task` / `15 minutes`; bonus: `1 session` / `1 new recipe` / `1 call` / `15 minutes` / `10 minutes` / `1 entry` | SC-02, SC-03/setup |
 | Cross invitation | `A purple foxglove and a white foxglove could cross.` | SC-01 |
 | Cross action | `Cross` | SC-01 |
 | Banner | `The garden couldn't be updated just now.` | SC-01/write-failed |

@@ -356,6 +356,74 @@ export function checkPng(path, buf) {
   return [];
 }
 
+// ── NFR-027 / NFR-022: the schema the migrations build ────────────────────
+
+export const SCHEMA_TABLES = [
+  "access",
+  "checkins",
+  "decorations",
+  "habit_family",
+  "plants",
+  "push_subscriptions",
+];
+const PII_COLUMN =
+  /^(?:\w*_)?(?:e_?mail|name|first_name|last_name|full_name|phone|mobile|profile|address|birthday|birth_date|dob)(?:_\w*)?$/i;
+
+/**
+ * Across all migrations: exactly the six FRD §7 tables (NFR-027) and no
+ * personal-data column (NFR-022). Comments are ignored.
+ * @param {{ path: string, text: string }[]} migrations
+ * @returns {Violation[]}
+ */
+export function checkMigrations(migrations) {
+  if (migrations.length === 0) return [];
+  /** @type {Violation[]} */
+  const found = [];
+  const tables = new Set();
+  for (const { path, text } of migrations) {
+    const sql = text.replace(/--[^\n]*/g, "");
+    const lineAt = (i) => sql.slice(0, i).split("\n").length;
+    for (const m of sql.matchAll(
+      /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?(\w+)["`]?\s*\(([\s\S]*?)\)\s*;/gi,
+    )) {
+      tables.add((m[1] ?? "").toLowerCase());
+      for (const def of (m[2] ?? "").split(",")) {
+        const col = def.trim().split(/\s+/)[0] ?? "";
+        if (PII_COLUMN.test(col))
+          found.push({
+            rule: "NFR-022 personal data",
+            path,
+            line: lineAt(m.index),
+            found: col,
+            why: PII_WHY,
+          });
+      }
+    }
+    for (const m of sql.matchAll(/ADD\s+(?:COLUMN\s+)?["`]?(\w+)/gi)) {
+      if (PII_COLUMN.test(m[1] ?? ""))
+        found.push({
+          rule: "NFR-022 personal data",
+          path,
+          line: lineAt(m.index),
+          found: m[1] ?? "",
+          why: PII_WHY,
+        });
+    }
+  }
+  const got = [...tables].sort();
+  if (got.join() !== SCHEMA_TABLES.join())
+    found.push({
+      rule: "NFR-027 six tables",
+      path: "migrations/",
+      line: 0,
+      found: got.join(", "),
+      why: `The schema is exactly ${SCHEMA_TABLES.join(", ")} (FRD §7, NFR-027). A new table is a decision in the FRD first.`,
+    });
+  return found;
+}
+const PII_WHY =
+  "The database stores no personal data: no email, name, phone, profile, address or birthday column (NFR-022).";
+
 /** @param {Violation} v */
 export const formatViolation = (v) =>
   `✗ ${v.rule}  ${v.path}${v.line ? `:${v.line}` : ""}  "${v.found}"\n    ${v.why}`;

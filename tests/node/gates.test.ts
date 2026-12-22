@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -156,6 +156,19 @@ describe("pnpm gates", () => {
     ],
   ])("fails on %s", (_name, path, body, expected) => {
     expect(rules(tree({ ...CLEAN, [path]: body }))).toContain(expected);
+  });
+
+  it("holds the migrations to six tables and no personal data (NFR-027, NFR-022)", () => {
+    const initial = readFileSync(join(import.meta.dirname, "../../migrations/0001_initial.sql"));
+    const withMigrations = (extra: Record<string, string>) =>
+      rules(tree({ ...CLEAN, "migrations/0001_initial.sql": initial, ...extra }));
+    expect(withMigrations({})).toEqual([]);
+    expect(
+      withMigrations({ "migrations/0002_x.sql": "CREATE TABLE streaks (n INTEGER);\n" }),
+    ).toEqual(["NFR-027 six tables migrations/:0"]);
+    expect(
+      withMigrations({ "migrations/0002_y.sql": "ALTER TABLE access ADD COLUMN email TEXT;\n" }),
+    ).toEqual(["NFR-022 personal data migrations/0002_y.sql:1"]);
   });
 
   it("reads only what git tracks, plus dist/: ignored local secrets pass", () => {
