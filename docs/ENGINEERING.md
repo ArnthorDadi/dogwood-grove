@@ -223,7 +223,7 @@ Every FRD requirement names one verification method. The mapping:
 - Variety cycling per family; no randomness, no rarity (FR-019, FR-019a).
 - Cross validation and creation; parents retained; sorted parent refs (FR-019b–FR-019f).
 - In-flower conjunction per family × season × stage (FR-016, FR-017).
-- Timezone day computation across DST (FR-036).
+- Timezone day computation across DST (FR-036); a page left open past midnight (FR-037, FR-128).
 - Passphrase strength corpus (FR-047); token generation format and entropy source (FR-050).
 - Error-code enum and response shape (FR-105).
 - The projection Zod schema admits no habit field (FR-079) — also a type-level assertion.
@@ -239,7 +239,7 @@ Every FRD requirement names one verification method. The mapping:
 - Passphrase recovery: derive the token in a fresh context and authenticate (FR-058); wrong passphrase gives the generic error (FR-059).
 - Pollen/export: the scheduled handler writes exactly four files, cumulative, with a manifest that includes the DDL; no secrets in the export (FR-062–FR-067).
 - Push ordering: a push failure never fails the check-in write (FR-072); payload carries no habit (FR-073); 404/410 subscriptions are deleted (FR-074); no owner notification path (FR-076a).
-- Setup, check-in, cross validation (six invalid cross cases → 409, no row; two identical crosses at once → one hybrid) (FR-019d).
+- Setup, check-in, cross validation (six invalid cross cases → 409, no row; two identical crosses at once → one hybrid; a cross and a check-in at once → no seedling covered) (FR-019d).
 - Malformed request → 400, no state change (FR-100); 404/401 bodies identical (FR-103); 405 (FR-104).
 - Test the service worker behaviour in a browser context where the pool cannot (G9, FR-125, FR-127).
 
