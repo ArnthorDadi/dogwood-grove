@@ -2234,7 +2234,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tr>
 <td><code>SC-01/populated</code></td>
 <td>The projection has loaded and the garden has at least one plant.</td>
-<td>The season label; every core plot with its plant, its stage and the habit's name; every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot; the two avatars (R-28). The tap targets. The yard scrolls vertically, never horizontally. <strong>No window count on the garden</strong> — the rolling window is in SC-02 and on the habit's collection card. The <strong>collection entry</strong>, which opens the collection: one card per variety found, in the fixed order of R-08, each showing the variety and the habit it stands for, with that habit's 7 day marks (FR-039). A variety is <strong>found</strong> once a plant of it has reached <code>bloom</code>. A <code>perennial</code> variety can come from several bonus habits; its card lists each habit that has grown it to bloom, with that habit's marks. No collected-of-total count, no silhouettes for varieties not yet found, no per-card count.</td>
+<td>The season label; every core plot with its plant, its stage and the habit's name; every unlocked bonus plot with its plant; every locked bonus plot as a neutral slot; the two avatars (R-28). The tap targets. The yard scrolls vertically, never horizontally. <strong>No window count on the garden</strong> — the rolling window is in SC-02 and on the habit's collection card. The <strong>collection entry</strong>, shown once any plant has bloomed, which opens the collection: one card per variety found, in the fixed order of R-08, each showing the variety and the habit it stands for, with that habit's 7 day marks (FR-039). A variety is <strong>found</strong> once a plant of it has reached <code>bloom</code>. A <code>perennial</code> variety can come from several bonus habits; its card lists each habit that has grown it to bloom, with that habit's marks. No collected-of-total count, no silhouettes for varieties not yet found, no per-card count.</td>
 </tr>
 <tr>
 <td><code>SC-01/tapped</code></td>
@@ -2259,7 +2259,7 @@ table.req .platformcell{font-size:.7rem;color:var(--t3);white-space:nowrap}
 <tr>
 <td><code>SC-01/wind-down</code></td>
 <td>The local time in the owner's timezone is at or after the configured evening hour (default 21:00).</td>
-<td>The collection entry becomes <strong>"Today in the garden"</strong> and opens the plants that grew today, one card each, with a last card leading to the full collection; if nothing grew today the entry stays as it is. The core plots remain tappable. <strong>No counts, no totals, no "what was missed".</strong></td>
+<td>The collection entry becomes <strong>"Today in the garden"</strong> and opens the plants that grew today, one card each at whatever stage they are, with a last card leading to the full collection once anything has bloomed; if nothing grew today the entry stays as it is. The core plots remain tappable. <strong>No counts, no totals, no "what was missed".</strong></td>
 </tr>
 </tbody></table></div>
 <h4>SC-02 — Habit detail sheet</h4>
@@ -3314,8 +3314,8 @@ CREATE TABLE push_subscriptions (
 <tbody>
 <tr>
 <td><code>GET /api/habits</code></td>
-<td><code>{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, plants: [{ variety, stage }] }] }</code></td>
-<td>On the owner's garden load. <strong><code>window</code> is an integer 0–7.</strong> Owner token only.</td>
+<td><code>{ owner: { timezone: string }, habits: [{ habit_id, label, target, kind, window, marks, plants: [{ family, variety, stage, planted_on }] }] }</code></td>
+<td>On the owner's garden load. <strong><code>window</code> is an integer 0–7. <code>marks</code> is seven booleans, oldest day first, today last</strong> (FR-039); <code>window</code> is how many are true. <code>planted_on</code> lets the wind-down find the plants that grew today (FR-122). Owner token only: none of this is in the projection.</td>
 </tr>
 <tr>
 <td><code>GET /api/garden</code></td>

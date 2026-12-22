@@ -250,7 +250,7 @@ This is a hard gate, enforced in three places:
 
 | State | Colour | Shape / position | Text |
 |---|---|---|---|
-| A day completed in the window | teal | filled mark | the count on the collection card and in the habit sheet; nothing on the yard |
+| A day completed in the window | teal | filled mark | the filled marks on the collection card, and the marks and count in the habit sheet; nothing on the yard |
 | A day with no mark | neutral | hollow mark, same size | the same count |
 | A plant in flower this season | its bloom | a ring of small wildflowers at its base | the plot's accessible name ends "in flower" |
 | A plant dormant | its bloom | **no wildflower ring** | the accessible name omits "in flower" |
@@ -607,7 +607,7 @@ The reasons, in order of weight:
 
 **Purpose.** One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from.
 **Used by.** SC-01 (all states), SC-04 (all states; never the `done-today` or `pending` variant, because the projection carries no "done today" flag — FRD R-19).
-**Anatomy.** A `<button>` (a `<div>` on SC-04) in a **40 × 32 art px frame**: a soil patch about 34 × 26 art px cut into the lawn (a frame of `plot-soil.png`), the plant's `PlantSprite` (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's `PlotCaption` (§6.4) plank in front.
+**Anatomy.** A `<button>` (a `<div>` on SC-04) in a **40 × 32 art px frame**: a soil patch about 34 × 26 art px cut into the lawn (a frame of `plot-soil.png`), inside an `<li class="plot-slot">` that places it in the yard; the plant's `PlantSprite` (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's `PlotCaption` (§6.4) plank in front.
 
 **Variants.** `core` · `bonus` · `locked` · `empty` · `planted` · `done-today` · `pending` · `in-flower` · `dormant` · `cross-invited` · `disabled`.
 
@@ -627,7 +627,7 @@ The reasons, in order of weight:
 
 **No box, no border, no halo.** A plot is soil in grass. There is no outline, no dashed line, no glow ring and no card behind it; every state above is a change of *ground*, not of frame. This is the owner's first correction to the earlier direction, and §10 lists the box as an anti-pattern.
 
-**States.** `default` · `hover` (pointer devices only: the lantern brightens one step) · `pressed` (the soil frame steps one shade darker) · `focus-visible` (the `--shadow-focus` ring at `--radius-sm` around the whole frame — the one time a plot has an outline, because a keyboard user must see where focus is) · `disabled` (offline).
+**States.** `default` · `hover` (pointer devices only: the lantern brightens one step) · `pressed` (the soil frame steps one shade darker) · `focus-visible` (the yard's two-band ring, §9.1, at `--radius-sm` around the whole frame — the one time a plot has an outline, because a keyboard user must see where focus is) · `disabled` (offline).
 
 **Tap target.** The frame is 40 × 32 art px: 80 × 64 CSS px at 2×, 120 × 96 at 3×, 160 × 128 at 4×. Every rung clears NFR-007's 44 × 44 without a hit-area extension. **[MEASURED]** The build asserts the frame size and the scale ladder (§11.1).
 
@@ -778,12 +778,12 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 **Purpose.** The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank.
 **Used by.** SC-01/populated (SC-02 is reached only from here).
-**Anatomy.** A second `<button>`, a sibling of the plot button, laid exactly over the `PlotCaption` (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet.
-**Variants.** `default` · `hover` (the plank's ink steps to `--color-text-secondary`'s weight, pointer only) · `focus-visible` (the `--shadow-focus` ring around the plank).
+**Anatomy.** A second `<button>` (`.plot__info`), a sibling of the plot button in the same `.plot-slot`, laid exactly over the `PlotCaption` (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet.
+**Variants.** `default` · `hover` (the plank's ink steps to `--color-text-secondary`'s weight, pointer only) · `focus-visible` (the yard's two-band ring, §9.1, around the plank).
 **States.** `default` · `hidden` (SC-04, SC-01/loading and locked plots, which have no habit to inspect).
 **Why the plank and not a glyph.** The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. **[INFERENCE]**
 **Tap target.** At 3× the plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. **[MEASURED]** The build computes both from the token file's `.plot__info` rule at 2×, 3× and 4×, and fails if either is under 44 px.
-**Accessibility.** Its accessible name is **"Read about this plant"** — naming the habit, because on SC-01 naming the habit is allowed. It is never the only way to reach the habit's detail: the habit's card in the collection carousel (§6.26) links to the same sheet.
+**Accessibility.** Its accessible name is **"Read about this plant"** — naming the habit, because on SC-01 naming the habit is allowed. The plank itself ignores pointer events, so the tap reaches this button in every band, the night's raised plank included.
 
 ### 6.10 `CrossInvitation`
 
@@ -1005,7 +1005,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 **Purpose.** Her own figure in the yard: the player, who walks the path and waters what she tends.
 **Used by.** SC-01 in every state but `loading`; SC-04 in every state but `loading` and `invalid-token`.
-**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, `owner-avatar-lantern.png` (17 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
+**Anatomy.** A `<div class="figure figure--owner" aria-hidden="true">` showing one 16 × 32 art px frame of `owner-avatar.png` (21 frames: idle, blink, walk down, walk up, walk sideways, watering, and four coming frames) or, in the night band, `owner-avatar-lantern.png` (18 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.
 
 **Variants.** `day` (the morning, day and golden bands) · `lantern` (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).
 
@@ -1045,7 +1045,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 **Used by.** SC-01/populated, SC-01/wind-down, SC-01/offline, SC-01/error; SC-04/populated, SC-04/install-prompt, SC-04/push-denied, SC-04/error.
 **Anatomy.** A `<button class="collection-note">` drawn as `collection-note.png` (32 × 32 art px: a paper slip, a pin and a short length of twine), with the words **"View collection"** in real text in `--color-sign-ink`, `--text-xs`, weight 700, and a 44 × 44 CSS px minimum hit area.
 
-**Variants.** `collection` ("View collection") · `today` (after the evening hour on SC-01, when something grew today: "Today in the garden", §6.19) · `hidden` (SC-01/empty, SC-01/loading, SC-04/empty, SC-04/loading: nothing has bloomed, so there is nothing to collect, and no note promises a collection that is not there).
+**Variants.** `collection` ("View collection") · `today` (after the evening hour on SC-01, when something grew today: "Today in the garden", §6.19) · `hidden` (while loading, and on either page until something has bloomed, unless the evening's `today` applies: nothing has bloomed, so there is nothing to collect, and no note promises a collection that is not there).
 
 **States.** `default` · `hover` · `pressed` (the paper lifts one art pixel) · `focus-visible` · `lit` (the night band: the note stacks above the tint).
 
@@ -1070,7 +1070,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 ```
 **Variants.** `owner` (SC-01: bloom, variety name, the habit it stands for, the habit's seven marks as a compact `RollingWindowIndicator` (§6.5), with no written count) · `partner` (SC-04: bloom and variety name only — no habit, no marks, no count) · `today` (SC-01/wind-down: only the plants that grew today, then one last card, "See the whole collection").
 
-**States.** `default` · `focus-visible` (a card) · `empty` (never shown: the note that opens the carousel is hidden until something has bloomed).
+**States.** `default` · `focus-visible` (a card) · `empty` (never shown: the note is hidden until something has bloomed; the evening's `today` view, which shows plants at any stage, leaves out its last card until then).
 
 **A flower counts as found once it has bloomed.** A variety joins the collection when a plant of it first reaches `bloom`, on both pages (FRD FR-087). Plants never regress and are never deleted, so a card never disappears.
 
@@ -1354,7 +1354,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Sharing | `Anyone with this link can see the garden.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |
 | Preferences | `Lighting` · `Follow the clock` · `Always day` · `Always night` | SC-03 |
-| Dev mode | `morning` · `day` · `golden` · `night` | SC-01 |
+| Dev mode | `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01, SC-04 (development builds) |
 | Export | `Last export 19 December` · `128 plants, 412 check-ins` | SC-03 |
 | Export, expanded | `The export never contains your passphrase, your tokens, or your notification address.` | SC-03/export-info |
 | Export, expanded | `To restore, create the tables from the DDL in manifest.json, then load the CSVs.` | SC-03/export-info |
@@ -1398,7 +1398,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | The season change | the ground layer's `opacity`, cross-fading two tile sets | 1200 ms | `--ease-linear` | **Instant.** The season's colours change at once (EXCEPTION 3) |
 | Her walk after a scroll | `top` and `left` in whole art pixels, and a four-frame walk cycle | `--duration-step` per frame; about 40 art px per second | `steps()` | **She is placed.** She appears at her destination, standing, with no walk |
 | Her walk to a tapped plot, and watering | the same walk, then the watering pose | the walk, then `--duration-water` | `steps()` | **She is placed beside the plot, in the watering pose for one frame, then idle.** The plant's own change has already happened |
-| The "she is coming" peek, while she walks off screen | the peek's visibility, and the footprint frame swapping with her walk cycle | `--duration-step` per frame, for as long as she is off screen | `steps()` | **Never shown.** She is placed, so she is never walking off screen |
+| The "she is coming" peek, while she walks off screen | the peek's visibility, and her two footprint frames swapping with her walk cycle | `--duration-step` per frame, for as long as she is off screen | `steps()` | **Never shown.** She is placed, so she is never walking off screen |
 | A plant's sway as she passes | `translate` by one whole art pixel and back | `--duration-sway` | `steps(1, end)` | **Removed.** The plant stands still |
 | The figures' idle: a blink, his sip | a sprite-frame swap | one frame (~160 ms) every few seconds | `steps()` | **Removed.** Each figure holds its idle frame |
 | The night lanterns | the glow disc's opacity between two steps | `--duration-lantern`, infinite | `steps(2, jump-none)` | **Removed.** The lanterns stay lit at the brighter step |
@@ -1500,7 +1500,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 
 **NFR-008 sets the floor: text ≥ 4.5 : 1 against its background; non-text indicators ≥ 3 : 1.** Every pair is measured at build time from the token file, in both themes, against the *specific* surface it actually sits on (§3.6). **There are no documented deviations in this design.** The build asserts that all 29 claimed pairs still pass, and that the sign text clears 4.5 : 1 in all four lighting bands (§3.10).
 
-**The non-text indicators, and what each one is.** NFR-008 names three: the focus ring, the mark row, and the in-flower treatment. A plot has no outline of its own (§6.2); the ring outlines it under the keyboard, and rises above the tint with the plot it surrounds.
+**The non-text indicators, and what each one is.** NFR-008 names three: the focus ring, the mark row, and the in-flower treatment. A plot has no outline of its own (§6.2); the ring outlines it under the keyboard, and rises above the tint with the control it surrounds. In the yard the ring has **two bands, `--color-sand-50` inside and `--color-wood-950` outside**, because no single colour clears 3 : 1 on lawn, snow, sand and night grass alike. The two are far enough apart that any ground at all is at least 4 : 1 from one of them **[MEASURED]**; the build checks it. On paper surfaces the ring is `--color-brand`, as in the table.
 
 | Indicator | Token | Against | Light | Dark | Required |
 |---|---|---|---|---|---|
@@ -1536,7 +1536,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | A plot's name plank (the info affordance) | 52 × 18 at 2×, 78 × 27 at 3× | A transparent hit area extends it to at least 44 px tall, inside the plot's frame |
 | The house door (Settings) | 44 × 44 minimum | A transparent hit area over the door sprite |
 | The collection note | 44 × 44 minimum | The note's paper is 32 art px square: 64 px at 2× and larger above |
-| A collection card | the sheet's width, at least 240 px tall | The card is a list item, not a button; its "See the habit" link inside it is 44 px tall |
+| A collection card | the sheet's width, at least 240 px tall | **Not interactive.** The card is a list item; the last evening card, "See the whole collection", is a button at least 44 px tall |
 | The mark row's marks | 20 × 20 | **Not interactive.** The mark row is a readout, not a control |
 | Every button in SC-02 and SC-03 | 48 px tall minimum | `--spacing-touch-min` is 44 px; the buttons are 48 px because they carry a label |
 | The passphrase reveal toggle | 44 × 44 | A 20 px glyph in a 44 px target |
@@ -1697,8 +1697,8 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 | `collection-note.png` | 1 | 1 frame | 32 × 32 | Paper, pin, twine |
 | `season-props.png` | 1 | 8 props, 32 × 32 | 256 × 32 | Wildflowers, leaf piles, snow caps |
 | `cross-ring.png` | 1 | 3 frames, 32 × 32 | 96 × 32 | The twine loop between two lanterns |
-| `owner-avatar.png` | 1 | 20 frames, 16 × 32 | 320 × 32 | Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the three coming frames (bubble with tail up, bubble with tail down, footprints) |
-| `owner-avatar-lantern.png` | 1 | 17 frames, 16 × 32 | 272 × 32 | The same moves with a hand lantern, and the three night coming frames |
+| `owner-avatar.png` | 1 | 21 frames, 16 × 32 | 336 × 32 | Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the four coming frames (bubble with tail up, bubble with tail down, footprints × 2) |
+| `owner-avatar-lantern.png` | 1 | 18 frames, 16 × 32 | 288 × 32 | The same moves with a hand lantern, and the four night coming frames |
 | `partner-avatar.png` | 1 | 5 frames, 16 × 32 | 80 × 32 | Seated, blink, mug lift, sip |
 
 **Total: 74 sprite sheets** (57 plant sheets and 17 scene sheets). Each is a palette-indexed PNG and each plant sheet is loaded **lazily** — the owner never downloads a perennial sheet until she has a bonus plant, and never a hybrid's sheet until the hybrid exists. The scene sheets load with the yard.
@@ -1842,7 +1842,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
   ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
-  figures       320/272/80 × 32       →  12.5 KB   ×  3  =  12.5 KB
+  figures       336/288/80 × 32       →  12.5 KB   ×  3  =  12.5 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────
@@ -1875,11 +1875,11 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 | Quantity | Count | Cost |
 |---|---|---|
 | Plants on screen at once | 12 | 12 sprite elements |
-| DOM nodes per plot | 5 (button, soil, plant, plank, lantern) | 60 nodes at 12 plots |
+| DOM nodes per plot | 7 (slot, plot button, soil, plant, plank, plank button, lantern) | 84 nodes at 12 plots |
 | Scene nodes | about 12 (ground, house, sign, porch, note, dog house, two figures, two lighting layers) | — |
-| The full plant set, if all were rendered | 150 | 750 nodes, a case the view never reaches |
+| The full plant set, if all were rendered | 150 | 1,050 nodes, a case the view never reaches |
 
-**[INFERENCE]** A full re-layout of about 70 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 750 nodes is still inside 50 ms. **There is no worker and no virtualised list**: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.
+**[INFERENCE]** A full re-layout of about 100 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 1,050 nodes is still inside 50 ms. **There is no worker and no virtualised list**: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.
 
 **The figure's walk is not main-thread work.** A walk sets the figure's destination once, and a CSS animation steps its sprite frames and its position in whole art pixels; the compositor runs it. The scroll-end that starts a walk is one `scrollend` listener on the yard, registered in a ref callback (no effect hook, invariant 14). **No timer** drives it.
 
@@ -2031,7 +2031,8 @@ All URLs accessed **20 December 2026**; rechecked for the art-direction revision
 | No pure black, pure white or pure red | Every hex literal in the token file, every sprite PNG's palette, and the emitted document are scanned for `#000000`, `#FFFFFF` and `#FF0000` |
 | Every contrast pair the document claims passes | 29 pairs, computed with the WCAG relative-luminance formula from the token file, in **both** themes, against the stated requirement |
 | The sign text clears 4.5 : 1 in every lighting band | The plank colour under each band's multiply tint (untinted at night, where the planks stack above it) against the sign ink; the §3.10 table's numbers must agree |
-| The planks, sign and note really rise above the night tint | No yard container, and not `.plot`, creates a stacking context; the raised rule's z-index beats the tint's |
+| The planks, sign and note really rise above the night tint | Read from the token file: no rule for a yard container, a plot slot or a plot creates a stacking context, and the raised rule's z-index beats the tint's. The rendered page is checked by hand (`docs/ENGINEERING.md` §6.4) |
+| The yard's focus ring is visible on any ground | The contrast between its two bands is at least 16 : 1, so one of them is at least 4 : 1 from whatever is behind it |
 | The plank's hit area is at least 44 × 44 at every scale | Computed from `.plot__info` at 2×, 3× and 4×, with at least 44 px of the plot left above it |
 | The band and scene tokens and selectors exist | The four band tints and opacities, the `[data-band]` rules and the night stacking rule are present in the token file |
 | The sprite manifest adds up | §11.2's counts must sum to the stated total, and §11.6's projected total must sit under 2 MB |

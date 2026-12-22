@@ -1143,64 +1143,118 @@ def _z(selector):
     return None if v == "auto" else int(v)
 
 
+def _touching(cls):
+    """Every (selector, declarations) whose subject carries the class, in any
+    state, band or media query, so no variant of a rule escapes the checks."""
+    pat = re.compile(re.escape(cls) + r"(?![\w-])")
+    for sels, decls in _rules():
+        for sel in sels:
+            subject = re.split(r"[\s>+~]+", sel.strip())[-1]
+            if pat.search(subject):
+                yield sel, decls
+
+
 # The night row above takes the plank untinted. That is only true if the plank
 # can rise above the tint: raised, positioned, and with no ancestor between it
-# and the canvas that forms a stacking context and traps it.
+# and the canvas that forms a stacking context and traps it. This reads the
+# token file's own rules; the rendered check is the browser suite's
+# (docs/ENGINEERING.md §6.4).
 _CONTEXT = {"isolation": "auto", "z-index": "auto", "opacity": "1",
             "transform": "none", "translate": "none", "scale": "none",
             "rotate": "none", "filter": "none", "backdrop-filter": "none",
             "perspective": "none", "mix-blend-mode": "normal",
             "will-change": "auto", "contain": "none", "clip-path": "none",
-            "mask": "none", "container-type": "normal"}
-for sel in (".yard", ".yard__plots", ".yard__house", ".yard__porch", ".plot"):
-    for prop, harmless in _CONTEXT.items():
-        if _decls(sel).get(prop, harmless) != harmless:
+            "mask": "none", "mask-image": "none", "container": "none",
+            "container-type": "normal", "animation": "none"}
+for cls in (".yard", ".yard__plots", ".yard__house", ".yard__porch",
+            ".plot-slot", ".plot"):
+    for sel, decls in _touching(cls):
+        if ":focus-visible" in sel:
+            continue          # a focused control is meant to rise, whole
+        bad = [p for p, ok in _CONTEXT.items() if decls.get(p, ok) != ok]
+        if decls.get("position") in ("fixed", "sticky"):
+            bad.append("position")
+        if bad:
             raise SystemExit(
                 "BUILD FAILED — %s declares %s, which makes a stacking context "
                 "and traps the planks, sign or note under the night tint "
-                "(NFR-008)" % (sel, prop)
+                "(NFR-008)" % (sel, bad[0])
             )
 if _decls(".garden-canvas").get("isolation") != "isolate":
     raise SystemExit(
         "BUILD FAILED — .garden-canvas must isolate: it is the yard's one "
         "stacking context (§6.27)."
     )
-for sel in (".plot__plank", ".season-sign", ".collection-note"):
-    raised = _z('[data-band="night"] ' + sel)
-    layers = [_z(".yard__tint"), _z(".yard__glow")]
-    if raised is None or None in layers or raised <= max(layers):
+_layers = [_z(sel) for cls in (".yard__tint", ".yard__glow")
+           for sel, decls in _touching(cls) if "z-index" in decls]
+for cls in (".plot__plank", ".season-sign", ".collection-note"):
+    raised = _z('[data-band="night"] ' + cls)
+    if raised is None or not _layers or None in _layers or raised <= max(_layers):
         raise SystemExit(
             "BUILD FAILED — at night %s must stack above the tint and glow "
-            "layers, or the night contrast check lies." % sel
+            "layers, or the night contrast check lies." % cls
         )
-    if _decls(sel).get("position") not in ("absolute", "relative"):
+    if _decls(cls).get("position") not in ("absolute", "relative"):
         raise SystemExit(
             "BUILD FAILED — %s has no position, so its z-index does nothing."
-            % sel
+            % cls
         )
-_note = _decls(".collection-note")
-if (_note.get("color") != "var(--color-sign-ink)"
-        or _note.get("background-color") != "var(--color-sand-50)"):
-    raise SystemExit(
-        "BUILD FAILED — the collection note is sign ink on sand-50 paper (§6.25)."
-    )
 
-# The plank's button (§6.9) at every integer scale: at least 44 × 44, leaving
-# at least 44 px of the plot above it. Lengths are in art pixels.
-_info, _plot = _decls(".plot__info"), _decls(".plot")
-_art = lambda v: [float(x) for x in re.findall(r"([\d.]+) \* var\(--px\)", v or "")]
-if (not _art(_info.get("width")) or not _art(_info.get("height"))
-        or not _art(_info.get("top"))
-        or _info.get("min-width") != "var(--spacing-touch-min)"
-        or "max(var(--spacing-touch-min)" not in _info.get("height", "")):
+# The contrast above is computed from tokens, so the rules must use them.
+for cls, ink, paper in (
+        (".plot__plank", "sign-ink", "sign-plank"),
+        (".season-sign", "sign-ink", "sign-plank"),
+        (".collection-note", "sign-ink", "sand-50")):
+    for prop, want in (("color", ink), ("background-color", paper)):
+        got = [d[prop] for _s, d in _touching(cls) if prop in d]
+        if not got or set(got) != {"var(--color-%s)" % want}:
+            raise SystemExit(
+                "BUILD FAILED — %s must set %s to --color-%s, the pair whose "
+                "contrast is checked (§3.10)" % (cls, prop, want)
+            )
+for band in BANDS:
+    d = _decls('[data-band="%s"]' % band)
+    if (d.get("--yard-band-color") != "var(--color-band-%s)" % band
+            or d.get("--yard-band-opacity") != "var(--band-%s-opacity)" % band):
+        raise SystemExit(
+            "BUILD FAILED — the %s band does not draw its own tint tokens" % band
+        )
+
+# The yard's focus ring (§9.1). For any ground colour, the better of the two
+# bands is at least the square root of the contrast between them.
+_ring = _decls(".plot:focus-visible")
+if ("var(--color-sand-50)" not in _ring.get("outline", "")
+        or "var(--color-wood-950)" not in _ring.get("box-shadow", "")
+        or _z(".plot:focus-visible") is None
+        or _z(".plot:focus-visible") <= max(_layers)):
+    raise SystemExit("BUILD FAILED — the yard's focus ring must be sand-50 and "
+                     "wood-950, above the tint (§9.1).")
+_ring_worst = contrast(*(
+    re.search(re.escape(t) + r":\s*(#[0-9a-fA-F]{6})\s*;", tok).group(1)
+    for t in ("--color-sand-50", "--color-wood-950"))) ** 0.5
+if _ring_worst < 4.0:
+    raise SystemExit("BUILD FAILED — the focus ring's two bands guarantee only "
+                     "%.2f:1; §9.1 states 4:1" % _ring_worst)
+
+# The plank's button (§6.9). The 44 px floor is in the rule itself; what the
+# scales can still break is the plot's own tap area above it.
+_info = _decls(".plot__info")
+_want = {"--hit": "max(var(--spacing-touch-min), calc(9 * var(--px)))",
+         "height": "var(--hit)", "min-width": "var(--spacing-touch-min)",
+         "position": "absolute"}
+_top = re.fullmatch(r"calc\(([\d.]+) \* var\(--px\) - var\(--hit\) / 2\)",
+                    _info.get("top", ""))
+if (not _top or any(_info.get(k) != v for k, v in _want.items())
+        or any(k in d for _s, d in _touching(".plot__info")
+               for k in ("pointer-events", "max-width", "max-height"))):
     raise SystemExit("BUILD FAILED — .plot__info must state the plank's hit "
                      "area with the 44 px floor (§6.9, NFR-007).")
+if _decls(".plot__plank").get("pointer-events") != "none":
+    raise SystemExit("BUILD FAILED — .plot__plank must ignore pointer events, or "
+                     "at night a tap on it records the habit (§6.9).")
 for scale in (2, 3, 4):
-    # The width and height floors are the max()/min-width checked above; what
-    # can still go wrong is the button eating the plot's own tap area.
-    h = max(44.0, _art(_info["height"])[0] * scale)
-    left = _art(_info["top"])[0] * scale - h / 2
-    if left < 44 or _art(_plot.get("width"))[0] * scale < 44:
+    left = float(_top.group(1)) * scale - max(44.0, 9.0 * scale) / 2
+    if left < 44:
         raise SystemExit(
             "BUILD FAILED — at %d× the plank's button leaves %.0f px of the "
             "plot to tap; NFR-007 needs 44" % (scale, left)

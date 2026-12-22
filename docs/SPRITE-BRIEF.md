@@ -116,8 +116,8 @@ NFR-006).
 | 12 | `collection-note.png` | 32 × 32 | 1 | Paper note on the porch; "View collection" / "Today in the garden" is DOM text. |
 | 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
 | 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied between two plots' lantern posts, in three states (design §6.10). |
-| 15 | `owner-avatar.png` | 320 × 32 | 20 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 3 (face bubble with tail up, face bubble with tail down, footprints) (§3.7). |
-| 16 | `owner-avatar-lantern.png` | 272 × 32 | 17 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern; coming × 3 at night (lantern bubble with tail up, with tail down, lantern-lit footprints). |
+| 15 | `owner-avatar.png` | 336 × 32 | 21 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 4 (face bubble with tail up, face bubble with tail down, footprints × 2) (§3.7). |
+| 16 | `owner-avatar-lantern.png` | 288 × 32 | 18 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, holding a hand lantern; coming × 4 at night (lantern bubble with tail up, with tail down, lantern-lit footprints × 2). |
 | 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
 
 The side walk is drawn facing one way and mirrored in CSS for the other
@@ -377,11 +377,11 @@ falls in strands outside the face, never framing the chin, and the mouth is a
 small rose mark, not a dark one, so she cannot read as bearded at 16 px.
 
 **Coming frames.** When she is walking and off screen, the yard shows that she
-is on her way: three 16 × 32 frames — a round paper bubble (sand-50 paper,
+is on her way: four 16 × 32 frames — a round paper bubble (sand-50 paper,
 wood-700 rim) with her face in it and a short tail pointing up (she is coming
 down the path from above), the same bubble with the tail pointing down (she is
-coming up from below), and two brown footprint dots (wood-700). The
-footprints sit between the bubble and the middle of the screen and alternate
+coming up from below), and two frames of two brown footprint dots (wood-700),
+left foot ahead and right foot ahead. The footprints sit between the bubble and the middle of the screen and alternate
 with her walk cycle. Nothing else: no arrow, no glow, no text. In the app the bubble sits 4 art px
 in from the screen edge, never touching the frame.
 

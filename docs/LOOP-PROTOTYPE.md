@@ -95,7 +95,7 @@ tokens), **NFR-010** (only strings from design §7.5, plus the six habit names a
 **no `setInterval`**, no confetti or celebration, `prefers-reduced-motion` honoured,
 44 × 44 px tap targets (NFR-007).
 
-Copy used, all from design §7.5: bed captions `today` / `not yet` / the family name,
+Copy used, all from design §7.5: the name plank (the habit's name),
 `Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`.
 
 ---

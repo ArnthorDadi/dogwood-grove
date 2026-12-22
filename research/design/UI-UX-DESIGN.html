@@ -1177,7 +1177,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>A day completed in the window</td>
 <td>teal</td>
 <td>filled mark</td>
-<td>the count on the collection card and in the habit sheet; nothing on the yard</td>
+<td>the filled marks on the collection card, and the marks and count in the habit sheet; nothing on the yard</td>
 </tr>
 <tr>
 <td>A day with no mark</td>
@@ -2116,7 +2116,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Accessibility.</strong> The yard is a <code>&lt;div&gt;</code> with <code>role="group"</code> and <code>aria-label="The grove"</code>. Tab order follows reading order: the door, the collection note, then the plots from the top row down, left before right. The figures, the dog house, the ground and the lighting layers are <code>aria-hidden="true"</code>.</p>
 <p><strong>Forbidden.</strong> The yard never carries a count, a score, a percentage, or a progress meter. A habit's name appears only on its own plank, on the owner's page.</p>
 <h3 id="6-2-plot">6.2 <code>Plot</code></h3>
-<p><strong>Purpose.</strong> One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from. <strong>Used by.</strong> SC-01 (all states), SC-04 (all states; never the <code>done-today</code> or <code>pending</code> variant, because the projection carries no "done today" flag — FRD R-19). <strong>Anatomy.</strong> A <code>&lt;button&gt;</code> (a <code>&lt;div&gt;</code> on SC-04) in a <strong>40 × 32 art px frame</strong>: a soil patch about 34 × 26 art px cut into the lawn (a frame of <code>plot-soil.png</code>), the plant's <code>PlantSprite</code> (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's <code>PlotCaption</code> (§6.4) plank in front.</p>
+<p><strong>Purpose.</strong> One of the twelve plots: the tap target, the plant's home, and the place a plant's state is read from. <strong>Used by.</strong> SC-01 (all states), SC-04 (all states; never the <code>done-today</code> or <code>pending</code> variant, because the projection carries no "done today" flag — FRD R-19). <strong>Anatomy.</strong> A <code>&lt;button&gt;</code> (a <code>&lt;div&gt;</code> on SC-04) in a <strong>40 × 32 art px frame</strong>: a soil patch about 34 × 26 art px cut into the lawn (a frame of <code>plot-soil.png</code>), inside an <code>&lt;li class="plot-slot"&gt;</code> that places it in the yard; the plant's <code>PlantSprite</code> (§6.3) standing on it and overhanging its top edge, a lantern post on the path side, and the habit's <code>PlotCaption</code> (§6.4) plank in front.</p>
 <p><strong>Variants.</strong> <code>core</code> · <code>bonus</code> · <code>locked</code> · <code>empty</code> · <code>planted</code> · <code>done-today</code> · <code>pending</code> · <code>in-flower</code> · <code>dormant</code> · <code>cross-invited</code> · <code>disabled</code>.</p>
 <div class="scroll"><table><thead><tr>
 <th>Variant</th>
@@ -2192,7 +2192,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 </tbody></table></div>
 <p><strong>No box, no border, no halo.</strong> A plot is soil in grass. There is no outline, no dashed line, no glow ring and no card behind it; every state above is a change of <em>ground</em>, not of frame. This is the owner's first correction to the earlier direction, and §10 lists the box as an anti-pattern.</p>
-<p><strong>States.</strong> <code>default</code> · <code>hover</code> (pointer devices only: the lantern brightens one step) · <code>pressed</code> (the soil frame steps one shade darker) · <code>focus-visible</code> (the <code>--shadow-focus</code> ring at <code>--radius-sm</code> around the whole frame — the one time a plot has an outline, because a keyboard user must see where focus is) · <code>disabled</code> (offline).</p>
+<p><strong>States.</strong> <code>default</code> · <code>hover</code> (pointer devices only: the lantern brightens one step) · <code>pressed</code> (the soil frame steps one shade darker) · <code>focus-visible</code> (the yard's two-band ring, §9.1, at <code>--radius-sm</code> around the whole frame — the one time a plot has an outline, because a keyboard user must see where focus is) · <code>disabled</code> (offline).</p>
 <p><strong>Tap target.</strong> The frame is 40 × 32 art px: 80 × 64 CSS px at 2×, 120 × 96 at 3×, 160 × 128 at 4×. Every rung clears NFR-007's 44 × 44 without a hit-area extension. <strong>[MEASURED]</strong> The build asserts the frame size and the scale ladder (§11.1).</p>
 <p><strong>Accessibility.</strong> The button's accessible name is built from three parts, in this order: the habit's name, the plant's state, and whether today is done. For a core plot on the owner's screen: <strong>"Read. Foxglove, bud. Today is done."</strong> For a locked bonus plot: <strong>"Tidy up. This bed is not open yet."</strong> For a plot in flower: <strong>"Exercise. Sunflower in flower."</strong> NFR-024 requires the accessible name to name the habit and whether today is done, and this satisfies it exactly. <strong>[INFERENCE]</strong> On <strong>SC-04</strong> the habit name is <em>absent</em> — NFR-011 forbids naming a habit on any viewer-token-reachable surface — so the partner's plot announces <strong>"Foxglove, in flower."</strong> and nothing else.</p>
 <p><strong>Forbidden.</strong> A plot never shows a count, a percentage, a date, or a comparison. A plot never has a "withered", "dead", or "empty" state; the <code>empty</code> variant is <em>tilled soil</em>, which looks like work waiting to happen, and the <code>locked</code> variant is <em>lawn</em>, which looks like nothing at all.</p>
@@ -2292,7 +2292,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>The season word is never a countdown.</strong> It does not say "3 days left of summer". FRD R-15 makes the season a world clock, not a thing to plan around, and a countdown would turn it into a deadline — which habit research §6.5 forbids.</p>
 <p><strong>Accessibility.</strong> The sign is <code>role="status"</code> with <code>aria-live="polite"</code>, so the season is announced once when the page opens on a new season: <strong>"Spring now."</strong> The board sprite is <code>aria-hidden="true"</code>.</p>
 <h3 id="6-9-gardeninfoaffordance">6.9 <code>GardenInfoAffordance</code></h3>
-<p><strong>Purpose.</strong> The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank. <strong>Used by.</strong> SC-01/populated (SC-02 is reached only from here). <strong>Anatomy.</strong> A second <code>&lt;button&gt;</code>, a sibling of the plot button, laid exactly over the <code>PlotCaption</code> (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet. <strong>Variants.</strong> <code>default</code> · <code>hover</code> (the plank's ink steps to <code>--color-text-secondary</code>'s weight, pointer only) · <code>focus-visible</code> (the <code>--shadow-focus</code> ring around the plank). <strong>States.</strong> <code>default</code> · <code>hidden</code> (SC-04, SC-01/loading and locked plots, which have no habit to inspect). <strong>Why the plank and not a glyph.</strong> The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. <strong>[INFERENCE]</strong> <strong>Tap target.</strong> At 3× the plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. <strong>[MEASURED]</strong> The build computes both from the token file's <code>.plot__info</code> rule at 2×, 3× and 4×, and fails if either is under 44 px. <strong>Accessibility.</strong> Its accessible name is <strong>"Read about this plant"</strong> — naming the habit, because on SC-01 naming the habit is allowed. It is never the only way to reach the habit's detail: the habit's card in the collection carousel (§6.26) links to the same sheet.</p>
+<p><strong>Purpose.</strong> The control that opens a habit's detail sheet: on the yard, it is the plot's own name plank. <strong>Used by.</strong> SC-01/populated (SC-02 is reached only from here). <strong>Anatomy.</strong> A second <code>&lt;button&gt;</code> (<code>.plot__info</code>), a sibling of the plot button in the same <code>.plot-slot</code>, laid exactly over the <code>PlotCaption</code> (§6.4) plank, with a transparent hit area of at least 44 × 44 CSS px centred on the plank. A tap on the soil or the plant records the habit; a tap on the plank opens its sheet. <strong>Variants.</strong> <code>default</code> · <code>hover</code> (the plank's ink steps to <code>--color-text-secondary</code>'s weight, pointer only) · <code>focus-visible</code> (the yard's two-band ring, §9.1, around the plank). <strong>States.</strong> <code>default</code> · <code>hidden</code> (SC-04, SC-01/loading and locked plots, which have no habit to inspect). <strong>Why the plank and not a glyph.</strong> The first pass put a magnifying-glass glyph on each bed's corner. On a yard with no boxes there is no corner; and the plank already carries the habit's name, so tapping the name to read about the habit is the most literal mapping available. <strong>[INFERENCE]</strong> <strong>Tap target.</strong> At 3× the plank is 78 × 27 CSS px and its hit area is extended to 78 × 44; at 2× it is 52 × 18, extended to 52 × 44. The extension covers the bottom strip of the plot and leaves at least 47 CSS px of the plot's height to tap above it. <strong>[MEASURED]</strong> The build computes both from the token file's <code>.plot__info</code> rule at 2×, 3× and 4×, and fails if either is under 44 px. <strong>Accessibility.</strong> Its accessible name is <strong>"Read about this plant"</strong> — naming the habit, because on SC-01 naming the habit is allowed. The plank itself ignores pointer events, so the tap reaches this button in every band, the night's raised plank included.</p>
 <h3 id="6-10-crossinvitation">6.10 <code>CrossInvitation</code></h3>
 <p><strong>Purpose.</strong> The invitation to cross-pollinate two mature plants of one family — offered, one tap, accepted (FRD R-09). <strong>Used by.</strong> SC-01/populated (on the two plots it names); SC-04/populated (as <strong>information only</strong> — no action, no control). <strong>Anatomy.</strong> A loop of twine (<code>cross-ring.png</code>) tied between the two plots' lantern posts, and a small paper note pinned at the top of the screen:</p>
 <pre><code>┌──────────────────────────────────────────┐
@@ -2449,7 +2449,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Accessibility.</strong> The toast is <code>role="status"</code>, so it is announced once, politely, without stealing focus. It is <code>aria-live="polite"</code> by the role's own definition, and it is <strong>not</strong> <code>aria-live="assertive"</code> — a copy confirmation is never an emergency. The live region's removal is deliberate: the region's <em>absence</em> is not the signal, because the signal is the announcement.</p>
 <hr>
 <h3 id="6-23-ownerfigure">6.23 <code>OwnerFigure</code></h3>
-<p><strong>Purpose.</strong> Her own figure in the yard: the player, who walks the path and waters what she tends. <strong>Used by.</strong> SC-01 in every state but <code>loading</code>; SC-04 in every state but <code>loading</code> and <code>invalid-token</code>. <strong>Anatomy.</strong> A <code>&lt;div class="figure figure--owner" aria-hidden="true"&gt;</code> showing one 16 × 32 art px frame of <code>owner-avatar.png</code> (20 frames: idle, blink, walk down, walk up, walk sideways, watering, and three coming frames) or, in the night band, <code>owner-avatar-lantern.png</code> (17 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.</p>
+<p><strong>Purpose.</strong> Her own figure in the yard: the player, who walks the path and waters what she tends. <strong>Used by.</strong> SC-01 in every state but <code>loading</code>; SC-04 in every state but <code>loading</code> and <code>invalid-token</code>. <strong>Anatomy.</strong> A <code>&lt;div class="figure figure--owner" aria-hidden="true"&gt;</code> showing one 16 × 32 art px frame of <code>owner-avatar.png</code> (21 frames: idle, blink, walk down, walk up, walk sideways, watering, and four coming frames) or, in the night band, <code>owner-avatar-lantern.png</code> (18 frames, the same moves with a hand lantern, and the night coming frames). Long brown hair that falls past the shoulders, a raspberry sweater, dark trousers and boots, outlined in darker shades of her own colours. Her face is clear — no beard and no dark pixels along the jaw: her hair falls in strands outside the face, and her mouth is a small rose mark.</p>
 <p><strong>Variants.</strong> <code>day</code> (the morning, day and golden bands) · <code>lantern</code> (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).</p>
 <p><strong>States.</strong> <code>idle</code> (standing on the path, blinking now and then) · <code>walking</code> (a four-frame walk cycle at <code>--duration-step</code> per frame, moving in whole art pixels) · <code>coming</code> (walking while off screen: see below) · <code>watering</code> (a watering-can pose held for <code>--duration-water</code>) · <code>placed</code> (reduced motion: she appears at her destination without walking).</p>
 <p><strong>She follows the scroll, never in real time.</strong> While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. <strong>When she taps a plot</strong>, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.</p>
@@ -2467,7 +2467,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Accessibility.</strong> <code>aria-hidden="true"</code>. His idle animation is the slowest loop in the product (a blink every few seconds, a sip far less often) and stops entirely under <code>prefers-reduced-motion</code>.</p>
 <h3 id="6-25-collectionnote">6.25 <code>CollectionNote</code></h3>
 <p><strong>Purpose.</strong> The one small paper note pinned to the porch railing that opens the collection. <strong>Used by.</strong> SC-01/populated, SC-01/wind-down, SC-01/offline, SC-01/error; SC-04/populated, SC-04/install-prompt, SC-04/push-denied, SC-04/error. <strong>Anatomy.</strong> A <code>&lt;button class="collection-note"&gt;</code> drawn as <code>collection-note.png</code> (32 × 32 art px: a paper slip, a pin and a short length of twine), with the words <strong>"View collection"</strong> in real text in <code>--color-sign-ink</code>, <code>--text-xs</code>, weight 700, and a 44 × 44 CSS px minimum hit area.</p>
-<p><strong>Variants.</strong> <code>collection</code> ("View collection") · <code>today</code> (after the evening hour on SC-01, when something grew today: "Today in the garden", §6.19) · <code>hidden</code> (SC-01/empty, SC-01/loading, SC-04/empty, SC-04/loading: nothing has bloomed, so there is nothing to collect, and no note promises a collection that is not there).</p>
+<p><strong>Variants.</strong> <code>collection</code> ("View collection") · <code>today</code> (after the evening hour on SC-01, when something grew today: "Today in the garden", §6.19) · <code>hidden</code> (while loading, and on either page until something has bloomed, unless the evening's <code>today</code> applies: nothing has bloomed, so there is nothing to collect, and no note promises a collection that is not there).</p>
 <p><strong>States.</strong> <code>default</code> · <code>hover</code> · <code>pressed</code> (the paper lifts one art pixel) · <code>focus-visible</code> · <code>lit</code> (the night band: the note stacks above the tint).</p>
 <p><strong>One note replaces two.</strong> The first pass had a season note and an "N of 7" note; the owner replaced both with this single note. The season moved to the house (§6.8). The window's seven marks moved to the collection cards, and its count to the habit sheet (§7.1).</p>
 <p><strong>It carries no count.</strong> "View collection", never "View collection (14)" or "14 found". A count on the note would be a lifetime total, which invariant 8 forbids.</p>
@@ -2481,7 +2481,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 │     ● ● ○ ● ● ○ ●        │  owner only: the habit's mark row
 └──────────────────────────┘</code></pre>
 <p><strong>Variants.</strong> <code>owner</code> (SC-01: bloom, variety name, the habit it stands for, the habit's seven marks as a compact <code>RollingWindowIndicator</code> (§6.5), with no written count) · <code>partner</code> (SC-04: bloom and variety name only — no habit, no marks, no count) · <code>today</code> (SC-01/wind-down: only the plants that grew today, then one last card, "See the whole collection").</p>
-<p><strong>States.</strong> <code>default</code> · <code>focus-visible</code> (a card) · <code>empty</code> (never shown: the note that opens the carousel is hidden until something has bloomed).</p>
+<p><strong>States.</strong> <code>default</code> · <code>focus-visible</code> (a card) · <code>empty</code> (never shown: the note is hidden until something has bloomed; the evening's <code>today</code> view, which shows plants at any stage, leaves out its last card until then).</p>
 <p><strong>A flower counts as found once it has bloomed.</strong> A variety joins the collection when a plant of it first reaches <code>bloom</code>, on both pages (FRD FR-087). Plants never regress and are never deleted, so a card never disappears.</p>
 <p><strong>A bonus flower can stand for several habits.</strong> Each core family belongs to one habit, so its card has one habit row. All six bonus habits grow the same <code>perennial</code> family, so a perennial card shows <strong>one habit row — name, target and seven marks — for each habit that has grown that variety to bloom</strong>, in plot order. A habit that has not grown it is not listed and not hinted at.</p>
 <p><strong>Fixed order, nothing missing.</strong> Cards follow the family order, then each family's variety order (FRD R-08), with each hybrid after its two parents. A new variety takes its place in that order; nothing marks it "new". There is <strong>no counter, no empty silhouette of an undiscovered variety, and no per-card count</strong> of how many of that variety she has. A silhouette is a gap drawn as a shape, and a "12 of 63" is a completion meter (§10).</p>
@@ -2974,8 +2974,8 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>Dev mode</td>
-<td><code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code></td>
-<td>SC-01</td>
+<td><code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code> · <code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code></td>
+<td>SC-01, SC-04 (development builds)</td>
 </tr>
 <tr>
 <td>Export</td>
@@ -3154,7 +3154,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>The "she is coming" peek, while she walks off screen</td>
-<td>the peek's visibility, and the footprint frame swapping with her walk cycle</td>
+<td>the peek's visibility, and her two footprint frames swapping with her walk cycle</td>
 <td><code>--duration-step</code> per frame, for as long as she is off screen</td>
 <td><code>steps()</code></td>
 <td><strong>Never shown.</strong> She is placed, so she is never walking off screen</td>
@@ -3340,7 +3340,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>The bar: WCAG 2.1 Level AA</strong> (the FRD's NFR-023), met for the criteria it enumerates, and <strong>stated honestly where it is not met.</strong> This is a pixel-art, mostly-visual game with a scrolling farmyard, and there are real costs. §9.8 says what they are.</p>
 <h3 id="9-1-contrast">9.1 Contrast</h3>
 <p><strong>NFR-008 sets the floor: text ≥ 4.5 : 1 against its background; non-text indicators ≥ 3 : 1.</strong> Every pair is measured at build time from the token file, in both themes, against the <em>specific</em> surface it actually sits on (§3.6). <strong>There are no documented deviations in this design.</strong> The build asserts that all 29 claimed pairs still pass, and that the sign text clears 4.5 : 1 in all four lighting bands (§3.10).</p>
-<p><strong>The non-text indicators, and what each one is.</strong> NFR-008 names three: the focus ring, the mark row, and the in-flower treatment. A plot has no outline of its own (§6.2); the ring outlines it under the keyboard, and rises above the tint with the plot it surrounds.</p>
+<p><strong>The non-text indicators, and what each one is.</strong> NFR-008 names three: the focus ring, the mark row, and the in-flower treatment. A plot has no outline of its own (§6.2); the ring outlines it under the keyboard, and rises above the tint with the control it surrounds. In the yard the ring has <strong>two bands, <code>--color-sand-50</code> inside and <code>--color-wood-950</code> outside</strong>, because no single colour clears 3 : 1 on lawn, snow, sand and night grass alike. The two are far enough apart that any ground at all is at least 4 : 1 from one of them <strong>[MEASURED]</strong>; the build checks it. On paper surfaces the ring is <code>--color-brand</code>, as in the table.</p>
 <div class="scroll"><table><thead><tr>
 <th>Indicator</th>
 <th>Token</th>
@@ -3440,7 +3440,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>A collection card</td>
 <td>the sheet's width, at least 240 px tall</td>
-<td>The card is a list item, not a button; its "See the habit" link inside it is 44 px tall</td>
+<td><strong>Not interactive.</strong> The card is a list item; the last evening card, "See the whole collection", is a button at least 44 px tall</td>
 </tr>
 <tr>
 <td>The mark row's marks</td>
@@ -3735,16 +3735,16 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>owner-avatar.png</code></td>
 <td>1</td>
-<td>20 frames, 16 × 32</td>
-<td>320 × 32</td>
-<td>Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the three coming frames (bubble with tail up, bubble with tail down, footprints)</td>
+<td>21 frames, 16 × 32</td>
+<td>336 × 32</td>
+<td>Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the four coming frames (bubble with tail up, bubble with tail down, footprints × 2)</td>
 </tr>
 <tr>
 <td><code>owner-avatar-lantern.png</code></td>
 <td>1</td>
-<td>17 frames, 16 × 32</td>
-<td>272 × 32</td>
-<td>The same moves with a hand lantern, and the three night coming frames</td>
+<td>18 frames, 16 × 32</td>
+<td>288 × 32</td>
+<td>The same moves with a hand lantern, and the four night coming frames</td>
 </tr>
 <tr>
 <td><code>partner-avatar.png</code></td>
@@ -4068,7 +4068,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
   ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
-  figures       320/272/80 × 32       →  12.5 KB   ×  3  =  12.5 KB
+  figures       336/288/80 × 32       →  12.5 KB   ×  3  =  12.5 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────
@@ -4112,8 +4112,8 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 </tr>
 <tr>
 <td>DOM nodes per plot</td>
-<td>5 (button, soil, plant, plank, lantern)</td>
-<td>60 nodes at 12 plots</td>
+<td>7 (slot, plot button, soil, plant, plank, plank button, lantern)</td>
+<td>84 nodes at 12 plots</td>
 </tr>
 <tr>
 <td>Scene nodes</td>
@@ -4123,10 +4123,10 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 <tr>
 <td>The full plant set, if all were rendered</td>
 <td>150</td>
-<td>750 nodes, a case the view never reaches</td>
+<td>1,050 nodes, a case the view never reaches</td>
 </tr>
 </tbody></table></div>
-<p><strong>[INFERENCE]</strong> A full re-layout of about 70 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 750 nodes is still inside 50 ms. <strong>There is no worker and no virtualised list</strong>: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.</p>
+<p><strong>[INFERENCE]</strong> A full re-layout of about 100 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 1,050 nodes is still inside 50 ms. <strong>There is no worker and no virtualised list</strong>: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.</p>
 <p><strong>The figure's walk is not main-thread work.</strong> A walk sets the figure's destination once, and a CSS animation steps its sprite frames and its position in whole art pixels; the compositor runs it. The scroll-end that starts a walk is one <code>scrollend</code> listener on the yard, registered in a ref callback (no effect hook, invariant 14). <strong>No timer</strong> drives it.</p>
 <p><strong>The season and the band are set once per page load.</strong> Each is one attribute on the canvas and one style recalculation of the yard; the plant sprites do not change with either.</p>
 <p><strong>No CSS filter, no blur, no sub-pixel transform on the sprite layer.</strong> NFR-012 forbids them, and the token file's <code>.garden-sprite</code> rule declares <code>filter: none</code> explicitly; the build asserts that <strong>no <code>filter</code>, <code>blur</code> or <code>backdrop-filter</code> declaration appears in any rule that matches <code>.garden-sprite</code></strong>. The lighting is a <em>sibling</em> blend layer (§6.27), not a filter on the sprites, and the name plank is centred with auto margins, not a translate, so nothing lands between device pixels.</p>
@@ -4369,7 +4369,11 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 </tr>
 <tr>
 <td>The planks, sign and note really rise above the night tint</td>
-<td>No yard container, and not <code>.plot</code>, creates a stacking context; the raised rule's z-index beats the tint's</td>
+<td>Read from the token file: no rule for a yard container, a plot slot or a plot creates a stacking context, and the raised rule's z-index beats the tint's. The rendered page is checked by hand (<code>docs/ENGINEERING.md</code> §6.4)</td>
+</tr>
+<tr>
+<td>The yard's focus ring is visible on any ground</td>
+<td>The contrast between its two bands is at least 16 : 1, so one of them is at least 4 : 1 from whatever is behind it</td>
 </tr>
 <tr>
 <td>The plank's hit area is at least 44 × 44 at every scale</td>
