@@ -21,24 +21,90 @@ export const SCHEMA_TABLES = [
 
 // Statements D1 refuses, and that would let a migration reach past the
 // in-memory database (ATTACH and VACUUM INTO write files).
-const OUT_OF_BOUNDS = /\b(ATTACH|DETACH|VACUUM|load_extension)\b/i;
-const stripCommentsAndStrings = (sql) =>
-  sql
-    .replace(/--[^\n]*/g, " ")
-    .replace(/\/\*[\s\S]*?\*\//g, " ")
-    .replace(/'(?:[^']|'')*'/g, "''");
+const OUT_OF_BOUNDS = new Set(["attach", "detach", "vacuum", "load_extension"]);
+
+/**
+ * The bare words of a SQL text, outside strings, quoted identifiers and
+ * comments, in one left-to-right pass (so a quote inside a comment, or a
+ * comment marker inside a string, is read the way SQLite reads it).
+ */
+export function sqlWords(sql) {
+  const words = [];
+  let i = 0;
+  let word = "";
+  const flush = () => {
+    if (word) words.push(word.toLowerCase());
+    word = "";
+  };
+  const skipTo = (close) => {
+    const end = sql.indexOf(close, i);
+    i = end === -1 ? sql.length : end + close.length;
+  };
+  while (i < sql.length) {
+    const c = sql[i] ?? "";
+    const two = sql.slice(i, i + 2);
+    if (two === "--") {
+      flush();
+      i += 2;
+      skipTo("\n");
+    } else if (two === "/*") {
+      flush();
+      i += 2;
+      skipTo("*/");
+    } else if (c === "'" || c === '"' || c === "`") {
+      flush();
+      // A doubled quote inside is an escaped quote, not the end.
+      i += 1;
+      for (;;) {
+        const end = sql.indexOf(c, i);
+        if (end === -1) {
+          i = sql.length;
+          break;
+        }
+        if (sql[end + 1] === c) {
+          i = end + 2;
+          continue;
+        }
+        i = end + 1;
+        break;
+      }
+    } else if (c === "[") {
+      flush();
+      i += 1;
+      skipTo("]");
+    } else if (/[A-Za-z0-9_]/.test(c)) {
+      word += c;
+      i += 1;
+    } else {
+      flush();
+      i += 1;
+    }
+  }
+  flush();
+  return words;
+}
 
 // Personal data (NFR-022: email, name, phone, profile, address, birthday).
-// A fragment anywhere in the name: emailAddress, phone1, date_of_birth.
-const PII_FRAGMENTS = ["email", "phone", "birth", "surname", "nickname", "address"];
-// A whole word of the name: owner_name, user_profile, tel, dob.
-const PII_WORDS = new Set(["name", "names", "profile", "profiles", "tel", "dob", "mobile"]);
-// Names that only look like personal data. Adding one needs a reason here.
-const NOT_PII = new Set([
-  "endpoint_name", // never a person's name
-  "profile_id", // a reference, not the profile itself
-  "mobile_layout", // a layout flag
-]);
+// Matched as fragments anywhere in the name, so username, e_mail, ip_address,
+// date_of_birth and phone1 all fail. Deliberately wide: a guard that
+// refuses `microphone_on` is cheaper than one that lets `full_name` through.
+const PII_FRAGMENTS = [
+  "mail",
+  "phone",
+  "birth",
+  "surname",
+  "nickname",
+  "address",
+  "name",
+  "profile",
+  "mobile",
+];
+// Too short to match as fragments (hotel, adobe): whole words, and dob also
+// at the end of a word (userdob).
+const PII_WORDS = new Set(["tel", "dob"]);
+// Names that only look like personal data. Empty on purpose: add one only
+// for a real column, with the reason beside it.
+const NOT_PII = new Set([]);
 
 /** @param {string} column */
 export function isPersonalDataColumn(column) {
@@ -49,7 +115,10 @@ export function isPersonalDataColumn(column) {
     .toLowerCase()
     .split(/[^a-z]+/)
     .filter(Boolean);
-  return PII_FRAGMENTS.some((f) => lower.includes(f)) || words.some((w) => PII_WORDS.has(w));
+  return (
+    PII_FRAGMENTS.some((f) => lower.includes(f)) ||
+    words.some((w) => PII_WORDS.has(w) || w.endsWith("dob"))
+  );
 }
 
 const PII_WHY =
@@ -76,7 +145,9 @@ function schemaColumns(db) {
 
 /**
  * Apply the migrations in order to a fresh in-memory SQLite. Each new
- * personal-data column is reported against the migration that added it.
+ * personal-data column is reported against the migration that added it, and
+ * stays reported if a later migration drops it: applied migrations are never
+ * edited, so personal data must never be written in the first place.
  * @param {{ path: string, text: string }[]} migrations
  * @returns {Violation[]}
  */
@@ -88,13 +159,13 @@ export function checkMigrations(migrations) {
   try {
     const seen = new Set();
     for (const { path, text } of [...migrations].sort((a, b) => a.path.localeCompare(b.path))) {
-      const banned = OUT_OF_BOUNDS.exec(stripCommentsAndStrings(text));
+      const banned = sqlWords(text).find((w) => OUT_OF_BOUNDS.has(w));
       if (banned) {
         found.push({
           rule: "NFR-027 migration",
           path,
           line: 0,
-          found: banned[0],
+          found: banned.toUpperCase(),
           why: "D1 refuses this statement, and it reaches outside the database the gate checks.",
         });
         return found;

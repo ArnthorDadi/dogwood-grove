@@ -89,21 +89,43 @@ describe("the shared definitions (FR-001, FR-011, FR-013, R-08)", () => {
 
   it("is the only source file that declares a habit or a plot (FR-013)", () => {
     // A habit id, a plot id (literal or built), or a habit's name as a string.
-    const names = HABITS.map((h) => h.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-    // Ids as a literal, built (`plot.${n}`, "plot." + n) or prefixed; names as
-    // a string or as JSX text, even across lines.
+    const names = HABITS.map((h) =>
+      h.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"),
+    ).join("|");
+    // A habit or plot id as a literal (`"core.read"`, `'plot.07'`) or built
+    // (`plot.${n}`, "plot." + n); a habit's name as a string or as JSX text,
+    // even across lines. File names like "core.js" or "plot.ts" are not ids.
     const declares = new RegExp(
-      `["'\`](?:core|bonus|plot)\\.|["'\`]\\s*(?:${names})\\s*["'\`]|>\\s*(?:${names})\\s*<`,
+      [
+        `["'\`](?:core|bonus)\\.[a-z]+(?:-[a-z]+)*["'\`]`,
+        `["'\`]plot\\.\\d\\d["'\`]`,
+        `["'\`](?:core|bonus|plot)\\.(?:\\$\\{|["'\`])`,
+        `["'\`]\\s*(?:${names})\\s*["'\`]`,
+        `>\\s*(?:${names})\\s*<`,
+      ].join("|"),
     );
     // The pattern itself catches what it is for.
     for (const planted of [
       '"core.read"',
+      "'bonus.call-a-friend'",
+      "`core.${x}`",
       "`plot.${n}`",
+      '"plot." + n',
       "'plot.07'",
       '"House task"',
       "<p>Read</p>",
+      "<p>\n  Read\n</p>",
+      "<p>\n  House\n  task\n</p>",
     ]) {
       expect(planted).toMatch(declares);
+    }
+    for (const fine of [
+      'from "./core.js"',
+      'import "plot.ts"',
+      'className="plot.big"',
+      "<button>Read more</button>",
+    ]) {
+      expect(fine).not.toMatch(declares);
     }
     const elsewhere = sourceFiles("src").filter(
       (p) => !p.startsWith("src/shared/definitions/") && declares.test(read(p)),

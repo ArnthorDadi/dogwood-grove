@@ -224,22 +224,43 @@ describe("pnpm gates", () => {
       expect(v.map((x) => x.path)).toEqual(["migrations/0002_x.sql"]);
     });
 
-    it("allows names that only look like personal data", () => {
-      const sql = ["endpoint_name", "profile_id", "mobile_layout", "mail_sent_at"]
-        .map((c) => `ALTER TABLE access ADD COLUMN ${c} TEXT;`)
-        .join(" ");
-      expect(found(sql)).toEqual([]);
+    it.each([
+      ["username"],
+      ["firstname"],
+      ["fullname"],
+      ["displayname"],
+      ["e_mail"],
+      ["mail"],
+      ["mobilenumber"],
+      ["userprofile"],
+      ["userdob"],
+    ])("fails on the run-together or short form %s", (column) => {
+      expect(found(`ALTER TABLE access ADD COLUMN ${column} TEXT;`)).toEqual([
+        `NFR-022 personal data: access.${column}`,
+      ]);
+    });
+
+    it("passes columns with no personal-data fragment", () => {
+      expect(found("ALTER TABLE plants ADD COLUMN hotel_count INTEGER;")).toEqual([]);
     });
 
     it.each([
       ["ATTACH", "ATTACH DATABASE ':memory:' AS x; CREATE TABLE x.streaks (email TEXT);"],
       ["VACUUM INTO", "VACUUM INTO 'copy.db';"],
-    ])("refuses %s, which D1 refuses and which reaches past the database", (_name, sql) => {
-      expect(found(sql)).toEqual([`NFR-027 migration: ${sql.split(" ")[0]}`]);
+      ["after a string holding --", "SELECT '--'; VACUUM INTO 'copy.db';"],
+      ["inside fake comment strings", "SELECT '/*'; ATTACH 'copy.db' AS z; SELECT '*/';"],
+      ["after a quoted identifier with a quote", `SELECT 1 AS "it's"; VACUUM INTO 'copy.db';`],
+      ["after a bracketed identifier with a quote", "SELECT 1 AS [it's]; ATTACH 'copy.db' AS q;"],
+      ["after an identifier holding --", `SELECT 1 AS "--"; ATTACH 'copy.db' AS z;`],
+      ["after an escaped quote", "SELECT 'it''s'; ATTACH 'copy.db' AS z;"],
+    ])("refuses ATTACH or VACUUM %s", (_name, sql) => {
+      expect(found(sql)).toEqual([
+        `NFR-027 migration: ${/ATTACH/.test(sql) ? "ATTACH" : "VACUUM"}`,
+      ]);
     });
 
-    it("does not read ATTACH inside a string or a comment as a statement", () => {
-      expect(found("-- never ATTACH\nSELECT 'ATTACH';")).toEqual([]);
+    it("does not read ATTACH in a string, a comment or a quoted name as a statement", () => {
+      expect(found(`-- never ATTACH\nSELECT 'ATTACH', 1 AS "vacuum", 2 AS [detach];`)).toEqual([]);
     });
 
     it("reports a migration SQLite refuses", () => {
