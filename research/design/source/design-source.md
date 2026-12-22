@@ -1349,6 +1349,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Action | `Rotate link` | SC-03 |
 | Action | `Revoke link` | SC-03 |
 | Action | `Create my garden` | SC-03/setup |
+| Action | `Open my garden` | SC-03/recovery |
 | Action | `Add to Home Screen` | SC-04 |
 | Action | `Notify me` / `Turn off` | SC-04 |
 | Action | `Cross` | SC-01 |
@@ -1356,6 +1357,10 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Setup | `Your passphrase is the only way back into this garden. There is no email, no reset link, and no recovery code. The garden's data stays safe; access to it does not.` | SC-03/setup, SC-03/recovery |
 | Setup | `Use at least 12 characters, or a phrase of 20.` | SC-03/passphrase-weak |
 | Setup | `Use three of: lowercase, capitals, digits, a symbol.` | SC-03/passphrase-weak |
+| Setup | `Dogwood Grove` (the screen title) | SC-03/setup, SC-03/recovery |
+| Setup | `Passphrase` (the field label) | SC-03/setup, SC-03/recovery |
+| Setup | `Show passphrase` / `Hide passphrase` (the reveal toggle's accessible name) | SC-03/setup, SC-03/recovery |
+| Setup | `Time zone` (the selector label) | SC-03/setup |
 | Sharing | `Anyone with this link can see the garden.` | SC-03 |
 | Sharing | `A new link replaces any earlier one.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |

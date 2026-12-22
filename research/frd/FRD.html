@@ -3492,7 +3492,7 @@ CREATE TABLE push_subscriptions (
 <td><code>404</code></td>
 <td><code>not_found</code></td>
 <td>An unknown path.</td>
-<td>SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103).</td>
+<td>SC-04/invalid-token. The body is identical to the 401 body, code <code>unauthorized</code> included, so the two are indistinguishable (FR-103); <code>not_found</code> names the case and never appears in a body.</td>
 </tr>
 <tr>
 <td><code>405</code></td>

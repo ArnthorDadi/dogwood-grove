@@ -112,6 +112,9 @@ versions. The approved stack:
   check the built output.
 - **Zod 4** for validation — the shared request/response schema module is
   imported by both the client and the Worker (FR-100, FR-101). Use v4 idioms.
+- **hash-wasm** for Argon2id only: the owner token is derived on her device
+  with the FRD §10 Q1 parameters (m = 64 MiB, t = 3, p = 1). WebCrypto has no
+  Argon2id; do not hand-roll one or swap in another KDF without an FRD change.
 - **Cloudflare Workers + D1**, one Worker serving static assets and `/api/*`,
   `wrangler`, `workerd`. Web APIs only: no `node:fs`, no Node `http` server.
   `wrangler dev` runs the real runtime.

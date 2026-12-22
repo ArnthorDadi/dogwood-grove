@@ -1,8 +1,10 @@
 /**
  * The fixed error-code enum (FRD §8.3, FR-105). Messages are for the API body
- * only; the client shows the design §7.5 copy, never these strings. 401 and 404
- * share a message; whether their bodies must be fully identical (FR-103 vs the
- * two codes in §8.3) is settled by the auth ticket.
+ * only; the client shows the design §7.5 copy, never these strings.
+ *
+ * A 404 carries the 401 body, code and message alike (§8.3: "The body is
+ * identical to the 401 body", FR-103), so an unknown path and an unknown token
+ * cannot be told apart by their bodies.
  */
 const UNKNOWN = "That link doesn't work.";
 
@@ -18,3 +20,8 @@ export const errorStatus = {
 } as const satisfies Record<string, { status: number; message: string }>;
 
 export type ErrorCode = keyof typeof errorStatus;
+
+/** The code written into the body: a 404 says what a 401 says. */
+export function bodyCode(code: ErrorCode): ErrorCode {
+  return code === "not_found" ? "unauthorized" : code;
+}

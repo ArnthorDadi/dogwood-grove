@@ -18,11 +18,11 @@ describe("GET /api/health", () => {
     });
   });
 
-  it("answers an unknown /api path with 404 and the error shape (FR-103, FR-105)", async () => {
+  it("answers an unknown /api path with 404 and the 401 body (FR-103, FR-105)", async () => {
     const res = await SELF.fetch("https://dogwood-grove.test/api/nope");
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
-      error: { code: "not_found", message: errorStatus.not_found.message },
+      error: { code: "unauthorized", message: errorStatus.unauthorized.message },
     });
   });
 });

@@ -2602,7 +2602,7 @@ Every error response has the same shape:
 | `400` | `invalid_request` | The body or query failed schema validation. | A neutral message; the client does not retry automatically. |
 | `401` | `unauthorized` | No token, an unknown token, or a revoked token. | For the owner: ask `GET /api/setup`, then the recovery or the setup screen (R-21). For the partner: SC-04/invalid-token. |
 | `403` | `forbidden` | A viewer token on an owner-only endpoint, or an owner token on a viewer-only one. | Nothing — neither build calls one. |
-| `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, so the two are indistinguishable (FR-103). |
+| `404` | `not_found` | An unknown path. | SC-04/invalid-token. The body is identical to the 401 body, code `unauthorized` included, so the two are indistinguishable (FR-103); `not_found` names the case and never appears in a body. |
 | `405` | `method_not_allowed` | A method the path does not support. | A neutral message. |
 | `409` | `conflict` | A cross whose parents are not both mature, are of different families, are a bonus-family pair, include a hybrid, stand on a plot whose plant is still growing, or have a pair of varieties already crossed. Also a setup when a garden already exists (FR-046). | For a setup, the recovery screen (SC-03/recovery). For a cross, a neutral message; the invitation is withdrawn, and the habits (which carry `crosses`) and the garden are refetched. |
 | `429` | `rate_limited` | The Workers daily quota has been hit (Error 1027) or the client has exceeded a local retry budget. | "The garden is busy. Try again later." — **never** "you have used your quota". |
