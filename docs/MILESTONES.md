@@ -63,7 +63,8 @@ architecture-protecting gates in place from the start.
 **Scope.**
 - Scaffold: `package.json`, strict TS, Vite + React, Tailwind v4, ESLint, Vitest,
   wrangler. Tree as in ENGINEERING §2. Stack per stack research §6 and §11.
-- Shared definitions module: twelve habits, twelve plots (FR-013).
+- Shared definitions module: twelve plots, and the twelve habits in a file the
+  partner's route never imports (FR-013).
 - D1 initial migration: exactly six tables (NFR-027), `checkins` keyed
   `(habit_id, day)` (FR-023).
 - Owner setup and token derivation, hash-only storage (FRD §5.5, R-21).
@@ -145,7 +146,7 @@ blooms.
   (FRD §5.6; R-22).
 
 **Exit criteria.**
-- [ ] G6 green. Every non-garden path returns 403 for a viewer token.
+- [ ] G6 green. Every path but the three in FR-076 returns 403 for a viewer token.
 - [ ] NFR-011: no string, accessible name, route bundle or payload a viewer token can
       reach names a habit (checked against the built bundle, not just source).
 - [ ] The §6.4 Push (iOS) and Screen reader rows pass for SC-04.
@@ -189,8 +190,9 @@ stored, sent or recoverable (FRD R-21), so her garden cannot be set up in advanc
 - [ ] Production smoke check without creating a garden: the shell loads over HTTPS,
       the setup screen shows, and `/api/*` answers with the expected error shape.
 - [ ] The latest export ran, and the recovery drill passed.
-- [ ] On the day: she opens the link on her iPhone, chooses her passphrase and
-      creates her garden, then adds it to the Home Screen. The viewer link is copied
+- [ ] On the day: she opens the link on her iPhone, adds it to the Home Screen, opens
+      it from the icon, then chooses her passphrase and creates her garden. (On iOS the
+      installed app does not share storage with Safari, so installing comes first.) The viewer link is copied
       to the partner's phone together.
 - [ ] Nothing about her first session is written into this repository; notes go in
       `private/`.

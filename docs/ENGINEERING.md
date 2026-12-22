@@ -48,7 +48,9 @@ src/
   worker/        Worker entry, route handlers, cron handler, auth, export, push
   shared/        the modules BOTH sides import:
                    - Zod request/response schemas (one module, FR-101)
-                   - the twelve-habit and twelve-plot definitions (FR-013)
+                   - the twelve plots, and in a separate file the twelve habits and
+                     the plot-to-habit table, which the partner's route never
+                     imports (FR-013)
                    - the pure domain rules (window, stage, variety, cross, season)
 migrations/      plain .sql files; never DROP TABLE
 public/
@@ -95,8 +97,9 @@ The exact binding names are fixed by the scaffold ticket and recorded in
   - Hybrid colour table: design §3.8 / §11.5 (OKLCH midpoint, +0.045 chroma
     bump bounded by `C_MAX`, fixed neutral fallback).
   - Owner-token rotation: yes in principle, not in the MVP.
-  - Design §12 conflict resolutions accepted; 320 px layout is two columns with
-    a 12 px gap (design §6.1 / §11.1).
+  - Design §12 conflict resolutions accepted. The yard is a 120 art px column at
+    2× below 360 px, 3× to 767 px and 4× from 768 px, with six rows of two plots
+    either side of a path, scrolling vertically (design §6.1 / §11.1).
 
 ## 4. CI pipeline
 
@@ -214,12 +217,13 @@ Every FRD requirement names one verification method. The mapping:
 ### 6.1 Unit tests to write first
 
 - The seven-day rolling window over a fixture spanning ten days (FR-003, FR-035–FR-037).
-- Stage thresholds 0–7 and monotonicity — stage never decreases (FR-004, FR-005, FR-018).
-- Maturity at window 5; `matured_on` never cleared (FR-007, FR-008).
+- Growth 1–7: one day per completed day, a new plant after the seventh, never decreasing;
+  stage thresholds and the winter hold (FR-004, FR-005, FR-018).
+- Maturity at growth 7; `matured_on` never cleared (FR-007, FR-008).
 - Variety cycling per family; no randomness, no rarity (FR-019, FR-019a).
 - Cross validation and creation; parents retained; sorted parent refs (FR-019b–FR-019f).
 - In-flower conjunction per family × season × stage (FR-016, FR-017).
-- Timezone day computation across DST (FR-036).
+- Timezone day computation across DST (FR-036); a page left open past midnight (FR-037, FR-128).
 - Passphrase strength corpus (FR-047); token generation format and entropy source (FR-050).
 - Error-code enum and response shape (FR-105).
 - The projection Zod schema admits no habit field (FR-079) — also a type-level assertion.
@@ -230,12 +234,14 @@ Every FRD requirement names one verification method. The mapping:
 - `GET /api/garden` with a viewer token leaks nothing — the projection leak test (NFR-017, G6); no join to `checkins` or `habit_family` (FR-078); response has `Cache-Control: no-store` (FR-080).
 - Duplicate check-in is idempotent (NFR-018, G7); primary-key constraint present (FR-024).
 - Failed check-in write rolls back the optimistic client state (G8, FR-025), and no pending record remains (FR-126).
-- `GET /api/habits` returns 403 for a viewer token (FR-042).
+- `GET /api/habits` returns 403 for a viewer token (FR-042); a viewer token reaches exactly three routes (FR-076).
+- Push sign-up: one row per viewer token, replaced by a new one, deleted by "Turn off", rotation and revocation; owner token → 403 (FR-053, FR-054, FR-076b).
 - Viewer token rotation and revocation; old token 401; row retained with `revoked_at` (FR-052–FR-054).
-- Passphrase recovery: derive the token in a fresh context and authenticate (FR-058); wrong passphrase gives the generic error (FR-059).
+- Setup works once: a second or simultaneous setup → 409, one owner row (FR-046).
+- Passphrase recovery: fetch the parameters from `GET /api/setup`, derive the token in a fresh context and authenticate (FR-058); that response holds no token, hash or timezone (FR-059); wrong passphrase gives the generic error (FR-059).
 - Pollen/export: the scheduled handler writes exactly four files, cumulative, with a manifest that includes the DDL; no secrets in the export (FR-062–FR-067).
 - Push ordering: a push failure never fails the check-in write (FR-072); payload carries no habit (FR-073); 404/410 subscriptions are deleted (FR-074); no owner notification path (FR-076a).
-- Setup, check-in, cross validation (four invalid cross cases → 409, no row) (FR-019d).
+- Setup, check-in, cross validation (six invalid cross cases → 409, no row; two identical crosses at once → one hybrid; a cross and a check-in at once → no seedling covered) (FR-019d).
 - Malformed request → 400, no state change (FR-100); 404/401 bodies identical (FR-103); 405 (FR-104).
 - Test the service worker behaviour in a browser context where the pool cannot (G9, FR-125, FR-127).
 
@@ -255,9 +261,10 @@ before calling the MVP done and record the result on the ticket:
 
 | Check | How | Requirements |
 |---|---|---|
-| Viewports | 320, 390, 768, 1024 px; no horizontal scroll at 320; garden not a scroll container | NFR-025, FR-025, design §11.1 |
-| Tap targets | every `[role="button"]`, `<button>`, `<a>` ≥ 44 × 44 at 390 px; 320 px bed uses the `::after` extension | NFR-007, design §9.3 |
-| Themes | dark (default) and light; all tokens resolve; contrast computed by the token build | NFR-008, design §3.6 |
+| Viewports | 320, 390, 768, 1024 px; no horizontal scroll at 320; the yard scrolls vertically only; sprite scale is 2× below 360 px, 3× to 767 px, 4× from 768 px | NFR-025, FR-025, design §11.1 |
+| Tap targets | every `[role="button"]`, `<button>`, `<a>` ≥ 44 × 44 at 390 px; at 320 px the plank's `.plot__info` button extends the plank to 44 px | NFR-007, design §9.3 |
+| Themes and light bands | light (morning, day) and dark (golden hour, night), chosen once on load from the clock or the Lighting setting; all four bands via the dev-mode band picker; all tokens resolve; contrast computed by the token build, including scene text over the tint in every band | NFR-008, design §3.6 / §3.10 |
+| Night and stacking | in the night band, planks, season sign and collection note are not darkened by the tint; a tap anywhere on a plank, its ends included and with the plot focused, opens the habit's sheet and never records; the focus ring shows on lawn, soil and snow | NFR-007, NFR-008, design §6.9 / §6.27 / §9.1 |
 | Keyboard-only | every screen and state reachable; visible focus; Escape closes sheets; focus returns | NFR-024, design §9.4 |
 | Screen reader | plot accessible names exact ("Read. Foxglove, bud. Today is done." on SC-01; "Foxglove, in flower." on SC-04); mark row announces once | NFR-024, design §6.2, §6.5 |
 | Automated a11y | axe-core zero AA violations on the four screens | NFR-023 |
@@ -303,11 +310,14 @@ before calling the MVP done and record the result on the ticket:
    per account; one request/day is spent whether or not the garden changed
    (D8).
 6. **Deploy**: `wrangler deploy`; verify `GET /api/health` returns `{"ok":true}`.
-7. **First run**: open the app, set the passphrase (strength rule FR-047) and
+7. **First run**: on an iPhone, add the app to the Home Screen and open it from the
+   icon first, because it does not share storage with Safari. Set the passphrase (strength rule FR-047) and
    the owner's timezone. The passphrase is derived on the device; only the
-   derived token is sent. Confirm the `access` row carries the KDF parameters.
-8. **Partner setup**: open `/g/<token>` on the partner's phone, add to Home
-   Screen (required for iOS push), subscribe inside a gesture, and verify a push
+   derived token and the KDF parameters are sent. Confirm the `access` row carries
+   them. Until this is done, anyone with the address can create the garden.
+8. **Partner setup**: make the link in Settings and copy it. Open `/g/<token>` on the
+   partner's phone, add to Home Screen (required for iOS push), open it from the
+   icon, subscribe inside a gesture, and verify a push
    arrives. The app must be fully usable if he declines.
 9. **Verify the export**: trigger the scheduled handler in a test environment
    (`wrangler dev --test-scheduled` locally, or a manual deployment test) and
@@ -384,9 +394,9 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 | Owner sees "The garden is busy" / 429 | Check Cloudflare dashboard usage; wait for 00:00 UTC; do not add billing |
 | Write failed banner | The optimistic state rolled back; she taps "Try again"; check network then Worker logs |
 | Export status stale or repo has no new commit | Check cron trigger config and `EXPORT_GITHUB_TOKEN`; re-run scheduled handler manually in a test environment |
-| Lost phone / new phone | Re-enter the passphrase — it re-derives the same owner token (FR-058) |
+| Lost phone / new phone | Re-enter the passphrase — it re-derives the same owner token (FR-058). The new phone has no copy of the view link; making a new one replaces the partner's (FR-050a) |
 | Forgot passphrase | Data is in the export repo; access is not recoverable from the server. Restore from export (§7.4) with a new passphrase |
-| Viewer link leaked | Settings sheet → rotate (FR-053) or revoke (FR-054) |
+| Viewer link leaked | Settings sheet → rotate (FR-053) or revoke (FR-054). The partner then adds the new link to his Home Screen and turns notifications on again |
 | Bad deploy | `wrangler rollback`; forward-fix migrations; last resort restore from export |
 | Push stops arriving on iOS | Confirm he opened the installed Home Screen app (not a Safari tab), and the subscription row still exists; re-subscribe inside a gesture after re-enabling notifications |
 
@@ -398,7 +408,10 @@ is the evidence. The stack's revisit trigger (R8) is to add a heartbeat check
 
 All owner decisions that touch this pipeline (FRD §10 Q1–Q7, design §13,
 design §12 conflicts, and the 320 px layout) were answered on 20 December 2026
-and are recorded in the canonical documents and in §3 above.
+and are recorded in the canonical documents and in §3 above. Q8–Q16, added on
+21 and 22 December 2026, are recorded in FRD §10; Q11 fixes the neutral plot ids and
+Q12 where a cross finds its parents, Q13 how a plant grows, and Q14–Q16 notification
+sign-up, recovery on a new phone and copying the link.
 
 ---
 

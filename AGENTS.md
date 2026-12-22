@@ -11,15 +11,17 @@ file should be fixed in the same change.
 
 A cozy garden-and-dog habit tracker for two people. She taps a habit; a plant
 grows. He sees the garden and never the habits. The MVP is **only the garden** —
-no dog, no figures, no accounts, no realtime, no spendable reward, no cost.
+no dog, no accounts, no realtime, no spendable reward, no cost. Two avatars are
+drawn (her as the player, him on the porch); they carry no data and never react
+to habits (FRD R-28, FR-090). No other figures.
 
 ## The canonical documents
 
 | Document | What it decides |
 |---|---|
 | [`research/frd/FRD.html`](research/frd/FRD.html) | **The contract.** 30 product rules, 149 requirements, 4 screens / 27 states, the six-table data model, the API, the NFRs. Every ticket cites an FR-## / NFR-## / R-##. |
-| [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 22 components, motion, copy, layout, accessibility limits, the sprite model. |
-| [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 240 design tokens. The single source of colour, type, spacing, radius, motion. |
+| [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 28 components, motion, copy, layout, accessibility limits, the sprite model. |
+| [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 253 design tokens. The single source of colour, type, spacing, radius, motion. |
 | [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D15, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
 | [`research/habit-research/HABIT-RESEARCH.html`](research/habit-research/HABIT-RESEARCH.html) | The product thesis and the anti-patterns the product exists to avoid. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Toolchain, CI pipeline, testing strategy, deploy and runbook. |
@@ -42,14 +44,16 @@ These are the rules that make the product what it is. Most are also CI gates
    long-polling, or `navigator.sendBeacon`. One transport in the system: plain
    HTTP request/response. The partner's page fetches on load and never updates
    while open (FR-081, FR-083, FR-128; D2, D13, C6).
-2. **The partner sees the garden, never the habits.** A viewer token reaches
-   exactly one endpoint — `GET /api/garden` — and every other path returns 403
-   for it. The projection is built from `plants` alone: no join to `checkins` or
+2. **The partner sees the garden, never the habits.** A viewer token reads
+   exactly one endpoint, `GET /api/garden`. Its only other endpoints are `POST` and
+   `DELETE /api/push/subscribe` (invariant 3); every other path returns 403 for it. The projection is built from `plants` alone: no join to `checkins` or
    `habit_family`, no habit id, name, target, window, check-in, completion date
    or per-habit count. The Zod projection schema must have no field that could
    hold a habit identifier (FR-042, FR-076–FR-080; NFR-011; D3, R-19).
-3. **The partner writes nothing.** No decoration endpoint, no viewer write path
-   of any kind. The `decorations` table is created by the initial migration and
+3. **The partner writes nothing to the garden.** No decoration endpoint, no viewer
+   write path into the garden or the habit log. The one exception is his own phone's
+   notification sign-up: one `push_subscriptions` row per viewer token, saved and
+   deleted with that token (FR-076, FR-076b; FRD §10 Q14). The `decorations` table is created by the initial migration and
    stays empty (FR-084, FR-091; D12).
 4. **Idempotency is the primary key.** `checkins` has `PRIMARY KEY (habit_id,
    day)`. Never implement "check then insert" in application code (FR-023,
@@ -67,7 +71,7 @@ These are the rules that make the product what it is. Most are also CI gates
 7. **Tokens never leak.** Every request uses `Authorization: Bearer <token>` —
    never a query string. The **only** exception is the viewer token in its
    `/g/<token>` link. The owner token must never appear in any URL (FR-055,
-   FR-056).
+   FR-056). A notification opens `/g/`, which carries no token (FR-073).
 8. **Nothing is lost and nothing regresses.** A plant's stage never decreases; a
    plant is never deleted; a missed day never decays, resets or penalises. No
    streak, score, points, currency, lifetime total, rarity tier, drop rate or
@@ -136,6 +140,12 @@ a detail. Do not add one silently.
 
 - **One shared definitions module** holds the twelve habits and twelve plots,
   imported by both the client and the Worker — never declared twice (FR-013).
+  The habits sit in a file of their own that the partner's route never imports.
+  Plot ids are neutral numbers (`plot.01` to `plot.12`) and never name a habit
+  (R-07, FRD §10 Q11).
+- **A plant grows with its own completed days, not with the 7-day window**
+  (FRD R-05). It blooms on its seventh; the next tap starts a new plant. The
+  growth number is never displayed and never in the projection (FR-040, FR-077).
 - **The client never sends a plant, family, stage or window.** It sends
   `{habit_id, day}`; the server decides everything else (protocol invariants).
 - **The client computes `day` once, at the moment of the tap**, in the owner's
@@ -173,25 +183,31 @@ a detail. Do not add one silently.
   hard-code hexes in components. No token names change between themes — only
   values behind them. Never re-declare a semantic token locally to "fix" a
   colour.
-- **Theme.** Dark is the default: the app writes `data-theme="dark"` on `<html>`
-  unless the stored preference says otherwise. The token file's bare `:root`
-  holds the light values and `[data-theme="dark"]` overrides them, so set the
-  attribute on boot — never rely on the OS media query. Light is built and
-  contrast-checked too; do not fork the token file.
-- **Garden rendering.** 32 px tile, integer scale ladder 1× / 2× / 3× only,
-  `image-rendering: pixelated`. DOM elements with sprites, **not** a `<canvas>`
+- **Theme.** The theme follows the clock band, read once on page load: light
+  in morning and day (05–17), dark in golden hour and night (17–05), unless the
+  stored Lighting preference (follow the clock / always day / always night,
+  `localStorage` only) says otherwise. No timer re-reads the clock. The token
+  file's bare `:root` holds the light values and `[data-theme="dark"]`
+  overrides them, so set the attribute on boot — never rely on the OS media
+  query. Both themes are built and contrast-checked; do not fork the token
+  file.
+- **Garden rendering.** 32 px plant tile; integer scale only, chosen by
+  viewport width — 2× below 360 CSS px, 3× from 360 to 767, 4× from 768 —
+  with `image-rendering: pixelated`. Colour outlines, never black; one shared
+  sprite palette (design §11). DOM elements with sprites, **not** a `<canvas>`
   (design §11.7). No `filter`, `blur`, `backdrop-filter` or sub-pixel transform
   on the sprite layer (NFR-012). Do not use a CSS framework for the sprite
   layer.
 - **Shapes and layout** follow design §6–§7: accessible names are exact
   (e.g. `"Read. Foxglove, bud. Today is done."` on the owner's plot;
-  `"Foxglove, in flower."` on the partner's); the garden is not a scroll
-  container; every interactive control is at least 44 × 44 CSS px (NFR-007).
+  `"Foxglove, in flower."` on the partner's); the yard scrolls vertically,
+  never horizontally; plots have no box, border or halo; every interactive control is at least 44 × 44 CSS px (NFR-007).
 - **Motion.** Every animation has a duration, an easing and a reduced-motion
   fallback from design §8. `prefers-reduced-motion` is honoured. No confetti,
   sparkle, burst, shake, flash or celebratory sting.
-- **No web fonts.** System font stack only. The pixel font is a bitmap atlas
-  with a real-text accessible alternative, and it is `aria-hidden`.
+- **No web fonts, no pixel font.** All text, including signs and plot name
+  planks in the scene, is real DOM text in the system stack, `ui-rounded`
+  first. Never draw text into a sprite.
 - **No red.** The palette has no red; do not introduce an alarm colour.
 - **Assets.** `docs/SPRITE-BRIEF.md` is the art brief. Sheet budget: all sprites
   + audio ≤ 2 MB, each file ≤ 200 KB (NFR-006); app shell JS ≤ 300 KB gzipped

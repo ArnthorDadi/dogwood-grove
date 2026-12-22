@@ -347,16 +347,19 @@ model. *Where:* SPRITE-BRIEF §6.1, as a note on the prototype brief.
 
 ## §5 Open questions for the owner
 
-**Answered by the owner on 2026-12-21** (recorded in SPRITE-BRIEF §2 and §3.7):
+**Answered by the owner on 2026-12-21.** The golden-hour farmyard redesign, merged
+later, replaced some of these answers. The last column says what holds now. The
+notes above were written against the design before the redesign, so their token
+names and section numbers are the old ones.
 
-| # | Answer |
-|---|---|
-| 1 | Yes: petals get a dark edge from a shared entry the remap leaves alone. |
-| 2 | Yes: a lantern on the notice board, and lamp posts as well. |
-| 3 | Idle motion is wanted, but after the MVP. |
-| 4 | Left open; the prototype keeps `clay-900` plus glints and the gate checks it on the phone at night. |
-| 5 | Evening only for the MVP; a day/night cycle later. |
-| 6 | Left to the developer: two grass tiles composed into one repeat, three vine variants in one strip. |
+| # | Answer at the time | Now |
+|---|---|---|
+| 1 | Yes: petals get a dark edge, from a shared entry the remap leaves alone. | The dark edge stays. It is a darker shade of the petal's own colour, computed for hybrids (SPRITE-BRIEF §2 rule 6, §3.3). |
+| 2 | Yes: a lantern on the notice board, and lamp posts as well. | A lantern post at every plot and a porch lamp. There is no notice board (design §11). |
+| 3 | Idle motion is wanted, but after the MVP. | Plants sway only as the owner's figure walks past; no idle plant sway (design §8.2). |
+| 4 | Left open; the prototype keeps `clay-900` plus glints. | Watered soil is a darker shade of the soil with glints, checked in all four light bands. |
+| 5 | Evening only for the MVP; a day/night cycle later. | Four light bands, set by the clock on page load, are in the MVP (design §3). |
+| 6 | Left to the developer: two grass tiles, three vine variants. | Four grass and four path tiles per season; no vines (SPRITE-BRIEF §3.5). |
 
 The original questions follow.
 

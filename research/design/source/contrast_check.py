@@ -85,10 +85,10 @@ PAIRS = [
     ("--color-quiet", "--color-surface-page", 4.5),
     ("--color-quiet", "--color-surface-raised", 4.5),
     ("--color-dormant", "--color-surface-sunken", 3.0),
-    ("--color-field-sky", "--color-surface-page", 3.0),
-    ("--color-field-moss", "--color-surface-sunken", 3.0),
+    ("--color-field-sand", "--color-surface-page", 3.0),
+    ("--color-field-grass", "--color-surface-sunken", 3.0),
     ("--color-field-wood", "--color-surface-page", 3.0),
-    ("--color-field-clay", "--color-surface-sunken", 3.0),    ("--color-field-sage", "--color-surface-page", 3.0),
+    ("--color-field-clay", "--color-surface-sunken", 3.0),    ("--color-field-soil", "--color-surface-page", 3.0),
 ]
 
 if __name__ == "__main__":

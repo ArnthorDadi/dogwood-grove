@@ -45,7 +45,7 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 | Phase | Budget |
 |---|---|
 | Build | **1 day.** If it takes longer, the scope is wrong: cut, don't extend. |
-| Use | **7 calendar days.** One full rolling window, so `bloom` is reachable. |
+| Use | **7 calendar days.** A plant blooms on its seventh completed day, so `bloom` is reachable. |
 | Self-debrief | 30 minutes on day 8, written down in `DECISION.md` (§7). |
 
 ---
@@ -53,14 +53,13 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
 ## 3. Scope — what it is
 
 - **One static HTML file**, `docs/loop-prototype/index.html`, with inline JS and
-  CSS. It copies the dark-theme values it needs from
-  `research/design/design-tokens.css`, under the same token names, because GitHub
-  Pages serves only `docs/` and cannot reach `research/`. The plant sprites use
-  moss and clay ramp values from the token file and each family's variety colours
-  from design §3.8. No framework, no
+  CSS. It copies the values it needs from `research/design/design-tokens.css`,
+  because GitHub Pages serves only `docs/` and cannot reach `research/`. The copied
+  values are from the token file before the redesign. The plant sprites use each
+  family's variety colours from design §3.8. No framework, no
   build, no dependency. Nothing is added to `package.json`.
-- **SC-01 only, simplified:** the six core plots (`plot.read`, `plot.exercise`,
-  `plot.hydrate`, `plot.cook`, `plot.house`, `plot.paint`), in fixed positions,
+- **SC-01 only, simplified:** the six core plots (`plot.01`, `plot.02`,
+  `plot.03`, `plot.04`, `plot.05`, `plot.06`), in fixed positions,
   on one screen at 390 px, dark theme. **Layout (owner decision, 2026-12-21):** a
   garden scene rather than a framed grid. An evening lawn with a dirt path down the
   middle and static vines down both screen edges. The beds are raised wooden beds of
@@ -71,12 +70,17 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   ticked off was considered and rejected, because R-23 rejects a form, a checklist
   and a separate log, and pillar 1 rules out a ledger. A bed done today shows
   darker, watered soil.
+- **The look is not up to date yet.** The page was built before the golden-hour
+  farmyard redesign (design §1, §6.2, §11). It still has raised wooden beds, edge
+  vines, a notice board, bed captions and the earlier colour values, none of which
+  the design has now. It adopts the new look before the week of use starts.
 - **One tap records today** for that habit. `day` is computed at the moment of the
   tap, as the device's local date (FRD R-24). A second tap that day is a no-op with
   no second animation (R-03).
 - **Window** = distinct days recorded in the 7 days ending today (R-06).
-- **Stage** = `seedling` / `sprout` / `bud` / `bloom` at window 1 / 3 / 5 / 7 (R-01,
-  R-05). Stages never go down (R-04): the plot shows the highest stage reached.
+- **Stage** = `seedling` / `sprout` / `bud` / `bloom` on the plant's 1st / 3rd / 5th / 7th
+  completed day (R-01, R-05). Stages never go down (R-04). Within one week this is the same
+  number as the window, so a prototype that reads the stage from the window behaves the same.
 - **Feedback** is a cross-fade on the tapped bed, under 2 s, local and synchronous
   (R-23 step 3; design §8). No sound: audio is muted by default (FR-070).
 - **The habit detail sheet, minimal:** tapping a bed's info control opens a sheet
@@ -92,8 +96,8 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   ([`ART-RESEARCH.md`](../research/art-research/ART-RESEARCH.md)) the scene also
   has light from the top-left on the beds, a plank-rim shadow and wet-soil glints,
   petal edges, varied grass and vine tiles, and static warm lights: a lantern on
-  the board and two lamp posts on the path (owner decisions, 2026-12-21;
-  SPRITE-BRIEF §3.7). None of it moves.
+  the board and two lamp posts on the path (owner decisions, 2026-12-21).
+  None of it moves.
 - **A local usage log** (§5) for the debrief.
 
 ## 4. Scope — what it is not
@@ -118,8 +122,10 @@ tokens), **NFR-010** (only strings from design §7.5, plus the six habit names a
 **no `setInterval`**, no confetti or celebration, `prefers-reduced-motion` honoured,
 44 × 44 px tap targets (NFR-007).
 
-Copy used, all from design §7.5: bed captions `today` / `ready` (an unplanted bed, design §7.1 SC-01/empty) / the family name,
-`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`.
+Copy used, all from design §7.5: the name plank (the habit's name),
+`Tap a bed to plant something.`, `4 of the last 7` (with the real N), `Close`. The
+page as built also shows the captions `today`, `ready` and the family name; they go
+when it adopts the new look.
 
 ---
 
