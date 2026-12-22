@@ -300,12 +300,14 @@ pause "Press Enter to continue."
 
 stage "Create the tables"
 say "Applies migrations/ to both remote databases. Migrations only add (G2)."
+MIGRATED=no
 if confirm "Apply the migrations to staging and production?"; then
   for env in staging production; do
     wr d1 migrations apply DB --remote --env "$env"
   done
+  MIGRATED=yes
 else
-  SKIPPED+=("remote migrations (the first CI deploy applies them)")
+  SKIPPED+=("remote migrations (each environment's first workflow deploy applies them)")
 fi
 pause "Press Enter to continue."
 
@@ -322,7 +324,10 @@ set_secret CLOUDFLARE_ACCOUNT_ID "$CLOUDFLARE_ACCOUNT_ID"
 
 stage "First deploy: staging"
 say "Builds the app and deploys it to $STAGING_URL"
-if confirm "Deploy staging now?"; then
+if [[ "$MIGRATED" != yes ]]; then
+  note "Skipped: the staging database has no tables yet. Merging to main deploys staging and applies them."
+  SKIPPED+=("first staging deploy (merging to main does it)")
+elif confirm "Deploy staging now?"; then
   pnpm build
   wr deploy --env staging --message "first deploy from scripts/provision.sh"
   scripts/health-check.sh "$STAGING_URL" || SKIPPED+=("staging health check (re-run: scripts/health-check.sh $STAGING_URL)")
@@ -334,7 +339,10 @@ pause "Press Enter to continue."
 stage "First deploy: production"
 say "Builds the app and deploys it to $PRODUCTION_URL"
 warn "Until she sets her passphrase there, anyone with the address can create the garden (ENGINEERING §7.1 step 7)."
-if confirm "Deploy production now?"; then
+if [[ "$MIGRATED" != yes ]]; then
+  note "Skipped: the production database has no tables yet. Use Actions → Deploy production, which applies them."
+  SKIPPED+=("first production deploy (Actions → Deploy production → Run workflow)")
+elif confirm "Deploy production now?"; then
   pnpm build
   wr deploy --env production --message "first deploy from scripts/provision.sh"
   scripts/health-check.sh "$PRODUCTION_URL" || SKIPPED+=("production health check (re-run: scripts/health-check.sh $PRODUCTION_URL)")

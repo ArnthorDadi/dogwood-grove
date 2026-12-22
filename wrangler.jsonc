@@ -29,8 +29,8 @@
   // Two deployed environments, each with its own D1 (ticket #10): staging is
   // where every merge lands and every change is rehearsed; production is
   // promoted by hand and is never rehearsed on. Bindings do not inherit, so
-  // each environment names its database. The ids are written by
-  // scripts/provision.sh; until then they are placeholders and a deploy fails.
+  // each environment names its database. The ids were written by
+  // scripts/provision.sh; they are not secrets.
   "env": {
     "staging": {
       "name": "dogwood-grove-staging",

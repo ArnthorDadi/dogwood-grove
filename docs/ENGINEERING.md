@@ -382,7 +382,7 @@ checkout; this is the one exception to "production only from the workflow".
 6a. **Phone check on staging**: open the staging URL on the iPhone from the
    Home Screen icon, set a throwaway passphrase, tap Read once (the plant
    appears), tap again (nothing new is sent). Confirm one row with
-   `wrangler d1 execute DB --remote --env staging --command "SELECT * FROM checkins"`.
+   `pnpm exec wrangler d1 execute DB --remote --env staging --command "SELECT * FROM checkins"`.
 
 Later tickets add their own provisioning (stack §9.1, §3.10, D8), each to both
 environments:
