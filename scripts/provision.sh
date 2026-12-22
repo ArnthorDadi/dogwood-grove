@@ -244,6 +244,8 @@ wr whoami
 step "Copy the Account ID from the table above."
 ask CLOUDFLARE_ACCOUNT_ID "Paste the Account ID:"
 write_env CLOUDFLARE_ACCOUNT_ID "$CLOUDFLARE_ACCOUNT_ID"
+# Wrangler picks the account from this when the login has more than one.
+export CLOUDFLARE_ACCOUNT_ID
 
 stage "workers.dev subdomain"
 say "Both environments are served from your workers.dev subdomain."
