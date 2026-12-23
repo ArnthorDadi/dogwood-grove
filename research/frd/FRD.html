@@ -3031,32 +3031,33 @@ CREATE TABLE plants (
 <li><strong><code>parent_a</code> / <code>parent_b</code></strong> carry the parent identities for a hybrid. They are stored <strong>in sorted order</strong> (<code>parent_a &lt; parent_b</code>), so the same two plants are always recorded the same way. Whether a pair has been crossed is decided by the hybrid's variety name, not by these ids (R-12). They are integers into <code>plants</code>, not habit references, and the projection converts them to the parents' <strong>variety names</strong> before it leaves the server.</li>
 </ul>
 <p><strong>Why <code>parent_a</code>/<code>parent_b</code> are not in the projection as ids.</strong> The projection carries <code>parent_varieties: [string, string]</code>. It carries no plant ids at all, because a plant id is an autoincrement: a partner could count the plants from it and correlate them with the owner's own client. The variety names are the whole of what the partner needs to recognise the hybrid.</p>
-<p><strong>How the two writes stay correct when two arrive at once.</strong> On every plot, the growth of its plants, hybrids left out, adds up to the number of check-ins of its habit. The check-in write restores that equality, so it needs no check beforehand and does nothing when it is repeated. It is one <code>batch()</code>, which D1 runs as a transaction:</p>
+<p><strong>How the two writes stay correct when two arrive at once.</strong> The check-in write is one <code>batch()</code>, which D1 runs as a transaction: the check-in row, then one plant statement that acts only when that insert added the row (<code>changes() = 1</code>). On every plot, the growth of its plants, hybrids left out, therefore adds up to the number of check-ins of its habit: a repeat adds no row and grows nothing, and two days racing are two transactions that each grow the plant by one. Nothing is checked beforehand, and nothing is counted over the garden's history: every lookup is an index seek, so a tap reads a handful of rows in year ten as on day one (NFR-019).</p>
 <pre><code class="lang-sql">INSERT OR IGNORE INTO checkins (habit_id, day, created_at) VALUES (:habit, :day, :now);
 
--- 1. A plant is still growing: it grows by one.
-UPDATE plants SET
-  growth = growth + 1,
-  matured_on = CASE WHEN growth = 6 THEN :today ELSE matured_on END
-WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = :plot) AND growth &lt; 7
-  AND (SELECT COUNT(*) FROM checkins WHERE habit_id = :habit)
-    &gt; (SELECT TOTAL(growth) FROM plants WHERE plot_id = :plot AND is_cross = 0);
-
--- 2. Otherwise a new one is planted. After step 1 has run, this adds nothing.
-INSERT INTO plants (plot_id, family, variety, planted_on)
-SELECT :plot, :family,
-  CASE (SELECT COUNT(*) FROM plants WHERE family = :family AND is_cross = 0) % 3
-    WHEN 0 THEN :variety_1 WHEN 1 THEN :variety_2 ELSE :variety_3 END,
+-- The newest plant on the plot, while it is still growing, grows by one (the row
+-- exists, so the insert becomes the update). Otherwise its id is NULL and a new
+-- plant is planted, its variety the successor of the family's newest variety
+-- (sequential and cyclic, FR-019). Nothing happens unless the insert above added a row.
+INSERT INTO plants (id, plot_id, family, variety, planted_on)
+SELECT
+  (SELECT id FROM plants
+    WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = :plot) AND growth &lt; 7),
+  :plot, :family,
+  CASE (SELECT variety FROM plants WHERE family = :family AND is_cross = 0
+        ORDER BY id DESC LIMIT 1)
+    WHEN :variety_1 THEN :variety_2 WHEN :variety_2 THEN :variety_3 ELSE :variety_1 END,
   :day
-WHERE (SELECT COUNT(*) FROM checkins WHERE habit_id = :habit)
-    &gt; (SELECT TOTAL(growth) FROM plants WHERE plot_id = :plot AND is_cross = 0);</code></pre>
-<p><code>:today</code> is the garden's current date (R-24). A push for a bloom is due when statement 1 changed a row, took the plant to growth 7, and the plant is now in bloom and in flower. A bud held by winter and a plant out of season send none (FR-071). The cross is one statement. No row added, or a unique-index error, is the <code>409</code>:</p>
+WHERE changes() = 1
+ON CONFLICT (id) DO UPDATE SET
+  growth = growth + 1,
+  matured_on = CASE WHEN growth = 6 THEN :today ELSE matured_on END;</code></pre>
+<p><code>:today</code> is the garden's current date (R-24). A push for a bloom is due when the plant statement took the plant to growth 7, and the plant is now in bloom and in flower. A bud held by winter and a plant out of season send none (FR-071). The cross is one statement. No row added, or a unique-index error, is the <code>409</code>:</p>
 <pre><code class="lang-sql">INSERT INTO plants (plot_id, family, variety, planted_on, growth, matured_on,
                     is_cross, parent_a, parent_b)
 SELECT :plot, :family, :hybrid, :today, 7, :today, 1, :parent_a, :parent_b
 WHERE (SELECT growth FROM plants WHERE plot_id = :plot ORDER BY id DESC LIMIT 1) = 7;</code></pre>
 <p><strong>Who can write <code>plants</code>.</strong> The owner token, through the check-in write path and the cross endpoint. Nothing else writes it. No row is ever deleted from it (R-11).</p>
-<p><strong>Indexes.</strong> <code>plants</code> is read by <code>plot_id</code> (the garden render) and by <code>(family, matured_on)</code> (the cross-invitation query), so add an index on each. Add one <strong>unique</strong> index on <code>(family, variety)</code> limited to <code>is_cross = 1</code>. It answers the cross uniqueness check and makes a second identical hybrid impossible (FR-019d).</p>
+<p><strong>Indexes.</strong> <code>plants</code> is read by <code>plot_id</code> (the garden render) and by <code>(family, matured_on)</code> (the cross-invitation query), so add an index on each. The check-in write finds the family's newest plant through an index on <code>(family, id)</code> limited to <code>is_cross = 0</code>. Add one <strong>unique</strong> index on <code>(family, variety)</code> limited to <code>is_cross = 1</code>. It answers the cross uniqueness check and makes a second identical hybrid impossible (FR-019d).</p>
 <h3>7.3 The remaining tables</h3>
 <pre><code class="lang-sql">-- The partner's decorations. DEFERRED out of the MVP (D12 / C17).
 -- Specified so the schema is stable when it returns; written by nothing.

@@ -3,12 +3,14 @@
  * that day (FR-020, FR-035) and grows the plant on its plot (FR-004).
  *
  * Idempotency is the primary key, never a read-then-insert (FR-023, FR-024).
- * The check-in insert and the plant statements of FRD §7.2 run in one batch,
- * which D1 runs as one transaction. A second identical request inserts
- * nothing, grows nothing, and gets the same answer.
+ * The check-in insert and the plant write run in one batch, which D1 runs as
+ * one transaction (FRD §7.2). The plant write happens only when the insert
+ * added the row (`changes() = 1`), so a repeat inserts nothing and grows
+ * nothing, and two days racing grow one plant by both days. Every lookup is
+ * an index seek, so a tap reads the same few rows in year ten as on day one.
  */
 import { familyOf, HABITS } from "../../shared/definitions/habits";
-import { VARIETY_ORDER } from "../../shared/definitions/plots";
+import { type Family, VARIETY_ORDER } from "../../shared/definitions/plots";
 import { isInFlower, MATURE_GROWTH, seasonFor, stageFor } from "../../shared/garden";
 import { CheckinRequest, type CheckinResponse } from "../../shared/schema";
 import { requireRole } from "../auth";
@@ -27,36 +29,17 @@ export async function postCheckin(request: Request, env: Env): Promise<Response>
 
   // The client's `day` is trusted: only the owner token writes, and it is
   // her day (R-24). The garden's own date decides maturity (FR-007).
-  const { day } = body.value;
-  const family = familyOf(habit);
-  const [first, second, third] = VARIETY_ORDER[family];
-  // FRD §7.2: on every plot, its plants' growth (hybrids left out) adds up
-  // to its habit's check-ins. Each plant statement restores that equality,
-  // so nothing is read first and a repeat, or a race, changes nothing.
-  const behind = `(SELECT COUNT(*) FROM checkins WHERE habit_id = ?1)
-      > (SELECT TOTAL(growth) FROM plants WHERE plot_id = ?2 AND is_cross = 0)`;
-  await env.DB.batch([
-    env.DB.prepare(
-      "INSERT OR IGNORE INTO checkins (habit_id, day, created_at) VALUES (?1, ?2, ?3)",
-    ).bind(habit.id, day, Date.now()),
-    // 1. A plant is still growing: it grows by one.
-    env.DB.prepare(
-      `UPDATE plants SET
-         growth = growth + 1,
-         matured_on = CASE WHEN growth = ?3 THEN ?4 ELSE matured_on END
-       WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = ?2) AND growth < ?5
-         AND ${behind}`,
-    ).bind(habit.id, habit.plotId, MATURE_GROWTH - 1, garden.today, MATURE_GROWTH),
-    // 2. Otherwise a new one is planted. After step 1 has run, this adds nothing.
-    env.DB.prepare(
-      `INSERT INTO plants (plot_id, family, variety, planted_on)
-       SELECT ?2, ?3,
-         CASE (SELECT COUNT(*) FROM plants WHERE family = ?3 AND is_cross = 0) % 3
-           WHEN 0 THEN ?4 WHEN 1 THEN ?5 ELSE ?6 END,
-         ?7
-       WHERE ${behind}`,
-    ).bind(habit.id, habit.plotId, family, first, second, third, day),
-  ]);
+  await env.DB.batch(
+    checkinWrite(
+      env.DB,
+      { habit: habit.id, plot: habit.plotId, family: familyOf(habit) },
+      {
+        day: body.value.day,
+        today: garden.today,
+        now: Date.now(),
+      },
+    ),
+  );
 
   const [row, days] = await Promise.all([
     env.DB.prepare("SELECT * FROM plants WHERE plot_id = ? ORDER BY id DESC LIMIT 1")
@@ -83,4 +66,44 @@ export async function postCheckin(request: Request, env: Env): Promise<Response>
     crosses: [],
   };
   return jsonNoStore(result);
+}
+
+/**
+ * The check-in write (FRD §7.2): the check-in row, then one plant statement.
+ *
+ * The plant statement reads `changes()` from the insert before it, so it acts
+ * only when this request added the check-in. It names the newest plant on the
+ * plot when that plant is still growing: the row exists, and the conflict
+ * grows it by one, setting `matured_on` on its seventh day. Otherwise the id
+ * is NULL and a new plant is planted, its variety the successor of the
+ * family's newest variety (sequential and cyclic, FR-019).
+ */
+export function checkinWrite(
+  db: D1Database,
+  target: { habit: string; plot: string; family: Family },
+  at: { day: string; today: string; now: number },
+): D1PreparedStatement[] {
+  const [first, second, third] = VARIETY_ORDER[target.family];
+  return [
+    db
+      .prepare("INSERT OR IGNORE INTO checkins (habit_id, day, created_at) VALUES (?1, ?2, ?3)")
+      .bind(target.habit, at.day, at.now),
+    db
+      .prepare(
+        `INSERT INTO plants (id, plot_id, family, variety, planted_on)
+         SELECT
+           (SELECT id FROM plants
+             WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = ?1) AND growth < ?7),
+           ?1, ?2,
+           CASE (SELECT variety FROM plants WHERE family = ?2 AND is_cross = 0
+                 ORDER BY id DESC LIMIT 1)
+             WHEN ?3 THEN ?4 WHEN ?4 THEN ?5 ELSE ?3 END,
+           ?6
+         WHERE changes() = 1
+         ON CONFLICT (id) DO UPDATE SET
+           growth = growth + 1,
+           matured_on = CASE WHEN growth = ?7 - 1 THEN ?8 ELSE matured_on END`,
+      )
+      .bind(target.plot, target.family, first, second, third, at.day, MATURE_GROWTH, at.today),
+  ];
 }
