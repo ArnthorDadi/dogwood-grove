@@ -1,0 +1,99 @@
+/* The developer menu (D16, design §6.28). Hand-written over the tokens, not
+   Tailwind utilities: src/client/index.css keeps Tailwind from scanning this
+   folder, so the production stylesheet carries nothing of the menu. */
+.dev-menu {
+  /* The sprites here sit outside .garden-canvas, so they need an art pixel of
+     their own: an integer, like the garden's (NFR-012). */
+  --px: 2px;
+
+  position: fixed;
+  right: var(--spacing-3);
+  bottom: var(--spacing-3);
+  /* --z-sheet's level. Tailwind emits a theme token only when a scanned rule
+     uses it, and none uses that one yet. */
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+  max-width: calc(100vw - 2 * var(--spacing-3));
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+.dev-menu__toggle,
+.dev-menu__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--spacing-touch-min);
+  min-height: var(--spacing-touch-min);
+  padding-inline: var(--spacing-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-raised);
+}
+.dev-menu__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  max-width: 100%;
+  /* Half the screen at most, so the bed stays in view under the chosen light. */
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: var(--spacing-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-raised);
+}
+.dev-menu__heading {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.dev-menu__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-2);
+}
+/* The radio covers its pill, border included, so the whole pill is the target
+   (NFR-007). */
+.dev-menu__pill {
+  position: relative;
+}
+.dev-menu__pill input {
+  position: absolute;
+  inset: -1px;
+  margin: 0;
+  appearance: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.dev-menu__pill:has(:checked) {
+  border-color: var(--color-brand);
+  background-color: var(--color-brand);
+  color: var(--color-text-inverse);
+}
+.dev-menu__plant {
+  margin-top: var(--spacing-2);
+}
+.dev-menu__plant-name {
+  text-transform: capitalize;
+}
+.dev-menu__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.dev-menu__sprite {
+  position: relative;
+  display: block;
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+}
+.dev-menu__sprite > .garden-sprite {
+  inset: 0;
+}

@@ -121,7 +121,7 @@ Hue never changes between themes. Only lightness and chroma move, and they move 
 
 **Why the clock and not a fixed dark default.** Habit research §7.5 asked for a dark default because she uses this on a phone, often at night **[SOURCED 1]**. That still holds — at night the page *is* dark. But the owner's review found the dark-by-default yard gloomy by day. Following the clock keeps the night use case and gives the daytime yard its daylight.
 
-**The overrides.** Settings carries "Lighting: follow the clock / always day / always night", stored in `localStorage` only (like the other owner preferences, FR-069). "Always day" pins the day band and the light theme; "always night" pins the night band and the dark theme. Dev mode adds a band picker and a season picker, the `DevScenePicker` (§6.28).
+**The overrides.** Settings carries "Lighting: follow the clock / always day / always night", stored in `localStorage` only (like the other owner preferences, FR-069). "Always day" pins the day band and the light theme; "always night" pins the night band and the dark theme. Local and staging builds add the view-only `DevScenePicker` (§6.28), which can show any band.
 
 **Both themes are designed.** Every pair in §3.6 clears its requirement in *both* themes, and the build computes both.
 
@@ -1107,14 +1107,14 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 ### 6.28 `DevScenePicker`
 
-**Purpose.** A development-only control for checking the yard in every band and season without changing the device clock.
-**Used by.** SC-01 and SC-04 in development builds only, opened with `?scene` in the page's address on either screen (SC-04 has no Settings to open it from), and from SC-03's About section on SC-01; never present in a production bundle.
-**Anatomy.** Two rows of pills in a small panel: **band** (`morning` · `day` · `golden` · `night`) and **season** (`spring` · `summer` · `autumn` · `winter`). A choice rewrites `data-band` or `data-season` on the canvas.
+**Purpose.** A view-only control for checking the yard in every band and season, and every plant at every stage, without changing the device clock or the garden's data.
+**Used by.** SC-01 and the owner's other screens, in local and staging builds only (stack decision D16); never present in a production bundle, and never on SC-04 or any other `/g/` page.
+**Anatomy.** A `Dev menu` button fixed to the bottom right corner opens a small panel, at most half the screen high, with two parts. **Light band** is a row of pills (`as loaded` · `morning` · `day` · `golden` · `night`): a choice rewrites `data-band` and `data-theme` on `<html>`, and `as loaded` hands the page back to the app. **Plant stages** shows every family and variety at `seedling`, `sprout`, `bud` and `bloom`, drawn from the shared definitions and the same sprite sheets as the yard. A **season** row (`spring` · `summer` · `autumn` · `winter`, rewriting `data-season` on the canvas) belongs here too and is not built yet.
 **Variants.** `closed` · `open`.
-**States.** `default` · `focus-visible` · `selected` (the current band and season, in `--color-brand`).
-**It is not a setting.** The owner's own override is the Lighting row in Settings (§6.18); stored in `localStorage`; the picker only rewrites what the `LightingLayer` (§6.27) reads. The picker stores nothing, sends nothing and resets on reload; it exists so the four bands and four seasons can be checked by eye and by the contrast test before release.
-**Gated at build time.** The component is behind `import.meta.env.DEV`, so a production build tree-shakes it out; the build checks the production bundle for its class name.
-**Accessibility.** Each row is a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall.
+**States.** `default` · `focus-visible` · `selected` (the current band, in `--color-brand`).
+**It is not a setting.** The owner's own override is the Lighting row in Settings (§6.18), stored in `localStorage`; the picker only rewrites what the `LightingLayer` (§6.27) reads. The picker stores nothing, sends nothing and resets on reload. It has no clock shift, no chosen day, no fill and no reset: those would write to the garden (D16).
+**Gated at build time.** The component is behind `VITE_IS_DEV`, which the committed `.env.staging` and `.env.development` files set to `true` and `.env.production` sets to `false`, so a production build tree-shakes it out; `scripts/check-prod-bundle.sh` checks the production bundle for its class name.
+**Accessibility.** The band row is a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall and wide. The button carries `aria-expanded`. The panel names plants, never habits (NFR-011).
 
 ---
 
@@ -1365,7 +1365,8 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Sharing | `A new link replaces any earlier one.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |
 | Preferences | `Lighting` · `Follow the clock` · `Always day` · `Always night` | SC-03 |
-| Dev mode | `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01, SC-04 (development builds) |
+| Dev mode | `Dev menu` · `Developer menu` · `Light band` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 and the owner's other screens (local and staging builds) |
+| Dev mode | `Plant stages` · `foxglove, purple` (each family and variety) · `seedling` · `sprout` · `bud` · `bloom` | SC-01 and the owner's other screens (local and staging builds) |
 | Export | `Last export 19 December` · `128 plants, 412 check-ins` | SC-03 |
 | Export, expanded | `The export never contains your passphrase, your tokens, or your notification address.` | SC-03/export-info |
 | Export, expanded | `To restore, create the tables from the DDL in manifest.json, then load the CSVs.` | SC-03/export-info |

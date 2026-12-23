@@ -340,7 +340,7 @@ if [[ "$MIGRATED" != yes ]]; then
   note "Skipped: the staging database has no tables yet. Merging to main deploys staging and applies them."
   SKIPPED+=("first staging deploy (merging to main does it)")
 elif confirm "Deploy staging now?"; then
-  pnpm build
+  pnpm build:staging
   wr deploy --env staging --message "first deploy from scripts/provision.sh"
   scripts/health-check.sh "$STAGING_URL" || SKIPPED+=("staging health check (re-run: scripts/health-check.sh $STAGING_URL)")
 else
@@ -356,6 +356,7 @@ if [[ "$MIGRATED" != yes ]]; then
   SKIPPED+=("first production deploy (Actions → Deploy production → Run workflow)")
 elif confirm "Deploy production now?"; then
   pnpm build
+  scripts/check-prod-bundle.sh
   wr deploy --env production --message "first deploy from scripts/provision.sh"
   scripts/health-check.sh "$PRODUCTION_URL" || SKIPPED+=("production health check (re-run: scripts/health-check.sh $PRODUCTION_URL)")
 else
