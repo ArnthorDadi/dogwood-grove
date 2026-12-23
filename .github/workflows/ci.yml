@@ -45,10 +45,29 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Every green merge lands on staging, never on production (ENGINEERING §7.2).
-  deploy-staging:
+  # Two merges close together deploy once: a run that is no longer the head of
+  # main leaves staging to the newer run.
+  newest:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      is_newest: ${{ steps.head.outputs.is_newest }}
+    steps:
+      - id: head
+        run: |
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          echo "main is at ${head}, this run is ${GITHUB_SHA}"
+          if [ "$head" = "$GITHUB_SHA" ]; then newest=true; else newest=false; fi
+          echo "is_newest=${newest}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # The newest green merge lands on staging, never on production (ENGINEERING §7.2).
+  deploy-staging:
+    if: needs.newest.outputs.is_newest == 'true'
+    needs: newest
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

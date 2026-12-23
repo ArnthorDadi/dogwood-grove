@@ -126,7 +126,7 @@ install → typecheck → lint → test → build → gates → (main only) depl
 | Test | `vitest run` — unit + `@cloudflare/vitest-plugin` integration |
 | Build | production bundle, then `scripts/check-prod-bundle.sh` proves it holds none of the developer menu (D16); measures the app-shell JS size (NFR-005) and asset budget (NFR-006) |
 | Gates | the ten CI gates plus the FRD deterministic checks below |
-| Deploy | staging on every push to `main`, only after every earlier stage (and the e2e job) is green; production by a manual run of the "Deploy production" workflow; migrations are additive and reviewed (see §7) |
+| Deploy | staging on every push to `main` that is still its newest commit, only after every earlier stage (and the e2e job) is green; production by a manual run of the "Deploy production" workflow; migrations are additive and reviewed (see §7) |
 
 ### 4.1 The ten gates (G1–G10)
 
@@ -353,7 +353,7 @@ Two deployed environments, each a Worker with its own D1 database (ticket #10):
 
 | Environment | Worker | D1 database | Deploys |
 |---|---|---|---|
-| staging | `dogwood-grove-staging` | `dogwood-grove-staging` | every push to `main`, after CI is green |
+| staging | `dogwood-grove-staging` | `dogwood-grove-staging` | every push to `main`, after CI is green, unless a newer one has arrived |
 | production | `dogwood-grove` | `dogwood-grove` | by hand: Actions → "Deploy production" → Run workflow |
 
 Never rehearse on production. The top level of `wrangler.jsonc` is local dev
@@ -419,7 +419,8 @@ environments:
 
 ### 7.2 Routine deploy
 
-- Merge to `main` → CI green (checks and e2e) → the `deploy-staging` job applies
+- Merge to `main` → CI green (checks and e2e) → the `newest` job skips the deploy
+  if `main` has already moved on, so two quick merges deploy once → otherwise the `deploy-staging` job applies
   migrations to the staging D1, deploys a `pnpm build:staging` build with
   `--env staging`, and runs
   `scripts/health-check.sh` against `STAGING_URL`.
