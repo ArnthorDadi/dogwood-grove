@@ -1,0 +1,52 @@
+name: Deploy production
+
+# Production is promoted by hand, after staging has been looked at
+# (ENGINEERING §7.2). Run it from the Actions tab on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      # Only a commit whose CI run on main passed (checks, e2e and the staging
+      # deploy) is promoted (ENGINEERING §4, §7.2).
+      - name: Require a green CI run for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&branch=main&event=push&status=success" \
+            --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")] | length')"
+          if [ "$ok" -lt 1 ]; then
+            echo "No successful CI run on main for ${GITHUB_SHA}: wait for CI and the staging deploy, then run this again." >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm exec wrangler d1 migrations apply DB --remote --env production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: pnpm exec wrangler deploy --env production --message "main ${GITHUB_SHA::7}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: scripts/health-check.sh "$BASE_URL"
+        env:
+          BASE_URL: ${{ vars.PRODUCTION_URL }}

@@ -1,0 +1,65 @@
+name: Roll back
+
+# Reverts the Worker's code to an earlier version (ENGINEERING §7.2). D1 has no
+# rollback: data stays as it is, and a bad migration is fixed forward.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which environment
+        required: true
+        type: choice
+        options: [staging, production]
+      version_id:
+        description: Version to go back to (empty = the one before the current)
+        required: false
+        type: string
+      reason:
+        description: Why (recorded on the deployment)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      TARGET_ENV: ${{ inputs.environment }}
+      VERSION_ID: ${{ inputs.version_id }}
+      REASON: ${{ inputs.reason }}
+      BASE_URL: ${{ inputs.environment == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Deployments before
+        run: pnpm exec wrangler deployments list --env "$TARGET_ENV"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Roll back
+        run: |
+          if [ -n "$VERSION_ID" ]; then
+            pnpm exec wrangler rollback "$VERSION_ID" --env "$TARGET_ENV" --message "$REASON" --yes
+          else
+            pnpm exec wrangler rollback --env "$TARGET_ENV" --message "$REASON" --yes
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: scripts/health-check.sh "$BASE_URL"
+      - name: Deployments after
+        run: pnpm exec wrangler deployments list --env "$TARGET_ENV"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

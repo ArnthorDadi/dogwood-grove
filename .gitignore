@@ -18,6 +18,8 @@ out/
 # Wrangler (Cloudflare) — local state and secrets
 .wrangler/
 .dev.vars
+# scripts/provision.sh remembers non-secret answers here between runs
+.provision.env
 
 # Editors / OS
 .idea/
@@ -34,6 +36,8 @@ pnpm-debug.log*
 
 # Test output
 coverage/
+playwright-report/
+test-results/
 .nyc_output/
 
 # Python

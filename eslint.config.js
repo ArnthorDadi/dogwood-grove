@@ -4,7 +4,17 @@ import tseslint from "typescript-eslint";
 import { effectBanRules } from "./eslint/effect-ban.js";
 
 export default tseslint.config(
-  { ignores: ["dist/", ".wrangler/", "worker-configuration.d.ts", "research/", "docs/"] },
+  {
+    ignores: [
+      "dist/",
+      ".wrangler/",
+      "playwright-report/",
+      "test-results/",
+      "worker-configuration.d.ts",
+      "research/",
+      "docs/",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
@@ -25,7 +35,13 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["*.config.{js,ts}", "eslint/**/*.js", "scripts/**/*.mjs", "tests/node/**/*.ts"],
+    files: [
+      "*.config.{js,ts}",
+      "eslint/**/*.js",
+      "scripts/**/*.mjs",
+      "tests/node/**/*.ts",
+      "e2e/**/*.ts",
+    ],
     languageOptions: { globals: globals.node },
   },
 );

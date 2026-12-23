@@ -2,7 +2,7 @@
   // One Worker: the built SPA as static assets, plus /api/* (stack §6, D1).
   // Never put a secret value here (G3). No billing flag (NFR-019, NFR-028).
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "dogwood-grove",
+  "name": "dogwood-grove-local",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -12,15 +12,47 @@
     "run_worker_first": ["/api/*"],
   },
   "observability": { "enabled": false },
-  // The one database (FRD §7). database_id is a placeholder until the
-  // provisioning ticket (#10) creates the real database; local dev and tests
-  // use a local D1 and never read it.
+  // The top level is local dev and tests only. Its Worker name is never
+  // deployed: a bare `wrangler deploy` fails on the placeholder database id
+  // instead of overwriting production. Deploy with --env staging|production.
+  // Local dev and tests: a local D1 only, never a remote database. The
+  // placeholder id is never read; `wrangler dev` and the Vitest pool keep the
+  // data under .wrangler/.
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "dogwood-grove",
+      "database_name": "dogwood-grove-local",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations",
     },
   ],
+  // Two deployed environments, each with its own D1 (ticket #10): staging is
+  // where every merge lands and every change is rehearsed; production is
+  // promoted by hand and is never rehearsed on. Bindings do not inherit, so
+  // each environment names its database. The ids were written by
+  // scripts/provision.sh; they are not secrets.
+  "env": {
+    "staging": {
+      "name": "dogwood-grove-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "dogwood-grove-staging",
+          "database_id": "d1883e64-66f4-4b6d-8693-5e2f64edc86d",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+    "production": {
+      "name": "dogwood-grove",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "dogwood-grove",
+          "database_id": "063b342f-fa37-45d9-ba69-dbe9a62b7e2d",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+  },
 }

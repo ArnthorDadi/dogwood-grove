@@ -121,7 +121,7 @@ install → typecheck → lint → test → build → gates → (main only) depl
 | Test | `vitest run` — unit + `@cloudflare/vitest-plugin` integration |
 | Build | production bundle; measures the app-shell JS size (NFR-005) and asset budget (NFR-006) |
 | Gates | the ten CI gates plus the FRD deterministic checks below |
-| Deploy | `wrangler deploy` on `main`, only after every earlier stage is green; migrations are an explicit, reviewed step (see §7) |
+| Deploy | staging on every push to `main`, only after every earlier stage (and the e2e job) is green; production by a manual run of the "Deploy production" workflow; migrations are additive and reviewed (see §7) |
 
 ### 4.1 The ten gates (G1–G10)
 
@@ -236,7 +236,9 @@ pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
 pnpm gates        # content gates G1–G5, NFR-006, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
 pnpm sprites      # (re)write the placeholder sprites in public/sprites/ (SPRITE-BRIEF §6.0)
-pnpm deploy       # wrangler deploy
+pnpm e2e          # Playwright + axe-core on the built app in wrangler dev (D14)
+pnpm deploy:staging     # build, wrangler deploy --env staging
+pnpm deploy:production  # build, wrangler deploy --env production
 ```
 
 - **Local D1**: `wrangler d1 migrations apply <db> --local` uses the local
@@ -341,24 +343,60 @@ before calling the MVP done and record the result on the ticket:
 
 ### 7.1 First-time provisioning
 
+Two deployed environments, each a Worker with its own D1 database (ticket #10):
+
+| Environment | Worker | D1 database | Deploys |
+|---|---|---|---|
+| staging | `dogwood-grove-staging` | `dogwood-grove-staging` | every push to `main`, after CI is green |
+| production | `dogwood-grove` | `dogwood-grove` | by hand: Actions → "Deploy production" → Run workflow |
+
+Never rehearse on production. The top level of `wrangler.jsonc` is local dev
+only; its Worker name is never deployed.
+
+**Run `scripts/provision.sh`** from the repository root. It walks steps 1–6
+below, opens each page, writes the database ids into `wrangler.jsonc`, and sets
+the GitHub secrets and variables CI reads. Commit `wrangler.jsonc` afterwards;
+database ids are not secrets. Provision **before** the PR that adds the
+environments merges: until the secrets exist and the ids are committed, the
+staging deploy on `main` fails. The wizard's first deploys run from the local
+checkout; this is the one exception to "production only from the workflow".
+
 1. **Cloudflare account** on the free plan — no payment method is required and
    none should be added.
-2. **D1 database**: `wrangler d1 create dogwood-grove`; put the returned
-   `database_id` into `wrangler.jsonc` as the `DB` binding. Apply migrations:
-   `wrangler d1 migrations apply dogwood-grove --remote`.
-3. **Export repository**: a **private** GitHub repository (FRD §10 Q4 default),
-   separate from the code repository (stack §9.1). Create a fine-grained token
-   scoped to that repository with **Contents: read and write** and nothing else.
-   Store it with `wrangler secret put EXPORT_GITHUB_TOKEN`.
-4. **VAPID keys**: generate a Web Push keypair with
-   `npx web-push generate-vapid-keys` (stack §3.10); put the public key in the
-   `VAPID_PUBLIC_KEY` var and the private key in `wrangler secret put
-   VAPID_PRIVATE_KEY`. Never commit either.
-5. **Cron trigger**: configure exactly **one** daily schedule in
-   `wrangler.jsonc`; record the chosen UTC time. Five cron triggers are allowed
-   per account; one request/day is spent whether or not the garden changed
-   (D8).
-6. **Deploy**: `wrangler deploy`; verify `GET /api/health` returns `{"ok":true}`.
+2. **Wrangler sign-in**: `wrangler login`; note the Account ID from
+   `wrangler whoami`.
+3. **workers.dev subdomain**: the URLs are
+   `https://dogwood-grove-staging.<subdomain>.workers.dev` and
+   `https://dogwood-grove.<subdomain>.workers.dev`, stored as the GitHub
+   variables `STAGING_URL` and `PRODUCTION_URL`.
+4. **D1 databases**: `wrangler d1 create dogwood-grove-staging` and
+   `wrangler d1 create dogwood-grove`; each id goes in its environment's `DB`
+   binding. Apply migrations: `wrangler d1 migrations apply DB --remote --env
+   staging` (and `--env production`).
+5. **CI token**: an API token from the "Edit Cloudflare Workers" template plus
+   Account · D1 · Edit, scoped to the one account. Stored as the GitHub secrets
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; never written to a file.
+6. **Deploy**: `pnpm deploy:staging`, then `pnpm deploy:production`; verify
+   with `scripts/health-check.sh <url>` that `GET /api/health` returns
+   `{"ok":true}`.
+6a. **Phone check on staging**: open the staging URL on the iPhone from the
+   Home Screen icon, set a throwaway passphrase, tap Read once (the plant
+   appears), tap again (nothing new is sent). Confirm one row with
+   `pnpm exec wrangler d1 execute DB --remote --env staging --command "SELECT * FROM checkins"`.
+
+Later tickets add their own provisioning (stack §9.1, §3.10, D8), each to both
+environments:
+
+- **Export repository**: a **private** GitHub repository (FRD §10 Q4 default),
+  separate from the code repository. A fine-grained token scoped to it with
+  **Contents: read and write** and nothing else, stored with
+  `wrangler secret put EXPORT_GITHUB_TOKEN --env <env>`.
+- **VAPID keys**: `npx web-push generate-vapid-keys`; the public key in the
+  `VAPID_PUBLIC_KEY` var, the private key via `wrangler secret put
+  VAPID_PRIVATE_KEY --env <env>`. Never commit either.
+- **Cron trigger**: exactly **one** daily schedule per environment; record the
+  chosen UTC time. Five cron triggers are allowed per account (D8).
+
 7. **First run**: on an iPhone, add the app to the Home Screen and open it from the
    icon first, because it does not share storage with Safari. Set the passphrase (strength rule FR-047) and
    the owner's timezone. The passphrase is derived on the device; only the
@@ -375,13 +413,26 @@ before calling the MVP done and record the result on the ticket:
 
 ### 7.2 Routine deploy
 
-- Merge to `main` → CI green → `wrangler deploy` (the workflow's deploy job).
+- Merge to `main` → CI green (checks and e2e) → the `deploy-staging` job applies
+  migrations to the staging D1, deploys with `--env staging`, and runs
+  `scripts/health-check.sh` against `STAGING_URL`.
+- Production: once staging has been looked at, Actions → "Deploy production" →
+  Run workflow on `main`. It refuses a commit without a successful CI run on
+  `main` (checks, e2e, staging deploy), then runs the same steps against the
+  production D1 and `PRODUCTION_URL`.
 - **Migrations** are explicit steps, never automatic-and-destructive:
   - additive only; no `DROP TABLE`, no drop-and-recreate (G2);
   - apply before the code that needs the new column/table is deployed;
   - review every migration diff; the six-table set is fixed (NFR-027).
-- **Rollback**: `wrangler deployments list` → `wrangler rollback [deployment-id]`
-  reverts the Worker code. D1 has no rollback: a bad migration is recovered
+- **Rollback**: Actions → "Roll back" → pick the environment, give a reason,
+  and optionally a version id (empty = the version before the current one). It
+  lists deployments before and after, runs `wrangler rollback`, and checks
+  health. By hand: `wrangler deployments list --env <env>` →
+  `wrangler rollback [version-id] --env <env>`. Either reverts the Worker code
+  only. A rollback needs an earlier version: after the first deploy there is
+  only one. Record each rollback (date, environment, from and to version ids,
+  reason) as a comment on the ticket or PR that caused it; the workflow run
+  keeps the deployments list before and after. D1 has no rollback: a bad migration is recovered
   forward, or in the worst case from the daily export (§7.4). Never run a
   destructive migration.
 
