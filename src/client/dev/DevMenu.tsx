@@ -5,7 +5,7 @@
  * given the real store or an API client, so it has no way to write to the real
  * garden. It names plants, never habits.
  */
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { FAMILIES, VARIETY_ORDER } from "../../shared/definitions/plots";
 import { SEASONS, type Season, STAGES } from "../../shared/garden";
 import { type Band, BANDS, loadedBand } from "../light";
@@ -90,18 +90,23 @@ function PretendControls({
   onMoved: () => void;
   pretend: PretendGarden;
 }) {
-  const [day, setDay] = useState(pretend.day);
-  const run = (change: () => Promise<void>) => () => {
+  // The date the garden is drawn for, however it came to change.
+  const today = useSyncExternalStore(pretend.store.subscribe, () => {
+    const screen = pretend.store.getSnapshot();
+    return screen.name === "garden" ? screen.garden.today : "";
+  });
+  const moved = pretend.moved();
+  const moving = (move: () => Promise<void>) => () => {
     onMoved();
-    void change().then(() => setDay(pretend.day()));
+    void move();
   };
-  const actions: readonly [label: string, act: () => Promise<void>][] = [
-    ["\u2212 1 day", () => pretend.moveDays(-1)],
-    ["+ 1 day", () => pretend.moveDays(1)],
-    ["+ 7 days", () => pretend.moveDays(7)],
-    ["Tap every bed", pretend.tapEveryBed],
-    ["Back to today", pretend.backToToday],
-    ["Clear", pretend.clear],
+  const actions: readonly [label: string, act: () => void][] = [
+    ["\u2212 1 day", moving(() => pretend.moveDays(-1))],
+    ["+ 1 day", moving(() => pretend.moveDays(1))],
+    ["+ 7 days", moving(() => pretend.moveDays(7))],
+    ["Tap every bed", () => void pretend.tapEveryBed()],
+    ["Back to today", moving(pretend.backToToday)],
+    ["Clear", moving(pretend.clear)],
   ];
   return (
     <div role="group" aria-labelledby="dev-menu-pretend">
@@ -116,7 +121,7 @@ function PretendControls({
         </label>
         {on
           ? actions.map(([label, act]) => (
-              <button key={label} type="button" className="dev-menu__pill" onClick={run(act)}>
+              <button key={label} type="button" className="dev-menu__pill" onClick={act}>
                 {label}
               </button>
             ))
@@ -124,10 +129,8 @@ function PretendControls({
       </div>
       {on ? (
         <p role="status" className="dev-menu__day">
-          {day.today}
-          {day.moved === 0
-            ? " (today)"
-            : ` (${day.moved > 0 ? "+" : "\u2212"}${Math.abs(day.moved)} d)`}
+          {today}
+          {moved === 0 ? " (today)" : ` (${moved > 0 ? "+" : "\u2212"}${Math.abs(moved)} d)`}
         </p>
       ) : null}
     </div>
@@ -164,8 +167,9 @@ export function DevMenu({ show }: { show: (store: OwnerStore | null) => void }) 
             onSwitch={(on) => {
               ownSeason();
               setPretending(on);
-              if (!on) return show(null);
-              void pretend.moveDays(0).then(() => show(pretend.store));
+              show(on ? pretend.store : null);
+              // The real date may have moved on since it was last shown.
+              if (on) void pretend.moveDays(0);
             }}
           />
           <Pills

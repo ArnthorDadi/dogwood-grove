@@ -121,7 +121,7 @@ Hue never changes between themes. Only lightness and chroma move, and they move 
 
 **Why the clock and not a fixed dark default.** Habit research §7.5 asked for a dark default because she uses this on a phone, often at night **[SOURCED 1]**. That still holds — at night the page *is* dark. But the owner's review found the dark-by-default yard gloomy by day. Following the clock keeps the night use case and gives the daytime yard its daylight.
 
-**The overrides.** Settings carries "Lighting: follow the clock / always day / always night", stored in `localStorage` only (like the other owner preferences, FR-069). "Always day" pins the day band and the light theme; "always night" pins the night band and the dark theme. Local and staging builds add the view-only `DevScenePicker` (§6.28), which can show any band.
+**The overrides.** Settings carries "Lighting: follow the clock / always day / always night", stored in `localStorage` only (like the other owner preferences, FR-069). "Always day" pins the day band and the light theme; "always night" pins the night band and the dark theme. Local and staging builds add the `DevScenePicker` (§6.28), which can show any band.
 
 **Both themes are designed.** Every pair in §3.6 clears its requirement in *both* themes, and the build computes both.
 
@@ -1103,18 +1103,18 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 **What sits above it.** At night the planks, the season sign and the collection note stack above both layers (`--z-raised`), so text is never darkened (§3.10). Every other band leaves them under it, and the build checks their contrast as tinted.
 
-**The band is chosen once.** The store reads the clock on load, picks the band and writes `data-band`; no timer moves the light while the page is open (invariant 1).
+**The band is chosen once.** The page reads the clock on load, picks the band and writes `data-band`; no timer moves the light while the page is open (invariant 1).
 
 ### 6.28 `DevScenePicker`
 
 **Purpose.** A control for checking the yard in every band and season, and every plant at every stage, without changing the device clock or the garden's data.
 **Used by.** SC-01 and the owner's other screens, in local and staging builds only (stack decision D16); never present in a production bundle, and never on SC-04 or any other `/g/` page.
-**Anatomy.** A `Dev menu` button fixed to the bottom right corner opens a small panel, at most half the screen high, with four parts. **Pretend garden** is a switch, `Use pretend garden`: on, the app draws a second garden that starts as bare soil and lives in this page's memory. Its buttons (`− 1 day` · `+ 1 day` · `+ 7 days` · `Tap every bed` · `Back to today` · `Clear`) move its date, record its six core habits, and empty it, and a line shows its date. Off, or after a reload, the saved garden is back untouched. **Light band** is a row of pills (`as loaded` · `morning` · `day` · `golden` · `night`): a choice rewrites `data-band` and `data-theme` on `<html>`, and `as loaded` hands the page back to the app. **Plant stages** shows every family and variety at `seedling`, `sprout`, `bud` and `bloom`, drawn from the shared definitions and the same sprite sheets as the yard. Between them, a **Season** row (`as loaded` · `spring` · `summer` · `autumn` · `winter`) rewrites `data-season` on the canvas, which changes the lawn and the path and nothing else.
+**Anatomy.** A `Dev menu` button fixed to the bottom right corner opens a small panel, at most half the screen high, with four parts. **Pretend garden** is a switch, `Use pretend garden`: on, the app draws a second garden that starts as bare soil and lives in this page's memory. Its buttons (`− 1 day` · `+ 1 day` · `+ 7 days` · `Tap every bed` · `Back to today` · `Clear`) move its date, record its six core habits, and empty it, and a line shows its date. Off, or after a reload, the saved garden is back untouched. **Light band** is a row of pills (`as loaded` · `morning` · `day` · `golden` · `night`): a choice rewrites `data-band` and `data-theme` on `<html>`, and `as loaded` hands the page back to the app. **Season** is a row of pills (`as loaded` · `spring` · `summer` · `autumn` · `winter`) that rewrites `data-season` on the canvas, which changes the lawn and the path and nothing else. **Plant stages** shows every family and variety at `seedling`, `sprout`, `bud` and `bloom`, drawn from the shared definitions and the same sprite sheets as the yard.
 **Variants.** `closed` · `open`.
 **States.** `default` · `focus-visible` · `selected` (the current band or season, in `--color-brand`).
 **It is not a setting.** The owner's own override is the Lighting row in Settings (§6.18), stored in `localStorage`; the picker only rewrites what the `LightingLayer` (§6.27) reads. The picker stores nothing, sends nothing and resets on reload. It never moves the date of the saved garden, fills it or clears it: those are for the pretend garden alone, whose store is given a stand-in for the network (D16). While the pretend garden is on, the button reads `Dev menu: pretend garden`, so it is never taken for the real one.
 **Gated at build time.** The component is behind `VITE_IS_DEV`, which the committed `.env.staging` and `.env.development` files set to `true` and `.env.production` sets to `false`, so a production build tree-shakes it out; `scripts/check-prod-bundle.sh` checks the production bundle for its class name.
-**Accessibility.** The band and season rows are each a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall and wide. The button carries `aria-expanded`. The panel names plants, never habits (NFR-011).
+**Accessibility.** The pretend garden's part is a `group` named by its heading; the switch is a checkbox and the date line a `status`, so a move is announced. The band and season rows are each a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall and wide. The button carries `aria-expanded`. The panel names plants, never habits (NFR-011).
 
 ---
 
@@ -1355,7 +1355,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Action | `Cross` | SC-01 |
 | Action | `Close` | SC-02 |
 | Plant list, before the first plant | `no plants yet` | SC-02 |
-| Accessible name, plant list | `Plants` | SC-02 |
+| Heading, plant list | `Plants` | SC-02 |
 | Setup | `Your passphrase is the only way back into this garden. There is no email, no reset link, and no recovery code. The garden's data stays safe; access to it does not.` | SC-03/setup, SC-03/recovery |
 | Setup | `Use at least 12 characters, or a phrase of 20.` | SC-03/passphrase-weak |
 | Setup | `Use three of: lowercase, capitals, digits, a symbol.` | SC-03/passphrase-weak |
@@ -1367,7 +1367,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Sharing | `A new link replaces any earlier one.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |
 | Preferences | `Lighting` · `Follow the clock` · `Always day` · `Always night` | SC-03 |
-| Dev mode | `Dev menu` · `Dev menu: pretend garden` · `Pretend garden` · `Lives in this page only. Nothing is saved.` · `Use pretend garden` · `− 1 day` · `+ 1 day` · `+ 7 days` · `Tap every bed` · `Back to today` · `Clear` · `(today)` · `(+N d)` · `Developer menu` · `Light band` · `Season` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 and the owner's other screens (local and staging builds) |
+| Dev mode | `Dev menu` · `Dev menu: pretend garden` · `Pretend garden` · `Lives in this page only. Nothing is saved.` · `Use pretend garden` · `− 1 day` · `+ 1 day` · `+ 7 days` · `Tap every bed` · `Back to today` · `Clear` · `(today)` · `(+N d)` · `(−N d)` · `Developer menu` · `Light band` · `Season` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 and the owner's other screens (local and staging builds) |
 | Dev mode | `Plant stages` · `foxglove, purple` (each family and variety) · `seedling` · `sprout` · `bud` · `bloom` | SC-01 and the owner's other screens (local and staging builds) |
 | Export | `Last export 19 December` · `128 plants, 412 check-ins` | SC-03 |
 | Export, expanded | `The export never contains your passphrase, your tokens, or your notification address.` | SC-03/export-info |
@@ -1413,9 +1413,9 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | **Tap → sprout** (the reward moment) | `opacity` 0→1 and `transform: translateY(4px) scaleY(0.4)` → `translateY(0) scaleY(1)` | **420 ms** | `--ease-emphasized` | **The plant appears immediately, at its final size, with no movement.** The sprout's *end state* is the information; the movement is not. This is the one animation with a documented exception in the token file (EXCEPTION 2) |
 | Tap → sound | — | 0 ms (synchronous) | — | The sound is muted by default (FR-070); under reduced motion the audio toggle is unaffected, because audio is not motion |
 | Tap → watered, no stage change | the soil frame swaps to watered soil | 0 ms (synchronous) | — | Unchanged: it is a swap, not a movement |
-| Stage advance: seedling → sprout | `transform: scale(0.6)` → `scale(1)` | 420 ms | `--ease-emphasized` | **Instant swap.** The stage change is a *fact*, not an event |
+| Stage advance: seedling → sprout | `transform: scale(0.6)` → `scale(1)`, the seedling fading out beneath over 300 ms | 420 ms | `--ease-emphasized` | **Instant swap.** The stage change is a *fact*, not an event |
 | Stage advance: sprout → bud | `opacity` cross-fade between the two sprites | 300 ms | `--ease-standard` | **Instant swap.** No cross-fade — the plant changes, it does not dissolve |
-| Stage advance: bud → bloom | `opacity` 0→1 and `transform: scale(0.72)` → `scale(1)` | **900 ms** | `--ease-emphasized` | **Instant.** The bloom is the only long animation and it is still under a second |
+| Stage advance: bud → bloom | `opacity` 0→1 and `transform: scale(0.72)` → `scale(1)`, the bud fading out beneath over 300 ms | **900 ms** | `--ease-emphasized` | **Instant.** The bloom is the only long animation and it is still under a second |
 | The cross-bloom | the bloom's scale | 900 ms | `--ease-emphasized` | **Instant.** The hybrid appears at full size |
 | The season change | the ground layer's `opacity`, cross-fading two tile sets | 1200 ms | `--ease-linear` | **Instant.** The season's colours change at once (EXCEPTION 3) |
 | Her walk after a scroll | `top` and `left` in whole art pixels, and a four-frame walk cycle | `--duration-step` per frame; about 40 art px per second | `steps()` | **She is placed.** She appears at her destination, standing, with no walk |
@@ -1906,7 +1906,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 | Scene nodes | about 12 (ground, house, sign, porch, note, dog house, two figures, two lighting layers) | — |
 | The full plant set, if all were rendered | 150 | 1,050 nodes, a case the view never reaches |
 
-**[INFERENCE]** A full re-layout of about 100 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 1,050 nodes is still inside 50 ms. **There is no worker and no virtualised list**: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.
+**[INFERENCE]** A full re-layout of about 100 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 1,050 nodes is still inside 50 ms. **There is no worker and no virtualised list**: twelve fixed plots, one short vertical scroll, no atlas maths, and no per-frame script except her walk.
 
 **The figure's walk is a small amount of main-thread work, only while she walks.** One `requestAnimationFrame` callback writes her whole-pixel position and her frame as custom properties on her own element, and it stops the moment she arrives. A walk starts 160 ms after the last `scroll` event, because Safari only gained `scrollend` recently; the listener is registered in a ref callback (no effect hook, invariant 14). **No interval** runs, and nothing runs while she stands still.
 

@@ -6,10 +6,12 @@
  */
 import { familyOf, HABITS } from "../../shared/definitions/habits";
 import {
+  addDays,
   dayIn,
   grow,
   isInFlower,
   marksFor,
+  plantedOf,
   type Plant,
   seasonFor,
   stageFor,
@@ -19,13 +21,11 @@ import { CheckinRequest, type CheckinResponse, type HabitsResponse } from "../..
 import type { Fetch } from "../api";
 import { createOwnerStore, type OwnerStore } from "../owner-store";
 
-const MS_PER_DAY = 86_400_000;
-
 export interface PretendGarden {
   /** What the app draws while the pretend garden is on. */
   store: OwnerStore;
-  /** Its date, and how many days that is from the real one. */
-  day: () => { today: string; moved: number };
+  /** How many days its date is from the real one. */
+  moved: () => number;
   moveDays: (days: number) => Promise<void>;
   /** Back to the real date; the plants stay as they are. */
   backToToday: () => Promise<void>;
@@ -40,13 +40,15 @@ export function createPretendGarden(clock: () => number = Date.now): PretendGard
   const plants = new Map<string, Plant[]>();
   let moved = 0;
 
-  const now = () => clock() + moved * MS_PER_DAY;
-  const today = () => dayIn(timeZone, now());
+  // The calendar date is moved, never the hour: a day is not always 24 hours
+  // long where the clocks change. The store reads it as noon UTC of that date.
+  const today = () => addDays(dayIn(timeZone, clock()), moved);
+  const now = () => Date.parse(`${today()}T12:00:00Z`);
   const doneOn = (id: string) => days.get(id) ?? new Set<string>();
   const marksOf = (id: string) => marksFor(doneOn(id), today());
 
   const habits = (): HabitsResponse => ({
-    owner: { timezone: timeZone },
+    owner: { timezone: "UTC" },
     habits: HABITS.map((h) => {
       const marks = marksOf(h.id);
       return {
@@ -69,9 +71,7 @@ export function createPretendGarden(clock: () => number = Date.now): PretendGard
     if (habit === undefined) return null;
     const family = familyOf(habit);
     if (!doneOn(id).has(day)) {
-      const plantsSoFar = [...plants.values()]
-        .flat()
-        .filter((p) => p.family === family && !p.is_cross).length;
+      const plantsSoFar = plantedOf(family, [...plants.values()].flat());
       plants.set(id, grow(plants.get(id) ?? [], { family, plantsSoFar, day, today: today() }));
       days.set(id, new Set([...doneOn(id), day]));
     }
@@ -121,6 +121,9 @@ export function createPretendGarden(clock: () => number = Date.now): PretendGard
   });
   const store: OwnerStore = { ...inner, getSnapshot: () => shown };
 
+  // Ready before anyone switches it on, so the swap never shows a loading page.
+  void inner.boot();
+
   const moveTo = (days: number) => {
     moved = days;
     return inner.boot();
@@ -128,7 +131,7 @@ export function createPretendGarden(clock: () => number = Date.now): PretendGard
 
   return {
     store,
-    day: () => ({ today: today(), moved }),
+    moved: () => moved,
     moveDays: (n) => moveTo(moved + n),
     backToToday: () => moveTo(0),
     tapEveryBed: async () => {

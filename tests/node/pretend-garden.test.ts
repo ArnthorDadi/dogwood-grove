@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPretendGarden, type PretendGarden } from "../../src/client/dev/pretend-garden";
+import { settled } from "../../src/client/dev/settled";
+import type { OwnerStore } from "../../src/client/owner-store";
 import { stageFor } from "../../src/shared/garden";
 
 // Midday in the season blocks' first spring week, far from any winter hold.
@@ -23,7 +25,10 @@ const open = async () => {
   return pretend;
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("the developer menu's pretend garden (D16, design §6.28)", () => {
   it("starts as bare soil, and sends and stores nothing", async () => {
@@ -70,14 +75,49 @@ describe("the developer menu's pretend garden (D16, design §6.28)", () => {
     const pretend = await open();
     await pretend.moveDays(3);
     await pretend.tapEveryBed();
-    expect(pretend.day().moved).toBe(3);
+    expect(pretend.moved()).toBe(3);
     await pretend.backToToday();
-    expect(pretend.day().moved).toBe(0);
+    expect(pretend.moved()).toBe(0);
     expect(read(pretend).plants).toHaveLength(1);
     await pretend.moveDays(-1);
     await pretend.clear();
-    expect(pretend.day().moved).toBe(0);
+    expect(pretend.moved()).toBe(0);
     expect(read(pretend).plants).toHaveLength(0);
+  });
+
+  it("grows nothing for a day already tapped, when the date moves back to it", async () => {
+    const pretend = await open();
+    await pretend.tapEveryBed();
+    await pretend.moveDays(1);
+    await pretend.moveDays(-1);
+    await pretend.tapEveryBed();
+    expect(read(pretend).plants).toMatchObject([{ growth: 1 }]);
+  });
+
+  it.each([
+    ["spring", "2026-03-28T22:30:00Z", "2026-03-29"],
+    ["autumn", "2026-10-24T22:30:00Z", "2026-10-26"],
+  ])("moves one calendar day when the clocks change in %s", async (_, instant, next) => {
+    vi.stubEnv("TZ", "Europe/Paris");
+    expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe("Europe/Paris");
+    const pretend = createPretendGarden(() => Date.parse(instant));
+    await pretend.moveDays(1);
+    expect(shown(pretend).today).toBe(next);
+  });
+
+  it("does not play the last tap's movement again when it is handed over", async () => {
+    const pretend = await open();
+    await pretend.store.recordHabit("core.read");
+    const motion = (store: OwnerStore) => {
+      const screen = store.getSnapshot();
+      return screen.name === "garden" ? screen.motion : undefined;
+    };
+    expect(motion(pretend.store)).toMatchObject({ kind: "sprout" });
+    const store = settled(pretend.store);
+    expect(motion(store)).toBeNull();
+    expect(store.getSnapshot()).toBe(store.getSnapshot());
+    await store.recordHabit("core.cook");
+    expect(motion(store)).toMatchObject({ habitId: "core.cook", kind: "sprout" });
   });
 
   it("keeps the garden on screen while the date moves, so nothing blinks", async () => {

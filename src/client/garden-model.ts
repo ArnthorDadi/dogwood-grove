@@ -12,6 +12,7 @@ import {
   daysBetween,
   grow,
   marksFor,
+  plantedOf,
   type Plant,
   type Stage,
   stageFor,
@@ -114,9 +115,10 @@ export function tapped(
   const definition = HABITS.find((h) => h.id === habitId);
   if (habit === undefined || definition === undefined || habit.marks.at(-1) === true) return null;
   const family = familyOf(definition);
-  const plantsSoFar = garden.habits
-    .flatMap((h) => h.plants)
-    .filter((p) => p.family === family && !p.is_cross).length;
+  const plantsSoFar = plantedOf(
+    family,
+    garden.habits.flatMap((h) => h.plants),
+  );
   const plants = grow(habit.plants, {
     family,
     plantsSoFar,

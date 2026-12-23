@@ -111,6 +111,11 @@ export function varietyFor(family: Family, plantsSoFar: number): string {
   return order[plantsSoFar % order.length] ?? order[0];
 }
 
+/** How many plants of a family have been planted, hybrids not counted (R-08). */
+export function plantedOf(family: Family, plants: readonly Plant[]): number {
+  return plants.filter((p) => p.family === family && !p.is_cross).length;
+}
+
 /** FR-039: one mark per day of the last seven, oldest first, today last. */
 export function marksFor(days: Iterable<string>, today: string): boolean[] {
   const done = new Set(days);

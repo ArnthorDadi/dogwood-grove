@@ -344,8 +344,9 @@
 .plot__plant--bloom {
   animation: var(--animate-bloom);
 }
-/* The rollback cross-fades: the plant the tap showed fades out over the one
-   that stood there before, or over bare soil (design §8.2). */
+/* A plant that is replaced fades out under the one that takes its place
+   (design §8.2): the old stage on an advance or, quicker, the plant a tap had
+   shown when its write does not go through. */
 .plot__plant--rollback {
   animation: fade-in var(--duration-base) var(--ease-standard-accelerate) both;
 }
