@@ -15,14 +15,18 @@ export function applyBand(
   showBand(root, band ?? loaded);
 }
 
-/** The season the garden loaded in, kept while another one is shown. */
-let loadedSeason: string | undefined;
+/** The garden's own season, and the one written over it. */
+let own: string | undefined;
+let written: string | undefined;
 
 /** Draws the ground in a season; null hands it back to the garden's own. */
 export function applySeason(season: Season | null, garden: HTMLElement | null): void {
   if (garden === null) return;
-  loadedSeason ??= garden.dataset.season;
-  garden.dataset.season = season ?? loadedSeason;
+  // Anything but the last value written here is the garden's own: its date can
+  // move into another season while one is chosen.
+  if (garden.dataset.season !== written) own = garden.dataset.season;
+  garden.dataset.season = season ?? own;
+  written = season ?? undefined;
 }
 
 /** The partner's pages, `/g/` and `/g/<token>`, never get the menu (NFR-011). */

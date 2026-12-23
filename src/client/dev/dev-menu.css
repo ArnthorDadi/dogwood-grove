@@ -73,6 +73,10 @@
   background-color: var(--color-brand);
   color: var(--color-text-inverse);
 }
+.dev-menu__day {
+  margin-top: var(--spacing-2);
+  font-variant-numeric: tabular-nums;
+}
 .dev-menu__plant {
   margin-top: var(--spacing-2);
 }

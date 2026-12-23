@@ -31,26 +31,34 @@ function closeOnScrim(e: SyntheticEvent<HTMLDialogElement, MouseEvent>) {
  * Which ones, never how many and never when.
  */
 function PlantList({ plants, today }: { plants: GardenHabit["plants"]; today: string }) {
-  if (plants.length === 0) return <p className="text-text-secondary mt-4 text-sm">no plants yet</p>;
   const newest = new Map(plants.map((p) => [p.variety, p]));
   return (
-    <ul className="mt-4 flex flex-wrap gap-3 p-0" aria-label="Plants">
-      {[...newest.values()].map((p) => (
-        <li key={p.variety} className="text-2xs flex flex-col items-center">
-          <span
-            aria-hidden="true"
-            className="garden-sprite sheet__plant"
-            style={frame(
-              `${p.family}-${p.variety}.png`,
-              32,
-              STAGES.length,
-              STAGES.indexOf(stageFor(p, today)),
-            )}
-          />
-          {p.variety}
-        </li>
-      ))}
-    </ul>
+    <>
+      <h3 id="habit-sheet-plants" className="mt-6 text-sm font-semibold">
+        Plants
+      </h3>
+      {newest.size === 0 ? (
+        <p className="text-text-secondary mt-1 text-sm">no plants yet</p>
+      ) : (
+        <ul className="mt-1 flex flex-wrap gap-3 p-0" aria-labelledby="habit-sheet-plants">
+          {[...newest.values()].map((p) => (
+            <li key={p.variety} className="text-2xs flex flex-col items-center">
+              <span
+                aria-hidden="true"
+                className="garden-sprite sheet__plant"
+                style={frame(
+                  `${p.family}-${p.variety}.png`,
+                  32,
+                  STAGES.length,
+                  STAGES.indexOf(stageFor(p, today)),
+                )}
+              />
+              {p.variety}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

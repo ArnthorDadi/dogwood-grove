@@ -244,7 +244,7 @@ pnpm typecheck      # wrangler types --check, then tsc --noEmit on app, worker, 
 pnpm lint           # eslint (effect-hook ban included) + prettier --check
 pnpm test           # vitest run: worker project (workerd) + node project
 pnpm build          # production bundle
-pnpm build:staging  # the same plus the view-only developer menu (D16)
+pnpm build:staging  # the same plus the developer menu (D16)
 pnpm gates          # content gates (scripts/gates.mjs); also run by husky and the Claude hooks
 pnpm sprites        # placeholder sprites into public/sprites/; never overwrites real art
 pnpm e2e            # Playwright + axe on the built app in wrangler dev (D14)
