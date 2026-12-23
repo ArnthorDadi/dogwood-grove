@@ -58,20 +58,25 @@ describe(`the check-in write after ${YEARS} years of history`, () => {
     await seed();
   }, 120_000);
 
-  const habit = HABITS[0];
-  if (habit === undefined) throw new Error("no habits");
-  const target = { habit: habit.id, plot: habit.plotId, family: familyOf(habit) };
+  const core = HABITS.find((h) => h.id.startsWith("core."));
+  // The six bonus habits share one family, so its line is six times longer.
+  const bonus = HABITS.find((h) => h.id.startsWith("bonus."));
+  if (core === undefined || bonus === undefined) throw new Error("no habits");
+  const target = { habit: core.id, plot: core.plotId, family: familyOf(core) };
   const after = addDays(START, 365 * YEARS);
 
-  it(`reads at most ${ROWS_READ_BOUND} rows for each tap, growing or planting`, async () => {
-    const reads: number[] = [];
-    // Eight new days take the plot through growth and at least one planting.
-    for (let d = 0; d < 8; d++) {
-      const day = addDays(after, d);
-      reads.push(await rowsRead(checkinWrite(env.DB, target, { day, today: day, now: 0 })));
-    }
-    expect(Math.max(...reads)).toBeLessThanOrEqual(ROWS_READ_BOUND);
-  });
+  for (const habit of [core, bonus]) {
+    it(`reads at most ${ROWS_READ_BOUND} rows for each tap on ${familyOf(habit)}`, async () => {
+      const at = { habit: habit.id, plot: habit.plotId, family: familyOf(habit) };
+      const reads: number[] = [];
+      // Eight new days take the plot through growth and at least one planting.
+      for (let d = 0; d < 8; d++) {
+        const day = addDays(after, d);
+        reads.push(await rowsRead(checkinWrite(env.DB, at, { day, today: day, now: 0 })));
+      }
+      expect(Math.max(...reads)).toBeLessThanOrEqual(ROWS_READ_BOUND);
+    });
+  }
 
   it("reads at most as many rows for a repeat, and writes nothing", async () => {
     const day = addDays(after, 30);

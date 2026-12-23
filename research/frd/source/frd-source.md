@@ -588,12 +588,14 @@ the day, the season or the window. That is what makes it reproducible on the ser
 the client's optimistic path, and in the export — three places that must agree.
 
 **Runtime/constraint implication.** The variety order is a **constant in the shared
-domain module**. The server computes `variety = order[n % order.length]`,
-where `n` is the number of plants of that family with `is_cross = 0`, when it plants one, and stores it in `plants.variety` (TEXT). The client computes the same
-value optimistically from its local projection. Because the counter is per family,
-the write path needs a count of existing plants for that family — one indexed
-`COUNT(*)` per new plant, well inside the D1 read quota (5M rows/day; the owner's
-traffic is ~12 requests/day). No random number generator is involved, which also
+domain module**. The rule is `variety = order[n % order.length]`,
+where `n` is the number of plants of that family with `is_cross = 0`. The client computes
+it that way, optimistically, from its local projection. The server computes the same
+value without counting: because every plant of a family was given the next variety in
+turn, the next one is the successor of the family's newest variety (the first when the
+family has none). That is one index seek per new plant (§7.2), so the write's reads do
+not grow with the garden's history (NFR-019). It stores the result in `plants.variety`
+(TEXT). No random number generator is involved, which also
 means no `Math.random()` can be introduced here by accident. Implementation cost:
 **easy**.
 
@@ -2336,7 +2338,7 @@ whole of what the partner needs to recognise the hybrid.
 acts only when that insert added the row (`changes() = 1`). On every plot, the growth of its
 plants, hybrids left out, therefore adds up to the number of check-ins of its habit: a
 repeat adds no row and grows nothing, and two days racing are two transactions that each
-grow the plant by one. Nothing is checked beforehand, and nothing is counted over the
+add one day of growth to the plot. Nothing is checked beforehand, and nothing is counted over the
 garden's history: every lookup is an index seek, so a tap reads a handful of rows in year
 ten as on day one (NFR-019).
 

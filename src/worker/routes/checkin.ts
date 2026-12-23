@@ -6,7 +6,7 @@
  * The check-in insert and the plant write run in one batch, which D1 runs as
  * one transaction (FRD §7.2). The plant write happens only when the insert
  * added the row (`changes() = 1`), so a repeat inserts nothing and grows
- * nothing, and two days racing grow one plant by both days. Every lookup is
+ * nothing, and two days racing each add one day of growth to the plot. Every lookup is
  * an index seek, so a tap reads the same few rows in year ten as on day one.
  */
 import { familyOf, HABITS } from "../../shared/definitions/habits";
