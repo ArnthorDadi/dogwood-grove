@@ -21,15 +21,15 @@ function chunk(name, data) {
   return Buffer.concat([head, data, crc]);
 }
 
-/** @param {string} hex `#rrggbb` */
+/** @param {string} hex `#rrggbb`; an `aa` pair after it is left out */
 export function hexToRgb(hex) {
-  const n = Number.parseInt(hex.slice(1), 16);
+  const n = Number.parseInt(hex.slice(1, 7), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
 /**
  * Encode an indexed image. Index 0 is always fully transparent; `palette`
- * holds the colours for indices 1..n.
+ * holds the colours for indices 1..n, `#rrggbb` or `#rrggbbaa`.
  * @param {{ width: number, height: number, pixels: Uint8Array, palette: readonly string[] }} image
  */
 export function encodePng({ width, height, pixels, palette }) {
@@ -45,7 +45,10 @@ export function encodePng({ width, height, pixels, palette }) {
   // Index 0 is the transparent background; its RGB is a palette colour, never black.
   const entries = [palette[0] ?? "#63842f", ...palette];
   const plte = Buffer.from(entries.flatMap(hexToRgb));
-  const trns = Buffer.from([0]);
+  const trns = Buffer.from([
+    0,
+    ...palette.map((hex) => (hex.length === 9 ? Number.parseInt(hex.slice(7), 16) : 255)),
+  ]);
 
   const raw = Buffer.alloc((width + 1) * height);
   for (let y = 0; y < height; y++) {

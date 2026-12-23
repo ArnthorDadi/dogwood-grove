@@ -401,8 +401,8 @@ The substance:
   fallback, including her walk and the figures' idles; a 10-item forbidden list.
 - **Garden** — a golden-hour farmyard: 32 px plant tile, integer scale 2× / 3× /
   4× by viewport width, DOM elements with sprites rather than a `<canvas>`, a
-  vertically scrolling yard, no pixel font. **74 sprite sheets + 3 sounds,
-  estimated ≈ 276 KB** against NFR-006's 2 MB ceiling (about 13 %), with the
+  vertically scrolling yard, no pixel font. **75 sprite sheets + 3 sounds,
+  estimated ≈ 277 KB** against NFR-006's 2 MB ceiling (about 13 %), with the
   largest single asset ~10 KB against the 200 KB cap
   ([`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) §5).
 - **Accessibility** — WCAG 2.1 AA targets, with §9.8 stating plainly what the
@@ -443,7 +443,7 @@ FRD and §13 of the design document; what remains is delivery work:
 
 - **Sprites** — the app is built against generated placeholder sheets; the real
   art replaces them file for file as the last step before the reveal, after a
-  real-art gate. Scope and exit criteria are in
+  real-art gate. The placeholders carry the loop prototype's art. Scope and exit criteria are in
   [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md).
 - **The CI content gates** — G1, G6, G7 and G8 in particular should be
   written as soon as the first handler and the first check-in write exist.

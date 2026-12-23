@@ -1,36 +1,42 @@
 /**
  * The view-only developer menu (D16, design §6.28): staging and local builds
- * only. It sets the light band and shows every family and variety at every stage. It
- * takes no store and no API client, so it has no way to write to the garden.
- * It names plants, never habits.
+ * only. It sets the light band and the season, and shows every family and
+ * variety at every stage. It takes no store and no API client, so it has no way
+ * to write to the garden. It names plants, never habits.
  */
 import { useState } from "react";
 import { FAMILIES, VARIETY_ORDER } from "../../shared/definitions/plots";
-import { STAGES } from "../../shared/garden";
+import { SEASONS, type Season, STAGES } from "../../shared/garden";
+import { type Band, BANDS, loadedBand } from "../light";
 import { frame } from "../sprite-frame";
-import { applyBand, type Band, BANDS } from "./band";
+import { applyBand, applySeason } from "./band";
 
-const CHOICES: readonly (Band | null)[] = [null, ...BANDS];
-
-function LightBand({
-  band,
+/** A row of pills: "as loaded", then each choice. */
+function Pills<T extends string>({
+  name,
+  title,
+  choices,
+  chosen,
   onChoose,
 }: {
-  band: Band | null;
-  onChoose: (band: Band | null) => void;
+  name: string;
+  title: string;
+  choices: readonly T[];
+  chosen: T | null;
+  onChoose: (choice: T | null) => void;
 }) {
   return (
-    <div role="radiogroup" aria-labelledby="dev-menu-band">
-      <h3 id="dev-menu-band" className="dev-menu__heading">
-        Light band
+    <div role="radiogroup" aria-labelledby={name}>
+      <h3 id={name} className="dev-menu__heading">
+        {title}
       </h3>
       <div className="dev-menu__pills">
-        {CHOICES.map((choice) => (
+        {[null, ...choices].map((choice) => (
           <label key={choice ?? "as loaded"} className="dev-menu__pill">
             <input
               type="radio"
-              name="dev-menu-band"
-              checked={choice === band}
+              name={name}
+              checked={choice === chosen}
               onChange={() => onChoose(choice)}
             />
             {choice ?? "as loaded"}
@@ -71,7 +77,9 @@ function PlantStages() {
 
 export function DevMenu() {
   const [open, setOpen] = useState(false);
+  const [loaded] = useState(() => loadedBand(window.localStorage, new Date().getHours()));
   const [band, setBand] = useState<Band | null>(null);
+  const [season, setSeason] = useState<Season | null>(null);
   return (
     <div className="dev-menu">
       {open ? (
@@ -82,11 +90,24 @@ export function DevMenu() {
           tabIndex={0}
           className="dev-menu__panel"
         >
-          <LightBand
-            band={band}
+          <Pills
+            name="dev-menu-band"
+            title="Light band"
+            choices={BANDS}
+            chosen={band}
             onChoose={(choice) => {
-              applyBand(choice, document.documentElement, window.localStorage);
+              applyBand(choice, document.documentElement, loaded);
               setBand(choice);
+            }}
+          />
+          <Pills
+            name="dev-menu-season"
+            title="Season"
+            choices={SEASONS}
+            chosen={season}
+            onChoose={(choice) => {
+              applySeason(choice, document.querySelector<HTMLElement>(".garden-canvas"));
+              setSeason(choice);
             }}
           />
           <PlantStages />

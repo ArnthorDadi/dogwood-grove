@@ -92,8 +92,9 @@ the partner looks at the garden (M3), and whether *she* likes it (M5, after the 
   scale), with the stage heights 8 / 14 / 20 / 26 px and the stem on a soil mound.
   The plants stand near the middle of the soil, where design §6.3 places them.
   The stages stay the FRD's four (R-01); there is no extra growth step. This is
-  not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets,
-  and nothing here becomes a sprite sheet. The debrief should note that the art may
+  not the real art: the sprite gate (SPRITE-BRIEF §6) still judges the M4 sheets.
+  Since 2026-12-23 the app's placeholder sheets are drawn from this art (owner
+  decision, SPRITE-BRIEF §6.0). The debrief should note that the art may
   have coloured the verdict on the loop. The house, soil, path and figures are
   drawn by the page's script when it loads.
 - **A local usage log** (§5) for the debrief.
@@ -197,7 +198,8 @@ M5; her answers go in the gitignored `private/` folder, never in this repository
 ## 8. What happens with the verdict
 
 - **Pass.** Record it in `DECISION.md`. M0 closes.
-  The prototype file is **not** used as the start of the app. Delete it, or keep it
+  The prototype file is **not** used as the start of the app; only its drawings
+  were ported, into the placeholder generator (SPRITE-BRIEF §6.0). Delete it, or keep it
   under `docs/loop-prototype/` as evidence.
 - **Iterate.** Change one thing (feedback timing, bed layout, window wording) and run
   one more week. Run two rounds at most before calling it a fail.

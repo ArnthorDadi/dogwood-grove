@@ -12,8 +12,9 @@ import {
   loadRamps,
   VARIETY_COLOUR,
 } from "../../scripts/sprites/colour.mjs";
-import { drawSheet, STAGE_HEIGHTS } from "../../scripts/sprites/draw.mjs";
+import { drawSheet } from "../../scripts/sprites/draw.mjs";
 import { MANIFEST, VARIETIES } from "../../scripts/sprites/manifest.mjs";
+import { MOUND_TOP, STAGE_HEIGHTS } from "../../scripts/sprites/plants.mjs";
 import { pngInfo } from "../../scripts/sprites/png.mjs";
 
 const root = join(import.meta.dirname, "../..");
@@ -22,12 +23,12 @@ const ramps = loadRamps(join(root, "research/design/design-tokens.css"));
 const brief = readFileSync(join(root, "docs/SPRITE-BRIEF.md"), "utf8");
 
 describe("the sprite manifest (sprite brief §1.1–§1.2)", () => {
-  it("has 74 sheets: 21 family × variety, 36 hybrids, 17 scene", () => {
-    expect(MANIFEST).toHaveLength(74);
-    expect(new Set(MANIFEST.map((s) => s.name)).size).toBe(74);
+  it("has 75 sheets: 21 family × variety, 36 hybrids, 18 scene", () => {
+    expect(MANIFEST).toHaveLength(75);
+    expect(new Set(MANIFEST.map((s) => s.name)).size).toBe(75);
     expect(MANIFEST.filter((s) => s.kind === "plant")).toHaveLength(21);
     expect(MANIFEST.filter((s) => s.kind === "hybrid")).toHaveLength(36);
-    expect(MANIFEST.filter((s) => s.kind === "scene")).toHaveLength(17);
+    expect(MANIFEST.filter((s) => s.kind === "scene")).toHaveLength(18);
   });
 
   it("gives every variety of the shared order a colour", () => {
@@ -97,24 +98,45 @@ describe("the placeholder sheets in public/sprites (sprite brief §6.0)", () => 
 });
 
 describe("plant frames (sprite brief §2 rules 2–5)", () => {
-  it("stand 8 / 14 / 20 / 26 px tall on the bottom row, centred in the tile", () => {
-    for (const sheet of MANIFEST.filter((s) => s.kind !== "scene")) {
-      const c = drawSheet(sheet, ramps);
+  /** The rows and columns of one frame that hold a pixel. */
+  const drawn = (sheet: (typeof MANIFEST)[number], f: number) => {
+    const c = drawSheet(sheet, ramps);
+    const at = (x: number, y: number) => c.pixels[y * c.width + f * 32 + x] ?? 0;
+    const span = [...Array(32).keys()];
+    return {
+      rows: span.filter((y) => span.some((x) => at(x, y) !== 0)),
+      columns: (y: number) => span.filter((x) => at(x, y) !== 0),
+    };
+  };
+  const plants = MANIFEST.filter((s) => s.kind !== "scene");
+
+  it("stand 8 / 14 / 20 / 26 px tall on the mound in the bottom 2 px", () => {
+    for (const sheet of plants)
       for (let f = 0; f < 4; f++) {
-        const at = (x: number, y: number) => c.pixels[y * c.width + f * 32 + x] ?? 0;
-        const rows = [...Array(32).keys()].filter((y) =>
-          [...Array(32).keys()].some((x) => at(x, y) !== 0),
-        );
-        expect([sheet.name, f, rows.length, rows.at(-1)]).toEqual([
+        const { rows } = drawn(sheet, f);
+        expect([sheet.name, f, MOUND_TOP - (rows[0] ?? 0), rows.at(-1)]).toEqual([
           sheet.name,
           f,
           STAGE_HEIGHTS[f],
           31,
         ]);
-        for (let y = 0; y < 32; y++)
-          for (let x = 0; x < 16; x++) expect(at(x, y) === 0).toBe(at(31 - x, y) === 0);
       }
-    }
+  });
+
+  it("share one mound and one stem column in every frame, so all stand at one depth", () => {
+    const run = (from: number, n: number) => [...Array(n).keys()].map((i) => from + i);
+    for (const sheet of plants)
+      for (let f = 0; f < 4; f++) {
+        const { columns } = drawn(sheet, f);
+        expect([sheet.name, f, columns(30), columns(31)]).toEqual([
+          sheet.name,
+          f,
+          run(12, 7),
+          run(10, 11),
+        ]);
+        // Something grows out of the mound's middle.
+        expect(columns(29).some((x) => x >= 14 && x <= 16)).toBe(true);
+      }
   });
 
   it("paint each hybrid's bud and bloom in its own colour, at most C_MAX in chroma (design §11.5)", () => {
@@ -161,7 +183,7 @@ describe("swapping in real art (ticket #8)", () => {
     const stale = renderPlaceholders().find(([n]) => n === "iris-white.png")?.[1];
     writeFileSync(join(dir, "iris-white.png"), Buffer.concat([stale ?? Buffer.alloc(0)]));
     const { written, kept } = writePlaceholders(dir);
-    expect({ written, kept }).toEqual({ written: 73, kept: 1 });
+    expect({ written, kept }).toEqual({ written: 74, kept: 1 });
     expect(readFileSync(join(dir, "foxglove-purple.png")).equals(real)).toBe(true);
     expect(existsSync(join(dir, "plot-soil.png"))).toBe(true);
   });

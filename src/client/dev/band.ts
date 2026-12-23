@@ -1,34 +1,28 @@
 /**
- * The developer menu's light-band override (D16, design §6.28). It changes two
- * attributes on <html> and nothing else: no clock is shifted, nothing is
- * stored and nothing is sent. A reload resets it.
+ * The developer menu's view overrides (D16, design §6.28): the light band and
+ * the season. They change attributes on the page and nothing else: no clock is
+ * shifted, nothing is stored and nothing is sent. A reload resets them.
  */
-import { applyStoredTheme, type Theme } from "../theme";
+import type { Season } from "../../shared/garden";
+import { type Band, showBand } from "../light";
 
-export const BANDS = ["morning", "day", "golden", "night"] as const;
-export type Band = (typeof BANDS)[number];
-
-/** Design §3.10: morning and day are light, golden hour and night are dark. */
-const THEME_OF: Record<Band, Theme> = {
-  morning: "light",
-  day: "light",
-  golden: "dark",
-  night: "dark",
-};
-
-/** Draws the page in a band; null hands it back to the app's own theme. */
+/** Draws the page in a band; null hands it back to the light it loaded in. */
 export function applyBand(
   band: Band | null,
-  root: Pick<HTMLElement, "setAttribute" | "removeAttribute">,
-  storage: Pick<Storage, "getItem">,
+  root: Pick<HTMLElement, "setAttribute">,
+  loaded: Band,
 ): void {
-  if (band === null) {
-    root.removeAttribute("data-band");
-    applyStoredTheme(root, storage);
-    return;
-  }
-  root.setAttribute("data-band", band);
-  root.setAttribute("data-theme", THEME_OF[band]);
+  showBand(root, band ?? loaded);
+}
+
+/** The season the garden loaded in, kept while another one is shown. */
+let loadedSeason: string | undefined;
+
+/** Draws the ground in a season; null hands it back to the garden's own. */
+export function applySeason(season: Season | null, garden: HTMLElement | null): void {
+  if (garden === null) return;
+  loadedSeason ??= garden.dataset.season;
+  garden.dataset.season = season ?? loadedSeason;
 }
 
 /** The partner's pages, `/g/` and `/g/<token>`, never get the menu (NFR-011). */

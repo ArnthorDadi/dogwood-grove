@@ -1,24 +1,74 @@
-/* The yard's scene assets and the tap's motion (design §6.1–§6.3, §8.2).
-   The yard's layout rules live in the token file; this file only points them
-   at the sprite sheets in public/sprites/ and names the motion classes. No
-   colour, no filter (NFR-009, NFR-012). */
+/* The yard's scene assets, light and motion (design §6.1–§6.3, §6.23–§6.27,
+   §8.2). The yard's layout rules live in the token file; this file points them
+   at the sprite sheets in public/sprites/ and places what they leave open. No
+   colour outside the tokens, no filter (NFR-009, NFR-012). */
 
 .garden-canvas {
   --sprite-name-plank: url(/sprites/name-plank.png);
-  /* A ground sheet is eight 32 px tiles in a row; the strip repeats. */
-  background-size: calc(256 * var(--px)) calc(32 * var(--px));
+  /* The yard's edges on whole CSS pixels, so the art grid stays sharp. */
+  --x0: max(0px, round(down, (100% - var(--yard-w)) / 2, 1px));
+  --y0: env(safe-area-inset-top, 0px);
+  min-height: 100dvh;
+  padding-top: var(--y0);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background-position: round(down, calc(50% - 28 * var(--px)), 1px) var(--y0);
+}
+.garden-canvas .yard {
+  margin-inline: var(--x0) 0;
 }
 .garden-canvas[data-season="spring"] {
   --yard-ground: url(/sprites/ground-spring.png);
+  --season: 0;
 }
 .garden-canvas[data-season="summer"] {
   --yard-ground: url(/sprites/ground-summer.png);
+  --season: 1;
 }
 .garden-canvas[data-season="autumn"] {
   --yard-ground: url(/sprites/ground-autumn.png);
+  --season: 2;
 }
 .garden-canvas[data-season="winter"] {
   --yard-ground: url(/sprites/ground-winter.png);
+  --season: 3;
+}
+
+/* The sand path runs from the front door to the bottom of the lawn. */
+.yard__path {
+  position: absolute;
+  top: calc(var(--y0) + 72 * var(--px));
+  bottom: 0;
+  left: calc(var(--x0) + 49 * var(--px));
+  width: calc(22 * var(--px));
+  background-image: url(/sprites/path.png);
+  background-size: calc(88 * var(--px)) auto;
+  background-position-x: calc(var(--season) * -22 * var(--px));
+  pointer-events: none;
+}
+
+/* Each building has two frames: by day, and lit. */
+.yard__house {
+  background-image: url(/sprites/house.png);
+  background-size: 200% 100%;
+}
+.yard__porch {
+  background-image: url(/sprites/porch.png);
+  background-size: 200% 100%;
+}
+.yard__lamp {
+  background-image: url(/sprites/lantern-post.png);
+  background-size: 300% 100%;
+}
+[data-band="golden"] :is(.yard__house, .yard__porch),
+[data-band="night"] :is(.yard__house, .yard__porch) {
+  background-position-x: 100%;
+}
+[data-band="golden"] .yard__lamp {
+  background-position-x: 50%;
+}
+[data-band="night"] .yard__lamp {
+  background-position-x: 100%;
+  animation: var(--animate-lantern-pulse);
 }
 
 .yard__plots {
@@ -27,6 +77,255 @@
   list-style: none;
 }
 
+/* While a finger is down, the soil steps to its watered shade (§6.2). */
+.plot:active:not([aria-disabled]) > .plot__soil:first-child {
+  background-position-x: calc(-40 * var(--px)) !important;
+}
+
+/* The plank's two short legs, below the nine-slice board. */
+.plot__plank::before,
+.plot__plank::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 2 * var(--px));
+  width: calc(2 * var(--px));
+  height: calc(2 * var(--px));
+  background-color: var(--color-wood-700);
+}
+.plot__plank::before {
+  left: calc(2 * var(--px));
+}
+.plot__plank::after {
+  right: calc(2 * var(--px));
+}
+
+/* Holds the plant, so her passing can sway it without touching its motion. */
+.plot__stand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ── The figures (§6.23, §6.24): 16 × 32 frames in a row ─────────────────── */
+.figure--owner {
+  left: calc(var(--x, 52) * var(--px));
+  top: calc(var(--y, 108) * var(--px));
+  background-image: url(/sprites/owner-avatar.png);
+  background-position-x: calc(var(--frame, 12) * -16 * var(--px));
+}
+[data-band="night"] :is(.figure--owner, .figure__coming) {
+  background-image: url(/sprites/owner-avatar-lantern.png);
+}
+.figure--mirrored {
+  transform: scale(-1, 1);
+}
+.figure--idle {
+  animation: her-blink 5s steps(1, end) infinite;
+}
+@keyframes her-blink {
+  97%,
+  99% {
+    background-position-x: calc(-13 * 16 * var(--px));
+  }
+  0%,
+  96%,
+  100% {
+    background-position-x: calc(-12 * 16 * var(--px));
+  }
+}
+.figure--partner {
+  background-image: url(/sprites/partner-avatar.png);
+  animation: porch-idle 16s steps(1, end) infinite;
+}
+@keyframes porch-idle {
+  0%,
+  30%,
+  74%,
+  90%,
+  100% {
+    background-position-x: 0;
+  }
+  29%,
+  89% {
+    background-position-x: calc(-16 * var(--px));
+  }
+  62%,
+  73% {
+    background-position-x: calc(-32 * var(--px));
+  }
+  63%,
+  72% {
+    background-position-x: calc(-48 * var(--px));
+  }
+  64% {
+    background-position-x: calc(-64 * var(--px));
+  }
+}
+
+/* The bubble with her face, pinned to the screen's edge above the tint while
+   she walks in from off screen. */
+.figure__coming {
+  position: fixed;
+  z-index: var(--z-raised);
+  top: calc(env(safe-area-inset-top, 0px) + 4 * var(--px));
+  left: calc(50% - 8 * var(--px));
+  width: calc(16 * var(--px));
+  height: calc(32 * var(--px));
+  background-image: url(/sprites/owner-avatar.png);
+  background-size: auto 100%;
+  background-position-x: calc(var(--frame, 17) * -16 * var(--px));
+  pointer-events: none;
+}
+/* At night the lantern beside her face lights the bubble like any lamp. */
+[data-band="night"] .figure__coming::after {
+  --at: calc(26 * var(--px));
+  content: "";
+  position: absolute;
+  top: calc((var(--lantern-y, 12) - 14) * var(--px));
+  left: calc(-13 * var(--px));
+  width: calc(52 * var(--px));
+  height: calc(52 * var(--px));
+  background-image:
+    radial-gradient(
+      circle calc(3.4 * var(--px)) at var(--at) calc(14 * var(--px)),
+      var(--light-core),
+      var(--light-core-edge) 50%,
+      transparent
+    ),
+    radial-gradient(
+      circle calc(9 * var(--px)) at var(--at) calc(14 * var(--px)),
+      var(--light-halo),
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(16 * var(--px)) calc(24 * var(--px)) at var(--at) calc(25 * var(--px)),
+      var(--light-pool),
+      var(--light-pool-edge) 50%,
+      transparent
+    );
+  mix-blend-mode: screen;
+}
+.figure__coming--below {
+  --lantern-y: 26;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4 * var(--px));
+}
+
+/* ── The light (§6.27) ───────────────────────────────────────────────────── */
+.yard__glow,
+.figure__coming {
+  --light-core: color-mix(in srgb, var(--color-lantern-100) 90%, transparent);
+  --light-core-edge: color-mix(in srgb, var(--color-lantern-200) 45%, transparent);
+  --light-halo: color-mix(in srgb, var(--color-lantern-200) 42%, transparent);
+  --light-pool: color-mix(in srgb, var(--color-glow) 42%, transparent);
+  --light-pool-edge: color-mix(in srgb, var(--color-glow) 18%, transparent);
+}
+.yard__glow {
+  display: none;
+}
+.yard__glow--lamps {
+  inset: var(--y0) auto 0 var(--x0);
+  width: var(--yard-w);
+}
+/* Her lantern's own light, centred on her hand. */
+.yard__glow--hand {
+  inset: auto;
+  top: calc(var(--y0) + (var(--y, 0) - 14) * var(--px));
+  left: calc(var(--x0) + (var(--x, 0) - 26) * var(--px));
+  width: calc(52 * var(--px));
+  height: calc(52 * var(--px));
+}
+[data-band="golden"] .yard__glow--lamps {
+  display: block;
+  opacity: 0.5;
+}
+[data-band="night"] .yard__glow {
+  display: block;
+}
+[data-band="night"] .yard__glow--lamps {
+  animation: glow-pulse var(--duration-lantern) steps(2, jump-none) infinite;
+}
+@keyframes glow-pulse {
+  from {
+    opacity: 0.88;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Notes over the yard ─────────────────────────────────────────────────── */
+/* The empty garden's one paper note. It is paper in every band, and a tap goes
+   through it. */
+.yard__note {
+  position: absolute;
+  z-index: var(--z-raised);
+  top: calc(var(--y0) + var(--spacing-3));
+  inset-inline: var(--spacing-4);
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 2px solid var(--color-wood-700);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-sand-50);
+  color: var(--color-sign-ink);
+  font-weight: 500;
+  text-align: center;
+  pointer-events: none;
+}
+.yard__banner {
+  position: fixed;
+  z-index: var(--z-banner);
+  top: calc(env(safe-area-inset-top, 0px) + var(--spacing-3));
+  inset-inline: var(--spacing-3);
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+/* ── The habit sheet (§6.12): paper with a wood edge and a twine pull ────── */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: var(--spacing-3) var(--spacing-4)
+    calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
+  overflow-y: auto;
+  border: 0;
+  border-top: 3px solid var(--color-field-wood);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.sheet[open] {
+  animation: var(--animate-sheet-up);
+}
+.sheet::backdrop {
+  background-color: color-mix(in oklab, var(--color-dusk-950) 60%, transparent);
+}
+/* A plant at one CSS pixel per art pixel, the smallest whole scale. */
+.sheet__plant {
+  --px: 1px;
+  position: static;
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.sheet__twine {
+  width: 44px;
+  height: 4px;
+  margin: 0 auto var(--spacing-3);
+  border-radius: 2px;
+  background-image: repeating-linear-gradient(
+    115deg,
+    var(--color-field-wood) 0 4px,
+    var(--color-surface-sunken) 4px 6px
+  );
+}
+
+/* ── A plant's motion (§8.2) ─────────────────────────────────────────────── */
 /* The plant grows from its base, so every scale is anchored at the soil. */
 .plot__plant--sprout,
 .plot__plant--unfurl,
@@ -51,5 +350,19 @@
   animation: fade-in var(--duration-base) var(--ease-standard-accelerate) both;
 }
 .plot__plant--leaving {
+  animation: fade-in var(--duration-slow) var(--ease-standard) reverse both;
+}
+.plot__plant--undone {
   animation: fade-in var(--duration-base) var(--ease-standard-accelerate) reverse both;
+}
+
+/* Nothing loops under reduced motion: she and he sit still, and the lamps are
+   lit without a pulse (§8.5). */
+@media (prefers-reduced-motion: reduce) {
+  .figure--idle,
+  .figure--partner,
+  .yard__lamp,
+  .yard__glow--lamps {
+    animation: none !important;
+  }
 }

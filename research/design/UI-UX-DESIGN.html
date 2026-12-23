@@ -356,10 +356,10 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Every FRD state has a specified rendering. None invented.</div></div>
   <div class="stat good"><div class="k">Contrast failures</div><div class="v">0</div>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
-  <div class="stat good"><div class="k">Copy strings</div><div class="v">72</div>
+  <div class="stat good"><div class="k">Copy strings</div><div class="v">74</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
-  <div class="stat"><div class="k">Sprite budget</div><div class="v">276 KB</div>
-    <div class="d">74 sheets and 3 sounds against a 2 MB ceiling. 13.5 % used.</div></div>
+  <div class="stat"><div class="k">Sprite budget</div><div class="v">277 KB</div>
+    <div class="d">75 sheets and 3 sounds against a 2 MB ceiling. 13.5 % used.</div></div>
   <div class="stat"><div class="k">The accent</div><div class="v" style="color:#37A8A8">#37A8A8</div>
     <div class="d">The UI accent: deep teal, the painted trim. The reward is the bloom itself.</div></div>
 </div>
@@ -574,7 +574,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>Wood ink by day; paper-white by night.</td>
 </tr>
 </tbody></table></div>
-<p><strong>Which theme is on screen is the clock's decision.</strong> On page load the store reads the owner's local time (FRD R-24's timezone) and picks one of four lighting bands (§3.10). The morning and day bands write <code>data-theme="light"</code>; the golden and night bands write <code>data-theme="dark"</code>. The choice is made once and never changes while the page is open — there is no timer, no re-check and no polling (invariant 1). The partner's page uses the partner's own device clock, because the band is a property of the viewer's evening, not of hers.</p>
+<p><strong>Which theme is on screen is the clock's decision.</strong> On page load the page reads the local time of the device it is on and picks one of four lighting bands (§3.10). The morning and day bands write <code>data-theme="light"</code>; the golden and night bands write <code>data-theme="dark"</code>. The choice is made once and never changes while the page is open — there is no timer, no re-check and no polling (invariant 1). The partner's page uses the partner's own device clock, because the band is a property of the viewer's evening, not of hers.</p>
 <p><strong>Why the clock and not a fixed dark default.</strong> Habit research §7.5 asked for a dark default because she uses this on a phone, often at night <strong>[SOURCED 1]</strong>. That still holds — at night the page <em>is</em> dark. But the owner's review found the dark-by-default yard gloomy by day. Following the clock keeps the night use case and gives the daytime yard its daylight.</p>
 <p><strong>The overrides.</strong> Settings carries "Lighting: follow the clock / always day / always night", stored in <code>localStorage</code> only (like the other owner preferences, FR-069). "Always day" pins the day band and the light theme; "always night" pins the night band and the dark theme. Local and staging builds add the view-only <code>DevScenePicker</code> (§6.28), which can show any band.</p>
 <p><strong>Both themes are designed.</strong> Every pair in §3.6 clears its requirement in <em>both</em> themes, and the build computes both.</p>
@@ -1289,7 +1289,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><code>autumn</code></td>
-<td>Golden grass — the lawn borrows the sand ramp — and fallen leaves on the path</td>
+<td>Grass turning gold — green, with blades from the sand and lantern ramps — and fallen leaves on the path</td>
 <td>Leaf piles by the posts</td>
 </tr>
 <tr>
@@ -2280,7 +2280,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 &lt;/li&gt;</code></pre>
 <p><strong>Variants.</strong> <code>default</code> · <code>loading</code> · <code>error</code>. <strong>States.</strong> <code>default</code> · <code>focus-visible</code>. <strong>The target is a floor, not a quota.</strong> The target line reads <strong>"20 minutes"</strong> and never "20 of 20 minutes" or "20/20". Habit research §4.2 is explicit that the target is a floor she can always clear <strong>[SOURCED 1]</strong>, and the row shows it as a plain noun, with no comparison against anything.</p>
 <h3 id="6-7-plantlist">6.7 <code>PlantList</code></h3>
-<p><strong>Purpose.</strong> The plants a habit has produced, listed by variety. <strong>Used by.</strong> SC-02/default (FRD FR-041 requires exactly this, and forbids a completion-date timeline beyond the mark row). <strong>Anatomy.</strong> A wrapped row of small plant chips: each chip is a 16 × 16 px thumbnail of the plant at its current stage, with its variety name beneath in <code>--text-2xs</code>. <strong>Variants.</strong> <code>default</code> · <code>empty</code> (the habit has produced no plants yet — the empty state is a single line, "no plants yet", not a shrug). <strong>States.</strong> <code>default</code> · <code>loading</code>. <strong>Forbidden.</strong> No dates, no timeline, no count of plants. FRD FR-040 forbids any per-habit count that is not the rolling window, so the list shows <strong>which varieties exist</strong>, never <strong>how many</strong>.</p>
+<p><strong>Purpose.</strong> The plants a habit has produced, listed by variety. <strong>Used by.</strong> SC-02/default (FRD FR-041 requires exactly this, and forbids a completion-date timeline beyond the mark row). <strong>Anatomy.</strong> A wrapped row of small plant chips: each chip is the plant at its current stage at 1× (32 × 32 CSS px, since half scale would break the pixel grid), with its variety name beneath in <code>--text-2xs</code>. <strong>Variants.</strong> <code>default</code> · <code>empty</code> (the habit has produced no plants yet — the empty state is a single line, "no plants yet", not a shrug). <strong>States.</strong> <code>default</code> · <code>loading</code>. <strong>Forbidden.</strong> No dates, no timeline, no count of plants. FRD FR-040 forbids any per-habit count that is not the rolling window, so the list shows <strong>which varieties exist</strong>, never <strong>how many</strong>.</p>
 <h3 id="6-8-seasonsign">6.8 <code>SeasonSign</code></h3>
 <p><strong>Purpose.</strong> The world's clock: a small painted sign on the farmhouse wall with the season's word on it, and the only thing in the app that tells her the season has turned. <strong>Used by.</strong> SC-01 in every state; SC-04 in every state. <strong>Anatomy.</strong></p>
 <pre><code>&lt;div class="season-sign" role="status" aria-live="polite"&gt;
@@ -2454,7 +2454,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>Variants.</strong> <code>day</code> (the morning, day and golden bands) · <code>lantern</code> (the night band: she carries a lit lantern, and the glow layer lights a small pool around her).</p>
 <p><strong>States.</strong> <code>idle</code> (standing on the path, blinking now and then) · <code>walking</code> (a four-frame walk cycle at <code>--duration-step</code> per frame, moving in whole art pixels) · <code>coming</code> (walking while off screen: see below) · <code>watering</code> (a watering-can pose held for <code>--duration-water</code>) · <code>placed</code> (reduced motion: she appears at her destination without walking).</p>
 <p><strong>She follows the scroll, never in real time.</strong> While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. <strong>When she taps a plot</strong>, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.</p>
-<p><strong>When she is off screen, the yard shows she is coming.</strong> If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small <code>.figure__coming</code> element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It shows a round paper bubble (<code>--color-sand-50</code> paper, a <code>--color-wood-700</code> rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two brown footprint dots (<code>--color-wood-700</code>) in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is <code>placed</code>, so she is never off screen walking and the indicator never shows.</p>
+<p><strong>When she is off screen, the yard shows she is coming.</strong> If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small <code>.figure__coming</code> element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It lies above the tint, on the path's own line. It shows a round paper bubble (<code>--color-sand-50</code> paper, a <code>--color-wood-700</code> rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two brown footprint dots (<code>--color-wood-700</code>) in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is <code>placed</code>, so she is never off screen walking and the indicator never shows.</p>
 <p><strong>At night the bubble carries her lantern.</strong> In the night band the frames come from her lantern sheet: the paper is <code>--color-lantern-100</code>, warm as if lamplit; her lit hand lantern sits in the bubble's lower right beside her face; and the footprints are <code>--color-lantern-300</code> so they read on the dark path. The bubble lives outside the yard's tint layer, so it is never darkened, and her lantern lights the bubble the way a lamp lights the yard: the same core, halo and downward pool (§6.27), centred on the lantern in the bubble, on a screen-blended element laid over it. No filter touches the sprite (NFR-012).</p>
 <p><strong>She never reacts to performance.</strong> The figure has no happy, sad, tired, proud or waiting pose. She looks the same on a full day and on an empty one, after a week away and after a week of every habit. She carries no data, she is not in the projection (FRD FR-090), and nothing about her changes with a habit's state.</p>
 <p><strong>On SC-04 she walks his scroll.</strong> The partner's page shows the same figure following the partner's own scroll. She never walks to a plot there, because nothing on his page is tapped.</p>
@@ -2501,7 +2501,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>What sits above it.</strong> At night the planks, the season sign and the collection note stack above both layers (<code>--z-raised</code>), so text is never darkened (§3.10). Every other band leaves them under it, and the build checks their contrast as tinted.</p>
 <p><strong>The band is chosen once.</strong> The store reads the clock on load, picks the band and writes <code>data-band</code>; no timer moves the light while the page is open (invariant 1).</p>
 <h3 id="6-28-devscenepicker">6.28 <code>DevScenePicker</code></h3>
-<p><strong>Purpose.</strong> A view-only control for checking the yard in every band and season, and every plant at every stage, without changing the device clock or the garden's data. <strong>Used by.</strong> SC-01 and the owner's other screens, in local and staging builds only (stack decision D16); never present in a production bundle, and never on SC-04 or any other <code>/g/</code> page. <strong>Anatomy.</strong> A <code>Dev menu</code> button fixed to the bottom right corner opens a small panel, at most half the screen high, with two parts. <strong>Light band</strong> is a row of pills (<code>as loaded</code> · <code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code>): a choice rewrites <code>data-band</code> and <code>data-theme</code> on <code>&lt;html&gt;</code>, and <code>as loaded</code> hands the page back to the app. <strong>Plant stages</strong> shows every family and variety at <code>seedling</code>, <code>sprout</code>, <code>bud</code> and <code>bloom</code>, drawn from the shared definitions and the same sprite sheets as the yard. A <strong>season</strong> row (<code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code>, rewriting <code>data-season</code> on the canvas) belongs here too and is not built yet. <strong>Variants.</strong> <code>closed</code> · <code>open</code>. <strong>States.</strong> <code>default</code> · <code>focus-visible</code> · <code>selected</code> (the current band, in <code>--color-brand</code>). <strong>It is not a setting.</strong> The owner's own override is the Lighting row in Settings (§6.18), stored in <code>localStorage</code>; the picker only rewrites what the <code>LightingLayer</code> (§6.27) reads. The picker stores nothing, sends nothing and resets on reload. It has no clock shift, no chosen day, no fill and no reset: those would write to the garden (D16). <strong>Gated at build time.</strong> The component is behind <code>VITE_IS_DEV</code>, which the committed <code>.env.staging</code> and <code>.env.development</code> files set to <code>true</code> and <code>.env.production</code> sets to <code>false</code>, so a production build tree-shakes it out; <code>scripts/check-prod-bundle.sh</code> checks the production bundle for its class name. <strong>Accessibility.</strong> The band row is a <code>radiogroup</code> with a visible label; each pill is a <code>radio</code> at least 44 CSS px tall and wide. The button carries <code>aria-expanded</code>. The panel names plants, never habits (NFR-011).</p>
+<p><strong>Purpose.</strong> A view-only control for checking the yard in every band and season, and every plant at every stage, without changing the device clock or the garden's data. <strong>Used by.</strong> SC-01 and the owner's other screens, in local and staging builds only (stack decision D16); never present in a production bundle, and never on SC-04 or any other <code>/g/</code> page. <strong>Anatomy.</strong> A <code>Dev menu</code> button fixed to the bottom right corner opens a small panel, at most half the screen high, with three parts. <strong>Light band</strong> is a row of pills (<code>as loaded</code> · <code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code>): a choice rewrites <code>data-band</code> and <code>data-theme</code> on <code>&lt;html&gt;</code>, and <code>as loaded</code> hands the page back to the app. <strong>Plant stages</strong> shows every family and variety at <code>seedling</code>, <code>sprout</code>, <code>bud</code> and <code>bloom</code>, drawn from the shared definitions and the same sprite sheets as the yard. Between them, a <strong>Season</strong> row (<code>as loaded</code> · <code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code>) rewrites <code>data-season</code> on the canvas, which changes the lawn and the path and nothing else. <strong>Variants.</strong> <code>closed</code> · <code>open</code>. <strong>States.</strong> <code>default</code> · <code>focus-visible</code> · <code>selected</code> (the current band or season, in <code>--color-brand</code>). <strong>It is not a setting.</strong> The owner's own override is the Lighting row in Settings (§6.18), stored in <code>localStorage</code>; the picker only rewrites what the <code>LightingLayer</code> (§6.27) reads. The picker stores nothing, sends nothing and resets on reload. It has no clock shift, no chosen day, no fill and no reset: those would write to the garden (D16). <strong>Gated at build time.</strong> The component is behind <code>VITE_IS_DEV</code>, which the committed <code>.env.staging</code> and <code>.env.development</code> files set to <code>true</code> and <code>.env.production</code> sets to <code>false</code>, so a production build tree-shakes it out; <code>scripts/check-prod-bundle.sh</code> checks the production bundle for its class name. <strong>Accessibility.</strong> The band and season rows are each a <code>radiogroup</code> with a visible label; each pill is a <code>radio</code> at least 44 CSS px tall and wide. The button carries <code>aria-expanded</code>. The panel names plants, never habits (NFR-011).</p>
 <hr>
 <h3>The yard, drawn</h3>
 <p>A drawn specimen of the yard, in CSS and inline SVG: soil patches cut into the lawn either side of the path, each with its name plank. The first plot is watered (done today) and in flower; the empty plot is freshly tilled; the locked plot is wild lawn with a stake. The four growth stages differ in height and silhouette as well as in colour. The mark row below lives on the collection card and the habit detail sheet, not on the yard. No external assets.</p><div class="grove"><div class="plot done"><span class="soil"></span><span class="ring"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="12" width="2" height="20" fill="#3d7c42"/><rect x="6" y="22" width="10" height="4" fill="#68a76a"/><rect x="16" y="22" width="10" height="4" fill="#5c9a5e"/><rect x="10" y="3" width="12" height="10" fill="#c76a92"/><rect x="4" y="6" width="6" height="4" fill="#d98bab"/><rect x="22" y="6" width="6" height="4" fill="#d98bab"/><rect x="12" y="5" width="8" height="6" fill="#e8e2d0"/><rect x="14" y="7" width="4" height="3" fill="#d8a328"/></svg></span><span class="cap">Read</span></div><div class="plot"><span class="soil"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="12" width="2" height="20" fill="#3d7c42"/><rect x="6" y="22" width="10" height="4" fill="#68a76a"/><rect x="16" y="22" width="10" height="4" fill="#5c9a5e"/><rect x="12" y="5" width="8" height="8" fill="#c76a92"/><rect x="14" y="3" width="4" height="3" fill="#a8557a"/></svg></span><span class="cap">Exercise</span></div><div class="plot"><span class="soil"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="18" width="2" height="14" fill="#3d7c42"/><rect x="6" y="20" width="10" height="4" fill="#68a76a"/><rect x="16" y="20" width="10" height="4" fill="#5c9a5e"/><rect x="14" y="14" width="4" height="4" fill="#87c28f"/></svg></span><span class="cap">Hydrate</span></div><div class="plot"><span class="soil"></span><span class="plant"><svg viewBox="0 0 32 32" width="34" height="34"><rect x="15" y="28" width="2" height="4" fill="#3d7c42"/><rect x="9" y="24" width="7" height="4" fill="#68a76a"/><rect x="16" y="24" width="7" height="4" fill="#5c9a5e"/></svg></span><span class="cap">Cook</span></div><div class="plot empty"><span class="soil"></span><span class="cap">Tidy up</span></div><div class="plot locked"><span class="soil"></span><span class="stake"></span></div></div><div class="marks"><i class="on"></i><i class="on"></i><i class="abs"></i><i class="on"></i><i class="on"></i><i class="abs"></i><i class="on"></i></div><div class="marks-labels"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
@@ -2950,6 +2950,16 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>SC-02</td>
 </tr>
 <tr>
+<td>Plant list, before the first plant</td>
+<td><code>no plants yet</code></td>
+<td>SC-02</td>
+</tr>
+<tr>
+<td>Accessible name, plant list</td>
+<td><code>Plants</code></td>
+<td>SC-02</td>
+</tr>
+<tr>
 <td>Setup</td>
 <td><code>Your passphrase is the only way back into this garden. There is no email, no reset link, and no recovery code. The garden's data stays safe; access to it does not.</code></td>
 <td>SC-03/setup, SC-03/recovery</td>
@@ -3006,7 +3016,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td>Dev mode</td>
-<td><code>Dev menu</code> · <code>Developer menu</code> · <code>Light band</code> · <code>as loaded</code> · <code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code> · <code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code></td>
+<td><code>Dev menu</code> · <code>Developer menu</code> · <code>Light band</code> · <code>Season</code> · <code>as loaded</code> · <code>morning</code> · <code>day</code> · <code>golden</code> · <code>night</code> · <code>spring</code> · <code>summer</code> · <code>autumn</code> · <code>winter</code></td>
 <td>SC-01 and the owner's other screens (local and staging builds)</td>
 </tr>
 <tr>
@@ -3705,7 +3715,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <p><strong>[MEASURED]</strong> The yard is never wider than its viewport at any rung, so <strong>no layout ever scrolls horizontally</strong> (NFR-025). The yard scrolls vertically: its height is the house (80 art px) plus the porch row plus six plot rows 52 art px apart, about 450 art px — 1 350 CSS px at 3×.</p>
 <p><strong>Why the ladder starts at 2×.</strong> The first pass ran 1× at 320 px and extended 32 px beds with a pseudo-element to reach 44 px. At 2× the smallest plot frame is 80 × 64 CSS px, and every interactive thing on the yard clears NFR-007 on its own drawn size or with an extension that no other control overlaps (§9.3).</p>
 <h3 id="11-2-the-sprite-sheet-structure">11.2 The sprite sheet structure</h3>
-<p><strong>Each plant's four growth stages are one 128 × 32 PNG, four 32 × 32 frames in a row.</strong> The scene is a small set of sheets drawn once, with the season carried by four ground sheets and a props sheet.</p>
+<p><strong>Each plant's four growth stages are one 128 × 32 PNG, four 32 × 32 frames in a row.</strong> The scene is a small set of sheets drawn once, with the season carried by four ground sheets, the path's four columns and a props sheet.</p>
 <div class="scroll"><table><thead><tr>
 <th>Sheet</th>
 <th>Count</th>
@@ -3737,16 +3747,23 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>plot-soil.png</code></td>
 <td>1</td>
-<td>4 frames, 40 × 32</td>
-<td>160 × 32</td>
-<td>In order: tilled, watered with glints, wild grass and stake (locked), the wildflower ring (an overlay for in flower)</td>
+<td>4 frames × 6 rows, 40 × 32</td>
+<td>160 × 192</td>
+<td>One row per bed, so no two ragged edges match. In order: tilled, watered with glints, wild grass and stake (locked), the wildflower ring (an overlay for in flower)</td>
 </tr>
 <tr>
 <td><code>ground-&lt;season&gt;.png</code></td>
 <td>4</td>
-<td>8 tiles, 32 × 32</td>
-<td>256 × 32 each</td>
-<td>Lawn, lawn variants, path, path edges; one sheet per season</td>
+<td>1 tile</td>
+<td>64 × 64 each</td>
+<td>One seamless lawn tile per season</td>
+</tr>
+<tr>
+<td><code>path.png</code></td>
+<td>1</td>
+<td>4 columns, 22 × 72</td>
+<td>88 × 72</td>
+<td>The sand path, one column per season, repeating downward</td>
 </tr>
 <tr>
 <td><code>house.png</code></td>
@@ -3758,15 +3775,15 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td><code>porch.png</code></td>
 <td>1</td>
-<td>2 frames, 48 × 48</td>
-<td>96 × 48</td>
+<td>2 frames, 52 × 52</td>
+<td>104 × 52</td>
 <td>Porch, bench, railing; lamp dark, lamp lit</td>
 </tr>
 <tr>
 <td><code>doghouse.png</code></td>
 <td>1</td>
 <td>1 frame</td>
-<td>48 × 32</td>
+<td>44 × 42</td>
 <td>With a flower box; no bowl, name or lead</td>
 </tr>
 <tr>
@@ -3816,7 +3833,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>1</td>
 <td>21 frames, 16 × 32</td>
 <td>336 × 32</td>
-<td>Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the four coming frames (bubble with tail up, bubble with tail down, footprints × 2)</td>
+<td>Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the four coming frames (bubble and footprints: tail up on either foot, tail down on either foot)</td>
 </tr>
 <tr>
 <td><code>owner-avatar-lantern.png</code></td>
@@ -3833,9 +3850,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>Seated, blink, mug lift, sip</td>
 </tr>
 </tbody></table></div>
-<p><strong>Total: 74 sprite sheets</strong> (57 plant sheets and 17 scene sheets). Each is a palette-indexed PNG and each plant sheet is loaded <strong>lazily</strong> — the owner never downloads a perennial sheet until she has a bonus plant, and never a hybrid's sheet until the hybrid exists. The scene sheets load with the yard.</p>
+<p><strong>Total: 75 sprite sheets</strong> (57 plant sheets and 18 scene sheets). Each is a palette-indexed PNG and each plant sheet is loaded <strong>lazily</strong> — the owner never downloads a perennial sheet until she has a bonus plant, and never a hybrid's sheet until the hybrid exists. The scene sheets load with the yard.</p>
 <p><strong>The frame order within a plant sheet is fixed</strong>: <code>seedling</code>, <code>sprout</code>, <code>bud</code>, <code>bloom</code>, left to right. FRD R-01 fixes the four names and their order, so the sprite frame index <em>is</em> the stage index.</p>
-<p><strong>The base line.</strong> Every plant sprite is authored with its base on the <strong>bottom 2 px</strong> of the tile and centred horizontally, so placing it on a soil patch needs no per-sprite offsets: one position serves them all (§6.3). <strong>[INFERENCE]</strong> The stem's base must be the same pixel row in all 57 plant sheets, or the plants will look like they stand at different depths.</p>
+<p><strong>The base line.</strong> Every plant sprite stands on a soil mound in the <strong>bottom 2 px</strong> of the tile, its stem in the middle, so placing it on a soil patch needs no per-sprite offsets: one position serves them all (§6.3). <strong>[INFERENCE]</strong> The stem's base must be the same pixel row in all 57 plant sheets, or the plants will look like they stand at different depths.</p>
 <p><strong>Dropped from the first pass.</strong> The pixel-font atlas (§11.4), the bordered plot-bed strip and the ground gradient strip.</p>
 <h3 id="11-3-the-twelve-plots">11.3 The twelve plots</h3>
 <p>FRD R-07 fixes the plot set. The design fixes the geometry and the look. The ids are numbers, in this order, because the partner's page receives them (FRD §10 Q11).</p>
@@ -4084,6 +4101,13 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td>—</td>
 </tr>
 <tr>
+<td><code>path.png</code></td>
+<td>1</td>
+<td>~1 KB</td>
+<td><strong>1 KB</strong></td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>house.png</code></td>
 <td>1</td>
 <td>~10 KB</td>
@@ -4113,9 +4137,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><strong>Sprite subtotal</strong></td>
-<td><strong>74</strong></td>
+<td><strong>75</strong></td>
 <td>—</td>
-<td><strong>≈ 264 KB</strong></td>
+<td><strong>≈ 265 KB</strong></td>
 <td><strong>12.9 % of 2 MB</strong></td>
 </tr>
 <tr>
@@ -4127,9 +4151,9 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 </tr>
 <tr>
 <td><strong>Total sprites + audio</strong></td>
-<td><strong>77</strong></td>
+<td><strong>78</strong></td>
 <td>—</td>
-<td><strong>≈ 276 KB</strong></td>
+<td><strong>≈ 277 KB</strong></td>
 <td><strong>13.5 % of 2 MB</strong></td>
 </tr>
 <tr>
@@ -4140,25 +4164,26 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <td><strong>5 % of the 200 KB per-file cap</strong></td>
 </tr>
 </tbody></table></div>
-<p><strong>Projected total: 276 KB</strong></p>
+<p><strong>Projected total: 277 KB</strong></p>
 <p><strong>[INFERENCE]</strong> The estimates are computed from pixel counts, and the build checks the sum and the ceiling:</p>
 <pre><code>A palette-indexed PNG of hand-drawn pixel art with large flat regions
 compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
-  ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
+  ground sheet   64 × 64 =  4 096 px  →  ~6 KB     ×  4  =  24 KB
+  path           88 × 72 =  6 336 px  →  ~1 KB     ×  1  =   1 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
   figures       336/336/80 × 32       →  13 KB     ×  3  =  13 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────
-  74 sheets                                              ≈ 264 KB
+  75 sheets                                              ≈ 265 KB
   3 sounds × 4 KB                                        =  12 KB
   ─────────────────────────────────────────────────────────────
-  TOTAL                               ≈ 276 KB of 2 048 KB → 13.5 %</code></pre>
+  TOTAL                               ≈ 277 KB of 2 048 KB → 13.5 %</code></pre>
 <p><strong>The headroom is still large, and the redesign spent some of it.</strong> The first pass projected 152 KB; the farmyard's house, ground sets, figures and props roughly double that, and it is still under a seventh of the ceiling. <strong>[INFERENCE]</strong> Habit research §11 calls the pixel art the highest-cost risk <strong>[SOURCED 1]</strong>, and the arithmetic says again that the <em>budget</em> is not the risk; <strong>the risk is that the art is not charming enough</strong>. Spend any further headroom on frames and detail, not on a bigger canvas.</p>
-<p><strong>The sprite palette constraint (NFR-009).</strong> Every sheet is palette-indexed and draws from <strong>one shared master palette of at most 64 colours</strong>, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons.</p>
-<p><strong>NFR-005's JavaScript budget is not touched by any of this.</strong> The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is a CSS <code>steps()</code> animation on a sprite sheet plus a position written once per walk, not a per-frame script loop.</p>
+<p><strong>The sprite palette constraint (NFR-009).</strong> Every sheet is palette-indexed and draws from <strong>one shared master palette of at most 64 colours</strong>, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons. <strong>Exception for the placeholders (owner decision, 2026-12-23):</strong> they carry the loop prototype's art, whose petal shades are computed from each variety's colour, so as a set they hold more than 64 colours. The ban on the three pure colours still applies to them, and the real art keeps the limit.</p>
+<p><strong>NFR-005's JavaScript budget is not touched by any of this.</strong> The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is the one per-frame script: while she walks, and only then, one <code>requestAnimationFrame</code> callback writes her whole-pixel position and her frame. Standing still, nothing runs.</p>
 <h3 id="11-7-the-canvas-architecture-under-nfr-013">11.7 The canvas architecture, under NFR-013</h3>
 <p><strong>NFR-013: no main-thread task longer than 50 ms while rendering the plant set at the reference garden size (120 plants, 30 hybrids).</strong></p>
 <p><strong>The architecture decision: the yard is DOM elements with background images, not a <code>&lt;canvas&gt;</code>.</strong></p>
@@ -4207,7 +4232,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 </tr>
 </tbody></table></div>
 <p><strong>[INFERENCE]</strong> A full re-layout of about 100 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 1,050 nodes is still inside 50 ms. <strong>There is no worker and no virtualised list</strong>: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.</p>
-<p><strong>The figure's walk is not main-thread work.</strong> A walk sets the figure's destination once, and a CSS animation steps its sprite frames and its position in whole art pixels; the compositor runs it. The scroll-end that starts a walk is one <code>scrollend</code> listener on the yard, registered in a ref callback (no effect hook, invariant 14). <strong>No timer</strong> drives it.</p>
+<p><strong>The figure's walk is a small amount of main-thread work, only while she walks.</strong> One <code>requestAnimationFrame</code> callback writes her whole-pixel position and her frame as custom properties on her own element, and it stops the moment she arrives. A walk starts 160 ms after the last <code>scroll</code> event, because Safari only gained <code>scrollend</code> recently; the listener is registered in a ref callback (no effect hook, invariant 14). <strong>No interval</strong> runs, and nothing runs while she stands still.</p>
 <p><strong>The season and the band are set once per page load.</strong> Each is one attribute on the canvas and one style recalculation of the yard; the plant sprites do not change with either.</p>
 <p><strong>No CSS filter, no blur, no sub-pixel transform on the sprite layer.</strong> NFR-012 forbids them, and the token file's <code>.garden-sprite</code> rule declares <code>filter: none</code> explicitly; the build asserts that <strong>no <code>filter</code>, <code>blur</code> or <code>backdrop-filter</code> declaration appears in any rule that matches <code>.garden-sprite</code></strong>. The lighting is a <em>sibling</em> blend layer (§6.27), not a filter on the sprites, and the name plank is centred with auto margins, not a translate, so nothing lands between device pixels.</p>
 <p><strong>DPR.</strong> A sprite is drawn at its art size and scaled by an integer factor, so on a DPR-3 phone at 3× each art pixel is a crisp 9 × 9 block of device pixels. There is no sub-pixel resampling anywhere in the chain, which is what NFR-012's "renders at a device-pixel-ratio of at least 2 without smoothing" requires.</p>

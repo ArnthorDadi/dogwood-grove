@@ -1,11 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { loadedBand, showBand } from "./light";
 import { createOwnerStore } from "./owner-store";
-import { applyStoredTheme } from "./theme";
 import "./index.css";
 
-applyStoredTheme(document.documentElement, window.localStorage);
+// The light is chosen once, from the clock on this device (design §3.2).
+showBand(document.documentElement, loadedBand(window.localStorage, new Date().getHours()));
 
 // The first fetch starts here, outside React (D15).
 const store = createOwnerStore({

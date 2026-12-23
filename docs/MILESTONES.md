@@ -21,6 +21,10 @@ recorded" table. It is not repeated here.
   against [`PILLARS.md`](PILLARS.md). Her verdict is collected after the reveal, in M5.
 - **Placeholder art until the end.** The app is built against generated placeholder
   sheets (SPRITE-BRIEF §6.0); the real art and its gate are the last step of M4.
+  **Amended 2026-12-23:** the placeholders carry the loop prototype's art, and the
+  yard is built to look like the prototype page now, in M2: the house and porch,
+  six beds, lamps and light bands, and both figures. The final art and its gate do
+  not move.
 - **Staging from M1.** A second Worker environment with its own D1 database. After
   the reveal, every change reaches staging before her live garden.
 - **Her habit set.** Six core habits (Read, Exercise, Hydrate, Cook, House task,
@@ -118,6 +122,8 @@ proven by the stand-in.
 - All six core plots and habits; window and stages (FRD §5.1, §5.3; R-01–R-07).
 - Varieties (R-08).
 - SC-01 and SC-02 in all their states (FRD §4.2; design §7.1–§7.2).
+- The farmyard scene, the four light bands and both figures (design §6.1, §6.23–§6.27).
+  The six bonus plots are lawn and unnamed scenery until M4 builds R-16–R-18.
 - Offline and error states (FRD §5.7, §5.10; FR-123–FR-126). Service worker, with G9.
 - Settings essentials: passphrase recovery on a second device (SC-03 setup and
   recovery states).
