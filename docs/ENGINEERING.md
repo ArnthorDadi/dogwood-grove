@@ -239,7 +239,7 @@ pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
 pnpm lint         # eslint (effect-hook ban included) + prettier --check
 pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
-pnpm build:staging  # the same plus the view-only developer menu (D16)
+pnpm build:staging  # the same plus the developer menu (D16)
 pnpm gates        # content gates G1–G5, NFR-006, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
 pnpm sprites      # (re)write the placeholder sprites in public/sprites/ (SPRITE-BRIEF §6.0)
 pnpm e2e          # Playwright + axe-core on the built app in wrangler dev (D14)
@@ -431,8 +431,9 @@ environments:
   two builds. `VITE_IS_DEV=true` in `.env.staging` compiles it in;
   `.env.production` sets it to `false`, which leaves it out, and
   `scripts/check-prod-bundle.sh` fails CI and the production deploy if any of it
-  is there. It is view-only: a light-band override and every family and
-  variety at every stage. `pnpm dev` leaves a staging-mode build in `dist/`, so run `pnpm build`
+  is there. It never touches the saved garden: a light-band and season override,
+  every family and variety at every stage, and a pretend garden in page memory
+  whose days can be moved. `pnpm dev` leaves a staging-mode build in `dist/`, so run `pnpm build`
   before checking the production bundle by hand.
 - **Migrations** are explicit steps, never automatic-and-destructive:
   - additive only; no `DROP TABLE`, no drop-and-recreate (G2);

@@ -20,9 +20,12 @@ let loadedSeason: string | undefined;
 
 /** Draws the ground in a season; null hands it back to the garden's own. */
 export function applySeason(season: Season | null, garden: HTMLElement | null): void {
-  if (garden === null) return;
-  loadedSeason ??= garden.dataset.season;
-  garden.dataset.season = season ?? loadedSeason;
+  if (garden !== null) {
+    loadedSeason ??= garden.dataset.season;
+    garden.dataset.season = season ?? loadedSeason;
+  }
+  // Handed back: the garden's own season may move on with its date.
+  if (season === null) loadedSeason = undefined;
 }
 
 /** The partner's pages, `/g/` and `/g/<token>`, never get the menu (NFR-011). */
