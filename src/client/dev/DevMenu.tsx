@@ -90,12 +90,14 @@ function PretendControls({
   onMoved: () => void;
   pretend: PretendGarden;
 }) {
-  // The date the garden is drawn for, however it came to change.
-  const today = useSyncExternalStore(pretend.store.subscribe, () => {
+  // The date the garden is drawn for and its distance from the real one, as one
+  // string: either can change without the other when midnight passes.
+  const day = useSyncExternalStore(pretend.store.subscribe, () => {
     const screen = pretend.store.getSnapshot();
-    return screen.name === "garden" ? screen.garden.today : "";
+    const moved = pretend.moved();
+    const away = moved === 0 ? "today" : `${moved > 0 ? "+" : "\u2212"}${Math.abs(moved)} d`;
+    return screen.name === "garden" ? `${screen.garden.today} (${away})` : "";
   });
-  const moved = pretend.moved();
   const moving = (move: () => Promise<void>) => () => {
     onMoved();
     void move();
@@ -129,8 +131,7 @@ function PretendControls({
       </div>
       {on ? (
         <p role="status" className="dev-menu__day">
-          {today}
-          {moved === 0 ? " (today)" : ` (${moved > 0 ? "+" : "\u2212"}${Math.abs(moved)} d)`}
+          {day}
         </p>
       ) : null}
     </div>
