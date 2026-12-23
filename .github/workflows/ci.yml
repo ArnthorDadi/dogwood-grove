@@ -25,7 +25,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      # D16: the developer menu is on staging only.
+      # D16: the developer menu is never in a production build.
       - run: scripts/check-prod-bundle.sh
       - run: pnpm gates
 

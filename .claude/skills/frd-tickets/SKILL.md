@@ -28,7 +28,7 @@ Read the Markdown sources, never the generated HTML:
   `SC-##/<state>`), requirements (§5 `FR-###`, §6 `NFR-###`). Each requirement row
   ends in its **Verification** column: unit test, integration test, deterministic
   test, or manual inspection.
-- `research/stack-research/source/report-source.html`: decisions `D1`–`D15` and CI gates `G1`–`G10`.
+- `research/stack-research/source/report-source.html`: decisions `D1`–`D16` and CI gates `G1`–`G10`.
 - `docs/ENGINEERING.md`: §6.4 manual-inspection rows, §6.5 Definition of Done.
 - `research/design/source/design-source.md`: §7.5 approved copy (surface + string).
 - `AGENTS.md`: invariants. A ticket that would break one is not drafted; say so.

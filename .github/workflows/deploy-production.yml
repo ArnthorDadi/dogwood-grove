@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - run: pnpm build
-      # D16: the developer menu is on staging only.
+      # D16: the developer menu is never in a production build.
       - run: scripts/check-prod-bundle.sh
       - run: pnpm exec wrangler d1 migrations apply DB --remote --env production
         env:

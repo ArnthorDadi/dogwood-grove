@@ -81,10 +81,15 @@ The exact binding names are fixed by the scaffold ticket and recorded in
 | `EXPORT_GITHUB_TOKEN` | **secret** | fine-grained token, contents write on the export repo only |
 | `EXPORT_REPO` | var | `owner/repo` of the private export repository |
 | `EXPORT_BRANCH` | var | branch to commit to (default `main`) |
+| `VITE_IS_DEV` | page build setting | `true` shows the developer menu (D16); in the committed `.env.staging`, `.env.development` and `.env.production` |
 | commit identity | var | a generic, non-personal author/committer (no PII — NFR-022) |
 
 - **Production secrets** are set with `wrangler secret put <NAME>`; they never
   appear in `wrangler.jsonc`, the repository, or a build log (G3).
+- **Page build settings** are `VITE_*` lines in the committed `.env.<mode>`
+  files. They end up in the public bundle, so they are never secrets. Keep a
+  personal `.env` free of active lines: wrangler loads them into the Worker and
+  `pnpm typecheck` then fails.
 - **Local development secrets** go in `.dev.vars`, which is gitignored. Never
   commit `.dev.vars`.
 - **No billing flag, no paid tier, no card path** in the Wrangler config
@@ -423,10 +428,11 @@ environments:
   `main` (checks, e2e, staging deploy), then runs the same steps against the
   production D1 and `PRODUCTION_URL`, with a plain `pnpm build`.
 - **The developer menu (D16, design §6.28)** is the one difference between the
-  two builds. `--mode staging` compiles it in; a plain build leaves it out, and
+  two builds. `VITE_IS_DEV=true` in `.env.staging` compiles it in;
+  `.env.production` sets it to `false`, which leaves it out, and
   `scripts/check-prod-bundle.sh` fails CI and the production deploy if any of it
-  is there. It is view-only: a light-band override and a sheet of every plant
-  stage. `pnpm dev` leaves a staging-mode build in `dist/`, so run `pnpm build`
+  is there. It is view-only: a light-band override and every family and
+  variety at every stage. `pnpm dev` leaves a staging-mode build in `dist/`, so run `pnpm build`
   before checking the production bundle by hand.
 - **Migrations** are explicit steps, never automatic-and-destructive:
   - additive only; no `DROP TABLE`, no drop-and-recreate (G2);

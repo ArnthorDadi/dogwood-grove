@@ -94,7 +94,7 @@ function Bed({
             style={frame(
               `${motion.leaving.family}-${motion.leaving.variety}.png`,
               32,
-              4,
+              STAGES.length,
               STAGES.indexOf(stageFor(motion.leaving, today)),
             )}
           />
@@ -104,7 +104,12 @@ function Bed({
             key={motion ? `${motion.kind}-${motion.seq}` : "still"}
             aria-hidden="true"
             className={`garden-sprite plot__plant ${motion ? MOTION_CLASS[motion.kind] : ""}`}
-            style={frame(`${shown.family}-${shown.variety}.png`, 32, 4, STAGES.indexOf(stage))}
+            style={frame(
+              `${shown.family}-${shown.variety}.png`,
+              32,
+              STAGES.length,
+              STAGES.indexOf(stage),
+            )}
           />
         ) : null}
       </button>

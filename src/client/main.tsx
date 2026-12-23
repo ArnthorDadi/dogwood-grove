@@ -27,7 +27,8 @@ if (root) {
   );
 }
 
-// D16: a literal at build time, so the production bundle has no menu chunk.
-if (__DEV_MENU__) {
+// D16: a literal at build time (.env.<mode>), so the production bundle has no
+// menu chunk.
+if (import.meta.env.VITE_IS_DEV === "true") {
   void import("./dev/mount").then((menu) => menu.mountDevMenu());
 }

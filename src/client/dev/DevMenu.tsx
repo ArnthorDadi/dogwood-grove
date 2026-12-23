@@ -1,6 +1,6 @@
 /**
  * The view-only developer menu (D16, design §6.28): staging and local builds
- * only. It sets the light band and shows every plant sheet at every stage. It
+ * only. It sets the light band and shows every family and variety at every stage. It
  * takes no store and no API client, so it has no way to write to the garden.
  * It names plants, never habits.
  */

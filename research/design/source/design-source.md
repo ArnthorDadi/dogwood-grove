@@ -1113,7 +1113,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 **Variants.** `closed` · `open`.
 **States.** `default` · `focus-visible` · `selected` (the current band, in `--color-brand`).
 **It is not a setting.** The owner's own override is the Lighting row in Settings (§6.18), stored in `localStorage`; the picker only rewrites what the `LightingLayer` (§6.27) reads. The picker stores nothing, sends nothing and resets on reload. It has no clock shift, no chosen day, no fill and no reset: those would write to the garden (D16).
-**Gated at build time.** The component is behind the `__DEV_MENU__` constant, true for the Vite dev server and a `--mode staging` build, so a production build tree-shakes it out; `scripts/check-prod-bundle.sh` checks the production bundle for its class name.
+**Gated at build time.** The component is behind `VITE_IS_DEV`, which the committed `.env.staging` and `.env.development` files set to `true` and `.env.production` sets to `false`, so a production build tree-shakes it out; `scripts/check-prod-bundle.sh` checks the production bundle for its class name.
 **Accessibility.** The band row is a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall and wide. The button carries `aria-expanded`. The panel names plants, never habits (NFR-011).
 
 ---
@@ -1365,8 +1365,8 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Sharing | `A new link replaces any earlier one.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |
 | Preferences | `Lighting` · `Follow the clock` · `Always day` · `Always night` | SC-03 |
-| Dev mode | `Dev menu` · `Developer menu` · `Light band` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 (local and staging builds) |
-| Dev mode | `Plant stages` · `foxglove, purple` (each family and variety) · `seedling` · `sprout` · `bud` · `bloom` | SC-01 (local and staging builds) |
+| Dev mode | `Dev menu` · `Developer menu` · `Light band` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 and the owner's other screens (local and staging builds) |
+| Dev mode | `Plant stages` · `foxglove, purple` (each family and variety) · `seedling` · `sprout` · `bud` · `bloom` | SC-01 and the owner's other screens (local and staging builds) |
 | Export | `Last export 19 December` · `128 plants, 412 check-ins` | SC-03 |
 | Export, expanded | `The export never contains your passphrase, your tokens, or your notification address.` | SC-03/export-info |
 | Export, expanded | `To restore, create the tables from the DDL in manifest.json, then load the CSVs.` | SC-03/export-info |
