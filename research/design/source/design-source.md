@@ -749,7 +749,7 @@ Plus, in SC-02, a line under it: **"4 of the last 7"** in `--text-sm`.
 
 **Purpose.** The plants a habit has produced, listed by variety.
 **Used by.** SC-02/default (FRD FR-041 requires exactly this, and forbids a completion-date timeline beyond the mark row).
-**Anatomy.** A wrapped row of small plant chips: each chip is a 16 × 16 px thumbnail of the plant at its current stage, with its variety name beneath in `--text-2xs`.
+**Anatomy.** A wrapped row of small plant chips: each chip is the plant at its current stage at 1× (32 × 32 CSS px, since half scale would break the pixel grid), with its variety name beneath in `--text-2xs`.
 **Variants.** `default` · `empty` (the habit has produced no plants yet — the empty state is a single line, "no plants yet", not a shrug).
 **States.** `default` · `loading`.
 **Forbidden.** No dates, no timeline, no count of plants. FRD FR-040 forbids any per-habit count that is not the rolling window, so the list shows **which varieties exist**, never **how many**.
@@ -1354,6 +1354,8 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Action | `Notify me` / `Turn off` | SC-04 |
 | Action | `Cross` | SC-01 |
 | Action | `Close` | SC-02 |
+| Plant list, before the first plant | `no plants yet` | SC-02 |
+| Accessible name, plant list | `Plants` | SC-02 |
 | Setup | `Your passphrase is the only way back into this garden. There is no email, no reset link, and no recovery code. The garden's data stays safe; access to it does not.` | SC-03/setup, SC-03/recovery |
 | Setup | `Use at least 12 characters, or a phrase of 20.` | SC-03/passphrase-weak |
 | Setup | `Use three of: lowercase, capitals, digits, a symbol.` | SC-03/passphrase-weak |
@@ -1879,7 +1881,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
 **The headroom is still large, and the redesign spent some of it.** The first pass projected 152 KB; the farmyard's house, ground sets, figures and props roughly double that, and it is still under a seventh of the ceiling. **[INFERENCE]** Habit research §11 calls the pixel art the highest-cost risk **[SOURCED 1]**, and the arithmetic says again that the *budget* is not the risk; **the risk is that the art is not charming enough**. Spend any further headroom on frames and detail, not on a bigger canvas.
 
-**The sprite palette constraint (NFR-009).** Every sheet is palette-indexed and draws from **one shared master palette of at most 64 colours**, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. **The build decodes every PNG and scans its palette for `#000000`, `#FFFFFF` and `#FF0000`, and fails if any is present.** One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons.
+**The sprite palette constraint (NFR-009).** Every sheet is palette-indexed and draws from **one shared master palette of at most 64 colours**, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. **The build decodes every PNG and scans its palette for `#000000`, `#FFFFFF` and `#FF0000`, and fails if any is present.** One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons. **Exception for the placeholders (owner decision, 2026-12-23):** they carry the loop prototype's art, whose petal shades are computed from each variety's colour, so as a set they hold more than 64 colours. The ban on the three pure colours still applies to them, and the real art keeps the limit.
 
 **NFR-005's JavaScript budget is not touched by any of this.** The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is the one per-frame script: while she walks, and only then, one `requestAnimationFrame` callback writes her whole-pixel position and her frame. Standing still, nothing runs.
 

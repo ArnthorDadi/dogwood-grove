@@ -118,6 +118,8 @@ describe("the tap shows at once, before any answer (FR-020, FR-021, FR-022)", ()
 });
 
 describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
+  const grown = (growth: number) => jsonRes({ ...seedling, plant: { ...seedling.plant, growth } });
+
   it.each([
     ["a 500", () => Promise.resolve(jsonRes({ error: { code: "internal_error" } }, 500))],
     ["no connection", () => Promise.reject(new TypeError("Failed to fetch"))],
@@ -140,8 +142,6 @@ describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
   });
 
   it("rolls a grown plant back to its earlier stage, and fades the grown one out", async () => {
-    const grown = (growth: number) =>
-      jsonRes({ ...seedling, plant: { ...seedling.plant, growth } });
     let answer = () => Promise.resolve(grown(1));
     const clock = { now: NOON };
     let comeBack = () => {};
@@ -165,6 +165,21 @@ describe("a failed write rolls back (G8, FR-025, FR-026, FR-126)", () => {
     expect(after.garden).toEqual(before);
     expect(after.motion).toMatchObject({ kind: "rollback", leaving: { growth: 3 } });
     expect(markup(store.getSnapshot())).toContain("plot__plant--leaving");
+  });
+
+  it("keeps the old stage to fade out when a plant moves up one (design §8.2)", async () => {
+    let growth = 1;
+    const clock = { now: NOON };
+    const { store } = await openStore(() => Promise.resolve(grown(growth)), clock);
+    for (; growth <= 3; growth++) {
+      await store.recordHabit("core.read");
+      clock.now += 86_400_000;
+    }
+    expect(garden(store.getSnapshot()).motion).toMatchObject({
+      kind: "unfurl",
+      leaving: { growth: 2 },
+    });
+    expect(markup(store.getSnapshot())).not.toContain("plot__plant--undone");
   });
 
   it("fades a new seedling out over bare soil", async () => {

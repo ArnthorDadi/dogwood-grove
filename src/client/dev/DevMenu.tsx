@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { FAMILIES, VARIETY_ORDER } from "../../shared/definitions/plots";
 import { SEASONS, type Season, STAGES } from "../../shared/garden";
-import { type Band, BANDS } from "../light";
+import { type Band, BANDS, loadedBand } from "../light";
 import { frame } from "../sprite-frame";
 import { applyBand, applySeason } from "./band";
 
@@ -77,6 +77,7 @@ function PlantStages() {
 
 export function DevMenu() {
   const [open, setOpen] = useState(false);
+  const [loaded] = useState(() => loadedBand(window.localStorage, new Date().getHours()));
   const [band, setBand] = useState<Band | null>(null);
   const [season, setSeason] = useState<Season | null>(null);
   return (
@@ -95,12 +96,7 @@ export function DevMenu() {
             choices={BANDS}
             chosen={band}
             onChoose={(choice) => {
-              applyBand(
-                choice,
-                document.documentElement,
-                window.localStorage,
-                new Date().getHours(),
-              );
+              applyBand(choice, document.documentElement, loaded);
               setBand(choice);
             }}
           />

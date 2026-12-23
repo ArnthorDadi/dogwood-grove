@@ -4,16 +4,15 @@
  * shifted, nothing is stored and nothing is sent. A reload resets them.
  */
 import type { Season } from "../../shared/garden";
-import { type Band, loadedBand, showBand } from "../light";
+import { type Band, showBand } from "../light";
 
 /** Draws the page in a band; null hands it back to the light it loaded in. */
 export function applyBand(
   band: Band | null,
   root: Pick<HTMLElement, "setAttribute">,
-  storage: Pick<Storage, "getItem">,
-  hour: number,
+  loaded: Band,
 ): void {
-  showBand(root, band ?? loadedBand(storage, hour));
+  showBand(root, band ?? loaded);
 }
 
 /** The season the garden loaded in, kept while another one is shown. */

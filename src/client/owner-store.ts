@@ -45,7 +45,7 @@ export type Screen =
         readonly habitId: string;
         readonly kind: MotionKind;
         readonly seq: number;
-        /** On a rollback, the plant the tap showed, which fades out (design §8.2). */
+        /** The plant that was on show before this change; it fades out (design §8.2). */
         readonly leaving?: Plant;
       } | null;
     }
@@ -234,13 +234,22 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         return;
       }
       const day = garden.today;
+      // The plant that stood there fades out as the new stage comes in (§8.2).
+      const outgoing = prior.plants.at(-1);
       set({
         ...screen,
         garden: tap.garden,
         pending: [...screen.pending, habitId],
         writeFailed: null,
         motion:
-          tap.motion === null ? screen.motion : { habitId, kind: tap.motion, seq: ++motionSeq },
+          tap.motion === null
+            ? screen.motion
+            : {
+                habitId,
+                kind: tap.motion,
+                seq: ++motionSeq,
+                ...(outgoing === undefined ? {} : { leaving: outgoing }),
+              },
       });
 
       let result: CheckinResponse | null = null;

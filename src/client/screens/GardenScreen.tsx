@@ -22,8 +22,11 @@ type GardenScreenState = Extract<Screen, { name: "garden" }>;
 interface Props {
   screen: GardenScreenState;
   online: boolean;
-  /** Records the habit; false when the write did not go through. */
-  onTap: (habitId: string) => Promise<boolean>;
+  /**
+   * Records the habit. Null when there was nothing to record (today is done);
+   * otherwise whether the write went through.
+   */
+  onTap: (habitId: string) => Promise<boolean> | null;
 }
 
 /** plot-soil.png's columns; each of its six rows is one bed's own ragged edge. */
@@ -99,7 +102,7 @@ function Bed({
             <span
               key={`leaving-${motion.seq}`}
               aria-hidden="true"
-              className="garden-sprite plot__plant plot__plant--leaving"
+              className={`garden-sprite plot__plant plot__plant--leaving ${motion.kind === "rollback" ? "plot__plant--undone" : ""}`}
               style={frame(
                 `${motion.leaving.family}-${motion.leaving.variety}.png`,
                 32,
@@ -175,8 +178,10 @@ export function GardenScreen({ screen, online, onTap }: Props) {
     const bed = beds.find(({ habit }) => habit.habit_id === habitId);
     if (bed === undefined) return;
     // The plant answers at once; she walks over in her own time (§6.23).
-    if (bed.habit.marks.at(-1) !== true) figure.water(bed.plot);
-    void onTap(habitId).then((recorded) => {
+    const write = onTap(habitId);
+    if (write === null) return;
+    figure.water(bed.plot);
+    void write.then((recorded) => {
       if (!recorded) figure.stop(bed.plot);
     });
   };
@@ -246,7 +251,15 @@ export function GardenScreen({ screen, online, onTap }: Props) {
             <StateBanner
               variant="alert"
               message="The garden couldn't be updated just now."
-              onRetry={() => tap(writeFailed)}
+              onRetry={() => {
+                // The banner goes at once, so focus moves to the bed it was about.
+                const plot = garden.habits.findIndex((h) => h.habit_id === writeFailed);
+                document
+                  .querySelector(`[data-plot="${plot}"]`)
+                  ?.closest("button")
+                  ?.focus({ preventScroll: true });
+                tap(writeFailed);
+              }}
             />
           ) : null}
         </div>

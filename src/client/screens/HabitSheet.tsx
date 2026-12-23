@@ -4,8 +4,9 @@
  * already in the garden the page holds, so opening it asks the server nothing.
  */
 import type { SyntheticEvent } from "react";
-import { addDays } from "../../shared/garden";
+import { addDays, STAGES, stageFor } from "../../shared/garden";
 import type { GardenHabit } from "../garden-model";
+import { frame } from "../sprite-frame";
 
 const weekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 
@@ -23,6 +24,34 @@ function closeOnScrim(e: SyntheticEvent<HTMLDialogElement, MouseEvent>) {
   const { left, right, top } = dialog.getBoundingClientRect();
   const { clientX, clientY } = e.nativeEvent;
   if (clientY < top || clientX < left || clientX > right) dialog.close();
+}
+
+/**
+ * The plants this habit has grown, one chip a variety (FR-041, design §6.7).
+ * Which ones, never how many and never when.
+ */
+function PlantList({ plants, today }: { plants: GardenHabit["plants"]; today: string }) {
+  if (plants.length === 0) return <p className="text-text-secondary mt-4 text-sm">no plants yet</p>;
+  const newest = new Map(plants.map((p) => [p.variety, p]));
+  return (
+    <ul className="mt-4 flex flex-wrap gap-3 p-0" aria-label="Plants">
+      {[...newest.values()].map((p) => (
+        <li key={p.variety} className="text-2xs flex flex-col items-center">
+          <span
+            aria-hidden="true"
+            className="garden-sprite sheet__plant"
+            style={frame(
+              `${p.family}-${p.variety}.png`,
+              32,
+              STAGES.length,
+              STAGES.indexOf(stageFor(p, today)),
+            )}
+          />
+          {p.variety}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function HabitSheet({
@@ -59,9 +88,10 @@ export function HabitSheet({
         })}
       </div>
       <p className="text-text-secondary mt-3 text-sm">{`${habit.window} of the last 7`}</p>
+      <PlantList plants={habit.plants} today={today} />
       <button
         type="button"
-        className="border-border-default min-h-touch-min mt-6 rounded-md border px-4 font-medium"
+        className="border-border-default mt-6 min-h-9 rounded-md border px-4 font-medium"
         onClick={(e) => e.currentTarget.closest("dialog")?.close()}
       >
         Close

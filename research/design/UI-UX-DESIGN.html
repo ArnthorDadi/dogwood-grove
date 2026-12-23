@@ -356,7 +356,7 @@ colour is generated in OKLCH; every number is computed</p>
     <div class="d">Every FRD state has a specified rendering. None invented.</div></div>
   <div class="stat good"><div class="k">Contrast failures</div><div class="v">0</div>
     <div class="d">Verified at build time, in both themes, from the token file.</div></div>
-  <div class="stat good"><div class="k">Copy strings</div><div class="v">72</div>
+  <div class="stat good"><div class="k">Copy strings</div><div class="v">74</div>
     <div class="d">Checked against FRD's NFR-010 regex. Zero matches.</div></div>
   <div class="stat"><div class="k">Sprite budget</div><div class="v">277 KB</div>
     <div class="d">75 sheets and 3 sounds against a 2 MB ceiling. 13.5 % used.</div></div>
@@ -2280,7 +2280,7 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 &lt;/li&gt;</code></pre>
 <p><strong>Variants.</strong> <code>default</code> · <code>loading</code> · <code>error</code>. <strong>States.</strong> <code>default</code> · <code>focus-visible</code>. <strong>The target is a floor, not a quota.</strong> The target line reads <strong>"20 minutes"</strong> and never "20 of 20 minutes" or "20/20". Habit research §4.2 is explicit that the target is a floor she can always clear <strong>[SOURCED 1]</strong>, and the row shows it as a plain noun, with no comparison against anything.</p>
 <h3 id="6-7-plantlist">6.7 <code>PlantList</code></h3>
-<p><strong>Purpose.</strong> The plants a habit has produced, listed by variety. <strong>Used by.</strong> SC-02/default (FRD FR-041 requires exactly this, and forbids a completion-date timeline beyond the mark row). <strong>Anatomy.</strong> A wrapped row of small plant chips: each chip is a 16 × 16 px thumbnail of the plant at its current stage, with its variety name beneath in <code>--text-2xs</code>. <strong>Variants.</strong> <code>default</code> · <code>empty</code> (the habit has produced no plants yet — the empty state is a single line, "no plants yet", not a shrug). <strong>States.</strong> <code>default</code> · <code>loading</code>. <strong>Forbidden.</strong> No dates, no timeline, no count of plants. FRD FR-040 forbids any per-habit count that is not the rolling window, so the list shows <strong>which varieties exist</strong>, never <strong>how many</strong>.</p>
+<p><strong>Purpose.</strong> The plants a habit has produced, listed by variety. <strong>Used by.</strong> SC-02/default (FRD FR-041 requires exactly this, and forbids a completion-date timeline beyond the mark row). <strong>Anatomy.</strong> A wrapped row of small plant chips: each chip is the plant at its current stage at 1× (32 × 32 CSS px, since half scale would break the pixel grid), with its variety name beneath in <code>--text-2xs</code>. <strong>Variants.</strong> <code>default</code> · <code>empty</code> (the habit has produced no plants yet — the empty state is a single line, "no plants yet", not a shrug). <strong>States.</strong> <code>default</code> · <code>loading</code>. <strong>Forbidden.</strong> No dates, no timeline, no count of plants. FRD FR-040 forbids any per-habit count that is not the rolling window, so the list shows <strong>which varieties exist</strong>, never <strong>how many</strong>.</p>
 <h3 id="6-8-seasonsign">6.8 <code>SeasonSign</code></h3>
 <p><strong>Purpose.</strong> The world's clock: a small painted sign on the farmhouse wall with the season's word on it, and the only thing in the app that tells her the season has turned. <strong>Used by.</strong> SC-01 in every state; SC-04 in every state. <strong>Anatomy.</strong></p>
 <pre><code>&lt;div class="season-sign" role="status" aria-live="polite"&gt;
@@ -2947,6 +2947,16 @@ COMPONENT  (none — components use semantic tokens directly)</code></pre>
 <tr>
 <td>Action</td>
 <td><code>Close</code></td>
+<td>SC-02</td>
+</tr>
+<tr>
+<td>Plant list, before the first plant</td>
+<td><code>no plants yet</code></td>
+<td>SC-02</td>
+</tr>
+<tr>
+<td>Accessible name, plant list</td>
+<td><code>Plants</code></td>
 <td>SC-02</td>
 </tr>
 <tr>
@@ -4172,7 +4182,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
   ─────────────────────────────────────────────────────────────
   TOTAL                               ≈ 277 KB of 2 048 KB → 13.5 %</code></pre>
 <p><strong>The headroom is still large, and the redesign spent some of it.</strong> The first pass projected 152 KB; the farmyard's house, ground sets, figures and props roughly double that, and it is still under a seventh of the ceiling. <strong>[INFERENCE]</strong> Habit research §11 calls the pixel art the highest-cost risk <strong>[SOURCED 1]</strong>, and the arithmetic says again that the <em>budget</em> is not the risk; <strong>the risk is that the art is not charming enough</strong>. Spend any further headroom on frames and detail, not on a bigger canvas.</p>
-<p><strong>The sprite palette constraint (NFR-009).</strong> Every sheet is palette-indexed and draws from <strong>one shared master palette of at most 64 colours</strong>, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons.</p>
+<p><strong>The sprite palette constraint (NFR-009).</strong> Every sheet is palette-indexed and draws from <strong>one shared master palette of at most 64 colours</strong>, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. <strong>The build decodes every PNG and scans its palette for <code>#000000</code>, <code>#FFFFFF</code> and <code>#FF0000</code>, and fails if any is present.</strong> One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons. <strong>Exception for the placeholders (owner decision, 2026-12-23):</strong> they carry the loop prototype's art, whose petal shades are computed from each variety's colour, so as a set they hold more than 64 colours. The ban on the three pure colours still applies to them, and the real art keeps the limit.</p>
 <p><strong>NFR-005's JavaScript budget is not touched by any of this.</strong> The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is the one per-frame script: while she walks, and only then, one <code>requestAnimationFrame</code> callback writes her whole-pixel position and her frame. Standing still, nothing runs.</p>
 <h3 id="11-7-the-canvas-architecture-under-nfr-013">11.7 The canvas architecture, under NFR-013</h3>
 <p><strong>NFR-013: no main-thread task longer than 50 ms while rendering the plant set at the reference garden size (120 plants, 30 hybrids).</strong></p>

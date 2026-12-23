@@ -5,10 +5,9 @@ describe("the developer menu's light band (D16, design §3.10, §6.28)", () => {
   it("shows a band, then hands the page back to the light it loaded in", () => {
     const attrs = new Map<string, string>();
     const root = { setAttribute: (k: string, v: string) => void attrs.set(k, v) };
-    const storage = { getItem: () => null };
-    applyBand("night", root, storage, 12);
+    applyBand("night", root, "day");
     expect(Object.fromEntries(attrs)).toEqual({ "data-band": "night", "data-theme": "dark" });
-    applyBand(null, root, storage, 12);
+    applyBand(null, root, "day");
     expect(Object.fromEntries(attrs)).toEqual({ "data-band": "day", "data-theme": "light" });
   });
 

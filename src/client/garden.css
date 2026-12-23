@@ -305,6 +305,14 @@
 .sheet::backdrop {
   background-color: color-mix(in oklab, var(--color-dusk-950) 60%, transparent);
 }
+/* A plant at one CSS pixel per art pixel, the smallest whole scale. */
+.sheet__plant {
+  --px: 1px;
+  position: static;
+  display: block;
+  width: 32px;
+  height: 32px;
+}
 .sheet__twine {
   width: 44px;
   height: 4px;
@@ -342,6 +350,9 @@
   animation: fade-in var(--duration-base) var(--ease-standard-accelerate) both;
 }
 .plot__plant--leaving {
+  animation: fade-in var(--duration-slow) var(--ease-standard) reverse both;
+}
+.plot__plant--undone {
   animation: fade-in var(--duration-base) var(--ease-standard-accelerate) reverse both;
 }
 

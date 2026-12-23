@@ -123,6 +123,7 @@ proven by the stand-in.
 - Varieties (R-08).
 - SC-01 and SC-02 in all their states (FRD §4.2; design §7.1–§7.2).
 - The farmyard scene, the four light bands and both figures (design §6.1, §6.23–§6.27).
+  The six bonus plots are lawn and unnamed scenery until M4 builds R-16–R-18.
 - Offline and error states (FRD §5.7, §5.10; FR-123–FR-126). Service worker, with G9.
 - Settings essentials: passphrase recovery on a second device (SC-03 setup and
   recovery states).

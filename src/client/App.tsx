@@ -23,10 +23,18 @@ export function App({ store }: { store: OwnerStore }) {
     return <AccessScreen store={store} screen={screen} />;
   }
   if (screen.name === "garden") {
-    const record = async (habitId: string) => {
-      await store.recordHabit(habitId);
-      const after = store.getSnapshot();
-      return after.name === "garden" && after.writeFailed !== habitId;
+    const writing = (habitId: string) => {
+      const now = store.getSnapshot();
+      return now.name === "garden" && now.pending.includes(habitId);
+    };
+    const record = (habitId: string) => {
+      const already = writing(habitId);
+      const write = store.recordHabit(habitId);
+      if (already || !writing(habitId)) return null;
+      return write.then(() => {
+        const after = store.getSnapshot();
+        return after.name === "garden" && after.writeFailed !== habitId;
+      });
     };
     return <GardenScreen screen={screen} online={online} onTap={record} />;
   }

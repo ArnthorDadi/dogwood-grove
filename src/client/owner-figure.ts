@@ -69,7 +69,8 @@ export function createOwnerFigure(): OwnerFigure {
   let frameId = 0;
   let last = 0;
   let walked = 0;
-  let timer = 0;
+  let scrollTimer = 0;
+  let pourTimer = 0;
 
   const part = (name: string) => garden?.querySelector<HTMLElement>(name) ?? null;
   const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -157,7 +158,7 @@ export function createOwnerFigure(): OwnerFigure {
   };
 
   const walk = (points: Point[], then: (() => void) | null = null) => {
-    clearTimeout(timer);
+    clearTimeout(pourTimer);
     arrived = then;
     route = points;
     const end = points.at(-1);
@@ -190,8 +191,8 @@ export function createOwnerFigure(): OwnerFigure {
 
   const onScroll = () => {
     // Once, when scrolling stops.
-    clearTimeout(timer);
-    timer = window.setTimeout(follow, SETTLE_MS);
+    clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(follow, SETTLE_MS);
   };
 
   const onAnimationEnd = (e: AnimationEvent) => {
@@ -211,7 +212,8 @@ export function createOwnerFigure(): OwnerFigure {
         window.removeEventListener("scroll", onScroll);
         element.removeEventListener("animationend", onAnimationEnd);
         cancelAnimationFrame(frameId);
-        clearTimeout(timer);
+        clearTimeout(scrollTimer);
+        clearTimeout(pourTimer);
         frameId = 0;
         route = [];
         arrived = null;
@@ -222,6 +224,7 @@ export function createOwnerFigure(): OwnerFigure {
     water: (plot) => {
       const y = plotAt(plot).y - 3;
       bound = plot;
+      clearTimeout(scrollTimer);
       walk(
         [
           [PATH_X, at[1]],
@@ -236,7 +239,9 @@ export function createOwnerFigure(): OwnerFigure {
               return rest();
             }
             pose(WATER + n);
-            timer = window.setTimeout(pour, still() ? STEP_MS : WATER_MS / 3, n + 1);
+            // Reduced motion: one watering frame, then she stands (§8.2).
+            if (still()) pourTimer = window.setTimeout(pour, STEP_MS, 3);
+            else pourTimer = window.setTimeout(pour, WATER_MS / 3, n + 1);
           };
           pour(0);
         },
@@ -246,7 +251,7 @@ export function createOwnerFigure(): OwnerFigure {
     stop: (plot) => {
       if (bound !== plot) return;
       bound = null;
-      clearTimeout(timer);
+      clearTimeout(pourTimer);
       arrived = null;
       arrive();
     },
