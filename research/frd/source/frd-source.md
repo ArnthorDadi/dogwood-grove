@@ -588,12 +588,14 @@ the day, the season or the window. That is what makes it reproducible on the ser
 the client's optimistic path, and in the export — three places that must agree.
 
 **Runtime/constraint implication.** The variety order is a **constant in the shared
-domain module**. The server computes `variety = order[n % order.length]`,
-where `n` is the number of plants of that family with `is_cross = 0`, when it plants one, and stores it in `plants.variety` (TEXT). The client computes the same
-value optimistically from its local projection. Because the counter is per family,
-the write path needs a count of existing plants for that family — one indexed
-`COUNT(*)` per new plant, well inside the D1 read quota (5M rows/day; the owner's
-traffic is ~12 requests/day). No random number generator is involved, which also
+domain module**. The rule is `variety = order[n % order.length]`,
+where `n` is the number of plants of that family with `is_cross = 0`. The client computes
+it that way, optimistically, from its local projection. The server computes the same
+value without counting: because every plant of a family was given the next variety in
+turn, the next one is the successor of the family's newest variety (the first when the
+family has none). That is one index seek per new plant (§7.2), so the write's reads do
+not grow with the garden's history (NFR-019). It stores the result in `plants.variety`
+(TEXT). No random number generator is involved, which also
 means no `Math.random()` can be introduced here by accident. Implementation cost:
 **easy**.
 
@@ -2331,34 +2333,39 @@ because a plant id is an autoincrement: a partner could count the plants from it
 and correlate them with the owner's own client. The variety names are the
 whole of what the partner needs to recognise the hybrid.
 
-**How the two writes stay correct when two arrive at once.** On every plot, the growth of
-its plants, hybrids left out, adds up to the number of check-ins of its habit. The check-in
-write restores that equality, so it needs no check beforehand and does nothing when it is
-repeated. It is one `batch()`, which D1 runs as a transaction:
+**How the two writes stay correct when two arrive at once.** The check-in write is one
+`batch()`, which D1 runs as a transaction: the check-in row, then one plant statement that
+acts only when that insert added the row (`changes() = 1`). On every plot, the growth of its
+plants, hybrids left out, therefore adds up to the number of check-ins of its habit: a
+repeat adds no row and grows nothing, and two days racing are two transactions that each
+add one day of growth to the plot. Nothing is checked beforehand, and nothing is counted over the
+garden's history: every lookup is an index seek, so a tap reads a handful of rows in year
+ten as on day one (NFR-019).
 
 ```sql
 INSERT OR IGNORE INTO checkins (habit_id, day, created_at) VALUES (:habit, :day, :now);
 
--- 1. A plant is still growing: it grows by one.
-UPDATE plants SET
-  growth = growth + 1,
-  matured_on = CASE WHEN growth = 6 THEN :today ELSE matured_on END
-WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = :plot) AND growth < 7
-  AND (SELECT COUNT(*) FROM checkins WHERE habit_id = :habit)
-    > (SELECT TOTAL(growth) FROM plants WHERE plot_id = :plot AND is_cross = 0);
-
--- 2. Otherwise a new one is planted. After step 1 has run, this adds nothing.
-INSERT INTO plants (plot_id, family, variety, planted_on)
-SELECT :plot, :family,
-  CASE (SELECT COUNT(*) FROM plants WHERE family = :family AND is_cross = 0) % 3
-    WHEN 0 THEN :variety_1 WHEN 1 THEN :variety_2 ELSE :variety_3 END,
+-- The newest plant on the plot, while it is still growing, grows by one (the row
+-- exists, so the insert becomes the update). Otherwise its id is NULL and a new
+-- plant is planted, its variety the successor of the family's newest variety
+-- (sequential and cyclic, FR-019). Nothing happens unless the insert above added a row.
+INSERT INTO plants (id, plot_id, family, variety, planted_on)
+SELECT
+  (SELECT id FROM plants
+    WHERE id = (SELECT MAX(id) FROM plants WHERE plot_id = :plot) AND growth < 7),
+  :plot, :family,
+  CASE (SELECT variety FROM plants WHERE family = :family AND is_cross = 0
+        ORDER BY id DESC LIMIT 1)
+    WHEN :variety_1 THEN :variety_2 WHEN :variety_2 THEN :variety_3 ELSE :variety_1 END,
   :day
-WHERE (SELECT COUNT(*) FROM checkins WHERE habit_id = :habit)
-    > (SELECT TOTAL(growth) FROM plants WHERE plot_id = :plot AND is_cross = 0);
+WHERE changes() = 1
+ON CONFLICT (id) DO UPDATE SET
+  growth = growth + 1,
+  matured_on = CASE WHEN growth = 6 THEN :today ELSE matured_on END;
 ```
 
-`:today` is the garden's current date (R-24). A push for a bloom is due when statement 1
-changed a row, took the plant to growth 7, and the plant is now in bloom and in flower. A
+`:today` is the garden's current date (R-24). A push for a bloom is due when the plant
+statement took the plant to growth 7, and the plant is now in bloom and in flower. A
 bud held by winter and a plant out of season send none (FR-071). The cross is one statement. No row added, or
 a unique-index error, is the `409`:
 
@@ -2373,7 +2380,8 @@ WHERE (SELECT growth FROM plants WHERE plot_id = :plot ORDER BY id DESC LIMIT 1)
 the cross endpoint. Nothing else writes it. No row is ever deleted from it (R-11).
 
 **Indexes.** `plants` is read by `plot_id` (the garden render) and by
-`(family, matured_on)` (the cross-invitation query), so add an index on each. Add one
+`(family, matured_on)` (the cross-invitation query), so add an index on each. The check-in write finds the family's newest
+plant through an index on `(family, id)` limited to `is_cross = 0`. Add one
 **unique** index on `(family, variety)` limited to `is_cross = 1`. It answers the cross
 uniqueness check and makes a second identical hybrid impossible (FR-019d).
 
