@@ -11,6 +11,7 @@
 @source not "../../.claude";
 @source not "../../*.md";
 @source not "../../worker-configuration.d.ts";
+@source not "../../scripts";
 @source not "../worker";
 @source not "./dev";
 @source not "../../tests";

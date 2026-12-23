@@ -23,8 +23,12 @@ export function App({ store }: { store: OwnerStore }) {
     return <AccessScreen store={store} screen={screen} />;
   }
   if (screen.name === "garden") {
-    const record = (habitId: string) => void store.recordHabit(habitId);
-    return <GardenScreen screen={screen} online={online} onTap={record} onRetry={record} />;
+    const record = async (habitId: string) => {
+      await store.recordHabit(habitId);
+      const after = store.getSnapshot();
+      return after.name === "garden" && after.writeFailed !== habitId;
+    };
+    return <GardenScreen screen={screen} online={online} onTap={record} />;
   }
 
   return (

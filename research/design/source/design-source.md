@@ -117,7 +117,7 @@ Hue never changes between themes. Only lightness and chroma move, and they move 
 | The accent | `#006a6a` | `#37a8a8` | The same teal, two lightnesses. |
 | Text primary | `#190e03` | `#f4f0e6` | Wood ink by day; paper-white by night. |
 
-**Which theme is on screen is the clock's decision.** On page load the store reads the owner's local time (FRD R-24's timezone) and picks one of four lighting bands (§3.10). The morning and day bands write `data-theme="light"`; the golden and night bands write `data-theme="dark"`. The choice is made once and never changes while the page is open — there is no timer, no re-check and no polling (invariant 1). The partner's page uses the partner's own device clock, because the band is a property of the viewer's evening, not of hers.
+**Which theme is on screen is the clock's decision.** On page load the page reads the local time of the device it is on and picks one of four lighting bands (§3.10). The morning and day bands write `data-theme="light"`; the golden and night bands write `data-theme="dark"`. The choice is made once and never changes while the page is open — there is no timer, no re-check and no polling (invariant 1). The partner's page uses the partner's own device clock, because the band is a property of the viewer's evening, not of hers.
 
 **Why the clock and not a fixed dark default.** Habit research §7.5 asked for a dark default because she uses this on a phone, often at night **[SOURCED 1]**. That still holds — at night the page *is* dark. But the owner's review found the dark-by-default yard gloomy by day. Following the clock keeps the night use case and gives the daytime yard its daylight.
 
@@ -277,7 +277,7 @@ FRD R-13 makes the season change **two** things: which plant families are in flo
 |---|---|---|
 | `spring` | Fresh grass with small wildflowers in the lawn | Wildflower clumps at the path's edge |
 | `summer` | Lush, deep grass | None: summer is the yard as drawn |
-| `autumn` | Golden grass — the lawn borrows the sand ramp — and fallen leaves on the path | Leaf piles by the posts |
+| `autumn` | Grass turning gold — green, with blades from the sand and lantern ramps — and fallen leaves on the path | Leaf piles by the posts |
 | `winter` | Frost-pale grass | Snow caps on the roofs, the lantern posts, the planks and the bench |
 
 **What changes and what does not.** The ground, the path and the props change. The **plants do not** — a bloom in winter is the same bloom as in summer, and nothing withers, freezes or dies. **The accent does not** — `--color-brand` is identical in all four seasons. **[INFERENCE]** A season that dimmed the plants would dim the reward.
@@ -1016,7 +1016,7 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 **She follows the scroll, never in real time.** While the yard is scrolling she stands still. When scrolling stops she walks along the path to the row nearest the middle of the viewport, at a fixed walking pace, so a long scroll is a short stroll. **When she taps a plot**, the plant answers at once (§6.3, FR-021) and the figure then walks to that plot and waters it; the write does not wait for her, and her walk is never a loading indicator.
 
-**When she is off screen, the yard shows she is coming.** If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small `.figure__coming` element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It shows a round paper bubble (`--color-sand-50` paper, a `--color-wood-700` rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two brown footprint dots (`--color-wood-700`) in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is `placed`, so she is never off screen walking and the indicator never shows.
+**When she is off screen, the yard shows she is coming.** If a walk starts with her above or below the viewport — a long scroll, or a tap on a plot she is far from — a small `.figure__coming` element is pinned near the viewport's top or bottom edge — inset 4 art px from it, plus the safe-area inset, so it never touches the screen's frame — on the path, on the side she is walking in from. It lies above the tint, on the path's own line. It shows a round paper bubble (`--color-sand-50` paper, a `--color-wood-700` rim) with her face in it — her hair, eyes, cheeks and rose mouth — and a short tail pointing at the edge she is coming from, plus two brown footprint dots (`--color-wood-700`) in the sand between the bubble and the middle of the screen, alternating in time with her walk cycle. It disappears the moment any of her is on screen, and when she arrives. It is drawn from her own sheet, so it is unmistakably her face; it is not an arrow, a counter or a glow, and it carries no text. Under reduced motion she is `placed`, so she is never off screen walking and the indicator never shows.
 
 **At night the bubble carries her lantern.** In the night band the frames come from her lantern sheet: the paper is `--color-lantern-100`, warm as if lamplit; her lit hand lantern sits in the bubble's lower right beside her face; and the footprints are `--color-lantern-300` so they read on the dark path. The bubble lives outside the yard's tint layer, so it is never darkened, and her lantern lights the bubble the way a lamp lights the yard: the same core, halo and downward pool (§6.27), centred on the lantern in the bubble, on a screen-blended element laid over it. No filter touches the sprite (NFR-012).
 
@@ -1109,12 +1109,12 @@ The board is `season-sign.png` (32 × 32 art px, one blank board; the season's f
 
 **Purpose.** A view-only control for checking the yard in every band and season, and every plant at every stage, without changing the device clock or the garden's data.
 **Used by.** SC-01 and the owner's other screens, in local and staging builds only (stack decision D16); never present in a production bundle, and never on SC-04 or any other `/g/` page.
-**Anatomy.** A `Dev menu` button fixed to the bottom right corner opens a small panel, at most half the screen high, with two parts. **Light band** is a row of pills (`as loaded` · `morning` · `day` · `golden` · `night`): a choice rewrites `data-band` and `data-theme` on `<html>`, and `as loaded` hands the page back to the app. **Plant stages** shows every family and variety at `seedling`, `sprout`, `bud` and `bloom`, drawn from the shared definitions and the same sprite sheets as the yard. A **season** row (`spring` · `summer` · `autumn` · `winter`, rewriting `data-season` on the canvas) belongs here too and is not built yet.
+**Anatomy.** A `Dev menu` button fixed to the bottom right corner opens a small panel, at most half the screen high, with three parts. **Light band** is a row of pills (`as loaded` · `morning` · `day` · `golden` · `night`): a choice rewrites `data-band` and `data-theme` on `<html>`, and `as loaded` hands the page back to the app. **Plant stages** shows every family and variety at `seedling`, `sprout`, `bud` and `bloom`, drawn from the shared definitions and the same sprite sheets as the yard. Between them, a **Season** row (`as loaded` · `spring` · `summer` · `autumn` · `winter`) rewrites `data-season` on the canvas, which changes the lawn and the path and nothing else.
 **Variants.** `closed` · `open`.
-**States.** `default` · `focus-visible` · `selected` (the current band, in `--color-brand`).
+**States.** `default` · `focus-visible` · `selected` (the current band or season, in `--color-brand`).
 **It is not a setting.** The owner's own override is the Lighting row in Settings (§6.18), stored in `localStorage`; the picker only rewrites what the `LightingLayer` (§6.27) reads. The picker stores nothing, sends nothing and resets on reload. It has no clock shift, no chosen day, no fill and no reset: those would write to the garden (D16).
 **Gated at build time.** The component is behind `VITE_IS_DEV`, which the committed `.env.staging` and `.env.development` files set to `true` and `.env.production` sets to `false`, so a production build tree-shakes it out; `scripts/check-prod-bundle.sh` checks the production bundle for its class name.
-**Accessibility.** The band row is a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall and wide. The button carries `aria-expanded`. The panel names plants, never habits (NFR-011).
+**Accessibility.** The band and season rows are each a `radiogroup` with a visible label; each pill is a `radio` at least 44 CSS px tall and wide. The button carries `aria-expanded`. The panel names plants, never habits (NFR-011).
 
 ---
 
@@ -1365,7 +1365,7 @@ Every user-visible string this design ships, in one place. **The build asserts t
 | Sharing | `A new link replaces any earlier one.` | SC-03 |
 | Preferences | `Off by default. Turn it on for the sound of planting.` | SC-03 |
 | Preferences | `Lighting` · `Follow the clock` · `Always day` · `Always night` | SC-03 |
-| Dev mode | `Dev menu` · `Developer menu` · `Light band` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 and the owner's other screens (local and staging builds) |
+| Dev mode | `Dev menu` · `Developer menu` · `Light band` · `Season` · `as loaded` · `morning` · `day` · `golden` · `night` · `spring` · `summer` · `autumn` · `winter` | SC-01 and the owner's other screens (local and staging builds) |
 | Dev mode | `Plant stages` · `foxglove, purple` (each family and variety) · `seedling` · `sprout` · `bud` · `bloom` | SC-01 and the owner's other screens (local and staging builds) |
 | Export | `Last export 19 December` · `128 plants, 412 check-ins` | SC-03 |
 | Export, expanded | `The export never contains your passphrase, your tokens, or your notification address.` | SC-03/export-info |
@@ -1699,33 +1699,34 @@ SC 3.3.1 requires that "if an input error is automatically detected, the item th
 
 ### 11.2 The sprite sheet structure
 
-**Each plant's four growth stages are one 128 × 32 PNG, four 32 × 32 frames in a row.** The scene is a small set of sheets drawn once, with the season carried by four ground sheets and a props sheet.
+**Each plant's four growth stages are one 128 × 32 PNG, four 32 × 32 frames in a row.** The scene is a small set of sheets drawn once, with the season carried by four ground sheets, the path's four columns and a props sheet.
 
 | Sheet | Count | Layout | Size | Notes |
 |---|---|---|---|---|
 | `<family>-<variety>.png` | 18 | 4 frames, 32 × 32 | 128 × 32 | Six core families × three varieties; seedling, sprout, bud, bloom |
 | `<family>-hybrid-<pair>.png` | 36 | 4 frames, 32 × 32 | 128 × 32 | The 36 unordered variety pairs, generated from the family art (§11.5) |
 | `perennial-<variety>.png` | 3 | 4 frames, 32 × 32 | 128 × 32 | The bonus family |
-| `plot-soil.png` | 1 | 4 frames, 40 × 32 | 160 × 32 | In order: tilled, watered with glints, wild grass and stake (locked), the wildflower ring (an overlay for in flower) |
-| `ground-<season>.png` | 4 | 8 tiles, 32 × 32 | 256 × 32 each | Lawn, lawn variants, path, path edges; one sheet per season |
+| `plot-soil.png` | 1 | 4 frames × 6 rows, 40 × 32 | 160 × 192 | One row per bed, so no two ragged edges match. In order: tilled, watered with glints, wild grass and stake (locked), the wildflower ring (an overlay for in flower) |
+| `ground-<season>.png` | 4 | 1 tile | 64 × 64 each | One seamless lawn tile per season |
+| `path.png` | 1 | 4 columns, 22 × 72 | 88 × 72 | The sand path, one column per season, repeating downward |
 | `house.png` | 1 | 2 frames | 256 × 80 | Windows dark, windows lit |
-| `porch.png` | 1 | 2 frames, 48 × 48 | 96 × 48 | Porch, bench, railing; lamp dark, lamp lit |
-| `doghouse.png` | 1 | 1 frame | 48 × 32 | With a flower box; no bowl, name or lead |
+| `porch.png` | 1 | 2 frames, 52 × 52 | 104 × 52 | Porch, bench, railing; lamp dark, lamp lit |
+| `doghouse.png` | 1 | 1 frame | 44 × 42 | With a flower box; no bowl, name or lead |
 | `lantern-post.png` | 1 | 3 frames, 16 × 48 | 48 × 48 | Unlit, lit, lit bright (the pulse) |
 | `name-plank.png` | 1 | nine-slice | 32 × 16 | The plank board behind the habit's name |
 | `season-sign.png` | 1 | 1 frame | 32 × 32 | A blank board; the season's word is real text |
 | `collection-note.png` | 1 | 1 frame | 32 × 32 | Paper, pin, twine |
 | `season-props.png` | 1 | 8 props, 32 × 32 | 256 × 32 | Wildflowers, leaf piles, snow caps |
 | `cross-ring.png` | 1 | 3 frames, 32 × 32 | 96 × 32 | The twine loop on a plot's lantern post |
-| `owner-avatar.png` | 1 | 21 frames, 16 × 32 | 336 × 32 | Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the four coming frames (bubble with tail up, bubble with tail down, footprints × 2) |
+| `owner-avatar.png` | 1 | 21 frames, 16 × 32 | 336 × 32 | Idle, blink, walk down, up and sideways (mirrored for the other side), watering, the four coming frames (bubble and footprints: tail up on either foot, tail down on either foot) |
 | `owner-avatar-lantern.png` | 1 | 21 frames, 16 × 32 | 336 × 32 | The same moves with a hand lantern, watering included, and the four night coming frames |
 | `partner-avatar.png` | 1 | 5 frames, 16 × 32 | 80 × 32 | Seated, blink, mug lift, sip |
 
-**Total: 74 sprite sheets** (57 plant sheets and 17 scene sheets). Each is a palette-indexed PNG and each plant sheet is loaded **lazily** — the owner never downloads a perennial sheet until she has a bonus plant, and never a hybrid's sheet until the hybrid exists. The scene sheets load with the yard.
+**Total: 75 sprite sheets** (57 plant sheets and 18 scene sheets). Each is a palette-indexed PNG and each plant sheet is loaded **lazily** — the owner never downloads a perennial sheet until she has a bonus plant, and never a hybrid's sheet until the hybrid exists. The scene sheets load with the yard.
 
 **The frame order within a plant sheet is fixed**: `seedling`, `sprout`, `bud`, `bloom`, left to right. FRD R-01 fixes the four names and their order, so the sprite frame index *is* the stage index.
 
-**The base line.** Every plant sprite is authored with its base on the **bottom 2 px** of the tile and centred horizontally, so placing it on a soil patch needs no per-sprite offsets: one position serves them all (§6.3). **[INFERENCE]** The stem's base must be the same pixel row in all 57 plant sheets, or the plants will look like they stand at different depths.
+**The base line.** Every plant sprite stands on a soil mound in the **bottom 2 px** of the tile, its stem in the middle, so placing it on a soil patch needs no per-sprite offsets: one position serves them all (§6.3). **[INFERENCE]** The stem's base must be the same pixel row in all 57 plant sheets, or the plants will look like they stand at different depths.
 
 **Dropped from the first pass.** The pixel-font atlas (§11.4), the bordered plot-bed strip and the ground gradient strip.
 
@@ -1844,16 +1845,17 @@ hybridColour(a, b):
 | Family × variety sheets | 21 | ~3.5 KB | **74 KB** | — |
 | Hybrid sheets | 36 | ~3.5 KB | **126 KB** | — |
 | Ground sheets | 4 | ~6 KB | **24 KB** | — |
+| `path.png` | 1 | ~1 KB | **1 KB** | — |
 | `house.png` | 1 | ~10 KB | **10 KB** | — |
 | Figure sheets (owner, owner with lantern, partner) | 3 | 5.5 + 5.5 + 2 KB | **13 KB** | — |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | **10 KB** | — |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6 – 1.5 KB | **6.6 KB** | — |
-| **Sprite subtotal** | **74** | — | **≈ 264 KB** | **12.9 % of 2 MB** |
+| **Sprite subtotal** | **75** | — | **≈ 265 KB** | **12.9 % of 2 MB** |
 | Audio: planting, watering, blooming | 3 | ~4 KB | **12 KB** | — |
-| **Total sprites + audio** | **77** | — | **≈ 276 KB** | **13.5 % of 2 MB** |
+| **Total sprites + audio** | **78** | — | **≈ 277 KB** | **13.5 % of 2 MB** |
 | Largest single asset | — | — | **`house.png`, ~10 KB** | **5 % of the 200 KB per-file cap** |
 
-**Projected total: 276 KB**
+**Projected total: 277 KB**
 
 **[INFERENCE]** The estimates are computed from pixel counts, and the build checks the sum and the ceiling:
 
@@ -1862,23 +1864,24 @@ A palette-indexed PNG of hand-drawn pixel art with large flat regions
 compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
   plant sheet   128 × 32 =  4 096 px  →  ~3.5 KB   × 57  = 200 KB
-  ground sheet  256 × 32 =  8 192 px  →  ~6 KB     ×  4  =  24 KB
+  ground sheet   64 × 64 =  4 096 px  →  ~6 KB     ×  4  =  24 KB
+  path           88 × 72 =  6 336 px  →  ~1 KB     ×  1  =   1 KB
   house         256 × 80 = 20 480 px  →  ~10 KB    ×  1  =  10 KB
   figures       336/336/80 × 32       →  13 KB     ×  3  =  13 KB
   soil, porch, props                  →  10 KB     ×  3  =  10 KB
   six small props                     →  6.6 KB    ×  6  =   6.6 KB
   ─────────────────────────────────────────────────────────────
-  74 sheets                                              ≈ 264 KB
+  75 sheets                                              ≈ 265 KB
   3 sounds × 4 KB                                        =  12 KB
   ─────────────────────────────────────────────────────────────
-  TOTAL                               ≈ 276 KB of 2 048 KB → 13.5 %
+  TOTAL                               ≈ 277 KB of 2 048 KB → 13.5 %
 ```
 
 **The headroom is still large, and the redesign spent some of it.** The first pass projected 152 KB; the farmyard's house, ground sets, figures and props roughly double that, and it is still under a seventh of the ceiling. **[INFERENCE]** Habit research §11 calls the pixel art the highest-cost risk **[SOURCED 1]**, and the arithmetic says again that the *budget* is not the risk; **the risk is that the art is not charming enough**. Spend any further headroom on frames and detail, not on a bigger canvas.
 
 **The sprite palette constraint (NFR-009).** Every sheet is palette-indexed and draws from **one shared master palette of at most 64 colours**, plus the 36 computed hybrid petal colours (§11.5) — the eight ramp families' steps, the variety colours, her and his clothing and hair, and the near-blacks and near-whites used for outlines and highlights. **The build decodes every PNG and scans its palette for `#000000`, `#FFFFFF` and `#FF0000`, and fails if any is present.** One shared palette keeps the whole yard in one hand: every plant, wall and figure is drawn from the same crayons.
 
-**NFR-005's JavaScript budget is not touched by any of this.** The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is a CSS `steps()` animation on a sprite sheet plus a position written once per walk, not a per-frame script loop.
+**NFR-005's JavaScript budget is not touched by any of this.** The sheets are fetched by a fixed URL pattern, decoded by the browser, and positioned by CSS. There is no canvas, no sprite-atlas packer and no runtime image compositing in the client (§11.7). The figure's walk is the one per-frame script: while she walks, and only then, one `requestAnimationFrame` callback writes her whole-pixel position and her frame. Standing still, nothing runs.
 
 ### 11.7 The canvas architecture, under NFR-013
 
@@ -1903,7 +1906,7 @@ compresses to roughly 0.7 bytes/pixel at the shared 64-colour palette.
 
 **[INFERENCE]** A full re-layout of about 100 nodes is far inside 16 ms on the reference phone, and the 150-plant case at 1,050 nodes is still inside 50 ms. **There is no worker and no virtualised list**: twelve fixed plots, one short vertical scroll, no atlas maths, no per-frame script.
 
-**The figure's walk is not main-thread work.** A walk sets the figure's destination once, and a CSS animation steps its sprite frames and its position in whole art pixels; the compositor runs it. The scroll-end that starts a walk is one `scrollend` listener on the yard, registered in a ref callback (no effect hook, invariant 14). **No timer** drives it.
+**The figure's walk is a small amount of main-thread work, only while she walks.** One `requestAnimationFrame` callback writes her whole-pixel position and her frame as custom properties on her own element, and it stops the moment she arrives. A walk starts 160 ms after the last `scroll` event, because Safari only gained `scrollend` recently; the listener is registered in a ref callback (no effect hook, invariant 14). **No interval** runs, and nothing runs while she stands still.
 
 **The season and the band are set once per page load.** Each is one attribute on the canvas and one style recalculation of the yard; the plant sprites do not change with either.
 

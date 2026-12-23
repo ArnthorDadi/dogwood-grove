@@ -665,9 +665,9 @@
     /* The yard scrolls vertically and never horizontally (NFR-025). `clip`,
        not `hidden`: `hidden` would make this a scroll container. */
     overflow-x: clip;
-    /* The season's ground tiles repeat to fill any width. */
+    /* The season's lawn, a 64 px tile, repeats to fill any width. */
     background-image: var(--yard-ground);
-    background-size: calc(32 * var(--px)) calc(32 * var(--px));
+    background-size: calc(64 * var(--px)) calc(64 * var(--px));
     image-rendering: pixelated;
   }
 
@@ -834,8 +834,8 @@
   }
 
   /* The figures. 16 × 32 art px frames, stepped through by background
-     position. The store sets a destination once; a CSS animation steps the
-     position there in whole art pixels, never a fractional translate. */
+     position. Hers moves in whole art pixels, never a fractional translate,
+     and only while she walks. */
   .figure {
     width: calc(16 * var(--px));
     height: calc(32 * var(--px));

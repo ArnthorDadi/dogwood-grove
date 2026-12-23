@@ -1,5 +1,5 @@
 // The sprite manifest of docs/SPRITE-BRIEF.md §1.1–§1.2: every sheet's file
-// name, size and frame count. 57 plant sheets and 17 scene and utility sheets.
+// name, size and frame count. 57 plant sheets and 18 scene and utility sheets.
 
 import { VARIETY_ORDER } from "../../src/shared/definitions/plots.ts";
 
@@ -49,14 +49,15 @@ const hybrids = CORE_FAMILIES.flatMap((family) => {
 /** Sprite brief §1.2. */
 /** @type {Sheet[]} */
 const scene = /** @type {const} */ ([
-  ["plot-soil.png", 160, 32, 4],
-  ["ground-spring.png", 256, 32, 8],
-  ["ground-summer.png", 256, 32, 8],
-  ["ground-autumn.png", 256, 32, 8],
-  ["ground-winter.png", 256, 32, 8],
+  ["plot-soil.png", 160, 192, 24],
+  ["ground-spring.png", 64, 64, 1],
+  ["ground-summer.png", 64, 64, 1],
+  ["ground-autumn.png", 64, 64, 1],
+  ["ground-winter.png", 64, 64, 1],
+  ["path.png", 88, 72, 4],
   ["house.png", 256, 80, 2],
-  ["porch.png", 96, 48, 2],
-  ["doghouse.png", 48, 32, 1],
+  ["porch.png", 104, 52, 2],
+  ["doghouse.png", 44, 42, 1],
   ["lantern-post.png", 48, 48, 3],
   ["name-plank.png", 32, 16, 1],
   ["season-sign.png", 32, 32, 1],
@@ -74,5 +75,5 @@ const scene = /** @type {const} */ ([
   kind: /** @type {const} */ ("scene"),
 }));
 
-/** All 74 sheets. */
+/** All 75 sheets. */
 export const MANIFEST = [...plants, ...hybrids, ...scene];

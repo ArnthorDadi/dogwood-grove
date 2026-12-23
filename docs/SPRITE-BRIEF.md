@@ -15,14 +15,16 @@ planks, the collection note — is real DOM text laid over a sprite.
 
 **Why this is written down.** The research calls the pixel art the highest-cost
 risk in the project (habit research §11). The arithmetic in §5 says the
-*budget* is not the risk — roughly 276 KB against a 2 MB ceiling — so the risk
+*budget* is not the risk — roughly 277 KB against a 2 MB ceiling — so the risk
 is that the art is not charming enough, and that risk is not measurable in
 kilobytes. The only way to find out cheaply is the **real-art prototype gate**
 (§6). No production run of the remaining real sheets starts until that gate passes.
 
 **Placeholders first, real art last (owner decision, 2026-12-20).** The app is
-built against **programmatic placeholder sheets** (§6.0) that obey every hard rule
-in §2: names, dimensions, frame order, stage heights, palette. The real art
+built against **programmatic placeholder sheets** (§6.0) that obey the hard rules
+in §2: names, dimensions, frame order, stage heights, palette. Since 2026-12-23
+the placeholders carry the loop prototype's art (owner decision), so the app looks
+like the prototype while it is built. They are still placeholders. The real art
 replaces them file for file as the **last step of M4, before the reveal**
 ([`MILESTONES.md`](MILESTONES.md)). Because the files are drop-in replacements, no
 code changes when the real art lands. Dogwood Grove is a surprise, so she never
@@ -33,7 +35,7 @@ comes in M5.
 
 ## 1. What is being made
 
-**74 sprite sheets and 3 sounds**: 57 plant sheets and 17 scene and utility
+**75 sprite sheets and 3 sounds**: 57 plant sheets and 18 scene and utility
 sheets. Every sheet is a palette-indexed PNG (8-bit) with a transparent
 background. Plants are authored on a **32 × 32 px tile**; scene sheets use the
 frame sizes in §1.2.
@@ -98,27 +100,28 @@ outline shade. The 36 files are generated; see §3.3 for the formula. They still
 exist in the manifest and the asset budget (their measured size counts toward
 NFR-006).
 
-### 1.2 Scene and utility sheets — 17
+### 1.2 Scene and utility sheets — 18
 
 | # | File | Size | Frames | Notes |
 |---|---|---|---|---|
-| 1 | `plot-soil.png` | 160 × 32 | 4 × 40 × 32 | Order: `tilled`, `watered`, `wild`, `wildflower-ring` (§3.4). |
-| 2 | `ground-spring.png` | 256 × 32 | 8 × 32 × 32 | 4 seamless grass tiles, then 4 path tiles (§3.5). |
-| 3 | `ground-summer.png` | 256 × 32 | 8 × 32 × 32 | As above. |
-| 4 | `ground-autumn.png` | 256 × 32 | 8 × 32 × 32 | As above. |
-| 5 | `ground-winter.png` | 256 × 32 | 8 × 32 × 32 | As above. |
-| 6 | `house.png` | 256 × 80 | 2 × 128 × 80 | `day`, `windows-lit`. The door opens Settings. |
-| 7 | `porch.png` | 96 × 48 | 2 × 48 × 48 | `day`, `lamp-lit`. Bench included. |
-| 8 | `doghouse.png` | 48 × 32 | 1 | Cozy scenery (§3.6). |
-| 9 | `lantern-post.png` | 48 × 48 | 3 × 16 × 48 | `unlit`, `lit`, `lit-pulse`. |
-| 10 | `name-plank.png` | 32 × 16 | 1 | Low wooden plank in front of a plot; the habit name is DOM text. |
-| 11 | `season-sign.png` | 32 × 32 | 1 | Small sign on the house; the season word is DOM text. |
-| 12 | `collection-note.png` | 32 × 32 | 1 | Paper note on the porch; "View collection" / "Today in the garden" is DOM text. |
-| 13 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
-| 14 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied around a plot's lantern post, in three states (design §6.10). |
-| 15 | `owner-avatar.png` | 336 × 32 | 21 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 4 (face bubble with tail up, face bubble with tail down, footprints × 2) (§3.7). |
-| 16 | `owner-avatar-lantern.png` | 336 × 32 | 21 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, watering × 3, holding a hand lantern; coming × 4 at night (lantern bubble with tail up, with tail down, lantern-lit footprints × 2). |
-| 17 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
+| 1 | `plot-soil.png` | 160 × 192 | 24 × 40 × 32 | Four across: `tilled`, `watered`, `wild`, `wildflower-ring`; six rows, one per bed (§3.4). |
+| 2 | `ground-spring.png` | 64 × 64 | 1 | One seamless lawn tile (§3.5). |
+| 3 | `ground-summer.png` | 64 × 64 | 1 | As above. |
+| 4 | `ground-autumn.png` | 64 × 64 | 1 | As above. |
+| 5 | `ground-winter.png` | 64 × 64 | 1 | As above. |
+| 6 | `path.png` | 88 × 72 | 4 × 22 × 72 | The sand path: `spring`, `summer`, `autumn`, `winter`. Each repeats downward (§3.5). |
+| 7 | `house.png` | 256 × 80 | 2 × 128 × 80 | `day`, `windows-lit`. The door opens Settings. |
+| 8 | `porch.png` | 104 × 52 | 2 × 52 × 52 | `day`, `lamp-lit`. Bench included. |
+| 9 | `doghouse.png` | 44 × 42 | 1 | Cozy scenery (§3.6). |
+| 10 | `lantern-post.png` | 48 × 48 | 3 × 16 × 48 | `unlit`, `lit`, `lit-pulse`. |
+| 11 | `name-plank.png` | 32 × 16 | 1 | Low wooden plank in front of a plot, a nine-slice with 2 px edges; the habit name is DOM text. |
+| 12 | `season-sign.png` | 32 × 32 | 1 | Small sign on the house; the season word is DOM text. |
+| 13 | `collection-note.png` | 32 × 32 | 1 | Paper note on the porch; "View collection" / "Today in the garden" is DOM text. |
+| 14 | `season-props.png` | 256 × 32 | 8 × 32 × 32 | Spring flowers × 2, autumn leaves × 2, winter snow caps × 4 (roof edge, post cap, plank, bench). |
+| 15 | `cross-ring.png` | 96 × 32 | 3 × 32 × 32 | The twine loop tied around a plot's lantern post, in three states (design §6.10). |
+| 16 | `owner-avatar.png` | 336 × 32 | 21 × 16 × 32 | Walk down × 4, walk up × 4, walk side × 4, idle × 2 (blink), water × 3, coming × 4 (face bubble with footprints: tail up on either foot, tail down on either foot) (§3.7). |
+| 17 | `owner-avatar-lantern.png` | 336 × 32 | 21 × 16 × 32 | Walk down / up / side × 4 each, idle × 2, watering × 3, holding a hand lantern; coming × 4 at night (the same, lantern-lit). |
+| 18 | `partner-avatar.png` | 80 × 32 | 5 × 16 × 32 | Seated idle × 2 (blink), sip × 3 (§3.8). |
 
 The side walk is drawn facing one way and mirrored in CSS for the other
 (`scale(-1, 1)` is an integer transform, so NFR-012 holds).
@@ -151,17 +154,18 @@ ever the only channel for an event.
 
 1. **Plant tile**: 32 × 32 px, unchanged. **Plot frame**: 40 × 32 px, the plant
    tile overhanging a soil patch of about 34 × 26 px. **Avatar frame**:
-   16 × 32 px. Ground tiles: 32 × 32 px. Other scene sheets use the sizes in §1.2.
+   16 × 32 px. Lawn tiles: 64 × 64 px. Other scene sheets use the sizes in §1.2.
 2. **Frame order** for plants: `seedling`, `sprout`, `bud`, `bloom`, left to
    right. Fixed by FRD R-01. Every other sheet uses the order in §1.2.
 3. **Stage heights** (design §11.1, measured): the four stages of a plant are
    **8, 14, 20 and 26 px tall** at 32 px — each stage at least 6 px taller than
    the last, so the stage reads as a silhouette change and not only a colour
-   change.
-4. **Base line**: the stem's base sits on the **bottom 2 px of the tile**
-   (design §11.2). Exactly the same pixel row in every sheet and every frame —
+   change. The height is counted above the soil mound (rule 4).
+4. **Base line**: the plant stands on a soil mound in the **bottom 2 px of the
+   tile** (design §11.2), the same mound in every frame. Exactly the same pixel row in every sheet and every frame —
    the plants must not look like they stand at different depths.
-5. **Horizontal centre**: every plant is horizontally centred in its tile.
+5. **Horizontal centre**: every stem stands in the middle of its tile (column 15
+   of 0–31, the middle of the mound). Leaves and heads may lean.
 6. **Colour outlines, never black.** Every outline is a darker shade of the
    shape's own hue. No `#000000` outline, no near-black keyline around
    everything. Petals keep a dark edge on the shadow side (owner decision,
@@ -270,7 +274,7 @@ sheet and a few props from `season-props.png`:
 |---|---|---|
 | Spring | Fresh grass with small wildflowers in the lawn | Spring flowers × 2 |
 | Summer | Lush, deep grass | — |
-| Autumn | Golden grass | Leaves on the path × 2 |
+| Autumn | Green grass turning gold | Leaves on the path × 2 |
 | Winter | Frost-pale grass | Snow caps on the roof edge, post caps, planks and bench |
 
 Light is not seasonal: it follows the clock (morning, day, golden hour, night)
@@ -283,7 +287,7 @@ and is applied as a tint over the whole scene (design §3, §8).
 ### 3.1 Plant sheets (`<family>-<variety>.png`, 18 + 3; and hybrids, 36)
 
 - 128 × 32 px, 4 frames, frame order fixed.
-- Stage heights 8 / 14 / 20 / 26 px; stem base on the bottom 2 px row; centred.
+- Stage heights 8 / 14 / 20 / 26 px above the 2 px soil mound; stem centred.
 - One plant per plot: the plant stands near the middle of the plot's soil patch,
   the tile's bottom edge 9 px above the bottom of the 40 × 32 frame (design §6.3).
   Soil shows around it and in front of it.
@@ -331,11 +335,12 @@ colour(a, b):
   family's order, hyphenated.
 - The 36 files are generated; no hybrid is hand-drawn.
 
-### 3.4 `plot-soil.png` (160 × 32; 4 frames of 40 × 32)
+### 3.4 `plot-soil.png` (160 × 192; 4 across, 6 down, each 40 × 32)
 
 A plot is **soil set into the grass**, Stardew-style: the soil patch's edge
 blends into the surrounding ground tile with a ragged grass fringe. No box, no
-border, no frame line, no halo.
+border, no frame line, no halo. Each of the six rows has its own ragged edge, so
+no two open beds look the same; plot n uses row (n − 1) mod 6.
 
 - **tilled** — turned soil, the empty plot waiting for a plant.
 - **watered** — the same soil in a darker shade of its own colour, with a few
@@ -350,13 +355,14 @@ in-flight write shows the `watered` frame; any pending mark is DOM (design §6).
 Plot states must be distinguishable without colour; none may look like a
 failure.
 
-### 3.5 Ground sheets (`ground-<season>.png`, 256 × 32 each)
+### 3.5 Ground sheets (`ground-<season>.png`, 64 × 64 each) and `path.png` (88 × 72)
 
-Four **seamless grass tiles** (any tile beside any other, in any order, with no
-visible seam) then four **path tiles** for the sand path that runs down the
-centre of the yard. The yard column is 120 art px wide; the ground repeats to
-fill any viewport width. Tiles are background images, not DOM sprites, and must
-tile cleanly at every integer scale.
+Each ground sheet is one **seamless lawn tile**: it repeats both ways to fill any
+viewport width, with no visible seam. `path.png` holds the sand path that runs
+down the centre of the yard, 22 px wide, one column per season; each column
+repeats downward every 72 px. The lawn and the path are separate files because a
+CSS background repeats a whole image, so a sheet with both would lay path across
+the lawn. Both are background images and must tile cleanly at every integer scale.
 
 ### 3.6 The farmhouse, porch, dog house and props
 
@@ -387,9 +393,9 @@ small rose mark, not a dark one, so she cannot read as bearded at 16 px.
 **Coming frames.** When she is walking and off screen, the yard shows that she
 is on her way: four 16 × 32 frames — a round paper bubble (sand-50 paper,
 wood-700 rim) with her face in it and a short tail pointing up (she is coming
-down the path from above), the same bubble with the tail pointing down (she is
-coming up from below), and two frames of two brown footprint dots (wood-700),
-left foot ahead and right foot ahead. The footprints sit between the bubble and the middle of the screen and alternate
+down the path from above) and the same bubble with the tail pointing down (she is
+coming up from below), each in two frames with two brown footprint dots (wood-700)
+drawn beside it: left foot ahead, then right foot ahead. The footprints sit between the bubble and the middle of the screen and alternate
 with her walk cycle. Nothing else: no arrow, no glow, no text. In the app the bubble sits 4 art px
 in from the screen edge, never touching the frame.
 
@@ -432,7 +438,7 @@ the twine is present but not focusable; there is no action attached.
 - **Production sprites**: `public/sprites/<name>.png` → URL `/sprites/<name>.png`.
 - **Production audio**: `public/audio/<name>.<ext>` → URL `/audio/<name>.<ext>`.
 - Filenames are exact and lowercase: `<family>-<variety>.png`,
-  `<family>-hybrid-<a>-<b>.png`, the three perennial files, and the 17 scene
+  `<family>-hybrid-<a>-<b>.png`, the three perennial files, and the 18 scene
   and utility files in §1.2.
 - Sheet frame order is not encoded in the filename — for a plant the frame
   index is the stage index; for every other sheet the order is the one in §1.2.
@@ -455,13 +461,14 @@ sizes are what the CI gate checks.
 | Family × variety sheets | 21 | ~3.5 KB | ~74 KB |
 | Hybrid sheets | 36 | ~3.5 KB | ~126 KB |
 | Ground sheets | 4 | ~6 KB | ~24 KB |
+| `path.png` | 1 | ~1 KB | ~1 KB |
 | `house.png` | 1 | ~10 KB | ~10 KB |
 | Avatar sheets (owner, owner with lantern, partner) | 3 | 5.5 + 5.5 + 2 KB | ~13 KB |
 | `plot-soil.png`, `porch.png`, `season-props.png` | 3 | 3 + 3 + 4 KB | ~10 KB |
 | Small props (dog house, lantern post, plank, sign, note, cross ring) | 6 | ~0.6–1.5 KB | ~6.6 KB |
-| **Sprite subtotal** | **74** | — | **≈ 264 KB** |
+| **Sprite subtotal** | **75** | — | **≈ 265 KB** |
 | Audio | 3 | ~4 KB | ~12 KB |
-| **Total** | **77** | — | **≈ 276 KB — about 13 % of 2 MB** |
+| **Total** | **78** | — | **≈ 277 KB — about 13 % of 2 MB** |
 | Largest single asset | — | — | **`house.png`, ~10 KB — 5 % of the 200 KB cap** |
 
 **Spend the headroom on more frames and finer detail, not on a bigger canvas.**
@@ -476,14 +483,24 @@ the build must scan every PNG's palette for `#000000`, `#FFFFFF` and `#FF0000`
 ### 6.0 Placeholder sheets (Stage P, during M1)
 
 A script (`scripts/placeholder-sprites.mjs`, run with `pnpm sprites`) generates
-**every sheet in the manifest** — all 74 — into `public/sprites/` as a placeholder: correct file name, size and frame count; each
-plant stage a flat silhouette at its exact height (8 / 14 / 20 / 26 px) on the
-bottom 2 px row; plot, ground, prop and avatar frames as flat shapes at their
-exact frame sizes; colours only from the token ramps (§2.1), plus the variety
-colours (§2.3) and the computed hybrid colours (§3.3) on plant sheets; no `#000000` /
-`#FFFFFF` / `#FF0000`. The placeholders must pass the §2 rules and the NFR-006
-and NFR-009 checks like real art. They need not be pretty, only correct. The
-generator needs no new dependency unless the stack research records one.
+**every sheet in the manifest** — all 75 — into `public/sprites/` as a placeholder: correct file name, size and frame count,
+each plant stage at its exact height (8 / 14 / 20 / 26 px) above the soil mound.
+The placeholders must pass the NFR-006 and NFR-009 checks like real art, and the
+generator needs no dependency.
+
+**They carry the loop prototype's art (owner decision, 2026-12-23).** The first
+placeholders were flat shapes, and the owner asked for staging to look like the
+prototype page (`docs/loop-prototype/index.html`). So its drawing code was ported
+into `scripts/sprites/`: the lawn, path, soil, house, porch, dog house, lamps, the
+six plants and both figures. Two things the prototype never had were added: each
+season's own lawn and path, and each variety's and hybrid's colours. The season
+sign, collection note, season props and cross ring are still flat shapes, because
+nothing draws them yet.
+
+Three §2 rules are left to the real art. The petal light, shadow and outline
+shades are computed from each variety's colour, so a whole set holds more than 64
+colours. Shadows on the lawn are one see-through colour, so one sheet serves four
+seasons. The perennial family has one shape for its three varieties.
 
 Each placeholder carries a PNG `tEXt` chunk, `Software` = `dogwood-grove
 placeholder`. The generator rewrites a file only when it is missing or carries
@@ -576,13 +593,13 @@ away.
 ## 7. Production order after the gate
 
 0. **Stage P** — placeholder sheets for the whole manifest, generated (§6.0),
-   during M1. The app is built and tested against these.
+   during M1, with the prototype's art since 2026-12-23. The app is built and tested against these.
 1. **Stage 0** — real foxglove family + plot soil + spring ground + the owner's
    walk cycle; gate (§6), at the end of M4.
 2. **Stage 1** — the other 15 core family-variety sheets
    (sunflower, bluebell, tomato, marigold, iris), then the 30 remaining hybrid
    sheets generated from the tint rule, then the 3 perennial sheets.
-3. **Stage 2** — the scene: the three remaining ground sheets, `house.png`,
+3. **Stage 2** — the scene: the three remaining ground sheets, `path.png`, `house.png`,
    `porch.png`, `doghouse.png`, `lantern-post.png`, `name-plank.png`,
    `season-sign.png`, `collection-note.png`, `season-props.png`,
    `cross-ring.png`, the rest of `owner-avatar.png`,
@@ -601,7 +618,7 @@ away.
       frames 40 × 32; avatar frames 16 × 32; everything else as in §1.2.
 - [ ] Frame order as fixed (`seedling`, `sprout`, `bud`, `bloom` for plants;
       §1.2 for the rest).
-- [ ] Plants: stage heights 8 / 14 / 20 / 26 px; base on the bottom 2 px row;
+- [ ] Plants: stage heights 8 / 14 / 20 / 26 px above the 2 px soil mound; stem
       centred.
 - [ ] Palette-indexed, master palette only (plus its own petal colour for a
       hybrid), transparent background, no anti-aliasing, no forbidden hexes, no

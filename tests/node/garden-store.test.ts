@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Fetch } from "../../src/client/api";
@@ -70,7 +71,11 @@ const read = (screen: Screen) =>
 
 const markup = (screen: Screen, online = true) =>
   renderToStaticMarkup(
-    GardenScreen({ screen: garden(screen), online, onTap: () => {}, onRetry: () => {} }),
+    createElement(GardenScreen, {
+      screen: garden(screen),
+      online,
+      onTap: () => Promise.resolve(true),
+    }),
   ).replaceAll("&#x27;", "'");
 
 describe("the tap shows at once, before any answer (FR-020, FR-021, FR-022)", () => {
@@ -304,13 +309,16 @@ describe("the Read bed on the garden screen (design §6.2, §7.1, §7.5; NFR-024
     ).toBe("Read. Foxglove in flower. Not yet today.");
   });
 
-  it("draws one button for the Read bed, the empty-garden note, and no other habit", async () => {
+  it("draws the six open beds with their planks, and the empty-garden note", async () => {
     const { store } = await openStore(() => new Promise(() => {}));
     const html = markup(store.getSnapshot());
     expect(html).toContain('aria-label="Read. Tilled soil. Not yet today."');
     expect(html).toContain("Tap a bed to plant something.");
-    expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).not.toContain("Exercise");
+    // Six open beds, each with its plank; the six bonus plots are only lawn.
+    expect(html.match(/class="plot"/g)).toHaveLength(6);
+    expect(html.match(/<button/g)).toHaveLength(12);
+    expect(html).toContain('aria-label="Paint. Details."');
+    expect(html).not.toContain("Tidy up");
   });
 
   it("disables the bed offline and says so quietly (FR-124)", async () => {
