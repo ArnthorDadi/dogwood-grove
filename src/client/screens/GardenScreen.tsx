@@ -5,11 +5,11 @@
  * (FR-020); the store shows the result at once and rolls it back if the write
  * fails (FR-021, FR-025).
  */
-import type { CSSProperties } from "react";
 import { HABITS } from "../../shared/definitions/habits";
 import { STAGES, isInFlower, seasonFor, stageFor } from "../../shared/garden";
 import type { GardenHabit } from "../garden-model";
 import type { Screen } from "../owner-store";
+import { art, frame } from "../sprite-frame";
 import { plotLabel, type PlotState } from "./plot-label";
 import { StateBanner } from "./StateBanner";
 
@@ -30,17 +30,6 @@ const SHOWN: ReadonlySet<string> = new Set(HABITS.slice(0, 1).map((h) => h.id));
 
 /** plot-soil.png's frames: tilled, watered, wild grass, the wildflower ring. */
 const SOIL = { tilled: 0, watered: 1, wildflowers: 3 } as const;
-
-const art = (n: number) => `calc(${n} * var(--px))`;
-
-/** One frame of a horizontal sprite sheet, scaled by the art pixel. */
-function frame(sheet: string, frameWidth: number, frames: number, index: number): CSSProperties {
-  return {
-    backgroundImage: `url(/sprites/${sheet})`,
-    backgroundSize: `${art(frameWidth * frames)} 100%`,
-    backgroundPosition: `${art(-index * frameWidth)} 0`,
-  };
-}
 
 const MOTION_CLASS = {
   sprout: "garden-sprite--sprout plot__plant--sprout",
@@ -162,6 +151,8 @@ export function GardenScreen({ screen, online, onTap, onRetry }: Props) {
           ))}
         </ol>
       </div>
+      {/* The lighting tint (design §3.10); clear until <html> carries data-band. */}
+      <div aria-hidden="true" className="yard__tint" />
     </main>
   );
 }

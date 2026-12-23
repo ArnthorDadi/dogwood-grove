@@ -119,7 +119,7 @@ install → typecheck → lint → test → build → gates → (main only) depl
 | Typecheck | `tsc --noEmit` (strict flags; NFR-016) |
 | Lint | `eslint` (zero errors; NFR-016; includes the D15 effect-hook ban) + Prettier check |
 | Test | `vitest run` — unit + `@cloudflare/vitest-plugin` integration |
-| Build | production bundle; measures the app-shell JS size (NFR-005) and asset budget (NFR-006) |
+| Build | production bundle, then `scripts/check-prod-bundle.sh` proves it holds none of the developer menu (D16); measures the app-shell JS size (NFR-005) and asset budget (NFR-006) |
 | Gates | the ten CI gates plus the FRD deterministic checks below |
 | Deploy | staging on every push to `main`, only after every earlier stage (and the e2e job) is green; production by a manual run of the "Deploy production" workflow; migrations are additive and reviewed (see §7) |
 
@@ -228,17 +228,18 @@ The scripts (see `package.json`; `AGENTS.md` § Commands has one line each):
 
 ```bash
 pnpm install
-pnpm dev          # vite build, then wrangler dev (workerd) on :8787
+pnpm dev          # staging-mode build, then wrangler dev (workerd) on :8787
 pnpm dev:ui       # Vite dev server + HMR, proxying /api to a wrangler dev on :8787
 pnpm typecheck    # wrangler types --check, then tsc --noEmit per tsconfig
 pnpm lint         # eslint (effect-hook ban included) + prettier --check
 pnpm test         # vitest run: worker project (workerd) + node project
 pnpm build        # production bundle
+pnpm build:staging  # the same plus the view-only developer menu (D16)
 pnpm gates        # content gates G1–G5, NFR-006, NFR-009, NFR-010, NFR-022, NFR-027, effect ban (§4.2.1)
 pnpm sprites      # (re)write the placeholder sprites in public/sprites/ (SPRITE-BRIEF §6.0)
 pnpm e2e          # Playwright + axe-core on the built app in wrangler dev (D14)
-pnpm deploy:staging     # build, wrangler deploy --env staging
-pnpm deploy:production  # build, wrangler deploy --env production
+pnpm deploy:staging     # build:staging, wrangler deploy --env staging
+pnpm deploy:production  # build, check the bundle, wrangler deploy --env production
 ```
 
 - **Local D1**: `wrangler d1 migrations apply <db> --local` uses the local
@@ -414,12 +415,19 @@ environments:
 ### 7.2 Routine deploy
 
 - Merge to `main` → CI green (checks and e2e) → the `deploy-staging` job applies
-  migrations to the staging D1, deploys with `--env staging`, and runs
+  migrations to the staging D1, deploys a `pnpm build:staging` build with
+  `--env staging`, and runs
   `scripts/health-check.sh` against `STAGING_URL`.
 - Production: once staging has been looked at, Actions → "Deploy production" →
   Run workflow on `main`. It refuses a commit without a successful CI run on
   `main` (checks, e2e, staging deploy), then runs the same steps against the
-  production D1 and `PRODUCTION_URL`.
+  production D1 and `PRODUCTION_URL`, with a plain `pnpm build`.
+- **The developer menu (D16, design §6.28)** is the one difference between the
+  two builds. `--mode staging` compiles it in; a plain build leaves it out, and
+  `scripts/check-prod-bundle.sh` fails CI and the production deploy if any of it
+  is there. It is view-only: a light-band override and a sheet of every plant
+  stage. `pnpm dev` leaves a staging-mode build in `dist/`, so run `pnpm build`
+  before checking the production bundle by hand.
 - **Migrations** are explicit steps, never automatic-and-destructive:
   - additive only; no `DROP TABLE`, no drop-and-recreate (G2);
   - apply before the code that needs the new column/table is deployed;

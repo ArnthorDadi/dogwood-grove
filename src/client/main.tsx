@@ -26,3 +26,8 @@ if (root) {
     </StrictMode>,
   );
 }
+
+// D16: a literal at build time, so the production bundle has no menu chunk.
+if (__DEV_MENU__) {
+  void import("./dev/mount").then((menu) => menu.mountDevMenu());
+}

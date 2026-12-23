@@ -25,6 +25,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      # D16: the developer menu is on staging only.
+      - run: scripts/check-prod-bundle.sh
       - run: pnpm gates
 
   # D14: the browser checks, with axe-core, on the built app in the real runtime.
@@ -60,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: pnpm build
+      - run: pnpm build:staging
       # Additive migrations only (G2), applied before the code that needs them.
       - run: pnpm exec wrangler d1 migrations apply DB --remote --env staging
         env:

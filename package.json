@@ -8,7 +8,7 @@
     "node": ">=22.19"
   },
   "scripts": {
-    "dev": "vite build && wrangler dev",
+    "dev": "pnpm build:staging && wrangler dev",
     "dev:ui": "vite",
     "typecheck": "wrangler types --check && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.node.json --noEmit",
     "types": "wrangler types",
@@ -16,11 +16,12 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "build": "vite build",
+    "build:staging": "vite build --mode staging",
     "e2e": "playwright test",
     "gates": "node --disable-warning=ExperimentalWarning scripts/gates.mjs",
     "sprites": "node scripts/placeholder-sprites.mjs",
-    "deploy:staging": "vite build && wrangler deploy --env staging",
-    "deploy:production": "vite build && wrangler deploy --env production",
+    "deploy:staging": "pnpm build:staging && wrangler deploy --env staging",
+    "deploy:production": "pnpm build && scripts/check-prod-bundle.sh && wrangler deploy --env production",
     "prepare": "husky"
   },
   "dependencies": {

@@ -1853,6 +1853,12 @@ CREATE TABLE access (
 <td>External state is read through <code>useSyncExternalStore</code> (the store, online status, media queries); DOM work happens in event handlers or ref callbacks (with React 19 ref cleanup); the initial fetch starts in the store module, outside React. Enforced by ESLint (<code>no-restricted-imports</code> and <code>no-restricted-syntax</code> for <code>React.useEffect</code>-style access), the gate script and a Claude Code hook.</td>
 <td>Forecloses effect-based synchronisation, the usual home of polling and stale-closure bugs. An exception needs a recorded decision first. Libraries may use effects internally; the ban covers this repository's code.</td>
 </tr>
+<tr>
+<td><strong>D16</strong></td>
+<td><strong>A view-only developer menu on staging and local builds, never in production.</strong> <em>Decided by the owner, 23 December 2026.</em></td>
+<td>The menu (design §6.28) overrides the light band and shows every plant sheet at every stage. It only changes what this page draws: it stores nothing, calls no endpoint and never opens on the partner's <code>/g/</code> pages. It is decided at build time: <code>vite build --mode staging</code> and the Vite dev server set the <code>__DEV_MENU__</code> constant, and a plain <code>vite build</code> removes the menu as dead code. CI and the production deploy run <code>scripts/check-prod-bundle.sh</code>, which fails if the production build holds any of it.</td>
+<td>Forecloses a clock shift, a chosen <code>day</code>, a fill-the-garden button and a reset on any deployed environment. Each needs a write that breaks the rule that nothing is lost, or a <code>day</code> not taken at the moment of the tap. <strong>What it costs:</strong> the staging and production bundles are no longer the same bytes; they differ by the menu's chunk and the line that loads it, and the e2e suite runs on the production build.</td>
+</tr>
 </tbody>
 </table>
 </div>

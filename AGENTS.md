@@ -22,7 +22,7 @@ to habits (FRD R-28, FR-090). No other figures.
 | [`research/frd/FRD.html`](research/frd/FRD.html) | **The contract.** 30 product rules, 149 requirements, 4 screens / 27 states, the six-table data model, the API, the NFRs. Every ticket cites an FR-## / NFR-## / R-##. |
 | [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 28 components, motion, copy, layout, accessibility limits, the sprite model. |
 | [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 253 design tokens. The single source of colour, type, spacing, radius, motion. |
-| [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D15, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
+| [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D16, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
 | [`research/habit-research/HABIT-RESEARCH.html`](research/habit-research/HABIT-RESEARCH.html) | The product thesis and the anti-patterns the product exists to avoid. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Toolchain, CI pipeline, testing strategy, deploy and runbook. |
 | [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) | Art brief, the sprite manifest, the prototype exit criteria. |
@@ -238,16 +238,17 @@ Node is pinned in `.nvmrc` (wrangler needs ≥ 22.19). The scripts:
 
 ```bash
 pnpm install
-pnpm dev            # vite build, then wrangler dev: shell + /api through workerd on :8787
+pnpm dev            # staging-mode build, then wrangler dev: shell + /api through workerd on :8787
 pnpm dev:ui         # Vite dev server with HMR; proxies /api to a wrangler dev on :8787
 pnpm typecheck      # wrangler types --check, then tsc --noEmit on app, worker, node configs
 pnpm lint           # eslint (effect-hook ban included) + prettier --check
 pnpm test           # vitest run: worker project (workerd) + node project
 pnpm build          # production bundle
+pnpm build:staging  # the same plus the view-only developer menu (D16)
 pnpm gates          # content gates (scripts/gates.mjs); also run by husky and the Claude hooks
 pnpm sprites        # placeholder sprites into public/sprites/; never overwrites real art
 pnpm e2e            # Playwright + axe on the built app in wrangler dev (D14)
-pnpm deploy:staging # build, then wrangler deploy --env staging (CI does this on main)
+pnpm deploy:staging # build:staging, then wrangler deploy --env staging (CI does this on main)
 pnpm deploy:production # build, then wrangler deploy --env production (CI: manual run)
 scripts/provision.sh   # first-time Cloudflare setup wizard (ENGINEERING §7.1)
 ```
