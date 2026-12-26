@@ -1,7 +1,8 @@
 // Draws one sheet of the manifest (sprite brief §6.0): the loop prototype's art
 // at the exact sizes, in the token ramps' colours; no black, white or red.
 import { Canvas } from "./canvas.mjs";
-import { hybridColour, VARIETY_COLOUR } from "./colour.mjs";
+import { VARIETY_COLOUR } from "./colour.mjs";
+import { drawCrafted } from "./crafted.mjs";
 import { drawPlant } from "./plants.mjs";
 import { SCENE } from "./scene.mjs";
 
@@ -31,13 +32,13 @@ export function drawSheet(sheet, r) {
     draw(c.rect, ramp);
     return c;
   }
+  if (sheet.kind === "crafted") {
+    for (let stage = 0; stage < 4; stage++) drawCrafted(c.rect, stage * 32, sheet.plant, stage);
+    return c;
+  }
   /** @type {Record<string, Record<string, string>>} */
   const colours = VARIETY_COLOUR;
-  const v = colours[sheet.family] ?? {};
-  const petal =
-    sheet.kind === "plant"
-      ? pick(v, sheet.variety)
-      : hybridColour(pick(v, sheet.a), pick(v, sheet.b));
+  const petal = pick(colours[sheet.family] ?? {}, sheet.variety);
   for (let stage = 0; stage < 4; stage++)
     drawPlant(c.rect, stage * 32, sheet.family, stage, petal, ramp);
   return c;

@@ -1,0 +1,917 @@
+/* The economy loop's own pieces (design §6.2–§6.12, §6.19–§6.42): the plank's
+   drops, his bubble, the purse, the bar and what is on the sheets. Tokens only,
+   no filter on a sprite (NFR-009, NFR-012). */
+
+/* ── Icons, wells and drops ──────────────────────────────────────────────── */
+.icon {
+  --px: 1px;
+  display: inline-block;
+  flex: none;
+  width: calc(16 * var(--px));
+  height: calc(16 * var(--px));
+  background-image: url(/sprites/purse-icons.png);
+  background-size: calc(256 * var(--px)) calc(16 * var(--px));
+  background-position-x: calc(var(--icon) * -16 * var(--px));
+  image-rendering: pixelated;
+}
+/* A plant in a window: the flower fills it, the soil end is out of sight. */
+.well {
+  --px: 2px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-sunken);
+}
+.well__bloom {
+  top: calc(-4 * var(--px));
+  left: calc(-4 * var(--px));
+  width: calc(32 * var(--px));
+  height: calc(32 * var(--px));
+}
+.well--large {
+  --px: 4px;
+  width: 128px;
+  height: 128px;
+}
+.well--large .well__bloom {
+  top: 0;
+  left: 0;
+}
+.well__sign {
+  width: calc(24 * var(--px));
+  height: calc(24 * var(--px));
+  background-image: url(/sprites/plot-sign.png);
+  background-size: 200% 100%;
+}
+.well__paints {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-image: conic-gradient(
+    var(--color-clay-500) 0 33%,
+    var(--color-teal-500) 0 66%,
+    var(--color-lantern-400) 0
+  );
+}
+.drops {
+  display: inline-grid;
+  gap: 2px;
+  width: fit-content;
+}
+.drop {
+  width: 9px;
+  height: 12px;
+  overflow: visible;
+  fill: transparent;
+  stroke: var(--color-mark-absent);
+  stroke-width: 1.2;
+}
+.drop--full {
+  fill: var(--color-mark-present);
+  stroke: var(--color-mark-present);
+}
+.for-him {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── A plot's name and drops (§6.4, §6.5) ────────────────────────────────── */
+.plot .plot__info {
+  --hit: 0px;
+  top: calc(30 * var(--px));
+  min-width: 0;
+  padding: 0;
+}
+.plot .plot__plank {
+  row-gap: calc(1 * var(--px));
+}
+.plot__plank .drops {
+  gap: calc(1 * var(--px));
+}
+/* The wood is the same in both themes, so the drops on it are too. */
+.plot__plank .drop {
+  width: calc(3 * var(--px));
+  height: calc(4 * var(--px));
+  stroke: var(--color-wood-700);
+}
+.plot__plank .drop--full {
+  fill: var(--color-teal-600);
+  stroke: var(--color-teal-600);
+}
+.plot--pending .plot__pending {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(2 * var(--px));
+  height: calc(2 * var(--px));
+  background-color: var(--color-teal-600);
+  animation: var(--animate-breathe);
+}
+/* A plant grows from its base, so every squash is anchored at the soil. */
+.plot__plant {
+  transform-origin: 50% 100%;
+}
+.speck {
+  position: absolute;
+  width: calc(2 * var(--px));
+  height: calc(2 * var(--px));
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.speck--water {
+  background-color: var(--color-teal-400);
+}
+.plot-sign {
+  top: calc(5 * var(--px));
+  left: calc(8 * var(--px));
+  width: calc(24 * var(--px));
+  height: calc(24 * var(--px));
+}
+.plot-sign__price {
+  position: absolute;
+  top: calc(8 * var(--px));
+  left: calc(8 * var(--px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: calc(24 * var(--px));
+  height: calc(9 * var(--px));
+  color: var(--color-sign-ink);
+  font-size: max(11px, calc(4 * var(--px)));
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+[data-band="night"] :is(.plot-sign, .plot-sign__price) {
+  z-index: var(--z-raised);
+}
+
+/* ── The house wall and the porch ────────────────────────────────────────── */
+.yard__season {
+  top: calc(33 * var(--px));
+  left: calc(46 * var(--px));
+  width: calc(28 * var(--px));
+  height: calc(10 * var(--px));
+  border: calc(1 * var(--px)) solid var(--color-wood-700);
+  font-size: max(11px, calc(4 * var(--px)));
+  line-height: 1;
+}
+.him {
+  position: absolute;
+  top: calc(68 * var(--px));
+  left: calc(6 * var(--px));
+  width: calc(30 * var(--px));
+  height: calc(32 * var(--px));
+  border: 0;
+  background: transparent;
+}
+.him .figure--partner {
+  top: 0;
+  left: calc(7 * var(--px));
+}
+.him:focus-visible {
+  outline: 3px solid var(--color-sand-50);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 6px var(--color-wood-950);
+}
+
+/* ── What he says (§6.19) ────────────────────────────────────────────────── */
+.bubble {
+  position: relative;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.bubble--yard {
+  position: absolute;
+  z-index: var(--z-raised);
+  bottom: calc(100% - 3 * var(--px));
+  left: calc(-4 * var(--px));
+  width: max-content;
+  max-width: calc(86 * var(--px));
+  transform-origin: 20% 100%;
+}
+.bubble--yard::after,
+.bubble--answer::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: inherit;
+  border: solid var(--color-border-strong);
+}
+.bubble--yard::after {
+  bottom: -7px;
+  left: calc(15 * var(--px));
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.bubble--answer {
+  flex: 1;
+}
+.answer .bubble--answer::after {
+  top: 50%;
+  left: -7px;
+  margin-top: -5px;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+section > .bubble--answer::after {
+  display: none;
+}
+.bubble--tip {
+  position: fixed;
+  z-index: var(--z-sticky);
+  top: calc(env(safe-area-inset-top, 0px) + var(--purse-h) + var(--spacing-2));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--spacing-4));
+  translate: -50% 0;
+  pointer-events: none;
+}
+.bubble--yard,
+.bubble__words {
+  animation: speaking 260ms var(--ease-emphasized) both;
+}
+.bubble__words {
+  display: inline-block;
+}
+@keyframes speaking {
+  from {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.03);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ── The guide's arrow (§6.36) ───────────────────────────────────────────── */
+.guide-arrow {
+  position: absolute;
+  z-index: var(--z-raised);
+  width: calc(12 * var(--px));
+  height: calc(12 * var(--px));
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: bob 400ms steps(4, end) 10 alternate;
+}
+.guide-arrow--him {
+  top: calc(12 * var(--px));
+  left: calc(26 * var(--px));
+  animation-name: nudge;
+}
+.guide-arrow--bar {
+  --px: 2px;
+  top: calc(-14 * var(--px));
+  left: calc(50% - 6 * var(--px));
+  background-image: url(/sprites/guide-arrow.png);
+  background-size: 200% 100%;
+}
+@keyframes bob {
+  to {
+    transform: translateY(calc(-3 * var(--px)));
+  }
+}
+@keyframes nudge {
+  to {
+    transform: translateX(calc(3 * var(--px)));
+  }
+}
+
+/* ── The purse (§6.29) and the bar (§6.9) ────────────────────────────────── */
+.purse {
+  position: fixed;
+  z-index: var(--z-sticky);
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: min(var(--spacing-6), 4vw);
+  height: calc(env(safe-area-inset-top, 0px) + var(--purse-h));
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.purse__chip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 64px;
+  /* At 200% text three long numbers still fit side by side. */
+  font-size: min(var(--text-md), 5.6vw);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.purse__chip[data-short] {
+  color: var(--color-alert);
+}
+.shelf {
+  position: fixed;
+  z-index: var(--z-sticky);
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.shelf > * {
+  pointer-events: auto;
+}
+.shelf__water {
+  position: absolute;
+  bottom: calc(100% + var(--spacing-3));
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: var(--shadow-md);
+}
+/* A flower is round: one art pixel off each corner of its square crop. */
+.vase__head {
+  --p: calc(1 * var(--px));
+  --q: calc(4 * var(--px));
+  clip-path: polygon(
+    var(--p) 0,
+    var(--q) 0,
+    var(--q) var(--p),
+    100% var(--p),
+    100% var(--q),
+    var(--q) var(--q),
+    var(--q) 100%,
+    var(--p) 100%,
+    var(--p) var(--q),
+    0 var(--q),
+    0 var(--p),
+    var(--p) var(--p)
+  );
+}
+.corner {
+  position: absolute;
+  right: var(--spacing-2);
+  /* Clear of the guide's arrow over the bar. */
+  bottom: calc(100% + var(--spacing-8));
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.corner__button {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-touch-min);
+  height: var(--spacing-touch-min);
+  /* Wood in both themes: the icons are drawn in dark ink, like the signs. */
+  border: 1px solid var(--color-wood-700);
+  border-radius: var(--radius-full);
+  background-color: var(--color-sign-plank);
+}
+.action-bar {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.action-bar__button {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 7rem;
+  height: var(--bar-h);
+  font-size: min(var(--text-2xs), 4.2vw);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.action-bar__button[aria-current] {
+  background-color: var(--color-brand-subtle);
+  color: var(--color-brand-text);
+}
+.action-bar__dot {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 14px);
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand);
+}
+:is(
+  .action-bar__button,
+  .corner__button,
+  .habit,
+  .stock__chip,
+  .row--button,
+  .swatch,
+  .sheet__close
+):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+.flight {
+  --px: 2px;
+  position: fixed;
+  z-index: var(--z-toast);
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.flight--bloom {
+  width: 32px;
+  height: 32px;
+  background-position: -96px 0;
+  background-size: auto 32px;
+  image-rendering: pixelated;
+}
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar-h) + 68px);
+  left: 50%;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 2 * 60px));
+  padding: var(--spacing-2) var(--spacing-4);
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  text-align: center;
+  translate: -50% 0;
+  transition: opacity 150ms var(--ease-standard);
+  pointer-events: none;
+}
+.toast[data-empty] {
+  opacity: 0;
+}
+.sheet-stage .toast {
+  max-width: min(24rem, calc(100vw - 2 * var(--spacing-4)));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar-h) + var(--spacing-3));
+}
+
+/* ── The sheet (§6.12): paper with a wood edge and a twine pull ──────────── */
+.sheet-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.sheet-stage[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sheet-stage::backdrop {
+  background-color: color-mix(in oklab, var(--color-dusk-950) 60%, transparent);
+}
+.sheet-stage .purse {
+  position: relative;
+  flex: none;
+}
+.sheet-stage__room {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  padding-top: var(--spacing-3);
+  overflow: clip;
+}
+.sheet {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 100%;
+  padding: var(--spacing-3) var(--spacing-4) var(--spacing-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 3px solid var(--color-field-wood);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.sheet-stage[open] .sheet {
+  animation: var(--animate-sheet-up);
+}
+.sheet__twine {
+  width: 44px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background-image: repeating-linear-gradient(
+    115deg,
+    var(--color-field-wood) 0 4px,
+    var(--color-surface-sunken) 4px 6px
+  );
+}
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet__head h2 {
+  outline: none;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.sheet__close {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-touch-min);
+  height: var(--spacing-touch-min);
+  margin-right: calc(-1 * var(--spacing-2));
+  border-radius: var(--radius-full);
+}
+.sheet__close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.sheet__lead,
+.sheet__note {
+  margin-bottom: var(--spacing-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+.sheet__note {
+  margin-block: var(--spacing-3);
+}
+.sheet__part {
+  margin-block: var(--spacing-5) var(--spacing-2);
+  outline: none;
+  font-weight: 700;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+
+/* ── Rows on paper ───────────────────────────────────────────────────────── */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  width: 100%;
+  min-height: 64px;
+  padding-block: var(--spacing-2);
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+}
+.row--favour {
+  flex-wrap: wrap;
+}
+.row__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.row__name {
+  font-weight: 600;
+}
+.row__name > * {
+  margin-left: var(--spacing-2);
+  vertical-align: middle;
+}
+.row__name--done {
+  color: var(--color-text-secondary);
+}
+.row__new {
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand-subtle);
+  color: var(--color-brand-text);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+}
+.row__text {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+.row__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+.price {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Out of reach is still readable: the price is what she wants to know. */
+.btn[aria-disabled="true"] {
+  border-color: var(--color-border-default);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+}
+
+/* ── Telling him (§6.6) ──────────────────────────────────────────────────── */
+.answer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+.answer__face {
+  --px: 3px;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-sunken);
+}
+.answer__face > .garden-sprite {
+  top: calc(-2 * var(--px));
+  left: 0;
+  width: calc(16 * var(--px));
+  height: calc(32 * var(--px));
+}
+.habits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-2);
+}
+.habit {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: var(--spacing-2) var(--spacing-3);
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+.habit::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-color: var(--color-brand-subtle);
+  clip-path: circle(0 at 22px 50%);
+  transition: clip-path 180ms var(--ease-standard-accelerate);
+}
+.habit__tick {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+.habit__tick path {
+  fill: none;
+  stroke: var(--color-brand-text);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  opacity: 0;
+}
+.habit[aria-pressed="true"] {
+  border-color: var(--color-brand-border);
+}
+.habit[aria-pressed="true"]::before {
+  clip-path: circle(150% at 22px 50%);
+  transition: clip-path 350ms var(--ease-emphasized);
+}
+.habit[aria-pressed="true"] .habit__tick {
+  border-color: var(--color-brand-text);
+}
+.habit[aria-pressed="true"] .habit__tick path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 220ms 80ms var(--ease-emphasized);
+}
+
+/* ── The bag, the bench and the bouquet ──────────────────────────────────── */
+.stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--spacing-2);
+}
+.stock__chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: var(--spacing-2) var(--spacing-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  text-align: center;
+}
+button.stock__chip {
+  border-color: var(--color-border-default);
+}
+.stock__chip[aria-pressed="true"] {
+  border-color: var(--color-brand-border);
+  background-color: var(--color-brand-subtle);
+}
+.stock__chip:disabled {
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-tertiary);
+}
+/* The count hangs over the well's corner, so the flower is cut to it instead. */
+.stock__chip .well {
+  overflow: visible;
+}
+.stock__chip .well__bloom {
+  clip-path: inset(calc(4 * var(--px)) round var(--radius-md));
+}
+.stock__count {
+  position: absolute;
+  right: -14px;
+  bottom: -4px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+.stock__packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background-image: url(/sprites/purse-icons.png);
+  background-position-x: -208px;
+  image-rendering: pixelated;
+}
+.stock__no {
+  font-size: var(--text-2xs);
+}
+.bench {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-page);
+}
+.bench__wells {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+  font-weight: 700;
+}
+.bench__words {
+  text-align: center;
+}
+.bench .row__facts,
+.bench .actions {
+  justify-content: center;
+}
+.made,
+.bloom,
+.sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-4);
+  text-align: center;
+}
+.bloom .actions {
+  justify-content: center;
+}
+.sent blockquote {
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-page);
+}
+.bouquet {
+  margin-bottom: var(--spacing-4);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-page);
+  text-align: center;
+}
+.bouquet__wells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-2);
+  margin-block: var(--spacing-3);
+}
+.bouquet__wells > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.bouquet__name {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.bouquet .row__facts {
+  justify-content: center;
+}
+.goal__hearts {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-weight: 700;
+}
+.goal__hearts--paid {
+  color: var(--color-text-secondary);
+}
+.favour__ask {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--spacing-1);
+}
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  width: 100%;
+  min-height: 72px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-2xs);
+  line-height: 1.2;
+  text-align: center;
+}
+.swatch__color {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--paint);
+}
+.swatch__color svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-sand-50);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.swatch--clay {
+  --paint: var(--color-clay-500);
+}
+.swatch--teal {
+  --paint: var(--color-teal-600);
+}
+.swatch--dusk {
+  --paint: var(--color-dusk-600);
+}
+.swatch--lantern {
+  --paint: var(--color-lantern-400);
+}
+.swatch--grass {
+  --paint: var(--color-grass-500);
+}
+.swatch--soil {
+  --paint: var(--color-soil-600);
+}

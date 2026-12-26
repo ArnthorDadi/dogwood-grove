@@ -1,5 +1,5 @@
 /**
- * The owner's figure (design §6.23): she follows the scroll and waters the bed
+ * The owner's figure (design §6.23): she follows the scroll and waters the plot
  * that was tapped. She is scenery. Nothing waits for her, she knows no habit
  * and no result, and she looks the same whatever was or was not done.
  *
@@ -14,6 +14,8 @@ const TOP_Y = 108;
 const BOTTOM_Y = 406;
 /** Art pixels a second. */
 const PACE = 40;
+/** On her way to water she is never longer than this, so the plant can answer her. */
+const HURRY_MS = 600;
 const STEP_MS = 160;
 const WATER_MS = 1000;
 /** How long the page must rest before she sets off. */
@@ -34,8 +36,10 @@ export const COMING = 17;
 export interface OwnerFigure {
   /** A ref callback for the garden's root element. */
   attach: (garden: HTMLElement | null) => (() => void) | undefined;
-  /** She walks to the n-th bed and waters it. */
-  water: (plot: number) => void;
+  /** She walks to the n-th bed and waters it; the answer is when she gets there. */
+  water: (plot: number) => number;
+  /** She pours where she stands, for every plant at once. */
+  pour: () => void;
   /** The write for that bed did not go through: she stops where she is. */
   stop: (plot: number) => void;
 }
@@ -69,6 +73,7 @@ export function createOwnerFigure(): OwnerFigure {
   let frameId = 0;
   let last = 0;
   let walked = 0;
+  let pace = PACE;
   let scrollTimer = 0;
   let pourTimer = 0;
 
@@ -135,7 +140,7 @@ export function createOwnerFigure(): OwnerFigure {
     const elapsed = last === 0 ? 0 : Math.min(now - last, 100);
     last = now;
     walked += elapsed;
-    let distance = (PACE * elapsed) / 1000;
+    let distance = (pace * elapsed) / 1000;
     while (route[0] !== undefined) {
       const [x, y] = route[0];
       if (x === at[0] && y === at[1]) {
@@ -183,10 +188,25 @@ export function createOwnerFigure(): OwnerFigure {
 
   const follow = () => {
     bound = null;
+    pace = PACE;
     walk([
       [PATH_X, at[1]],
       [PATH_X, middle()],
     ]);
+  };
+
+  const pourOut = () => {
+    const pour = (n: number) => {
+      if (n === 3) {
+        bound = null;
+        return rest();
+      }
+      pose(WATER + n);
+      // Reduced motion: one watering frame, then she stands (§8.2).
+      if (still()) pourTimer = window.setTimeout(pour, STEP_MS, 3);
+      else pourTimer = window.setTimeout(pour, WATER_MS / 3, n + 1);
+    };
+    pour(0);
   };
 
   const onScroll = () => {
@@ -225,27 +245,29 @@ export function createOwnerFigure(): OwnerFigure {
       const y = plotAt(plot).y - 3;
       bound = plot;
       clearTimeout(scrollTimer);
+      const x = isRight(plot) ? 56 : 48;
+      const far = Math.abs(PATH_X - at[0]) + Math.abs(y - at[1]) + Math.abs(x - PATH_X);
+      pace = Math.max(PACE, (far * 1000) / HURRY_MS);
+      const there = still() ? 0 : (far * 1000) / pace;
       walk(
         [
           [PATH_X, at[1]],
           [PATH_X, y],
-          [isRight(plot) ? 56 : 48, y],
+          [x, y],
         ],
         () => {
           facing = isRight(plot) ? "right" : "left";
-          const pour = (n: number) => {
-            if (n === 3) {
-              bound = null;
-              return rest();
-            }
-            pose(WATER + n);
-            // Reduced motion: one watering frame, then she stands (§8.2).
-            if (still()) pourTimer = window.setTimeout(pour, STEP_MS, 3);
-            else pourTimer = window.setTimeout(pour, WATER_MS / 3, n + 1);
-          };
-          pour(0);
+          pourOut();
         },
       );
+      return there;
+    },
+
+    pour: () => {
+      clearTimeout(scrollTimer);
+      arrived = null;
+      arrive();
+      pourOut();
     },
 
     stop: (plot) => {

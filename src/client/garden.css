@@ -3,14 +3,20 @@
    at the sprite sheets in public/sprites/ and places what they leave open. No
    colour outside the tokens, no filter (NFR-009, NFR-012). */
 
+/* The two strips the yard scrolls between (§6.9, §6.29). */
+:root {
+  --purse-h: 48px;
+  --bar-h: 56px;
+}
+
 .garden-canvas {
   --sprite-name-plank: url(/sprites/name-plank.png);
   /* The yard's edges on whole CSS pixels, so the art grid stays sharp. */
   --x0: max(0px, round(down, (100% - var(--yard-w)) / 2, 1px));
-  --y0: env(safe-area-inset-top, 0px);
+  --y0: calc(env(safe-area-inset-top, 0px) + var(--purse-h));
   min-height: 100dvh;
   padding-top: var(--y0);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar-h) + var(--spacing-10));
   background-position: round(down, calc(50% - 28 * var(--px)), 1px) var(--y0);
 }
 .garden-canvas .yard {
@@ -167,7 +173,7 @@
 .figure__coming {
   position: fixed;
   z-index: var(--z-raised);
-  top: calc(env(safe-area-inset-top, 0px) + 4 * var(--px));
+  top: calc(var(--y0) + 4 * var(--px));
   left: calc(50% - 8 * var(--px));
   width: calc(16 * var(--px));
   height: calc(32 * var(--px));
@@ -208,7 +214,7 @@
 .figure__coming--below {
   --lantern-y: 26;
   top: auto;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 4 * var(--px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--bar-h) + 4 * var(--px));
 }
 
 /* ── The light (§6.27) ───────────────────────────────────────────────────── */
@@ -255,106 +261,13 @@
 }
 
 /* ── Notes over the yard ─────────────────────────────────────────────────── */
-/* The empty garden's one paper note. It is paper in every band, and a tap goes
-   through it. */
-.yard__note {
-  position: absolute;
-  z-index: var(--z-raised);
-  top: calc(var(--y0) + var(--spacing-3));
-  inset-inline: var(--spacing-4);
-  width: fit-content;
-  margin: 0 auto;
-  padding: var(--spacing-3) var(--spacing-4);
-  border: 2px solid var(--color-wood-700);
-  border-radius: var(--radius-xs);
-  background-color: var(--color-sand-50);
-  color: var(--color-sign-ink);
-  font-weight: 500;
-  text-align: center;
-  pointer-events: none;
-}
 .yard__banner {
   position: fixed;
   z-index: var(--z-banner);
-  top: calc(env(safe-area-inset-top, 0px) + var(--spacing-3));
+  top: calc(env(safe-area-inset-top, 0px) + var(--purse-h) + var(--spacing-3));
   inset-inline: var(--spacing-3);
   max-width: 30rem;
   margin-inline: auto;
-}
-
-/* ── The habit sheet (§6.12): paper with a wood edge and a twine pull ────── */
-.sheet {
-  position: fixed;
-  inset: auto 0 0;
-  width: 100%;
-  max-width: 30rem;
-  max-height: 90dvh;
-  margin: 0 auto;
-  padding: var(--spacing-3) var(--spacing-4)
-    calc(env(safe-area-inset-bottom, 0px) + var(--spacing-6));
-  overflow-y: auto;
-  border: 0;
-  border-top: 3px solid var(--color-field-wood);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-primary);
-}
-.sheet[open] {
-  animation: var(--animate-sheet-up);
-}
-.sheet::backdrop {
-  background-color: color-mix(in oklab, var(--color-dusk-950) 60%, transparent);
-}
-/* A plant at one CSS pixel per art pixel, the smallest whole scale. */
-.sheet__plant {
-  --px: 1px;
-  position: static;
-  display: block;
-  width: 32px;
-  height: 32px;
-}
-.sheet__twine {
-  width: 44px;
-  height: 4px;
-  margin: 0 auto var(--spacing-3);
-  border-radius: 2px;
-  background-image: repeating-linear-gradient(
-    115deg,
-    var(--color-field-wood) 0 4px,
-    var(--color-surface-sunken) 4px 6px
-  );
-}
-
-/* ── A plant's motion (§8.2) ─────────────────────────────────────────────── */
-/* The plant grows from its base, so every scale is anchored at the soil. */
-.plot__plant--sprout,
-.plot__plant--unfurl,
-.plot__plant--bloom {
-  transform-origin: 50% 100%;
-}
-.plot__plant--sprout {
-  animation: var(--animate-sprout);
-}
-.plot__plant--unfurl {
-  animation: var(--animate-unfurl);
-}
-.plot__plant--open {
-  animation: fade-in var(--duration-slow) var(--ease-standard) both;
-}
-.plot__plant--bloom {
-  animation: var(--animate-bloom);
-}
-/* A plant that is replaced fades out under the one that takes its place
-   (design §8.2): the old stage on an advance or, quicker, the plant a tap had
-   shown when its write does not go through. */
-.plot__plant--rollback {
-  animation: fade-in var(--duration-base) var(--ease-standard-accelerate) both;
-}
-.plot__plant--leaving {
-  animation: fade-in var(--duration-slow) var(--ease-standard) reverse both;
-}
-.plot__plant--undone {
-  animation: fade-in var(--duration-base) var(--ease-standard-accelerate) reverse both;
 }
 
 /* Nothing loops under reduced motion: she and he sit still, and the lamps are

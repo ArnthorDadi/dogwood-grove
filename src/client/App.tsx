@@ -1,8 +1,18 @@
 import { useSyncExternalStore } from "react";
+import type { Guide } from "./guide";
+import type { Juice } from "./juice";
 import type { OwnerStore } from "./owner-store";
 import { AccessScreen } from "./screens/AccessScreen";
 import { GardenScreen } from "./screens/GardenScreen";
 import { StateBanner } from "./screens/StateBanner";
+import type { Sound } from "./sound";
+
+export interface Shown {
+  store: OwnerStore;
+  guide: Guide;
+  sound: Sound;
+  juice: Juice;
+}
 
 /** The browser's own online and offline events: no polling (invariant 1). */
 function subscribeOnline(listener: () => void) {
@@ -15,7 +25,7 @@ function subscribeOnline(listener: () => void) {
 }
 
 /** The app shell: setup, recovery, or the garden. */
-export function App({ store }: { store: OwnerStore }) {
+export function App({ store, guide, sound, juice }: Shown) {
   const screen = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine);
 
@@ -23,20 +33,16 @@ export function App({ store }: { store: OwnerStore }) {
     return <AccessScreen store={store} screen={screen} />;
   }
   if (screen.name === "garden") {
-    const writing = (habitId: string) => {
-      const now = store.getSnapshot();
-      return now.name === "garden" && now.pending.includes(habitId);
-    };
-    const record = (habitId: string) => {
-      const already = writing(habitId);
-      const write = store.recordHabit(habitId);
-      if (already || !writing(habitId)) return null;
-      return write.then(() => {
-        const after = store.getSnapshot();
-        return after.name === "garden" && after.writeFailed !== habitId;
-      });
-    };
-    return <GardenScreen screen={screen} online={online} onTap={record} />;
+    return (
+      <GardenScreen
+        screen={screen}
+        online={online}
+        store={store}
+        guide={guide}
+        sound={sound}
+        juice={juice}
+      />
+    );
   }
 
   return (

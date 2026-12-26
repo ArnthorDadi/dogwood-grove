@@ -1,15 +1,13 @@
 /**
  * The developer menu (D16, design §6.28): staging and local builds only. It
- * sets the light band and the season, shows every family and variety at every
- * stage, and can swap the garden for a pretend one whose days move. It is never
+ * sets the light band and the season, shows every kind at every stage, and can swap the garden for a pretend one whose days move. It is never
  * given the real store or an API client, so it has no way to write to the real
  * garden. It names plants, never habits.
  */
 import { useState, useSyncExternalStore } from "react";
-import { FAMILIES, VARIETY_ORDER } from "../../shared/definitions/plots";
+import { KINDS } from "../../shared/definitions/kinds";
 import { SEASONS, type Season, STAGES } from "../../shared/garden";
 import { type Band, BANDS, loadedBand } from "../light";
-import type { OwnerStore } from "../owner-store";
 import { frame } from "../sprite-frame";
 import { applyBand, applySeason } from "./band";
 import { createPretendGarden, type PretendGarden } from "./pretend-garden";
@@ -54,26 +52,24 @@ function PlantStages() {
   return (
     <div>
       <h3 className="dev-menu__heading">Plant stages</h3>
-      {FAMILIES.flatMap((family) =>
-        VARIETY_ORDER[family].map((variety) => (
-          <div key={`${family}-${variety}`} className="dev-menu__plant">
-            <h4 className="dev-menu__plant-name">{`${family}, ${variety}`}</h4>
-            <ul className="dev-menu__stages">
-              {STAGES.map((stage, index) => (
-                <li key={stage}>
-                  <span aria-hidden="true" className="dev-menu__sprite">
-                    <span
-                      className="garden-sprite"
-                      style={frame(`${family}-${variety}.png`, 32, STAGES.length, index)}
-                    />
-                  </span>
-                  {stage}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )),
-      )}
+      {KINDS.map(({ id, name }) => (
+        <div key={id} className="dev-menu__plant">
+          <h4 className="dev-menu__plant-name">{name}</h4>
+          <ul className="dev-menu__stages">
+            {STAGES.map((stage, index) => (
+              <li key={stage}>
+                <span aria-hidden="true" className="dev-menu__sprite">
+                  <span
+                    className="garden-sprite"
+                    style={frame(`${id}.png`, 32, STAGES.length, index)}
+                  />
+                </span>
+                {stage}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
@@ -96,7 +92,7 @@ function PretendControls({
     const screen = pretend.store.getSnapshot();
     const moved = pretend.moved();
     const away = moved === 0 ? "today" : `${moved > 0 ? "+" : "\u2212"}${Math.abs(moved)} d`;
-    return screen.name === "garden" ? `${screen.garden.today} (${away})` : "";
+    return screen.name === "garden" ? `${screen.garden.day} (${away})` : "";
   });
   const moving = (move: () => Promise<void>) => () => {
     onMoved();
@@ -138,7 +134,7 @@ function PretendControls({
   );
 }
 
-export function DevMenu({ show }: { show: (store: OwnerStore | null) => void }) {
+export function DevMenu({ show }: { show: (pretend: PretendGarden | null) => void }) {
   const [pretend] = useState(() => createPretendGarden());
   const [pretending, setPretending] = useState(false);
   const [open, setOpen] = useState(false);
@@ -168,7 +164,7 @@ export function DevMenu({ show }: { show: (store: OwnerStore | null) => void }) 
             onSwitch={(on) => {
               ownSeason();
               setPretending(on);
-              show(on ? pretend.store : null);
+              show(on ? pretend : null);
               // The real date may have moved on since it was last shown.
               if (on) void pretend.moveDays(0);
             }}
