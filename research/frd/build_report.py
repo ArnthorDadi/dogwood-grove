@@ -949,7 +949,8 @@ for line in sections[10]["body"].split("\n"):
             "BUILD FAILED — an owner decision has no answer or no explanation"
         )
 
-# 3w. The data model must declare exactly the six specified tables.
+# 3w. The data model must declare exactly the twelve specified tables: the first
+# six, and the six the economy loop added on 24 December 2026 (FRD §10 Q17).
 _ddl_tables = set(
     re.findall(r"CREATE TABLE (\w+)", sections[7]["body"])
 )
@@ -957,6 +958,12 @@ EXPECTED_TABLES = {
     "checkins",
     "plants",
     "habit_family",
+    "yard",
+    "purse",
+    "stock",
+    "found",
+    "favour_menu",
+    "favours",
     "decorations",
     "access",
     "push_subscriptions",
