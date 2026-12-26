@@ -1,28 +1,18 @@
 /**
- * A plot's accessible name (design §6.2, §9.2; NFR-024): the habit's name,
- * the plant's state, and whether today is done, e.g.
- * "Read. Foxglove, bud. Today is done." The strings are design §7.5's.
+ * A plot's accessible name (design §6.2, §7.5; NFR-024): the plant, its stage,
+ * its liters and today. No plot names a habit, because none belongs to one.
  */
-import type { Family } from "../../shared/definitions/plots";
-import type { Stage } from "../../shared/garden";
+import { kindOf } from "../../shared/definitions/kinds";
+import type { OwnerPlant } from "../../shared/economy";
+import { many } from "../copy";
 
-export type PlotState =
-  | { readonly kind: "tilled" }
-  | {
-      readonly kind: "plant";
-      readonly family: Family;
-      readonly stage: Stage;
-      readonly inFlower: boolean;
-    };
+export const litersLabel = (water: number, liters: number) =>
+  `${water} of ${many(liters, "liter")}`;
 
-const capitalised = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-
-export function plotLabel(habitName: string, state: PlotState, doneToday: boolean): string {
-  const plant =
-    state.kind === "tilled"
-      ? "Tilled soil."
-      : state.inFlower
-        ? `${capitalised(state.family)} in flower.`
-        : `${capitalised(state.family)}, ${state.stage}.`;
-  return `${habitName}. ${plant} ${doneToday ? "Today is done." : "Not yet today."}`;
+export function plotLabel(plant: OwnerPlant | null): string {
+  if (plant === null) return "Empty plot. Plant here.";
+  const { name, liters } = kindOf(plant.kind);
+  if (plant.stage === "bloom") return `${name}, in bloom. Ready to gather.`;
+  const today = plant.watered_today ? "Watered today." : "Thirsty.";
+  return `${name}, ${plant.stage}. ${litersLabel(plant.water, liters)}. ${today}`;
 }

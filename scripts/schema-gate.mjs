@@ -1,4 +1,4 @@
-// NFR-027 (exactly six tables) and NFR-022 (no personal-data column), checked
+// NFR-027 (exactly twelve tables) and NFR-022 (no personal-data column), checked
 // on the schema the migrations really build: every migration is applied, in
 // order, to an in-memory SQLite (D1 is SQLite) and the schema is read back.
 // No SQL is parsed by regex, so table options, quoting, comments, AS SELECT
@@ -14,9 +14,15 @@ export const SCHEMA_TABLES = [
   "access",
   "checkins",
   "decorations",
+  "favour_menu",
+  "favours",
+  "found",
   "habit_family",
   "plants",
+  "purse",
   "push_subscriptions",
+  "stock",
+  "yard",
 ];
 
 // Statements D1 refuses, and that would let a migration reach past the
@@ -137,6 +143,11 @@ export function isPersonalDataColumn(column) {
   );
 }
 
+// The one column whose name says "phone" and holds no phone number: the sentence
+// his phone shows for a favour (FRD §7.3, R-33). Named in full, so any other
+// column with the word still fails.
+const NOT_PERSONAL = new Set(["favour_menu.phone_line"]);
+
 const PII_WHY =
   "The database stores no personal data: no email, name, phone, profile, address or birthday column (NFR-022).";
 
@@ -188,7 +199,7 @@ export function checkMigrations(migrations) {
         const key = `${table}.${column}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        if (isPersonalDataColumn(column))
+        if (isPersonalDataColumn(column) && !NOT_PERSONAL.has(key))
           found.push({ rule: "NFR-022 personal data", path, line: 0, found: key, why: PII_WHY });
       }
     };
@@ -250,7 +261,7 @@ export function checkMigrations(migrations) {
     const got = [...new Set(schemaColumns(db).tables)].sort();
     if (got.join() !== SCHEMA_TABLES.join())
       found.push({
-        rule: "NFR-027 six tables",
+        rule: "NFR-027 twelve tables",
         path: "migrations/",
         line: 0,
         found: got.join(", "),

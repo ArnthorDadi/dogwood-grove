@@ -1,5 +1,12 @@
 # Loop prototype — Dogwood Grove
 
+> **Amended 2026-12-24.** The gate is run again on the economy prototype
+> ([`economy-prototype/`](economy-prototype/README.md)), which replaced the garden-only
+> loop (FRD §10 Q17). The seven-day method, the log and the pass rule below still
+> apply. The scope and the secondary questions below describe the earlier prototype;
+> for the economy the extra question is FRD §9 CC-1: do the coins make the habits feel
+> like paid work?
+
 **Status: draft, not run.** A living document, like [`SPRITE-BRIEF.md`](SPRITE-BRIEF.md).
 It is the gate in [`MILESTONES.md`](MILESTONES.md) M0. The sprite gate
 (SPRITE-BRIEF §6) runs later, at the end of M4, once the real art exists.

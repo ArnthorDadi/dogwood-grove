@@ -3,12 +3,14 @@
  * `Authorization: Bearer`, only to the app's own origin (FR-055, FR-056):
  * paths are fixed `/api/...` strings, never built from a token.
  */
-export type ApiPath = "/api/setup" | "/api/habits" | "/api/checkin";
+import type { ActionName, ACTIONS } from "../shared/schema";
+
+export type ApiPath = "/api/setup" | "/api/habits" | (typeof ACTIONS)[ActionName]["path"];
 
 export type Fetch = (input: string, init: RequestInit) => Promise<Response>;
 
 export interface ApiRequest {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "DELETE";
   token?: string;
   body?: unknown;
 }

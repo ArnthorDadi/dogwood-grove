@@ -2,6 +2,7 @@
    CSS-first). Import them from their one source; never copy or re-declare. */
 @import "../../research/design/design-tokens.css";
 @import "./garden.css";
+@import "./game.css";
 
 /* Tailwind scans the whole repo by default. Only the client and its HTML
    hold class names; the docs, the Worker and its generated types would ship
@@ -21,6 +22,8 @@
 @source not "../../eslint";
 @source "../../index.html";
 @source "./";
+/* A plain word in a comment is read as a class. This one brings pure white (NFR-009). */
+@source not inline("ring");
 
 /* The token file paints body; paint html too so overscroll shows no other
    colour. Tailwind's preflight already resets the margins. */

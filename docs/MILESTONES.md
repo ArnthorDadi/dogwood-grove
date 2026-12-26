@@ -30,11 +30,19 @@ recorded" table. It is not repeated here.
 - **Her habit set.** Six core habits (Read, Exercise, Hydrate, Cook, House task,
   Paint) and six bonus habits (Tidy up, Cook something new, Call a friend, Music
   practice, Stretch, Journal). The success measure is 3 of 6 core habits a day.
+  **Amended 2026-12-24:** the twelve are equal; the measure is 3 habits a day.
 - **Her data stays out of the repository.** Anything about her real use (feedback,
   the trial log, the review) lives in the gitignored `private/` folder.
 - **Tickets live in GitHub Issues,** one per story, citing FR/NFR/R IDs, labelled by
   milestone. Claude opens a PR per ticket; the developer reviews and merges. No
   auto-merge.
+
+**Owner decision (2026-12-24): the economy loop is the MVP** (FRD §10 Q17, Q18).
+Water, coins and hearts, a seed shop, plots she buys, gathering, crafting, goals,
+favours, bouquets, roof paint, his guided first day and the feedback are all in
+scope. M1 was built for the garden-only loop: its skeleton stays, and M2 starts by
+moving it to the economy's data model. The M0 gate is run again, on the economy
+prototype.
 
 ```
 M0 Prove ──► M1 Walking skeleton ──► M2 Her garden ──► M3 His garden ──► M4 MVP + reveal ──► M5 66-day trial
@@ -50,7 +58,10 @@ tap pleasant enough to come back to? The art risk moves to the end of M4, where 
 real art is made.
 
 **Scope.**
-- Loop gate: [`LOOP-PROTOTYPE.md`](LOOP-PROTOTYPE.md), run by the stand-in owner.
+- Loop gate: the seven-day run of [`LOOP-PROTOTYPE.md`](LOOP-PROTOTYPE.md), by the
+  stand-in owner, on the economy prototype
+  ([`economy-prototype/`](economy-prototype/README.md)). The extra question for this
+  loop is FRD §9 CC-1: do the coins make the habits feel like paid work?
 
 **Exit criteria.**
 - [ ] `docs/loop-prototype/DECISION.md` records a pass.
@@ -119,11 +130,18 @@ architecture-protecting gates in place from the start.
 proven by the stand-in.
 
 **Scope.**
-- All six core plots and habits; window and stages (FRD §5.1, §5.3; R-01–R-07).
-- Varieties (R-08).
-- SC-01 and SC-02 in all their states (FRD §4.2; design §7.1–§7.2).
-- The farmyard scene, the four light bands and both figures (design §6.1, §6.23–§6.27).
-  The six bonus plots are lawn and unnamed scenery until M4 builds R-16–R-18.
+- Move the skeleton to the economy: the migration that adds `yard`, `purse`, `stock`,
+  `found`, `favours` and `favour_menu` and the new `plants` columns (FRD §7; no table
+  dropped), the shared rules module and tuning numbers (FR-013, R-31), and `act` in
+  place of `recordHabit` (NFR-014).
+- Telling him: SC-02, twelve equal habits, undo by the same tap (FRD §5.2, §5.3; R-03,
+  R-06).
+- Plots, planting, watering and "Water all", stages, blooms and hearts (FRD §5.1;
+  R-01–R-07, R-16, R-18).
+- The seed shop and what it sells (FRD §5.11; R-08).
+- Gathering and the bag (FR-140, FR-141, FR-161; R-17).
+- SC-01, SC-02, SC-05 and SC-07 in all their states.
+- The farmyard scene, the four light bands and both figures.
 - Offline and error states (FRD §5.7, §5.10; FR-123–FR-126). Service worker, with G9.
 - Settings essentials: passphrase recovery on a second device (SC-03 setup and
   recovery states).
@@ -146,10 +164,11 @@ blooms.
 
 **Scope.**
 - Viewer token, `/g/<token>`, rotate and revoke (FRD §5.4, §5.5; R-19, R-20).
-- `GET /api/garden` projection from `plants` alone, `no-store` (FR-076–FR-080).
+- `GET /api/garden` projection from `plants` and `yard` alone, `no-store` (FR-076–FR-080).
 - SC-04 in all its states (design §7.4).
 - Partner push: subscribe in a gesture, send after the write, 404/410 cleanup
-  (FRD §5.6; R-22).
+  (FRD §5.6; R-22). Events: a kind's first bloom. The bouquet and favour pushes land
+  with those features in M4.
 
 **Exit criteria.**
 - [ ] G6 green. Every path but the three in FR-076 returns 403 for a viewer token.
@@ -167,9 +186,13 @@ blooms.
 garden handed to her.
 
 **Scope.**
-- Cross-pollination (R-09–R-12), seasons (R-13–R-15), bonus plots (R-16–R-18),
-  wind-down (R-25).
-- Settings and export: cron-only export, four files, recovery drill (FRD §5.8; R-30;
+- Crafting (FRD §5.12; R-09–R-12), seasons (R-13–R-15), roof paint (R-35).
+- Goals, favours and bouquets (FRD §5.13; R-32–R-34), with their two pushes. The
+  favour list is loaded from the git-ignored private file (FR-153).
+- His lines, the guided first day and the feedback (FRD §5.14; R-25, R-36, R-37).
+  Design §7.5 and §8 are revised first.
+- SC-06, SC-08, SC-09 and SC-10 in all their states.
+- Settings and export: cron-only export, eight files, recovery drill (FRD §5.8; R-30;
   FR-062–FR-068; ENGINEERING §7.4).
 - Audio toggle (FR-028, FR-070).
 - **Last:** the real art. The real-art gate (SPRITE-BRIEF §6), then Stages 1–3
@@ -184,6 +207,8 @@ garden handed to her.
 - [ ] FRD §12 traceability: every MVP FR/NFR is linked to a ticket marked done.
 - [ ] `docs/sprite-prototype/DECISION.md` records a real-art pass, and no placeholder
       sheet remains in `public/sprites/`.
+- [ ] The design document, the stack document, `ENGINEERING.md` and `SPRITE-BRIEF.md`
+      agree with the FRD's economy loop, with their builds green.
 - [ ] The reveal checklist is complete.
 
 **The reveal checklist.** Her passphrase is chosen by her, on her phone, and is never
@@ -196,6 +221,8 @@ stored, sent or recoverable (FRD R-21), so her garden cannot be set up in advanc
 - [ ] Production smoke check without creating a garden: the shell loads over HTTPS,
       the setup screen shows, and `/api/*` answers with the expected error shape.
 - [ ] The latest export ran, and the recovery drill passed.
+- [ ] The favour list is loaded into production from the private file, and
+      `git grep` finds none of its lines in the repository.
 - [ ] On the day: she opens the link on her iPhone, adds it to the Home Screen, opens
       it from the icon, then chooses her passphrase and creates her garden. (On iOS the
       installed app does not share storage with Safari, so installing comes first.) The viewer link is copied
@@ -210,8 +237,7 @@ stored, sent or recoverable (FRD R-21), so her garden cannot be set up in advanc
 **Goal.** Answer habit research §9.5's question with evidence. Don't add features.
 
 **Scope.**
-- The measure that matters: days in the first 66 with at least 3 of 6 core habits
-  done. Computed from the `checkins` export.
+- The measure that matters: days in the first 66 with at least 3 habits told. Computed from the `checkins` export.
 - The other §9.5 signals (opens, off-schedule opens, whether the partner looks,
   naming or showing plants) aren't recorded by the app (FRD §1.2 excludes analytics).
   Collect them through a **weekly five-minute check-in**, written as one dated line

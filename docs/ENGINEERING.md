@@ -1,5 +1,10 @@
 # Engineering guide — Dogwood Grove
 
+> **Behind the FRD since 2026-12-24.** The economy loop replaced the garden-only loop
+> (FRD §10 Q17). This page still describes the earlier loop where it names six tables,
+> `recordHabit`, the 7-day window, varieties, crosses or four export files. The FRD
+> wins; revising this page is an M4 exit criterion (`MILESTONES.md`).
+
 How the project is built, tested, gated, deployed and run.
 
 **Authority.** The FRD ([`research/frd/FRD.html`](../research/frd/FRD.html)) is the

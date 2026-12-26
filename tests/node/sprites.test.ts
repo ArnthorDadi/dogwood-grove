@@ -4,18 +4,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkAssetBudget, checkPng } from "../../scripts/gate-rules.mjs";
 import { renderPlaceholders, writePlaceholders } from "../../scripts/placeholder-sprites.mjs";
-import {
-  C_MAX,
-  CHROMA_BUMP,
-  hexToOklch,
-  hybridColour,
-  loadRamps,
-  VARIETY_COLOUR,
-} from "../../scripts/sprites/colour.mjs";
+import { loadRamps, VARIETY_COLOUR } from "../../scripts/sprites/colour.mjs";
 import { drawSheet } from "../../scripts/sprites/draw.mjs";
-import { MANIFEST, VARIETIES } from "../../scripts/sprites/manifest.mjs";
+import { MANIFEST } from "../../scripts/sprites/manifest.mjs";
 import { MOUND_TOP, STAGE_HEIGHTS } from "../../scripts/sprites/plants.mjs";
 import { pngInfo } from "../../scripts/sprites/png.mjs";
+import { KINDS } from "../../src/shared/definitions/kinds";
+import { FAMILIES } from "../../src/shared/definitions/plants";
 
 const root = join(import.meta.dirname, "../..");
 const spritesDir = join(root, "public/sprites");
@@ -23,17 +18,24 @@ const ramps = loadRamps(join(root, "research/design/design-tokens.css"));
 const brief = readFileSync(join(root, "docs/SPRITE-BRIEF.md"), "utf8");
 
 describe("the sprite manifest (sprite brief §1.1–§1.2)", () => {
-  it("has 75 sheets: 21 family × variety, 36 hybrids, 18 scene", () => {
-    expect(MANIFEST).toHaveLength(75);
-    expect(new Set(MANIFEST.map((s) => s.name)).size).toBe(75);
+  it("has 56 sheets: 21 shop plants, 12 crafted, 23 scene (design §11.2)", () => {
+    expect(MANIFEST).toHaveLength(56);
+    expect(new Set(MANIFEST.map((s) => s.name)).size).toBe(56);
     expect(MANIFEST.filter((s) => s.kind === "plant")).toHaveLength(21);
-    expect(MANIFEST.filter((s) => s.kind === "hybrid")).toHaveLength(36);
-    expect(MANIFEST.filter((s) => s.kind === "scene")).toHaveLength(18);
+    expect(MANIFEST.filter((s) => s.kind === "crafted")).toHaveLength(12);
+    expect(MANIFEST.filter((s) => s.kind === "scene")).toHaveLength(23);
+  });
+
+  it("has one sheet for every kind, named by its id", () => {
+    const plants = MANIFEST.filter((s) => s.kind !== "scene").map((s) => s.name);
+    expect(plants.sort()).toEqual(KINDS.map((kind) => `${kind.id}.png`).sort());
   });
 
   it("gives every variety of the shared order a colour", () => {
-    for (const [family, varieties] of Object.entries(VARIETIES))
-      expect(Object.keys(VARIETY_COLOUR[family as keyof typeof VARIETY_COLOUR])).toEqual(varieties);
+    for (const [family, colours] of Object.entries(VARIETY_COLOUR))
+      expect(Object.keys(colours)).toEqual(
+        Object.entries(FAMILIES).find(([id]) => id === family)?.[1].varieties,
+      );
   });
 
   it("names exactly the files the brief names", () => {
@@ -110,8 +112,8 @@ describe("plant frames (sprite brief §2 rules 2–5)", () => {
   };
   const plants = MANIFEST.filter((s) => s.kind !== "scene");
 
-  it("stand 8 / 14 / 20 / 26 px tall on the mound in the bottom 2 px", () => {
-    for (const sheet of plants)
+  it("stand 8 / 14 / 20 / 26 px tall on the mound in the bottom 2 px, when from the shop", () => {
+    for (const sheet of plants.filter((s) => s.kind === "plant"))
       for (let f = 0; f < 4; f++) {
         const { rows } = drawn(sheet, f);
         expect([sheet.name, f, MOUND_TOP - (rows[0] ?? 0), rows.at(-1)]).toEqual([
@@ -139,38 +141,12 @@ describe("plant frames (sprite brief §2 rules 2–5)", () => {
       }
   });
 
-  it("paint each hybrid's bud and bloom in its own colour, at most C_MAX in chroma (design §11.5)", () => {
-    for (const sheet of MANIFEST) {
-      if (sheet.kind !== "hybrid") continue;
-      const v = VARIETY_COLOUR[sheet.family as keyof typeof VARIETY_COLOUR] as Record<
-        string,
-        string
-      >;
-      const colour = hybridColour(v[sheet.a] ?? "", v[sheet.b] ?? "");
-      expect(drawSheet(sheet, ramps).palette).toContain(colour);
-      expect(hexToOklch(colour)[1]).toBeLessThanOrEqual(C_MAX + 0.005);
-    }
-  });
-
-  it("set C_MAX one bump above the most saturated variety colour", () => {
-    const chromas = Object.values(VARIETY_COLOUR).flatMap((v) =>
-      Object.values(v).map((hex) => hexToOklch(hex)[1]),
-    );
-    expect(C_MAX).toBe(Math.max(...chromas) + CHROMA_BUMP);
-  });
-
-  it("never give a hybrid the same colour as either parent (design §11.5)", () => {
-    for (const sheet of MANIFEST) {
-      if (sheet.kind !== "hybrid") continue;
-      const v = VARIETY_COLOUR[sheet.family as keyof typeof VARIETY_COLOUR] as Record<
-        string,
-        string
-      >;
-      const colour = hybridColour(v[sheet.a] ?? "", v[sheet.b] ?? "");
-      expect([sheet.name, colour === v[sheet.a] || colour === v[sheet.b]]).toEqual([
-        sheet.name,
-        false,
-      ]);
+  it("make a crafted plant tallest in bloom, inside its tile, with four different frames", () => {
+    for (const sheet of plants.filter((s) => s.kind === "crafted")) {
+      const heights = [0, 1, 2, 3].map((f) => MOUND_TOP - (drawn(sheet, f).rows[0] ?? 0));
+      expect([sheet.name, Math.max(...heights)]).toEqual([sheet.name, heights[3]]);
+      expect(heights[3]).toBeLessThanOrEqual(MOUND_TOP);
+      expect(new Set(heights).size, sheet.name).toBeGreaterThanOrEqual(3);
     }
   });
 });
@@ -183,7 +159,7 @@ describe("swapping in real art (ticket #8)", () => {
     const stale = renderPlaceholders().find(([n]) => n === "iris-white.png")?.[1];
     writeFileSync(join(dir, "iris-white.png"), Buffer.concat([stale ?? Buffer.alloc(0)]));
     const { written, kept } = writePlaceholders(dir);
-    expect({ written, kept }).toEqual({ written: 74, kept: 1 });
+    expect({ written, kept }).toEqual({ written: 55, kept: 1 });
     expect(readFileSync(join(dir, "foxglove-purple.png")).equals(real)).toBe(true);
     expect(existsSync(join(dir, "plot-soil.png"))).toBe(true);
   });

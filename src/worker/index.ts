@@ -1,5 +1,6 @@
+import { ACTIONS, type ActionName } from "../shared/schema";
 import { errorResponse, json } from "./respond";
-import { postCheckin } from "./routes/checkin";
+import { actionHandler } from "./routes/actions";
 import { getHabits } from "./routes/habits";
 import { getSetup, postSetup } from "./routes/setup";
 
@@ -13,8 +14,19 @@ const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   "/api/health": { GET: () => json({ ok: true }) },
   "/api/setup": { GET: (_request, env) => getSetup(env), POST: postSetup },
   "/api/habits": { GET: getHabits },
-  "/api/checkin": { POST: postCheckin },
+  ...actionRoutes(),
 };
+
+/** Every game write of §8.1, from the one table the client sends from. */
+function actionRoutes(): Record<string, Partial<Record<string, Handler>>> {
+  const routes: Record<string, Partial<Record<string, Handler>>> = {};
+  let name: ActionName;
+  for (name in ACTIONS) {
+    const { method, path } = ACTIONS[name];
+    routes[path] = { ...routes[path], [method]: actionHandler(name) };
+  }
+  return routes;
+}
 
 /**
  * The one Worker: `/api/*` is handled here; every other path is a static asset

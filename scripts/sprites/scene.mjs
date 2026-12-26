@@ -173,18 +173,11 @@ function drawHouse(pen, lit, c) {
   const wall = c("wood-100");
   const wallD = c("wood-200");
   const [frame, sill] = [c("wood-700"), c("wood-500")];
-  const [roof, roofD, roofL] = [c("clay-500"), c("clay-600"), c("clay-400")];
   shadow(pen, 13, 72, 100, 4, c);
   pen(10, 36, 100, 36, wall);
   pen(10, 62, 100, 10, wallD);
   pen(10, 36, 1, 36, wallD);
   pen(109, 36, 1, 36, wallD);
-  for (let i = 0; i < 30; i++)
-    pen(3 + i * 1.6, 38 - i, 114 - i * 3.2, 1, i % 4 === 0 ? roofD : i > 24 ? roofL : roof);
-  pen(3, 38, 114, 3, roofD);
-  pen(3, 38, 114, 1, roofL);
-  pen(83, 8, 8, 16, roofD);
-  pen(84, 8, 6, 1, roofL);
   for (const x of [20, 84]) {
     const y = 45;
     pen(x - 1, y - 1, 18, 16, frame);
@@ -207,7 +200,6 @@ function drawHouse(pen, lit, c) {
 /** @param {Rect} pen from the porch's own left edge, in the yard's rows @param {boolean} lit @param {Ramp} c */
 function drawPorch(pen, lit, c) {
   const post = c("wood-800");
-  const [roof, roofD, roofL] = [c("teal-600"), c("teal-700"), c("teal-500")];
   shadow(pen, 6, 114, 44, 3, c);
   pen(3, 80, 45, 32, c("wood-700"));
   pen(4, 81, 43, 30, c("wood-500"));
@@ -219,10 +211,6 @@ function drawPorch(pen, lit, c) {
   pen(35, 92, 2, 5, post);
   pen(3, 72, 3, 42, post);
   pen(45, 72, 3, 42, post);
-  for (let i = 0; i < 6; i++)
-    pen(1 + i, 72 - i, 49 - i * 2, 1, i % 2 ? roofD : i > 3 ? roofL : roof);
-  pen(1, 72, 49, 3, roofD);
-  pen(1, 72, 49, 1, roofL);
   pen(40, 75, 1, 2, post);
   pen(39, 77, 3, 4, c(lit ? "lantern-200" : "dusk-600")); // the porch lamp
   pen(39, 77, 3, 1, post);
@@ -240,14 +228,6 @@ function drawDogHouse(frame, c) {
   pen(90, 92, 34, 22, c("wood-700"));
   pen(91, 93, 32, 21, c("wood-400"));
   for (let y = 96; y < 114; y += 4) pen(91, y, 32, 1, c("wood-500"));
-  for (let i = 0; i < 16; i++)
-    pen(
-      86 + i,
-      94 - i,
-      42 - i * 2,
-      1,
-      c(i % 3 === 0 ? "teal-700" : i > 11 ? "teal-500" : "teal-600"),
-    );
   pen(101, 101, 12, 13, c("wood-800"));
   pen(102, 99, 10, 2, c("wood-800"));
   pen(92, 107, 8, 5, c("wood-500")); // the flower box
@@ -256,6 +236,301 @@ function drawDogHouse(frame, c) {
   pen(95, 105, 1, 2, GOLD);
   pen(97, 106, 1, 1, PINK);
   pen(98, 105, 1, 2, GOLD);
+}
+
+/** The six paints in the shop's order: a roof's body, its dark rows and its lit rows. */
+const PAINT_SHADES = /** @type {const} */ ([
+  ["clay-500", "clay-600", "clay-400"],
+  ["teal-600", "teal-700", "teal-500"],
+  ["dusk-500", "dusk-600", "dusk-400"],
+  ["lantern-400", "lantern-500", "lantern-300"],
+  ["grass-600", "grass-700", "grass-500"],
+  ["soil-600", "soil-700", "soil-500"],
+]);
+
+/** @param {Rect} pen the house's own coordinates @param {readonly [string, string, string]} shades */
+function drawHouseRoof(pen, [roof, roofD, roofL]) {
+  for (let i = 0; i < 30; i++)
+    pen(3 + i * 1.6, 38 - i, 114 - i * 3.2, 1, i % 4 === 0 ? roofD : i > 24 ? roofL : roof);
+  pen(3, 38, 114, 3, roofD);
+  pen(3, 38, 114, 1, roofL);
+  pen(83, 8, 8, 16, roofD);
+  pen(84, 8, 6, 1, roofL);
+}
+
+/** The porch roof, then the dog house roof, side by side in one frame. @param {Rect} frame @param {readonly [string, string, string]} shades */
+function drawGardenRoofs(frame, [roof, roofD, roofL]) {
+  const porch = shifted(frame, 0, -66);
+  for (let i = 0; i < 6; i++)
+    porch(1 + i, 72 - i, 49 - i * 2, 1, i % 2 ? roofD : i > 3 ? roofL : roof);
+  porch(1, 72, 49, 3, roofD);
+  porch(1, 72, 49, 1, roofL);
+  const dog = shifted(frame, 52 - 85, -76);
+  for (let i = 0; i < 16; i++)
+    dog(86 + i, 94 - i, 42 - i * 2, 1, i % 3 === 0 ? roofD : i > 11 ? roofL : roof);
+}
+
+/** A small picture from rows of letters, one per pixel. @param {Rect} pen @param {number} x @param {number} y @param {readonly string[]} rows @param {Record<string, string>} key */
+function stamp(pen, x, y, rows, key) {
+  rows.forEach((row, j) =>
+    [...row].forEach((k, i) => {
+      const hex = key[k];
+      if (hex) pen(x + i, y + j, 1, 1, hex);
+    }),
+  );
+}
+
+/** The next plot's sign: plain wood, or the leaf green board. @param {Rect} pen @param {boolean} canPay @param {Ramp} c */
+function drawPlotSign(pen, canPay, c) {
+  shadow(pen, 6, 22, 12, 2, c);
+  pen(11, 14, 2, 9, c("wood-700"));
+  pen(11, 14, 1, 9, c("wood-500"));
+  pen(1, 3, 22, 12, c(canPay ? "grass-700" : "wood-700"));
+  pen(2, 4, 20, 10, c(canPay ? "grass-200" : "wood-200"));
+  pen(2, 4, 20, 1, c(canPay ? "grass-100" : "wood-100"));
+}
+
+/** His mug alone, or with the vase beside it. @param {Rect} pen @param {boolean} vase @param {Ramp} c */
+function drawVase(pen, vase, c) {
+  pen(11, 11, 4, 4, c("clay-600"));
+  pen(11, 11, 3, 3, c("clay-400"));
+  pen(15, 12, 1, 2, c("clay-600"));
+  if (!vase) return;
+  pen(3, 9, 6, 6, c("teal-700"));
+  pen(4, 9, 4, 5, c("teal-500"));
+  pen(4, 9, 1, 5, c("teal-300"));
+  pen(3, 8, 6, 1, c("teal-700"));
+}
+
+/** The sixteen icons, in design §11.2's order: 12 or fewer pixels across, centred. */
+const ICONS = /** @type {const} */ ([
+  // drop
+  [
+    "....d....",
+    "....d....",
+    "...dbd...",
+    "...dbd...",
+    "..dlbbd..",
+    ".dlbbbbd.",
+    ".dlbbbbd.",
+    "dblbbbbbd",
+    "dbbbbbbbd",
+    "dbbbbbbbd",
+    ".dbbbbbd.",
+    "..ddddd..",
+  ],
+  // coin
+  [
+    "...oooo...",
+    ".oogggGoo.",
+    ".ogyyggGo.",
+    "ogyggogGGo",
+    "ogygggogGo",
+    "oggoggogGo",
+    "oggogggGGo",
+    ".oggooGGo.",
+    ".ooGGGGoo.",
+    "...oooo...",
+  ],
+  // heart
+  [
+    ".rrr...rrr.",
+    "rppprrrpppr",
+    "rpwpppppppr",
+    "rpwpppppppr",
+    "rpppppppppr",
+    ".rpppppppr.",
+    "..rpppppr..",
+    "...rpppr...",
+    "....rpr....",
+    ".....r.....",
+  ],
+  // shop: a seed packet stall
+  [
+    "wwwwwwwwwwww",
+    "wtattattattw",
+    "wtattattattw",
+    ".w.ww..ww.w.",
+    ".w........w.",
+    ".w.LL..pp.w.",
+    ".w.LL..pp.w.",
+    ".wwwwwwwwww.",
+    ".wAAAAAAAAw.",
+    ".wAAAAAAAAw.",
+    ".wwwwwwwwww.",
+  ],
+  // craft: a mortar with a leaf
+  [
+    "........LL..",
+    "..w....LLl..",
+    "..ww..LLl...",
+    "...ww.Ll....",
+    "....wwl.....",
+    "wwwwwwwwwwww",
+    "wAAAAAAAAAAw",
+    ".wAAAAAAAAw.",
+    ".wAAAAAAAAw.",
+    "..wAAAAAAw..",
+    "...wwwwww...",
+    "..wwwwwwww..",
+  ],
+  // bag
+  [
+    "....wwww....",
+    "...w....w...",
+    "...w....w...",
+    ".wwwwwwwwww.",
+    ".wAAAAAAAAw.",
+    "wAAAAAAAAAAw",
+    "wAAALLLLAAAw",
+    "wAAALllLAAAw",
+    "wAAALLLLAAAw",
+    "wAAAAAAAAAAw",
+    ".wwwwwwwwww.",
+  ],
+  // goals: a flower on a page
+  [
+    "wwwwwwwwww",
+    "wssssssssw",
+    "wsssppsssw",
+    "wsspggpssw",
+    "wsspggpssw",
+    "wsssppsssw",
+    "wsLsLsLssw",
+    "wssLLLsssw",
+    "wsssLssssw",
+    "wssssssssw",
+    "wwwwwwwwww",
+  ],
+  // favours: a gift with a bow
+  [
+    "...rr..rr...",
+    "..rpprrppr..",
+    "...rrpprr...",
+    "wwwwwppwwwww",
+    "wAAAAppAAAAw",
+    "wwwwwppwwwww",
+    ".wAAAppAAAw.",
+    ".wAAAppAAAw.",
+    ".wAAAppAAAw.",
+    ".wAAAppAAAw.",
+    ".wwwwwwwwww.",
+  ],
+  // help
+  [
+    ".wwwww.",
+    "ww...ww",
+    "ww...ww",
+    "....www",
+    "...www.",
+    "..www..",
+    "..ww...",
+    ".......",
+    "..ww...",
+    "..ww...",
+  ],
+  // sound off
+  [
+    "....ww......",
+    "...www......",
+    "wwwwAw.w...w",
+    "wAAAAw..w.w.",
+    "wAAAAw...w..",
+    "wAAAAw..w.w.",
+    "wwwwAw.w...w",
+    "...www......",
+    "....ww......",
+  ],
+  // sound on
+  [
+    "....ww....w.",
+    "...www..w..w",
+    "wwwwAw..w..w",
+    "wAAAAw.w.w.w",
+    "wAAAAw.w.w.w",
+    "wAAAAw.w.w.w",
+    "wwwwAw..w..w",
+    "...www..w..w",
+    "....ww....w.",
+  ],
+  // ribbon bow
+  ["rr...rr", "rpr.rpr", "rpprppr", ".rrprr.", "..rpr..", ".rp.pr.", ".r...r."],
+  // tick
+  [
+    ".........LL",
+    "........LLL",
+    ".......LLL.",
+    "LL....LLL..",
+    "LLL..LLL...",
+    ".LLLLLL....",
+    "..LLLL.....",
+    "...LL......",
+  ],
+  // seed packet
+  [
+    "wwwwwwwwww",
+    "wssssssssw",
+    "wwwwwwwwww",
+    "wssspssssw",
+    "wsspgpsssw",
+    "wssspssssw",
+    "wsssLssssw",
+    "wssLLLsssw",
+    "wsssLssssw",
+    "wssssssssw",
+    "wwwwwwwwww",
+  ],
+  // petal, tinted by the page where it falls
+  ["pp", "pp"],
+  // water sprite
+  ["l.", "bb", "bb"],
+]);
+
+/** @param {Rect} pen @param {number} i @param {Ramp} c */
+function drawIcon(pen, i, c) {
+  const rows = ICONS[i] ?? [];
+  const width = Math.max(...rows.map((row) => row.length));
+  stamp(pen, Math.floor((16 - width) / 2), Math.floor((16 - rows.length) / 2), rows, {
+    b: "#4a7fb5",
+    d: "#2f5478",
+    l: "#9ec3e6",
+    o: c("lantern-700"),
+    g: c("lantern-400"),
+    G: c("lantern-500"),
+    y: c("lantern-200"),
+    r: "#a13a5c",
+    p: PINK,
+    w: c("wood-700"),
+    A: c("wood-300"),
+    a: c("sand-100"),
+    s: c("sand-100"),
+    t: c("teal-600"),
+    L: c("grass-600"),
+  });
+}
+
+/** Pointing down, then left. @param {Rect} pen @param {boolean} left @param {Ramp} c */
+function drawArrow(pen, left, c) {
+  const rows = [
+    "...ooooo...",
+    "...oygGo...",
+    "...oygGo...",
+    "...oygGo...",
+    "oooogggoooo",
+    "oygggggggGo",
+    ".oygggggGo.",
+    "..oygggGo..",
+    "...oygGo...",
+    "....ogo....",
+    ".....o.....",
+  ];
+  const turned = rows.map((_, x) => rows.map((row) => row[x] ?? ".").join(""));
+  stamp(pen, 0, 0, left ? turned.map((row) => [...row].reverse().join("")) : rows, {
+    o: c("lantern-700"),
+    y: c("lantern-200"),
+    g: c("lantern-400"),
+    G: c("lantern-500"),
+  });
 }
 
 /** Unlit, lit, lit bright. The post is centred on columns 6–7. @param {Rect} frame @param {number} light @param {Ramp} c */
@@ -281,6 +556,12 @@ function drawPlank(pen, c) {
 /** @param {Rect} sheet @param {number} fw @param {number} fh @param {number} n @param {(pen: Rect, i: number) => void} draw */
 const strip = (sheet, fw, fh, n, draw) => {
   for (let i = 0; i < n; i++) draw(framed(sheet, i * fw, 0, fw, fh), i);
+};
+
+/** @param {number} i @param {Ramp} c @returns {[string, string, string]} */
+const shadesOf = (i, c) => {
+  const [roof, dark, lit] = PAINT_SHADES[i] ?? PAINT_SHADES[0];
+  return [c(roof), c(dark), c(lit)];
 };
 
 /** @type {Record<string, (pen: Rect, c: Ramp) => void>} */
@@ -316,14 +597,14 @@ export const SCENE = {
       else if (i < 4) pen(10 + (i - 2) * 6, 26, 6, 3, c("clay-500"));
       else pen(2, 4 + (i - 4) * 6, 28, 4, c("dusk-50"));
     }),
-  "cross-ring.png": (sheet, c) =>
-    strip(sheet, 32, 32, 3, (pen, i) => {
-      const twine = c(["sand-500", "sand-600", "clay-400"][i] ?? "sand-500");
-      pen(8, 12, 16, 2, twine);
-      pen(8, 20, 16, 2, twine);
-      pen(8, 12, 2, 10, twine);
-      pen(22, 12, 2, 10, twine);
-    }),
+  "roof-house.png": (sheet, c) =>
+    strip(sheet, 128, 36, 6, (pen, i) => drawHouseRoof(shifted(pen, 4, -6), shadesOf(i, c))),
+  "roof-garden.png": (sheet, c) =>
+    strip(sheet, 96, 20, 6, (pen, i) => drawGardenRoofs(pen, shadesOf(i, c))),
+  "plot-sign.png": (sheet, c) => strip(sheet, 24, 24, 2, (pen, i) => drawPlotSign(pen, i === 1, c)),
+  "vase.png": (sheet, c) => strip(sheet, 16, 16, 2, (pen, i) => drawVase(pen, i === 1, c)),
+  "purse-icons.png": (sheet, c) => strip(sheet, 16, 16, 16, (pen, i) => drawIcon(pen, i, c)),
+  "guide-arrow.png": (sheet, c) => strip(sheet, 12, 12, 2, (pen, i) => drawArrow(pen, i === 1, c)),
   "owner-avatar.png": (pen, c) => drawOwnerSheet(pen, false, c),
   "owner-avatar-lantern.png": (pen, c) => drawOwnerSheet(pen, true, c),
   "partner-avatar.png": drawPartnerSheet,

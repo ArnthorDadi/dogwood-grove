@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Grove loop prototype</title>
+<!-- PROTOTYPE — throwaway. Edit page.html and rules.js, then run build.mjs. -->
+<style>
+/*SPRITES*/
+:root {
+  --sand-50:#f4f0e6; --sand-100:#e7dfcc; --sand-200:#d7c9aa; --wood-100:#f2dbc4; --wood-200:#e9c39c;
+  --wood-600:#80500c; --wood-700:#623b04; --wood-800:#452905; --ink:#190e03; --teal:#006a6a; --teal-100:#c2e9e8;
+  --clay-600:#8e4328; --clay-100:#fbd6ca; --lantern-100:#f4ddb2; --lantern-300:#d9a845; --grass:#82a256;
+  --scale:3; --px:calc(1px * var(--scale)); --yard-w:calc(120 * var(--px));
+  --bar:52px; --nav:64px;
+}
+@media (max-width:359px){:root{--scale:2}}
+@media (min-width:768px){:root{--scale:4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grass);color:var(--ink);font:16px/1.45 ui-rounded,ui-sans-serif,system-ui,-apple-system,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h2{font-size:1.25rem;line-height:1.3;margin:0}
+h3{font-size:1rem;margin:20px 0 8px}
+p{margin:0}
+
+.yardwrap{position:relative;overflow-x:clip;image-rendering:pixelated;background-size:calc(64*var(--px)) auto;background-position:calc(50% - 28*var(--px)) var(--bar);padding:var(--bar) 0 calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px);min-height:100dvh}
+.yard{position:relative;width:var(--yard-w);height:calc(444*var(--px));margin:0 auto}
+.path{position:absolute;top:calc(72*var(--px));bottom:calc(-1*(var(--nav) + env(safe-area-inset-bottom,0px) + 16px));left:calc(49*var(--px));width:calc(22*var(--px));background-size:calc(88*var(--px)) auto}
+.spr{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;pointer-events:none}
+.bed{position:absolute;width:calc(40*var(--px));height:calc(32*var(--px))}
+.bed>button.soil{position:absolute;inset:calc(-5*var(--px)) 0 0;background:none;border:0;padding:0}
+.plank{position:absolute;top:calc(29*var(--px));left:50%;transform:translateX(-50%);width:max-content;white-space:nowrap;cursor:pointer;padding:3px 4px 4px;background:var(--wood-200);border:2px solid var(--wood-700);border-radius:3px;font-size:13px;font-weight:700;line-height:1.15;text-align:center;z-index:2}
+@media (min-width:768px){.plank{font-size:14px}}
+.vase{position:absolute;z-index:4;pointer-events:none}
+.vase svg{display:block;width:100%;height:100%}
+.swatch{display:block;width:44px;height:30px;border:2px solid var(--wood-700);border-radius:4px}
+.wish .card.got{border-color:var(--teal);background:var(--teal-100)}
+.drops{display:flex;gap:2px;justify-content:center;margin-top:3px}
+.drops i{width:6px;height:6px;border:1px solid var(--wood-700);border-radius:1px}
+.drops i.on{background:var(--teal);border-color:var(--teal)}
+.plant{transform-origin:50% 88%}
+#life{position:absolute;inset:0;z-index:5;pointer-events:none}
+#life i{position:absolute;display:block}
+#fx{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;z-index:30}
+#fx i,#fx .thumb{position:absolute;display:block}
+#fx svg{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px}
+/* His arrow. It bobs a few times, then rests, so nothing moves for long. */
+.arrow{position:absolute;z-index:6;width:calc(11*var(--px));height:calc(11*var(--px));pointer-events:none}
+.arrow svg{display:block;width:100%;height:100%;animation:bob 800ms steps(4,end) 5 alternate}
+.arrow.left{rotate:90deg}
+@keyframes bob{to{transform:translateY(-27%)}}
+.nav button{position:relative}
+/* When he has scrolled away, his line stays under the counters. */
+#tip.away:not(:empty){position:fixed;pointer-events:none;top:calc(var(--bar) + 8px);left:8px;z-index:9;width:auto;height:auto;clip-path:none;white-space:normal;max-width:230px;background:var(--sand-50);border:2px solid var(--wood-700);border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600;line-height:1.25}
+body:has(#tip.away:not(:empty)) .bubble{visibility:hidden}
+@media (max-height:450px){
+  #tip.away:not(:empty){max-width:min(230px,45vw)}
+  body:has(#tip.away:not(:empty))>#toast{left:calc(min(230px,45vw) + 20px)}
+}
+.nav .arrow{width:33px;height:33px;left:calc(50% - 16px);top:-40px}
+.nav button.point{outline:3px solid #5a4000;outline-offset:1px}
+#help,#sound{position:absolute;top:calc(var(--bar) + 8px);right:8px;z-index:6;width:44px;height:44px;padding:8px;border:2px solid var(--wood-700);border-radius:8px;background:var(--sand-50)}
+#help{right:60px;font-weight:800;font-size:20px;line-height:1;padding:0}
+#sound svg{display:block;width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sound .waves{display:none}
+#sound[aria-pressed=true]{background:var(--teal-100);border-color:var(--teal)}
+#sound[aria-pressed=true] .waves{display:inline}
+#sound[aria-pressed=true] .off{display:none}
+/* His face next to what he says. --u is one art pixel. */
+.face{--u:3px;position:relative;flex:none;width:calc(13*var(--u));height:calc(12*var(--u));overflow:hidden;border-radius:6px;background-color:var(--wood-200)}
+.face>span{position:absolute;left:calc(1*var(--u));top:calc(-6*var(--u));width:calc(16*var(--u));height:calc(32*var(--u));background-size:calc(80*var(--u)) auto;background-repeat:no-repeat;image-rendering:pixelated}
+.smile{position:absolute;left:calc(4*var(--u));top:calc(13*var(--u));width:var(--u);height:var(--u);background:#dba37f;box-shadow:calc(3*var(--u)) 0 #dba37f;opacity:0}
+.happy .smile{opacity:1}
+.reply{display:flex;align-items:center;gap:10px}
+.him{position:absolute;left:calc(6*var(--px));top:calc(62*var(--px));width:calc(32*var(--px));height:calc(42*var(--px));border:0;background:none;z-index:3}
+.bubble{position:absolute;left:calc(2*var(--px));bottom:calc(376*var(--px));z-index:4;background:var(--sand-50);border:2px solid var(--wood-700);border-radius:8px;padding:5px 9px;font-size:13px;font-weight:600;line-height:1.25;max-width:calc(62*var(--px));text-align:left;cursor:pointer}
+#her{width:calc(16*var(--px));height:calc(32*var(--px));background-size:auto 100%;z-index:1}
+
+.bar{position:fixed;inset:0 0 auto;height:var(--bar);z-index:21;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--wood-200);border-bottom:3px solid var(--wood-700);padding:0 10px}
+.chip{font-size:min(1em,5vw);display:flex;align-items:center;gap:5px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--sand-50);border:2px solid var(--wood-700);border-radius:6px;padding:3px 9px}
+.chip svg,.cost svg{width:16px;height:16px;flex:none}
+.day{font-size:13px;font-weight:600;margin-right:4px}
+.nav{position:fixed;inset:auto 0 0;z-index:10;display:flex;justify-content:center;background:var(--wood-200);border-top:3px solid var(--wood-700);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+.nav button{flex:1;max-width:110px;min-height:48px;border:2px solid var(--wood-700);border-radius:6px;background:var(--wood-100);font-weight:700;font-size:13px;padding:0 2px}
+.nav button.test{background:var(--teal);border-color:#003839;color:var(--sand-50)}
+
+dialog{position:fixed;inset:auto 0 0;width:100%;max-width:30rem;max-height:86dvh;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));border:0;border-top:3px solid var(--wood-600);border-radius:12px 12px 0 0;background:var(--sand-50);color:var(--ink);overflow-y:auto}
+/* Menus slide up in 350ms and drop away in 200ms (design section 8). A closing
+   menu is already closed: it lets taps through, and reopening it turns it round. */
+dialog{z-index:20;pointer-events:none;translate:0 100%;transition:translate 200ms cubic-bezier(.3,0,1,1),display 200ms allow-discrete}
+dialog[open]{pointer-events:auto;translate:none;transition:translate 350ms cubic-bezier(.2,0,0,1),display 350ms allow-discrete}
+@starting-style{dialog[open]{translate:0 100%}}
+dialog::backdrop{background:none}
+#scrim{position:fixed;inset:0;z-index:19;background:rgb(12 16 28 / .5);opacity:0;pointer-events:none;transition:opacity 200ms linear}
+body:has(dialog[open]) #scrim{opacity:1}
+h2:focus{outline:none}
+.head{position:sticky;top:0;box-shadow:0 -3px var(--sand-50);background:var(--sand-50);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px;z-index:2}
+.btn{min-height:44px;border:2px solid var(--wood-700);border-radius:6px;background:var(--wood-100);font-weight:700;padding:6px 14px}
+.btn.main{background:var(--teal);border-color:#003839;color:var(--sand-50)}
+.btn:disabled{background:var(--sand-100);color:var(--wood-800);border-style:dashed;cursor:default}
+.soft{color:var(--wood-800);font-size:.9rem}
+.list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.list>li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-bottom:1px solid var(--sand-200);padding:4px 0 10px;min-height:52px}
+.list .grow{flex:1 1 6.5em;min-width:0}
+.list>li>.btn{margin-left:auto}
+.habits{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.habit{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 4px 6px 10px;text-align:left;line-height:1.25;font-weight:700;background:var(--wood-100);border:2px solid var(--wood-700);border-radius:8px;transition:scale 100ms,border-color 180ms,box-shadow 180ms}
+/* Done: the box fills, the tick is drawn, and teal spreads out from it. */
+.habit::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--teal-100);clip-path:circle(0% at 21px 50%);transition:clip-path 180ms cubic-bezier(.3,0,1,1)}
+.habit[aria-pressed=true]{border-color:var(--teal)}
+.habit[aria-pressed=true]::before{clip-path:circle(150% at 21px 50%);transition:clip-path 350ms cubic-bezier(.2,0,0,1)}
+.tick{flex:none;width:24px;height:24px;border:2px solid var(--wood-600);border-radius:6px;background:var(--sand-50);transition:background-color 150ms,border-color 150ms}
+.tick svg{display:block;width:20px;height:20px;fill:none;stroke:var(--sand-50);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 120ms,opacity 120ms}
+[aria-pressed=true]>.tick{background:var(--teal);border-color:var(--teal)}
+[aria-pressed=true]>.tick svg{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 220ms cubic-bezier(.2,0,0,1) 80ms,opacity 1ms 80ms}
+.btn,.nav button{transition:scale 100ms}
+.habit:active,.btn:active:not(:disabled),.nav button:active{scale:.96}
+@media (hover:hover){.habit:hover{border-color:var(--teal)}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.thumb{position:relative;flex:none;width:64px;height:64px;background-size:256px 64px;background-position:-192px 0;image-rendering:pixelated;background-repeat:no-repeat}
+.cost{display:inline-flex;align-items:center;gap:4px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:12.5px;line-height:1.2;font-weight:600;background:none;border:2px solid var(--sand-200);border-radius:8px;padding:6px 4px 8px}
+button.card{border-color:var(--wood-600);background:var(--wood-100)}
+button.card:disabled{background:var(--sand-100);color:var(--wood-800);border-style:dashed;cursor:default}
+button.card:disabled .thumb{opacity:.45}
+button.card[aria-pressed=true]{border-color:var(--teal);background:var(--teal-100)}
+.small{grid-template-columns:repeat(5,1fr);gap:4px}
+.small .card{font-size:11px;font-weight:500;padding:2px 0 4px;border:0}
+@media (max-width:389px){.reply{min-height:calc(2.9em + 20px)}}
+.mix{display:flex;align-items:center;gap:12px;background:var(--sand-100);border-radius:8px;padding:8px 12px;margin-top:8px;min-height:84px}
+/* The craft box stays in view while she looks through her flowers. */
+@media (min-height:340px){.dock{position:sticky;bottom:-16px;z-index:1;box-shadow:0 0 0 8px var(--sand-50)}#sheet:has(.dock){scroll-padding-bottom:130px}}
+.his{display:inline-block;margin-left:6px;padding:0 6px;border:2px solid var(--clay-600);border-radius:6px;background:var(--clay-100);font-size:.8em;font-weight:700}
+.card .his{margin:2px 0 0;font-size:11px}
+.nav .dot{position:absolute;top:-5px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--clay-600);border:2px solid var(--sand-50)}
+.new{display:inline-block;margin-left:6px;padding:0 6px;border:2px solid var(--teal);border-radius:6px;background:var(--teal-100);font-size:.8em}
+.note{background:var(--sand-100);border-radius:8px;padding:10px 12px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:8px}
+td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--sand-200)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(var(--nav) + 20px + env(safe-area-inset-bottom,0px));margin:0 auto;width:fit-content;max-width:26rem;background:var(--sand-50);border:2px solid var(--wood-700);border-radius:6px;padding:10px 14px;font-weight:600;z-index:12;pointer-events:none}
+#toast:empty{display:none}
+body:has(.nav .arrow)>#toast{bottom:calc(var(--nav) + 56px + env(safe-area-inset-bottom,0px))}
+body:has(#all:not([hidden]))>#toast{bottom:calc(var(--nav) + 80px + env(safe-area-inset-bottom,0px))}
+body:has(.nav .arrow) #all{bottom:calc(var(--nav) + 56px + env(safe-area-inset-bottom,0px))}
+body:has(.nav .arrow):has(#all:not([hidden]))>#toast{bottom:calc(var(--nav) + 116px + env(safe-area-inset-bottom,0px))}
+#all{position:fixed;z-index:9;left:50%;translate:-50% 0;bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom,0px));min-height:48px;display:flex;align-items:center;gap:6px}
+#all[hidden]{display:none}
+#all svg{width:16px;height:16px}
+.plank.can{border-color:var(--teal);background:var(--teal-100)}
+@media (prefers-reduced-motion:reduce){
+  .habit::before,.habit[aria-pressed=true]::before{clip-path:none;opacity:0;transition:opacity 150ms}
+  .habit[aria-pressed=true]::before{opacity:1}
+  .habit .tick svg{stroke-dashoffset:0!important;transition:opacity 150ms!important}
+  .habit:active,.btn:active:not(:disabled),.nav button:active{scale:none}
+  .arrow svg{animation:none}
+  dialog{translate:none;opacity:0;transition:opacity 100ms linear,display 100ms allow-discrete}
+  dialog[open]{opacity:1;transition:opacity 150ms linear,display 150ms allow-discrete}
+  @starting-style{dialog[open]{translate:none;opacity:0}}
+  #scrim{transition-duration:100ms}
+}
+/* High contrast drops our colors, so "on" needs the system's own highlight. */
+@media (forced-colors:active){
+  .habit[aria-pressed=true],button.card[aria-pressed=true],.drops i.on{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .habit::before{display:none}
+  button.card[aria-pressed=true] .soft{color:inherit}
+  .habit[aria-pressed=true]>.tick{background:HighlightText;border-color:HighlightText}
+  .tick svg{stroke:Highlight}
+}
+</style>
+</head>
+<body>
+<header class="bar" id="bar"></header>
+<main class="yardwrap" id="wrap"><h1 class="vh">The garden</h1><div class="yard" id="yard"><div class="path s-path"></div>
+  <div id="scene"></div><span class="spr s-owner-avatar" id="her"></span><div id="life" aria-hidden="true"></div></div>
+  <button id="help" data-act="open" data-args='["help"]' aria-label="How it works">?</button>
+  <button id="sound" data-act="sound" data-args="[]" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="off" d="M17 10l4 4M21 10l-4 4"/></svg></button></main>
+<button class="btn" id="all" data-act="waterAll" data-args="[]" hidden></button>
+<nav class="nav" id="nav"></nav>
+<div id="scrim"></div>
+<dialog id="sheet" aria-labelledby="title"><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+<div id="tip" class="vh" role="status"></div>
+<div id="fx" popover="manual" aria-hidden="true"></div>
+<script>/*RULES*/</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const R = Rules, SAVE = "PROTOTYPE-grove-economy-3-wipe-me";
+let S = R.fresh(), open = null, ctx = {}, line = "How was your day?", lastTold = {}, toastTimer = 0;
+try {
+  // The plant list may have changed since this was saved: drop what is gone.
+  // A garden from before the guide has had its start already.
+  // A damaged part goes back to how a new garden has it; the rest is kept.
+  const kind = (v) => (Array.isArray(v) ? "list" : v === null ? "none" : typeof v);
+  const raw = JSON.parse(localStorage.getItem(SAVE) ?? "null"), saved = kind(raw) === "object" ? raw : null;
+  const old = { ...S, ...(saved ? { guide: false, gifts: ["coins", "seed"] } : {}), ...saved };
+  for (const k of Object.keys(S)) if (k !== "wish" && kind(old[k]) !== kind(S[k])) old[k] = S[k];
+  const known = (bag) => Object.fromEntries(Object.entries(bag).filter(([id, n]) => R.PLANTS[id] && n > 0));
+  const plants = (list) => list.filter((id) => R.PLANTS[id]);
+  S = { ...old, beds: old.beds.slice(0, 12).map((b) => (kind(b) === "object" && R.PLANTS[b.plant] ? { plant: b.plant, water: Math.max(0, Number(b.water) || 0), wateredOn: b.wateredOn ?? null } : null)), seeds: known(old.seeds), flowers: known(old.flowers), grown: known(old.grown), crafted: plants(old.crafted), goals: old.goals.filter((id) => R.GOALS.some((g) => g.id === id)),
+    today: old.today.filter((id) => R.HABITS.some((h) => h.id === id)), tickets: old.tickets.filter((t) => R.FAVOURS.some((f) => f.id === t?.favour)),
+    wish: kind(old.wish) === "list" && old.wish.length === 3 && plants(old.wish).length === 3 ? old.wish : null, vase: plants(old.vase).slice(0, 3),
+    paint: Object.fromEntries(Object.keys(R.PARTS).map((part) => [part, R.PAINTS[old.paint[part]] ? old.paint[part] : S.paint[part]])), totals: { ...S.totals, ...old.totals } };
+} catch { /* a private window or a damaged save: start fresh */ }
+
+const px = (n) => `calc(${n}*var(--px))`;
+const box = (x, y, w, h) => `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};`;
+const spr = (sheet, x, y, w, h, frames = 1, i = 0, down = 0, cls = "") =>
+  `<span class="spr s-${sheet} ${cls}" style="${box(x, y, w, h)}background-size:${px(w * frames)} auto;background-position:${px(-i * w)} ${px(-down)}"></span>`;
+// A painted roof is the same picture with its three roof tones swapped, so no
+// filter touches the art. Made once per color, then kept as a style rule.
+const TONES = { clay: ["#8e4328", "#b15c3d", "#ce7d60"], teal: ["#005050", "#006a6a", "#008989"], dusk: ["#36426c", "#49598e", "#6174b0"], lantern: ["#9a6f00", "#bf8b00", "#d9a845"], grass: ["#364e0e", "#4a6718", "#63842f"], soil: ["#613a1e", "#804f2c", "#a06841"] };
+const roofs = {};
+function roof(sheet, color) {
+  const from = sheet === "house" ? "clay" : "teal", name = `${sheet}-${color}`;
+  if (color === from || !TONES[color]) return sheet;
+  if (roofs[name]) return roofs[name] === "ready" ? name : sheet;
+  roofs[name] = "loading";
+  const probe = document.body.appendChild(Object.assign(document.createElement("i"), { className: `s-${sheet}` })), img = new Image();
+  img.src = getComputedStyle(probe).backgroundImage.slice(5, -2);
+  probe.remove();
+  img.onload = () => {
+    const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }), g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    const all = g.getImageData(0, 0, c.width, c.height), d = all.data, rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+    const old = TONES[from].map(rgb), now = TONES[color].map(rgb);
+    for (let n = 0; n < d.length; n += 4) { const k = old.findIndex((o) => o.every((v, j) => v === d[n + j])); if (k >= 0) d.set(now[k], n); }
+    g.putImageData(all, 0, 0);
+    document.head.appendChild(document.createElement("style")).textContent = `.s-${name}{background-image:url(${c.toDataURL()})}`;
+    roofs[name] = "ready";
+    redraw();
+  };
+  return sheet;
+}
+// His last bouquet, in a jar on the porch table.
+const vaseOf = (ids) => `<svg viewBox="0 0 9 11" shape-rendering="crispEdges"><path d="M4 4h1v3h-1zM2 5h1v2h-1zM6 5h1v2h-1z" fill="#4a6718"/><path d="M2 7h5v4h-5z" fill="#36426c"/><path d="M3 7h3v3h-3z" fill="#9eafe2"/>${ids.map((id, i) => `<path d="M${[3, 0, 6][i]} ${[1, 2, 2][i]}h3v3h-3z" fill="${petalColors(id)[0]}"/>`).join("")}</svg>`;
+const plotAt = (i) => ({ x: i % 2 ? 78 : 2, y: 133 + Math.floor(i / 2) * 52 });
+const thumb = (id) => `<span class="thumb s-${id}" aria-hidden="true"></span>`;
+const icon = {
+  water: '<svg viewBox="0 0 16 16" role="img" aria-label="water"><path d="M8 1C5 5 3 7.5 3 10a5 5 0 0 0 10 0C13 7.5 11 5 8 1z" fill="#008989" stroke="#003839"/></svg>',
+  coins: '<svg viewBox="0 0 16 16" role="img" aria-label="coins"><circle cx="8" cy="8" r="6.5" fill="#d9a845" stroke="#5a4000"/><path d="M8 5v6" stroke="#5a4000" stroke-width="2"/></svg>',
+  hearts: '<svg viewBox="0 0 16 16" role="img" aria-label="hearts"><path d="M8 14S1.5 10 1.5 5.5A3.3 3.3 0 0 1 8 4.2a3.3 3.3 0 0 1 6.500 1.300C14.500 10 8 14 8 14z" fill="#b15c3d" stroke="#4d2213"/></svg>',
+};
+const cost = (n, kind) => `<span class="cost">${n} ${icon[kind]}</span>`;
+const btn = (label, act, args = [], { cls = "", off = false, pressed = null } = {}) =>
+  `<button class="btn ${cls}" data-act="${act}" data-args='${JSON.stringify(args)}' ${off ? "disabled" : ""} ${pressed === null ? "" : `aria-pressed="${pressed}"`}>${label}</button>`;
+// Signs are narrow, so the longest name gets a nickname.
+const signOf = (bed) => R.PLANTS[bed.plant].name.replace("Chocolate", "Choco");
+const stage = (bed) => { const p = bed.water / R.PLANTS[bed.plant].water; return p >= 1 ? 3 : p >= .5 ? 2 : p > 0 ? 1 : 0; };
+
+// ── Feel ────────────────────────────────────────────────────────────────────
+// The rules answer a tap at once; this layer lets the yard catch up with them.
+// Nothing here is waited for: every tap works while it plays. With reduced motion
+// none of it runs and the result simply appears.
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const SOFT = "cubic-bezier(.2,0,0,1)";
+const play = (el, frames, how) => { if (el && !still.matches) return el.animate(frames, how); };
+const middle = (r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+const late = { water: 0, coins: 0, hearts: 0 }; // earned, still flying to its counter
+const view = new Map(); // bed -> how it still looks, until its water lands
+const seenBed = (i) => (view.has(i) ? view.get(i) : S.beds[i]);
+let era = 0; // moves on when the yard jumps, so old timers do nothing
+const later = (ms, fn) => { const now = era; setTimeout(() => { if (now === era) fn(); }, ms); };
+function redraw() {
+  const key = { ...document.activeElement?.dataset }, had = document.activeElement;
+  drawYard();
+  if (open === null && key.act && !had.isConnected) focusOn(key, document);
+  showTip();
+}
+
+// The flying layer. The top layer stacks by opening order, so reopen above a menu.
+function layer() {
+  const fx = $("fx");
+  if (fx.showPopover && fx.dataset.over !== String($("sheet").open)) { if (fx.matches(":popover-open")) fx.hidePopover(); fx.showPopover(); fx.dataset.over = $("sheet").open; }
+  return fx;
+}
+// A drop, coin or heart travels to its counter, which only then goes up.
+function fly(kind, from, amounts, wait = 0) {
+  const fx = layer(), to = middle($(`chip-${kind}`).getBoundingClientRect());
+  const seen = from.y > 0 && from.y < innerHeight;
+  amounts.forEach((n, j) => {
+    const delay = wait + j * 80, land = () => { late[kind] -= n; drawBar(); };
+    if (!seen) return later(delay, land);
+    fx.insertAdjacentHTML("beforeend", icon[kind]);
+    const el = fx.lastElementChild, side = (j % 2 ? 1 : -1) * (6 + j * 5);
+    const at = (x, y, s) => `translate(${x}px,${y}px) scale(${s})`;
+    el.animate([
+      { transform: at(from.x, from.y, .2), easing: "cubic-bezier(.2,0,0,1)" },
+      { transform: at(from.x + side, from.y - 26, 1.25), offset: .35, easing: "cubic-bezier(.5,0,.8,.6)" },
+      { transform: at(to.x, to.y, .8) }], { duration: 620, delay, fill: "both" });
+    later(delay + 600, land);
+    setTimeout(() => el.remove(), delay + 620);
+  });
+}
+
+// Watering: the rules run at once, then she walks over and pours.
+const jobs = [], waiting = new Set(), opening = new Set();
+let busy = false;
+function pour(i, words) {
+  const before = seenBed(i), r = R.actions.water(S, i);
+  if (r.events[0].kind === "no") return r;
+  S = r.state;
+  const bloomed = r.events.find((e) => e.kind === "bloomed");
+  const message = typeof words === "function" ? words(r.events) : words ?? r.events.map((e) => say[e.kind]?.(e)).filter(Boolean).join(" ");
+  if (S.guide && bloomed?.first && Object.keys(S.grown).length === 1) { cheer = true; line = "Look at that!"; }
+  if (still.matches) { if (message) toast(message, i); sound.water(); if (bloomed) sound.bloom(); walkTo(i, () => pose(12)); return r; }
+  const job = { i, bed: S.beds[i], message, bloomed, hearts: bloomed ? r.events.reduce((n, e) => n + (e.hearts ?? e.goal?.hearts ?? 0), 0) : 0, slow: Boolean(bloomed?.first && R.PLANTS[bloomed.plant].crafted) };
+  late.hearts += job.hearts;
+  view.set(i, before);
+  waiting.add(job);
+  jobs.push(job);
+  if (bloomed) petalColors(job.bed.plant);
+  later(0, () => play([...pieces[`bed${i}`].el.querySelectorAll(".on")].at(-1), [{ scale: 0 }, { scale: 1.8 }, { scale: 1 }], { duration: 260, easing: SOFT }));
+  work();
+  return r;
+}
+function work() {
+  if (busy) return;
+  const job = jobs.shift();
+  if (!job) return pose(12);
+  busy = true;
+  walkTo(job.i, () => {
+    spill(job.i);
+    for (const n of [0, 1, 2]) later(n * 190, () => pose(14 + n, job.i % 2 === 0));
+    later(360, () => land(job));
+    later(jobs.length ? 430 : 570, () => { busy = false; work(); });
+  }, jobs.length ? 330 : 650); // quicker while others wait
+}
+// A tour has one message, told when its last plant is done, whichever that is.
+const news = (job) => (!job.tour ? job.message : --job.tour.left ? "" : job.tour.message);
+const done = (job) => {
+  waiting.delete(job);
+  if ([...waiting].some((j) => j.i === job.i)) view.set(job.i, job.bed); else view.delete(job.i);
+};
+const POP = (low, high) => [{ transform: `scale(${2 - low},${low})` }, { transform: `scale(${2 - high},${high})`, offset: .4 }, { transform: "scale(1.03,.97)", offset: .7 }, { transform: "none" }];
+function land(job) {
+  if (!waiting.has(job)) return;
+  const { i } = job, was = seenBed(i), grew = stage(was) !== stage(job.bed);
+  if (job.bloomed) view.set(i, { ...was, wateredOn: S.day }); else done(job);
+  redraw();
+  if (was.wateredOn !== S.day) play(pieces[`wet${i}`].el, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: "steps(4,end)" });
+  const plant = pieces[`plant${i}`].el;
+  if (!job.bloomed) { play(plant, grew ? POP(.65, 1.16) : POP(.86, 1.08), { duration: grew ? 520 : 420, easing: "ease-out" }); const text = news(job); if (text) toast(text, i); return; }
+  // It gathers itself, then opens.
+  const hold = job.slow ? 700 : 300;
+  play(plant, [{ transform: "none" }, { transform: "scale(1.1,.86)" }], { duration: hold, easing: SOFT, fill: "forwards" });
+  later(hold, () => bloom(job));
+}
+function bloom(job) {
+  if (!waiting.has(job)) return;
+  const { i } = job;
+  done(job);
+  opening.add(i);
+  later(job.slow ? 1200 : 800, () => opening.delete(i));
+  redraw();
+  const plant = pieces[`plant${i}`].el, slow = job.slow ? 1.5 : 1;
+  plant.getAnimations().forEach((a) => a.cancel());
+  play(plant, [{ transform: "scale(1.1,.7)" }, { transform: "scale(.94,1.2)", offset: .4 }, { transform: "scale(1.04,.96)", offset: .7 }, { transform: "none" }], { duration: 600 * slow, easing: "ease-out" });
+  play(pieces[`ring${i}`].el, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "steps(4,end)" });
+  petals(i, job.bed.plant, job.slow ? 14 : 8);
+  for (const n of [i - 2, i + 2, i % 2 ? i - 1 : i + 1]) sway(n);
+  sound.bloom(job.slow);
+  // Up to five hearts carry the whole sum.
+  const parts = Math.min(5, job.hearts), sum = Array.from({ length: parts }, (_, j) => Math.floor((job.hearts + j) / parts));
+  const r = plant.getBoundingClientRect();
+  fly("hearts", { x: middle(r).x, y: r.top }, sum, 260);
+  const text = news(job);
+  if (text) toast(text, i);
+}
+// Crafting: both flowers leave their cards, lean together, and become something else.
+// A new plant takes its time; one she knows already is quicker. Any other tap in
+// the menu ends it, and the result is there.
+let mixing = [], mixed = "";
+function stopMix() {
+  for (const x of mixing) x.cancel ? x.cancel() : x.remove ? x.remove() : clearTimeout(x);
+  mixing = [];
+  if (mixed) toast(mixed);
+  mixed = "";
+}
+function merge(ids, from, child, first, message) {
+  const box = $("body").querySelector(".mix"), target = box?.querySelector(".thumb");
+  mixed = message;
+  if (still.matches || !target) { stopMix(); sound.bloom(first); return; }
+  if (box.getBoundingClientRect().bottom > innerHeight) box.scrollIntoView({ block: "nearest" });
+  const fx = layer(), r = target.getBoundingClientRect(), meet = 420, reveal = first ? 1150 : 700;
+  // Hidden until stopMix() lets go, in the same moment the plant pops up.
+  const hide = (el) => { if (el) mixing.push(el.animate([{ opacity: 0 }, { opacity: 0 }], 5000)); };
+  hide(target); hide(box.querySelector(".grow"));
+  hide([...$("body").querySelectorAll(".cards .s-" + child)].at(-1)?.closest(".card"));
+  ids.forEach((id, j) => {
+    fx.insertAdjacentHTML("beforeend", thumb(id));
+    const el = fx.lastElementChild, side = j ? 1 : -1, a = from[j] ?? r;
+    const at = (x, y, turn = 0, s = 1) => `translate(${x}px,${y}px) rotate(${turn}deg) scale(${s})`;
+    const near = (d, turn, s) => at(r.x + side * d, r.y, side * turn, s);
+    mixing.push(el);
+    el.animate([
+      { transform: at(a.x, a.y), easing: SOFT },
+      { transform: near(24, 0), offset: meet / reveal, easing: "ease-in-out" },
+      { transform: near(14, -14), offset: (meet + (reveal - meet) * .45) / reveal, easing: "ease-in-out" },
+      { transform: near(18, -8), offset: (meet + (reveal - meet) * .65) / reveal, easing: "ease-in" },
+      { transform: near(0, 0, .35) }], { duration: reveal, fill: "both" });
+  });
+  sound.mix(meet / 1000, (reveal - meet) / 1000);
+  petalColors(child);
+  mixing.push(setTimeout(() => {
+    stopMix();
+    play(target, [{ transform: "scale(.3)" }, { transform: "scale(1.25)", offset: .45 }, { transform: "scale(.94)", offset: .75 }, { transform: "none" }], { duration: first ? 560 : 380, easing: "ease-out" });
+    const c = middle(target.getBoundingClientRect()), colors = petalColors(child), many = first ? 14 : 6;
+    for (let n = 0; n < many; n++) {
+      const turn = n / many * 2 * Math.PI, far = 38 + (n * 13) % 22, x = Math.cos(turn) * far, y = Math.sin(turn) * far, w = n % 3 ? 4 : 6;
+      fx.insertAdjacentHTML("beforeend", `<i style="left:${c.x}px;top:${c.y}px;width:${w}px;height:${w}px;background:${colors[n % colors.length]}"></i>`);
+      const el = fx.lastElementChild;
+      el.animate([{ transform: "none", opacity: 1, easing: "cubic-bezier(.1,.6,.4,1)" }, { transform: `translate(${x}px,${y}px)`, opacity: 1, offset: .6 }, { transform: `translate(${x}px,${y + 16}px)`, opacity: 0 }], { duration: 800, fill: "both" });
+      setTimeout(() => el.remove(), 800);
+    }
+    sound.bloom(first);
+  }, reveal));
+}
+// Skip ahead: for one bed she is using now, or for all when the day moves on.
+function settleBed(i) {
+  const told = [];
+  for (const job of [...waiting]) {
+    if (job.i !== i) continue;
+    waiting.delete(job);
+    if (jobs.includes(job)) jobs.splice(jobs.indexOf(job), 1);
+    late.hearts -= job.hearts;
+    const text = news(job);
+    if (text) { toast(text); told.push(text); }
+  }
+  view.delete(i);
+  return told;
+}
+function flush() {
+  const told = [...waiting].flatMap(({ i }) => settleBed(i));
+  era++;
+  busy = false;
+  opening.clear();
+  route = []; then = null;
+  Object.assign(late, { water: 0, coins: 0, hearts: 0 });
+  him.rest();
+  return told.join(" ");
+}
+
+// Small things in the yard: water in an arc, falling petals.
+function speck(x, y, w, color, frames, how) {
+  if (still.matches) return;
+  const el = document.createElement("i");
+  el.style.cssText = `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(w)};background:${color}`;
+  $("life").append(el);
+  el.animate(frames, { fill: "both", ...how });
+  setTimeout(() => el.remove(), (how.delay ?? 0) + how.duration);
+}
+function spill(i) {
+  const { x, y } = plotAt(i), right = i % 2 === 1, from = right ? 71 : 48;
+  sound.water();
+  for (let n = 0; n < 9; n++) {
+    const dx = (right ? 1 : -1) * (12 + (n * 7) % 20), dy = 6 + (n * 3) % 5;
+    speck(from, y + 16, n % 3 ? 2 : 1, n % 2 ? "#008989" : "#6cc7c6",
+      [0, .25, .5, .75, 1].map((t) => ({ transform: `translate(${px(dx * t)},${px(dy * t - 28 * t * (1 - t))})` })), { duration: 280, delay: 60 + n * 42 });
+  }
+}
+function petals(i, id, many) {
+  const { x, y } = plotAt(i), colors = petalColors(id);
+  for (let n = 0; n < many; n++) {
+    const side = n % 2 ? 1 : -1, reach = 5 + (n * 5) % 13, fall = 18 + (n * 7) % 9, swing = side * reach;
+    speck(x + 19, y - 1 + (n * 3) % 5, n % 3 ? 1 : 2, colors[n % colors.length], [
+      { transform: "none", opacity: 1 }, { transform: `translate(${px(swing)},${px(-6)})`, offset: .25 },
+      { transform: `translate(${px(swing * 1.5)},${px(fall * .4)})`, offset: .6 }, { transform: `translate(${px(swing * 1.2)},${px(fall)})`, opacity: 1, offset: .9 },
+      { transform: `translate(${px(swing * 1.2)},${px(fall)})`, opacity: 0 }], { duration: 1100 + n * 60, delay: n * 25 });
+  }
+}
+const sway = (i) => play(pieces[`plant${i}`]?.el, [0, 1, 1, -1, -1, 0].map((n) => ({ transform: `translateX(${px(n)})` })), { duration: 600, delay: 120, easing: "steps(1,end)" });
+const press = (i) => { sound.seed(); play(pieces[`plant${i}`].el, [{ transform: `translateY(${px(-9)})`, easing: "ease-in" }, { transform: "scale(1.2,.7)", offset: .45 }, { transform: "scale(.96,1.08)", offset: .75 }, { transform: "none" }], { duration: 380 }); };
+
+// Petals take their colors from the flower's own picture.
+const colorsOf = {};
+function petalColors(id) {
+  if (colorsOf[id]) return colorsOf[id];
+  colorsOf[id] = ["#d9a845"];
+  const probe = $("life").appendChild(document.createElement("i")), img = new Image();
+  probe.className = `s-${id}`;
+  const url = getComputedStyle(probe).backgroundImage.slice(5, -2);
+  probe.remove();
+  img.onload = () => {
+    const c = Object.assign(document.createElement("canvas"), { width: 128, height: 32 }), g = c.getContext("2d"), seen = {};
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(96, 0, 32, 20).data;
+    for (let n = 0; n < d.length; n += 4) {
+      const [r, gr, b, a] = d.slice(n, n + 4);
+      if (a < 255 || (gr > r && gr > b) || r + gr + b < 230) continue;
+      const key = `rgb(${r} ${gr} ${b})`;
+      seen[key] = (seen[key] ?? 0) + 1;
+    }
+    const top = Object.keys(seen).sort((x, y) => seen[y] - seen[x]).slice(0, 3);
+    if (top.length) colorsOf[id] = top;
+    if (S.vase.includes(id)) redraw();
+  };
+  img.src = url;
+  return colorsOf[id];
+}
+
+// Him: a blink, a sip now and then, and an answer when she tells him something.
+const him = {
+  timer: 0, turn: 0,
+  show(frame, happy = false) {
+    for (const [el, u] of [[$("him"), "var(--px)"], [$("face"), "var(--u)"]]) {
+      if (!el) continue;
+      el.style.backgroundPositionX = `calc(${-16 * frame}*${u})`;
+      el.classList.toggle("happy", happy);
+    }
+  },
+  frames(list, then) {
+    clearTimeout(him.timer);
+    const step = (n) => {
+      if (n === list.length) return then?.() ?? him.rest();
+      him.show(...list[n]);
+      him.timer = setTimeout(step, list[n][2], n + 1);
+    };
+    step(0);
+  },
+  rest() {
+    clearTimeout(him.timer);
+    him.show(0);
+    if (still.matches) return;
+    him.timer = setTimeout(() => him.frames(him.turn++ % 3 === 2
+      ? [[2, false, 160], [3, false, 160], [4, false, 900], [3, false, 160], [2, false, 160]] : [[1, false, 150]]), 2600 + (him.turn * 977) % 2200);
+  },
+  lookUp() { if (!still.matches) him.frames([[1, false, 260]]); },
+  nod() {
+    him.frames([[1, true, 420], [0, true, 1100]]);
+    for (const [el, u] of [[$("him"), "var(--px)"], [$("face"), "var(--u)"]])
+      play(el, [0, 1, 1, 0, 1, 0].map((n) => ({ transform: `translateY(calc(${n}*${u}))` })), { duration: 480, easing: "steps(1,end)" });
+  },
+};
+
+// Sound is made here, not loaded. Off until she turns it on.
+// Phone speakers play little below 400 Hz, so each sound has a part above it.
+const sound = {
+  on: false, ctx: null, turn: 0,
+  wake() {
+    if (!sound.on) return;
+    sound.ctx ??= new (window.AudioContext ?? window.webkitAudioContext)();
+    if (sound.ctx.state !== "running") sound.ctx.resume();
+  },
+  // A soft note that may slide to another pitch.
+  note(from, to, wait, length, volume, type = "sine", rise = .008) {
+    const c = sound.ctx, t = c.currentTime + wait, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + length);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(volume, t + rise);
+    g.gain.exponentialRampToValueAtTime(.0001, t + length);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + length + .02);
+  },
+  hush(length, volume, pitch) {
+    const c = sound.ctx, n = Math.floor(c.sampleRate * length), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; f.type = "lowpass"; f.frequency.value = pitch; g.gain.value = volume;
+    s.connect(f).connect(g).connect(c.destination);
+    s.start();
+  },
+  ready: () => sound.on && sound.ctx !== null,
+  water() {
+    if (!sound.ready()) return;
+    sound.hush(.5, .2, 2600);
+    for (let n = 0; n < 6; n++) { const f = 650 + Math.random() * 500; sound.note(f, f * 1.7, .2 + n * .05 + Math.random() * .03, .08, .13); }
+  },
+  seed() {
+    if (!sound.ready()) return;
+    sound.note(170 + Math.random() * 30, 70, .02, .16, .2);
+    sound.note(620 + Math.random() * 80, 330, .02, .1, .16, "triangle", .004);
+    sound.hush(.14, .3, 1500);
+  },
+  // Two notes find each other.
+  mix(wait, length) {
+    if (!sound.ready()) return;
+    sound.note(523, 659, wait, length, .08, "triangle", .06);
+    sound.note(784, 659, wait, length, .06, "triangle", .06);
+  },
+  bloom(slow) {
+    if (!sound.ready()) return;
+    const root = [392, 440, 349.2, 392, 329.6][sound.turn++ % 5];
+    [1, 1.25, 1.5, ...(slow ? [2] : [])].forEach((n, i) => sound.note(root * n, root * n, i * (slow ? .16 : .1), 1.1, .1, "triangle", .04));
+  },
+  show() { $("sound").setAttribute("aria-pressed", sound.on); },
+  toggle() {
+    sound.on = !sound.on;
+    try { localStorage.setItem(`${SAVE}-sound`, sound.on ? "1" : ""); } catch { /* this visit only */ }
+    sound.show();
+    sound.wake();
+    sound.water();
+  },
+};
+try { sound.on = localStorage.getItem(`${SAVE}-sound`) === "1"; } catch { /* stays off */ }
+sound.show();
+
+// ── The yard ────────────────────────────────────────────────────────────────
+// He mentions a new plot once, as a morning greeting, so it never covers a reply.
+// After that the green sign says it.
+const HINT = "Morning. Room for a new plot?";
+// With every bed in bloom nothing can grow, so he brings it up every third morning.
+const PICK = "Morning. Those look ready to pick.";
+const MORNINGS = ["Morning. Sleep well?", "Morning. Coffee is on.", "Morning. The garden smells good today.", "Morning, you. No rush today.",
+  "Morning. Come sit with me a minute.", "Morning. Tell me later how it goes.", "Morning. I like it out here with you.", "Morning. What are we growing next?"];
+const morning = () => MORNINGS[S.day % MORNINGS.length];
+const ASKS = "Morning. I'd love a bouquet. See Goals.";
+const READY = "Morning. Are those flowers for me?";
+const PAINT = "Morning. Shall we paint a roof?";
+// ── The guide ───────────────────────────────────────────────────────────────
+// What he says next is read from the garden itself, so doing a thing in any order
+// ends its lesson, and nothing is locked. One line, eight words at most.
+const ARROW = `<svg viewBox="0 0 11 11" shape-rendering="crispEdges"><path d="M3 0h5v5h3v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h3z" fill="#5a4000"/><path d="M4 1h3v5h2v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h2z" fill="#f0c75e"/></svg>`;
+// One she passes by comes back after three days.
+const due = (what) => !S.seen.includes(what) && S.day - (S.asked?.[what] ?? -9) > 3;
+function lesson() {
+  const him = (say, gift) => ({ say, at: "him", gift }), bed = (say, i) => ({ say, at: "bed", i });
+  const rest = { say: "All done today. It grows more tomorrow.", at: "test" }; // prototype: Test holds "Next day"
+  const canTell = S.today.length < R.HABITS.length, earn = canTell ? him("Tell me about your day. It earns coins.") : rest;
+  const dry = R.thirsty(S), hasSeed = Object.keys(S.seeds).length > 0;
+  const seedCost = hasSeed ? 0 : Math.min(...R.forSale(S).map((p) => p.price)); // a new plot is no fun without a seed for it
+  const empty = S.beds.indexOf(null), spare = S.beds.length === 1 || (S.beds.length < 12 && !guiding() && S.water > S.beds.length), more = spare && S.coins >= R.plotPrice(S) + seedCost && due("plot") && { ...bed("You have enough. Let's open another plot.", S.beds.length), what: "plot" };
+  if (!S.gifts.includes("coins")) return him("Come here. I have something for you.", "coins");
+  if (!Object.keys(S.grown).length) {
+    if (!S.beds.length) return canBuyBed() ? bed("Open our first plot with those coins.", 0) : earn;
+    if (!S.beds.some(Boolean)) return hasSeed || R.forSale(S).some((p) => p.price <= S.coins) ? bed("Now a seed. Tap the soil.", 0) : earn;
+    if (dry.length && S.water) {
+      const b = S.beds[dry[0]], left = R.PLANTS[b.plant].water - b.water;
+      return bed(!b.water ? "Now water it. Just tap it." : left === 1 ? "One more liter and it blooms." : "It would like another liter.", dry[0]);
+    }
+    if (canTell && (dry.length || !S.totals.habits)) return him(S.water ? "How was your day? Tell me." : "The can is empty. How was your day?");
+    if (empty >= 0 && (hasSeed || R.forSale(S).some((p) => p.price <= S.coins))) return bed("Now a seed. Tap the soil.", empty);
+    return more || rest;
+  }
+  if (due("favours")) return { say: "Blooms earn hearts. They buy favours from me.", at: "favours", what: "favours" };
+  if (!S.gifts.includes("seed")) return him("I saved you a seed. Come here.", "seed");
+  const bag = Object.keys(S.flowers), pair = bag.flatMap((a) => bag.map((b) => [a, b])).find(([a, b]) => R.childOf(a, b));
+  const a = (id) => { const n = R.FAMILIES[R.PLANTS[id].family].name.toLowerCase(); return `${/^[aeiou]/.test(n) ? "an" : "a"} ${n}`; };
+  if (pair && S.coins >= R.craftPrice(S, R.childOf(...pair).id) && due("craft")) return { say: `Try mixing ${a(pair[0])} with ${a(pair[1])}.`, at: "craft", what: "craft" };
+  if (hasSeed && empty >= 0) return bed("Your seed can go there. Tap the soil.", empty);
+  if (more) return more;
+  const flower = S.beds.findIndex(R.inFlower);
+  if (hasSeed && flower >= 0 && !S.seen.includes("room")) return { ...bed("Gather that flower. Your seed needs room.", flower), what: "room" };
+  return null;
+}
+// While water is still falling he keeps his last line, so he never spoils a bloom.
+// At her first bloom he only cheers, and teaches when that message has gone.
+let tip = null, told = "", cheer = false;
+const nextTip = () => { if (!waiting.size) tip = S.guide && !cheer ? lesson() : null; return tip; };
+const learned = (what) => { S = { ...S, seen: [...new Set([...S.seen, what])] }; };
+// Say it to screen readers, and bring what he means into view.
+const caption = () => {
+  const away = !!tip && pieces.bubble.el.getBoundingClientRect().top < $("bar").offsetHeight;
+  if ($("tip").classList.toggle("away", away) !== caption.was) { caption.was = away; if ($("toast").textContent) placeToast(); }
+};
+addEventListener("scroll", caption, { passive: true }); addEventListener("resize", caption);
+function showTip() {
+  caption();
+  if (open !== null || (tip?.say ?? "") === told) return;
+  told = tip?.say ?? "";
+  $("tip").textContent = told && `Him: “${told}”`;
+  const el = tip?.at === "him" ? pieces.him.el : tip?.at === "bed" ? pieces[`bed${tip.i}`].el : null, r = el?.getBoundingClientRect();
+  if (r && (r.top < $("bar").offsetHeight || r.bottom > innerHeight - $("nav").offsetHeight)) el.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" });
+}
+const canBuyBed = () => R.plotPrice(S) !== null && S.coins >= R.plotPrice(S);
+function greet() {
+  if (S.guide && lesson()) { line = morning(); return; }
+  if (S.wish && !S.bouquets && !S.seen.includes("bouquet")) { learned("bouquet"); line = ASKS; return; } // only the first time
+  // His bouquet comes first, on the morning it is ready and then every third one.
+  const ready = R.wishReady(S) && S.day - (S.offered ?? -9) >= 3;
+  const say = !ready && canBuyBed() && !S.guide && !S.beds.includes(null) && S.hinted !== S.beds.length;
+  const pick = !ready && !say && S.beds.every(R.inFlower) && S.day - (S.picked ?? -9) >= 3;
+  const paint = !ready && !say && !pick && S.beds.length === 12 && S.coins >= 3 * R.TUNING.paintPrice && S.day - (S.painted ?? -9) >= 7;
+  S = { ...S, ...(ready && { offered: S.day }), ...(say && { hinted: S.beds.length }), ...(pick && { picked: S.day }), ...(paint && { painted: S.day }) };
+  line = ready ? READY : say ? HINT : pick ? PICK : paint ? PAINT : morning();
+}
+// The scene is a fixed list of pieces. Only a piece that changed is replaced, so a
+// redraw never cuts a running animation short or removes a button mid-tap.
+const pieces = {};
+function put(key, html) {
+  const p = (pieces[key] ??= { html: "", el: $("scene").appendChild(Object.assign(document.createElement("i"), { hidden: true })) });
+  if (p.html === html) return false;
+  const t = document.createElement("template");
+  t.innerHTML = html || "<i hidden></i>";
+  const el = t.content.firstElementChild;
+  p.el.replaceWith(el);
+  p.el = el;
+  p.html = html;
+  return true;
+}
+// Counters show what has arrived: rewards still on their way are held back.
+const counts = { water: null, coins: null, hearts: null };
+function drawBar() {
+  const season = R.SEASONS[R.seasonOf(S.day)];
+  if (!$("bar").firstChild) $("bar").innerHTML = `<span class="day"></span>` + Object.keys(counts).map((k) => `<span class="chip" id="chip-${k}">${icon[k]}<span></span></span>`).join("");
+  const day = `Day ${S.day}<br>${season}`;
+  if ($("bar").firstChild.innerHTML !== day) $("bar").firstChild.innerHTML = day;
+  for (const k of Object.keys(counts)) {
+    const n = Math.max(0, S[k] - late[k]), chip = $(`chip-${k}`);
+    if (n === counts[k]) continue;
+    chip.lastChild.textContent = n;
+    if (counts[k] !== null && n > counts[k]) play(chip, [{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], { duration: 220, easing: SOFT });
+    counts[k] = n;
+  }
+}
+function drawYard() {
+  const season = R.seasonOf(S.day), names = ["spring", "summer", "autumn", "winter"];
+  $("wrap").className = `yardwrap s-ground-${names[season]}`;
+  document.querySelector(".path").style.backgroundPositionX = px(-season * 22);
+  drawBar();
+  const canOpen = canBuyBed(), t = nextTip(), arrow = (x, y, cls = "") => `<i class="arrow ${cls}" style="left:${px(x)};top:${px(y)}" aria-hidden="true">${ARROW}</i>`;
+  const spot = t?.at === "bed" && plotAt(t.i), hisTap = t?.gift ? `data-act="gift" data-args='["${t.gift}"]'` : `data-act="open" data-args='["tell"]'`;
+  put("arrow", !t ? "" : t.at === "him" ? arrow(33, 80, "left") : spot ? arrow(spot.x + 14, spot.y - (seenBed(t.i) ? 20 : -2)) : "");
+  const dry = R.thirsty(S);
+  const pours = Math.min(dry.length, S.water);
+  $("all").hidden = pours < 2;
+  const all = `${pours === dry.length ? "Water all" : `Water ${pours} of ${dry.length}`} ${icon.water} ${pours}`;
+  if ($("all").dataset.shows !== all) { $("all").innerHTML = all; $("all").dataset.shows = all; }
+  put("house", spr(roof("house", S.paint.house), -4, 0, 128, 80, 2));
+  put("porch", spr(roof("porch", S.paint.garden), -5, 66, 52, 52, 2));
+  put("kennel", spr(roof("doghouse", S.paint.garden), 80, 76, 44, 42));
+  put("him", spr("partner-avatar", 13, 68, 16, 32, 5).replace("></span>", ' id="him"><i class="smile"></i></span>'));
+  put("vase", S.vase.length ? `<i class="vase" style="${box(5, 74, 9, 11)}">${vaseOf(S.vase)}</i>` : "");
+  put("himTap", `<button class="him" ${hisTap} aria-label="${t?.gift ? "He has something for you" : "Tell him about your day"}"></button>`);
+  const spoke = pieces.bubble;
+  if (put("bubble", `<div class="bubble" aria-hidden="true" ${hisTap}>${t?.say ?? line}</div>`) && spoke) play(pieces.bubble.el, [{ scale: .92 }, { scale: 1.03 }, { scale: 1 }], { duration: 260, easing: SOFT });
+  for (let i = 0; i < 12; i++) {
+    const { x, y } = plotAt(i), bed = S.beds[i], seen = seenBed(i), down = (i % 6) * 32, isOpen = bed !== undefined;
+    put(`lamp${i}`, isOpen ? spr("lantern-post", i % 2 ? 68 : 38, y - 14, 16, 48, 3) : "");
+    put(`soil${i}`, spr("plot-soil", x, y, 40, 32, 4, isOpen ? 0 : 2, down));
+    put(`wet${i}`, seen && seen.wateredOn === S.day ? spr("plot-soil", x, y, 40, 32, 4, 1, down) : "");
+    put(`ring${i}`, seen && R.inFlower(seen) ? spr("plot-soil", x, y, 40, 32, 4, 3, down) : "");
+    put(`plant${i}`, seen ? spr(seen.plant, x + 4, y - 9, 32, 32, 4, stage(seen), 0, "plant") : "");
+    if (!isOpen) {
+      put(`bed${i}`, i !== S.beds.length ? "" : `<div class="bed" style="${box(x, y, 40, 32)}"><button class="soil" data-act="buyPlot" data-args="[]" aria-label="Open this plot for ${R.plotPrice(S)} coins"></button><span class="plank ${canOpen ? "can" : ""}" aria-hidden="true" data-act="buyPlot" data-args="[]">New plot<br>${cost(R.plotPrice(S), "coins")}</span></div>`);
+      continue;
+    }
+    const flower = R.inFlower(bed), need = bed && R.PLANTS[bed.plant].water;
+    const label = !bed ? "Empty plot. Plant a seed." : flower ? `${R.PLANTS[bed.plant].name}, in bloom.` : `${R.PLANTS[bed.plant].name}, ${bed.water} of ${need} liters. Water it.`;
+    // The sign counts the water at once; the plant answers when the water lands.
+    put(`bed${i}`, `<div class="bed" style="${box(x, y, 40, 32)}"><button class="soil" data-act="bed" data-args="[${i}]" aria-label="${label}"></button><span class="plank" aria-hidden="true" data-act="bed" data-args="[${i}]">${
+      !bed ? "Plant here" : R.inFlower(seen) ? signOf(bed) : `${signOf(bed)}<span class="drops">${Array.from({ length: need }, (_, n) => `<i class="${n < bed.water ? "on" : ""}"></i>`).join("")}</span>`}</span></div>`);
+  }
+  if (!$("nav").firstChild) $("nav").innerHTML = [["bag", "Bag"], ["shop", "Shop"], ["craft", "Craft"], ["goals", "Goals"], ["favours", "Favours"], ["test", "Test"]]
+    .map(([k, n]) => `<button class="${k === "test" ? "test" : ""}" data-act="open" data-args='["${k}"]'>${n}</button>`).join("");
+  // A dot on Goals while a whole bouquet waits in the bag.
+  const goals = $("nav").querySelector(`[data-args='["goals"]']`), ready = R.wishReady(S);
+  if (ready !== Boolean(goals.querySelector(".dot"))) {
+    if (ready) { goals.insertAdjacentHTML("beforeend", '<i class="dot" aria-hidden="true"></i>'); goals.setAttribute("aria-label", "Goals, his bouquet is ready"); }
+    else { goals.querySelector(".dot").remove(); goals.removeAttribute("aria-label"); }
+  }
+  for (const b of $("nav").children) {
+    const on = b.dataset.args === JSON.stringify([t?.at]);
+    if (on === b.classList.contains("point")) continue;
+    b.classList.toggle("point", on);
+    if (on) b.insertAdjacentHTML("beforeend", `<i class="arrow" aria-hidden="true">${ARROW}</i>`); else b.querySelector(".arrow").remove();
+  }
+}
+
+// ── The sheets ──────────────────────────────────────────────────────────────
+const listOf = (bag) => Object.entries(bag).map(([id, n]) => ({ ...R.PLANTS[id], n }));
+const badge = (p) => (S.grown[p.id] || !Object.keys(S.grown).length ? "" : '<span class="new">New</span>');
+// His bouquet: what is still to be grown, and how far along each flower is.
+const wished = (id) => Boolean(S.wish?.includes(id));
+const growing = (id) => S.beds.filter((b) => b?.plant === id).map((b) => Math.max(0, R.PLANTS[id].water - b.water)).sort((x, y) => x - y)[0];
+const toGrow = (id) => wished(id) && !S.flowers[id] && growing(id) === undefined;
+const his = '<span class="his">for him</span>';
+const wishState = (id) => {
+  const left = growing(id), p = R.PLANTS[id], sold = R.forSale(S).find((x) => x.id === id);
+  if (S.flowers[id]) return "✓ in the bag";
+  if (left === 0) return "in bloom, gather it";
+  if (left) return `growing, ${left} ${left === 1 ? "liter" : "liters"} left`;
+  if (S.seeds[id]) return "seed in the bag";
+  return p.crafted ? `craft it: ${p.parents.map((f) => R.FAMILIES[f].name.toLowerCase()).join(" + ")}` : sold ? `in the shop, ${cost(sold.price, "coins")}` : "not yet";
+};
+// Her only flower of a kind he asked for: crafting with it would undo his bouquet.
+const kept = (id) => wished(id) && S.flowers[id] === 1;
+// The flowers a known recipe would use. It never takes one kept for him.
+const recipe = (id) => R.PLANTS[id].parents.map((f) => Object.keys(S.flowers).filter((x) => R.PLANTS[x].family === f && !kept(x)).sort((x, y) => S.flowers[y] - S.flowers[x])[0]);
+// His flowers first, then what she has not grown yet.
+const newFirst = (list, forHim = (p) => toGrow(p.id)) => [...list].sort((x, y) => forHim(y) - forHim(x) || Boolean(S.grown[x.id]) - Boolean(S.grown[y.id]));
+const seedList = () => newFirst(listOf(S.seeds));
+const cardsOf = (list) => `<div class="cards small">${list.map((p) => `<div class="card">${thumb(p.id)}${p.name}${p.n > 1 ? ` × ${p.n}` : ""}${wished(p.id) ? his : ""}</div>`).join("")}</div>`;
+const item = (left, title, text, right) => `<li>${left}<div class="grow"><strong>${title}</strong><div class="soft">${text}</div></div>${right}</li>`;
+// How far along a goal is, and what is left when that is a short list.
+const progress = (g) => {
+  if (!g.count) return "";
+  const [n, of] = g.count(S), left = g.left?.(S) ?? [];
+  return `<br><strong>${n} of ${of}</strong>${n && left.length ? `, still to come: ${left.join(", ")}` : ""}`;
+};
+const favour = (id) => R.FAVOURS.find((f) => f.id === id);
+const sheets = {
+  tell: () => ["What did you do today?", `<p class="soft">Tap what you did, and tap again to undo. Each one fills the can with 1 liter and earns ${R.TUNING.coinsPerHabit} coins.</p>
+    <div class="note reply"><span class="face" aria-hidden="true"><span class="s-partner-avatar" id="face"><i class="smile"></i></span></span><span id="words" aria-live="polite"></span></div>
+    <div class="habits">${R.HABITS.map((h) => `<button class="habit" data-act="tell" data-args='["${h.id}"]'><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path pathLength="1" d="M4 10.5l4 4 8-9"/></svg></span>${h.name}</button>`).join("")}</div>`],
+  help: () => ["How it works", `${tip ? `<div class="note"><strong>Right now</strong><br>Him: “${tip.say}”</div>` : ""}
+    <ul class="list">${[["water", "Tell him about your day", `Each thing you did gives 1 liter and ${R.TUNING.coinsPerHabit} coins.`], ["water", "Water", "A plant takes 1 liter a day until it blooms."], ["coins", "Coins", "They buy seeds, new plots and paint, and pay for crafting."], ["hearts", "Hearts", "They come from blooms and goals, and buy favours from him."], ["coins", "Gather and craft", "Gather a flower in bloom to free its plot. Two kinds of flower make a new seed."]].map(([k, a, b]) => item(icon[k].replace("<svg ", '<svg width="24" height="24" ').replace('role="img"', 'aria-hidden="true"'), a, b, "")).join("")}</ul>
+    <p class="note soft">Nothing is lost while you are away.</p>
+    ${S.guide ? `<div class="row">${btn("Skip his tips", "skip")}</div>` : ""}`],
+  // Seeds in the bag first, then the shop's, bought and planted in one tap.
+  plant: () => {
+    const bag = seedList(), shop = newFirst(R.forSale(S).filter((p) => !S.seeds[p.id])), broke = !bag.length && shop.every((p) => p.price > S.coins);
+    return ["Plant a seed", `${bag.length ? `<ul class="list">${bag.map((p) => item(thumb(p.id), p.name + badge(p) + (toGrow(p.id) ? his : ""), `Needs ${p.water} liters. ${p.n} in the bag.`, btn("Plant", "plant", [ctx.plot, p.id], { cls: "main" }))).join("")}</ul>` : broke ? `<p>No seeds in the bag, and the next one costs a few more coins. Tell him about your day to earn some.</p><div class="row">${btn("Tell him", "open", ["tell"], { cls: "main" })}</div>` : `<p class="soft">${guiding() && S.coins < 15 ? "Your coins are just right for a marigold. It blooms soonest." : "No seeds in the bag. The shop has some, planted right away."}</p>`}
+    ${shop.length ? `${bag.length ? "<h3>From the shop</h3>" : ""}<ul class="list">${shop.map((p) => item(thumb(p.id), p.name + badge(p) + (toGrow(p.id) ? his : ""), `Needs ${p.water} liters.`, btn(cost(p.price, "coins"), "buyPlant", [ctx.plot, p.id], { off: S.coins < p.price }))).join("")}</ul>` : ""}`];
+  },
+  bloom: () => {
+    const p = R.PLANTS[S.beds[ctx.plot].plant], seed = S.seeds[p.id], sold = R.forSale(S).some((x) => x.id === p.id);
+    return [p.name, `<div class="mix">${thumb(p.id)}<p>In full bloom. Leave it standing as long as you like, or gather it to make room for a new seed. The flower goes in your bag${R.mixes(p.id) ? ", ready for crafting" : ""}.${wished(p.id) && !S.flowers[p.id] ? " <strong>He would love this one for his bouquet.</strong>" : ""}</p></div>
+    <div class="row">${btn("Gather", "gather", [ctx.plot], { cls: "main" })}${seed || sold ? btn(`Gather and replant ${seed ? "" : cost(p.price, "coins")}`, "replant", [ctx.plot], { off: !seed && S.coins < p.price }) : ""}${btn("Leave it", "close")}</div>`]; },
+  bag: () => {
+    const waiting = S.tickets.map((t, i) => ({ ...t, i, f: R.FAVOURS.find((f) => f.id === t.favour) }));
+    return ["Your bag", `<h3>Seeds</h3>${seedList().length ? cardsOf(seedList()) : '<p class="soft">Empty. The shop has some.</p>'}
+    <h3>Gathered flowers</h3>${Object.keys(S.flowers).length ? cardsOf(listOf(S.flowers)) : '<p class="soft">Gather a flower in bloom and it waits here.</p>'}
+    <h3>Favours</h3>${waiting.length ? `<ul class="list">${waiting.map((t) => item("", t.f.name, t.done ? "A good memory." : `Picked on day ${t.day}. It never runs out.`, btn(t.done ? "Undo" : "It happened", "happened", [t.i]))).join("")}</ul>` : '<p class="soft">None picked yet.</p>'}
+    <h3>Flowers you have grown</h3>${Object.keys(S.grown).length ? `<details><summary class="btn">Look through them</summary><div class="cards small">${Object.keys(R.PLANTS).filter((id) => S.grown[id]).map((id) => `<div class="card">${thumb(id)}${R.PLANTS[id].name}</div>`).join("")}</div></details>` : '<p class="soft">Every flower that blooms is kept here.</p>'}`];
+  },
+  shop: () => {
+    const price = R.plotPrice(S);
+    return ["Seed shop", `<ul class="list">${price === null ? "" : item("", "A new plot", "Room for one more plant.", btn(cost(price, "coins"), "buyPlot", [], { cls: "", off: S.coins < price }))}
+    ${S.crafted.length ? item("", "Paint for the roofs", "A new color, as often as you like.", btn("Look", "open", ["paint"])) : ""}
+    ${newFirst(R.forSale(S), (p) => toGrow(p.id) && !S.seeds[p.id]).map((p) => item(thumb(p.id), p.name + badge(p) + (toGrow(p.id) && !S.seeds[p.id] ? his : ""), `${p.water} liters to bloom, then ${R.heartsFor(p.id)} ${R.heartsFor(p.id) === 1 ? "heart" : "hearts"}.${S.seeds[p.id] ? ` ${S.seeds[p.id]} in the bag.` : ""}`, btn(cost(p.price, "coins"), "buySeed", [p.id], { off: S.coins < p.price }))).join("")}</ul>
+    <p class="note soft">Bloom a flower and its next colour turns up here.</p>`];
+  },
+  paint: () => ["Paint the roofs", `<p class="soft">${R.TUNING.paintPrice} coins each time. You have ${S.coins}.</p>${Object.entries(R.PARTS).map(([part, name]) => `<h3>${name}</h3><div class="cards">${Object.entries(R.PAINTS).map(([color, label]) => { const now = S.paint[part] === color; return `<button class="card" data-act="paint" data-args='["${part}","${color}"]' aria-pressed="${now}" ${now || S.coins < R.TUNING.paintPrice ? "disabled" : ""}><span class="swatch" style="background:${TONES[color][1]}"></span>${label}<span class="soft">${now ? "on now" : cost(R.TUNING.paintPrice, "coins")}</span></button>`; }).join("")}</div>`).join("")}
+    <div class="row">${btn("Back to the shop", "open", ["shop"])}</div>`],
+  craft: () => {
+    const [a, b] = ctx.mix ?? [];
+    const child = a && b ? R.childOf(a, b) : null;
+    const known = child && S.crafted.includes(child.id);
+    const cards = listOf(S.flowers).filter((p) => R.mixes(p.id)), price = child && R.craftPrice(S, child.id);
+    return ["Craft a new plant", `<p class="soft">Pick two different kinds of flower you have gathered. Any colour works. They make a seed the shop never sells.</p>
+    ${cards.length ? `<div class="cards">${cards.map((p) => { const n = (ctx.mix ?? []).filter((x) => x === p.id).length; const off = a && !b && p.id !== a && !R.childOf(a, p.id); return `<button class="card" ${off ? "disabled" : ""} aria-pressed="${n > 0}" data-act="mix" data-args='["${p.id}"]'>${thumb(p.id)}${p.name}<span class="soft">${off ? "does not mix" : n ? `${n} picked of ${p.n}` : `${p.n} in the bag`}</span>${wished(p.id) ? his : ""}</button>`; }).join("")}</div>` : '<p class="note">No flowers to mix yet. Gather one that is in bloom and it turns up here.</p>'}
+    <div class="mix ${child || ctx.made ? "dock" : ""}" aria-live="polite">${ctx.made && !a ? `${thumb(ctx.made)}<div class="grow"><strong>${R.PLANTS[ctx.made].name}</strong><div class="soft">The seed is in your bag.</div></div>` : !a ? (cards.length ? "Pick the first flower." : "Nothing to mix right now.") : !b ? (cards.some((p) => R.childOf(a, p.id)) ? `${R.PLANTS[a].name} and…` : "Nothing in the bag mixes with that yet. Gather another kind.") : child ? `${known ? thumb(child.id) : ""}<div class="grow"><strong>${known ? child.name : "Something new"}</strong><div class="soft">Uses both flowers${S.coins < price ? ` and ${price} coins` : ""}. ${kept(a) && kept(b) ? "<strong>Both are from his bouquet.</strong> " : kept(a) || kept(b) ? "<strong>One is from his bouquet.</strong> " : ""}${child.water} liters to bloom, then ${R.heartsFor(child.id)} hearts.${S.grown[child.id] ? "" : ` Its first bloom gives ${R.TUNING.craftedFirstHearts} more.`}</div></div>${btn(`Craft ${cost(price, "coins")}`, "craft", [a, b], { cls: "main", off: S.coins < price })}` : R.PLANTS[a].family === R.PLANTS[b].family ? "Those are the same kind. Pick two different kinds of flower." : `${R.PLANTS[a].name} and ${R.PLANTS[b].name.toLowerCase()} do not mix. You keep both flowers.`}</div>
+    ${a ? `<div class="row">${btn("Start again", "unmix")}</div>` : ""}
+    ${S.crafted.length ? `<h3>Your recipes</h3><p class="soft">Tap one to pick its flowers.</p><div class="cards">${S.crafted.map((id) => {
+      const have = recipe(id), names = R.PLANTS[id].parents.map((f) => R.FAMILIES[f].name.toLowerCase()), ready = have.every(Boolean), tag = toGrow(id) && !S.seeds[id] ? his : "";
+      const lacks = R.PLANTS[id].parents.flatMap((f, k) => have[k] ? [] : [Object.keys(S.flowers).some((x) => R.PLANTS[x].family === f) ? `${names[k]} kept for him` : `needs ${names[k]}`]);
+      return `<${ready ? `button class="card" data-act="recipe" data-args='["${id}"]'` : 'div class="card"'}>${thumb(id)}${R.PLANTS[id].name}<span class="soft">${ready ? names.join(" + ") : lacks.join(", ")}</span>${tag}</${ready ? "button" : "div"}>`;
+    }).join("")}</div>` : ""}`];
+  },
+  goals: () => ["Goals", `<p class="soft">No deadlines. Nothing here can be lost.</p>${S.wish ? `<h3>A bouquet for him</h3><p class="soft">${R.wishReady(S) ? "You have all three." : "He would love these three. Grow them and gather them."}</p><div class="cards wish">${S.wish.map((id) => `<div class="card ${S.flowers[id] ? "got" : ""}">${thumb(id)}${R.PLANTS[id].name}<span class="soft">${wishState(id)}</span></div>`).join("")}</div><div class="row">${btn(`Give it to him ${cost(R.TUNING.bouquetHearts, "hearts")}`, "bouquet", [], { cls: "main", off: !R.wishReady(S) })}</div>` : ""}<ul class="list">${[...R.GOALS].sort((x, y) => S.goals.includes(x.id) - S.goals.includes(y.id)).map((g) => item("", g.name, g.what + (S.goals.includes(g.id) ? "" : progress(g)), S.goals.includes(g.id) ? "<strong>✓ Found</strong>" : cost(g.hearts, "hearts"))).join("")}</ul>`],
+  favours: () => ["Favours", `<p class="soft">Extras, for hearts. Hearts come from blooms and goals.</p><ul class="list">${R.FAVOURS.map((f) => item("", f.name, "", btn(cost(f.price, "hearts"), "ask", [f.id], { off: S.hearts < f.price }))).join("")}</ul>`],
+  // Hearts are slow to earn and a favour cannot be taken back, so it asks first.
+  ask: () => { const f = favour(ctx.favour); return [f.name, `<div class="mix"><p>This uses ${f.price} of your ${S.hearts} hearts. He gets a message, and the favour waits in your bag until you want it.</p></div>
+    <div class="row">${btn(`Yes, spend ${cost(f.price, "hearts")}`, "pick", [f.id], { cls: "main" })}${btn("Not now", "open", ["favours"])}</div>`]; },
+  sent: () => { const f = favour(ctx.favour); return ["It's yours", `<p>${f.name}. It is in your bag.</p>
+    <div class="note"><strong>What his phone would show</strong><br>“${f.phone}”<br><span class="soft">Nothing about which habits or flowers paid for it.</span></div>
+    <div class="row">${btn("Back to favours", "open", ["favours"])}</div>`]; },
+  test: () => ["Test controls", `<p class="soft">Not part of the game. For judging the loop and its prices.</p>
+    <h3>Move time</h3><div class="row">${btn("Next day", "nextDay", [], { cls: "main" })}${btn("A week away", "away")}</div>
+    <h3>Play a week for me</h3><div class="row">${btn("2 habits a day", "auto", [2])}${btn("4 a day", "auto", [4])}${btn("7 a day", "auto", [7])}</div>
+    ${ctx.report ? `<div class="note" aria-live="polite">${ctx.report}</div>` : ""}
+    <h3>Try a situation</h3><ul class="list">${Object.entries(SCENES).map(([k, s]) => item("", s.name, s.watch, btn("Start", "scene", [k]))).join("")}</ul>
+    <h3>A rule to compare</h3><p class="soft">${S.onePerDay ? "Now: a plant takes 1 liter a day, so extra plots matter and spare water covers a slow day." : "Now: pour as much as you like, so a full can finishes a plant at once."}</p><div class="row">${btn(S.onePerDay ? "Allow unlimited watering" : "Limit to 1 liter a day", "limit")}</div>
+    <h3>So far</h3><table>${[["Days", S.day], ["Habits told", S.totals.habits], ["Hearts earned / spent", `${S.totals.hearts} / ${S.totals.spentHearts}`], ["Hearts per week", (S.totals.hearts / S.day * 7).toFixed(1)], ["Kinds grown", `${Object.keys(S.grown).length} of ${Object.keys(R.PLANTS).length}`], ["Plots open", S.beds.length]].map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
+    <div class="row">${btn("Start over", "scene", ["fresh"])}</div>`],
+};
+const played = (days, habits) => { let s = R.fresh(); for (let i = 0; i < days; i++) s = R.playDay(s, habits).state; return { ...s, guide: false }; };
+const SCENES = {
+  fresh: { name: "A new garden", watch: "Does the first bloom come soon enough?", make: R.fresh },
+  tired: { name: "A tired Tuesday", watch: "One habit and one pour. Is it too many taps?", make: () => ({ ...played(10, 4), water: 0 }) },
+  mix: { name: "Ready to craft", watch: "Four flowers, five new plants to find. Does crafting feel like a discovery?", make: () => ({ ...played(9, 4), seeds: {}, flowers: { "marigold-french": 1, "bluebell-english": 1, "foxglove-purple": 1, "sunflower-giant": 1 }, crafted: [], coins: 40 }) },
+  hearts: { name: "Hearts to spend", watch: "Do the prices feel warm, or like a shop?", make: () => ({ ...played(14, 4), hearts: 30 }) },
+  late: { name: "Three months in", watch: "Is there still something to want?", make: () => played(90, 4) },
+};
+
+function drawTold() {
+  for (const b of $("body").querySelectorAll(".habit")) {
+    const [id] = JSON.parse(b.dataset.args);
+    b.setAttribute("aria-pressed", S.today.includes(id));
+  }
+  const reply = $("words"), words = `Him: “${ctx.reply ?? "Tell me everything."}”`;
+  if (reply.textContent === words) return;
+  if (reply.textContent) reply.animate([{ opacity: 0 }, { opacity: 1 }], 150);
+  reply.textContent = words;
+}
+let shown = null, resize = null, tall = 0; // tall: the height the panel is growing to
+function drawSheet() {
+  if (open === null) return;
+  // The habit buttons change in place, so their animation is never cut short.
+  if (open === "tell" && shown === "tell" && $("sheet").open) return drawTold();
+  const from = $("sheet").open && shown !== open ? $("sheet").offsetHeight : 0;
+  const [title, html] = sheets[open]();
+  const top = $("sheet").scrollTop;
+  $("body").innerHTML = `<div class="head"><h2 id="title" tabindex="-1" autofocus>${title}</h2>${btn("Close", "close")}</div>${html}`;
+  if (!$("sheet").open) { resize?.cancel(); $("sheet").showModal(); }
+  $("sheet").scrollTop = shown === open ? top : 0;
+  shown = open;
+  if (open === "tell") { drawTold(); him.lookUp(); }
+  // One menu leading to another: the panel stays, its height and content change.
+  if (from) {
+    resize?.cancel();
+    $("body").animate([{ opacity: 0 }, { opacity: 1 }], 150);
+    tall = $("sheet").offsetHeight;
+    if (!still.matches) resize = $("sheet").animate([{ height: `${from}px` }, { height: `${tall}px` }], { duration: 200, easing: "cubic-bezier(.2,0,0,1)" });
+  }
+}
+// Every draw replaces the buttons, so keyboard focus moves to the new copy.
+const focusOn = (key, root) => {
+  const same = key && [...root.querySelectorAll("button[data-act]:not(:disabled):not([hidden])")].find((b) => b.dataset.act === key.act && b.dataset.args === key.args);
+  (same ?? (root === $("body") ? root.querySelector("h2") : key?.act ? root.querySelector(".soil") : null))?.focus({ preventScroll: true });
+};
+let opener = null;
+const draw = () => {
+  const key = { ...document.activeElement?.dataset }, wasOpen = $("sheet").open;
+  drawYard(); drawSheet();
+  if (open === null) { if (!wasOpen) focusOn(key, document); }
+  else if (wasOpen) focusOn(key, $("body"));
+  else opener = key;
+  showTip();
+  if ($("toast").textContent) placeToast();
+  try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* memory only */ } };
+
+// A message about a bed goes to the half of the screen that bed is not in. Over a
+// menu it sits between the counters and the menu, or at the bottom if that is tight.
+let about = null;
+function placeToast() {
+  const t = $("toast"), bar = $("bar").offsetHeight, near = about ?? (tip?.at === "bed" ? tip.i : null), bed = near === null ? null : pieces[`soil${near}`].el.getBoundingClientRect();
+  const panel = resize?.playState === "running" ? tall : $("sheet").offsetHeight;
+  let top = $("sheet").open && innerHeight - panel - bar > t.offsetHeight + 12;
+  if (!$("sheet").open) {
+    // Of three places, the one that hides least: his line first, then his arrow, then the plant.
+    t.style.top = t.style.bottom = "";
+    const said = ($("tip").classList.contains("away") ? $("tip") : pieces.bubble.el).getBoundingClientRect(), plank = bed && pieces[`bed${near}`]?.el.querySelector(".plank")?.getBoundingClientRect();
+    // Worked out from the soil, since the plant itself may be mid-animation.
+    const bloom = bed && { left: bed.left, right: bed.right, top: bed.top - bed.height * .3, bottom: bed.top + bed.height * .5 };
+    const box = t.getBoundingClientRect(), keep = [[said, tip ? 8 : 1], [document.querySelector(".arrow")?.getBoundingClientRect(), 4], [bloom, 4], [bed, 2], [plank, 1]];
+    const hides = (y) => keep.reduce((n, [r, w]) => n + (r && box.left < r.right && r.left < box.right && y < r.bottom && r.top < y + box.height ? w : 0), 0);
+    const spots = [box.top, bar + 6]; if (said.bottom > bar) spots.push(said.bottom + 6);
+    if (bed && middle(bed).y > innerHeight / 2) spots.unshift(bar + 6);
+    const best = spots.reduce((a, b) => (hides(b) < hides(a) ? b : a));
+    if (best !== box.top) { t.style.top = `${best}px`; t.style.bottom = "auto"; }
+    return;
+  }
+  const dock = $("sheet").open && $("body").querySelector(".dock"); // nor over the plant she just made
+  const asking = open === "ask"; // never over the button that spends hearts
+  t.style.top = top ? `${bar + 6}px` : asking ? "6px" : "";
+  t.style.bottom = top || asking ? "auto" : dock ? `${innerHeight - dock.getBoundingClientRect().top + 10}px` : $("sheet").open ? "12px" : "";
+}
+function toast(text, bed = null) {
+  ($("sheet").open ? $("sheet") : document.body).append($("toast"));
+  $("toast").textContent = text;
+  about = bed;
+  placeToast();
+  clearTimeout(toastTimer);
+  // Longer messages stay longer.
+  toastTimer = setTimeout(() => { $("toast").textContent = ""; if (cheer) { cheer = false; line = "How was your day?"; redraw(); } }, Math.min(9000, Math.max(3600, text.length * 65)));
+}
+// Each habit has lines of its own, taking turns with lines that suit any habit.
+const ABOUT = {
+  read: ["Any good? No spoilers.", "What happens next?", "Read me the best line later."],
+  exercise: ["Look at you go.", "How do your legs feel?", "Strong. Come sit down now."],
+  hydrate: ["You and the plants both.", "Good. Water for everyone.", "Cheers to that."],
+  cook: ["It smells great in here.", "Did you save me some?", "What was on the menu?"],
+  house: ["Thank you. I saw that.", "The house looks happier.", "One less thing for us both."],
+  paint: ["Can I see it?", "Which colors today?", "I want that one on the wall."],
+  tidy: ["I can see the floor again.", "It feels calmer in here.", "Ah, so that's where it was."],
+  newdish: ["Brave. How did it taste?", "Would you make it again?", "I get to taste it, right?"],
+  friend: ["How are they doing?", "Did you two laugh a lot?", "Say hi from me next time."],
+  music: ["I was listening.", "Play me that bit again?", "It's stuck in my head now."],
+  stretch: ["Did your back thank you?", "Ahh. I felt that from here.", "Teach me that one."],
+  journal: ["Was I in it?", "Good to get it on paper.", "A page for today. Nice."],
+};
+const ANY = ["I like hearing about it.", "Tell me more over dinner?", "I'm glad you told me.", "That sounds lovely.", "Nice one. Go see your plants.",
+  "And how was it?", "You made my day better.", "Come here, tell me properly.", "The garden will like that.", "I was hoping you'd say that.", "Good. What else?", "That made me smile."];
+// S.heard counts tellings per habit, S.chat the shared lines used so far. A habit
+// undone and told again on the same day gets the same answer.
+const said = (h) => (S.said?.day === S.day ? S.said[h] : undefined);
+function answer(h) {
+  if (said(h)) return said(h);
+  const n = S.heard?.[h] ?? 0, chat = S.chat ?? 0, turn = n + R.HABITS.findIndex((x) => x.id === h);
+  const own = turn % 2 === 0, words = own ? ABOUT[h][(n >> 1) % 3] : ANY[chat % ANY.length];
+  S = { ...S, heard: { ...S.heard, [h]: n + 1 }, chat: chat + (own ? 0 : 1), said: { ...(S.said?.day === S.day ? S.said : { day: S.day }), [h]: words } };
+  return words;
+}
+const guiding = () => S.guide && !Object.keys(S.grown).length;
+// Said once, when the flower she gathers is the last one his bouquet needed.
+const THREE = "Gathered. That makes all three for his bouquet.";
+const lastOne = (id) => wished(id) && R.wishReady(S) && S.flowers[id] === 1;
+const say = {
+  no: (e) => e.why,
+  // While he guides her first plant, his next line says it already.
+  gift: (e) => (e.which === "seed" ? `${R.PLANTS[R.TUNING.giftSeed].name} seed is in the bag.` : ""),
+  planted: (e) => guiding() ? "" : `${R.PLANTS[e.plant].name} planted.`,
+  bloomed: (e) => `${R.PLANTS[e.plant].name} is in bloom${e.first && R.PLANTS[e.plant].crafted ? " for the first time" : ""}. ${e.hearts} ${e.hearts === 1 ? "heart" : "hearts"} for you.`,
+  gathered: (e) => lastOne(e.plant) ? THREE : (R.mixes(e.plant) ? "Gathered. The flower is in your bag, ready for crafting." : "Gathered. The flower is in your bag."),
+  bought: (e) => `${R.PLANTS[e.plant].name} seed is in the bag.`,
+  plot: () => (guiding() ? "" : "A new plot is open."),
+  crafted: (e) => (e.first ? `You made something new: ${R.PLANTS[e.plant].name}.` : `${R.PLANTS[e.plant].name} seed is in the bag.`),
+  goal: (e) => `${e.goal.name}: ${e.goal.hearts} hearts.`,
+  bouquet: (e) => `He put them on his table. ${e.hearts} hearts for you.`,
+  painted: (e) => `${R.PARTS[e.part]} in ${R.PAINTS[e.color].toLowerCase()}.`,
+  morning: () => `Day ${S.day}.`,
+};
+function run(name, ...args) {
+  const r = R.actions[name](S, ...args);
+  S = r.state;
+  const words = r.events.map((e) => say[e.kind]?.(e)).filter(Boolean);
+  if (words.length) toast(words.join(" "));
+  return r.events[0].kind !== "no";
+}
+
+// ── What a tap does ─────────────────────────────────────────────────────────
+const close = () => { open = null; ctx = {}; shown = null; document.body.append($("toast")); if ($("sheet").open) $("sheet").close(); };
+// When a tap changes what is under the finger, the second half of a double tap
+// must not land on whatever took its place. Taps anywhere else still count.
+let settled = { until: 0, x: 0, y: 0 }, moved = false;
+const settle = () => { moved = true; };
+const isEcho = (e) => e.detail > 0 /* a real tap, not a key */ && performance.now() < settled.until && Math.hypot(e.clientX - settled.x, e.clientY - settled.y) < 30;
+const taps = {
+  // His gifts travel from his hands to the counter or the bag.
+  gift: (which) => {
+    if (!run("gift", which)) return;
+    settle();
+    if (still.matches) return;
+    later(0, () => him.nod());
+    if (which !== "coins") return;
+    late.coins += R.TUNING.giftCoins;
+    later(0, () => { const r = $("him").getBoundingClientRect(); fly("coins", { x: r.right + 8, y: r.top + 12 }, Array(4).fill(R.TUNING.giftCoins / 4)); });
+  },
+  // Skipping his tips costs nothing: she gets both gifts at once.
+  skip: () => {
+    for (const which of ["coins", "seed"]) if (!S.gifts.includes(which)) S = R.actions.gift(S, which).state;
+    S = { ...S, guide: false };
+    line = "How was your day?";
+    close();
+  },
+  open: (k) => { if (S.guide && k === "favours" && !guiding()) learned(k); open = k; ctx = {}; $("sheet").scrollTop = 0; },
+  close,
+  // Tap to tell him, tap again to take it back. A quick double tap counts once.
+  tell: (h) => {
+    if (h === lastTold.habit && performance.now() - lastTold.at < 500) return;
+    const undo = S.today.includes(h);
+    if (!run(undo ? "untell" : "tell", h)) { ctx.reply = said(h); return; }
+    lastTold = { habit: h, at: performance.now() };
+    if (!undo && !still.matches) {
+      late.water += R.TUNING.waterPerHabit; late.coins += R.TUNING.coinsPerHabit;
+      later(0, () => {
+        him.nod();
+        const r = ($("face")?.parentElement ?? $("him")).getBoundingClientRect(), from = { x: r.right + 8, y: r.top + 4 }; // beside his face, not over it
+        fly("water", from, [R.TUNING.waterPerHabit]);
+        fly("coins", from, [R.TUNING.coinsPerHabit], 90);
+      });
+    }
+    ctx.reply = undo ? "No problem, forgotten." : answer(h);
+    line = undo ? said(S.today.at(-1)) ?? "How was your day?" : ctx.reply;
+  },
+  bed: (i) => {
+    const bed = S.beds[i];
+    // Its water is on the way, or it is just opening: let that play. If other
+    // beds are ahead in the queue, this one goes next.
+    if (opening.has(i)) return;
+    if (view.has(i) && (R.inFlower(bed) || (S.onePerDay && bed.wateredOn === S.day))) {
+      const n = jobs.findIndex((j) => j.i === i);
+      if (n > 0) jobs.unshift(...jobs.splice(n, 1));
+      return;
+    }
+    if (!bed) { open = "plant"; ctx = { plot: i }; return; }
+    if (R.inFlower(bed)) { settleBed(i); open = "bloom"; ctx = { plot: i }; return; }
+    const r = pour(i);
+    if (r.events[0].kind === "no") toast(r.events[0].why, i);
+  },
+  plant: (i, id) => { if (run("plant", i, id)) { close(); later(0, () => press(i)); } },
+  buyPlant: (i, id) => { if (!run("buySeed", id)) return; if (guiding()) toast(""); taps.plant(i, id); },
+  replant: (i) => {
+    if (line === PICK) line = "How was your day?";
+    const id = S.beds[i].plant;
+    if (!S.seeds[id] && !run("buySeed", id)) return;
+    run("gather", i); const three = lastOne(id); run("plant", i, id); close(); later(0, () => press(i));
+    toast(three ? THREE : R.mixes(id) ? "Gathered for crafting, and planted again." : "Gathered, and planted again.");
+  },
+  gather: (i) => { if (line === PICK) line = "How was your day?"; run("gather", i); open = "plant"; ctx = { plot: i }; },
+  waterAll: () => {
+    // With too little water for all, the plants nearest to blooming come first.
+    const left = (i) => R.PLANTS[S.beds[i].plant].water - S.beds[i].water;
+    const beds = R.thirsty(S).sort((x, y) => left(x) - left(y)).slice(0, S.water).sort((x, y) => x - y), events = [];
+    const last = beds.pop(), before = new Set(waiting);
+    for (const i of beds) events.push(...pour(i, "").events);
+    // One message for all of them, once the last plant has had its water.
+    const some = (kind, many) => { const l = events.filter((e) => e.kind === kind); return l.length > 1 ? [many(l)] : l.map((e) => say[kind](e)); };
+    const sum = () => [`Watered ${beds.length + 1} plants.`,
+      ...some("bloomed", (l) => `${l.length} are in bloom. ${l.reduce((n, e) => n + e.hearts, 0)} hearts for you.`),
+      ...some("goal", (l) => `${l.length} goals reached: ${l.reduce((n, e) => n + e.goal.hearts, 0)} hearts.`)].join(" ");
+    pour(last, (more) => { events.push(...more); return sum(); });
+    const mine = [...waiting].filter((j) => !before.has(j)), tour = { left: mine.length, message: mine.at(-1)?.message };
+    for (const j of mine) j.tour = tour;
+  },
+  buySeed: (id) => run("buySeed", id),
+  buyPlot: () => { if (run("buyPlot") && line === HINT) line = "How was your day?"; settle(); },
+  mix: (id) => {
+    const mix = ctx.mix?.length === 2 ? [] : ctx.mix ?? [];
+    ctx.mix = mix[0] === id ? [] : [...mix, id]; // tapping the first one again puts it back
+    settle();
+  },
+  recipe: (id) => { const have = recipe(id); if (have.every(Boolean)) ctx.mix = have; settle();
+    // The recipes sit below the Craft button, so bring it back into view.
+    queueMicrotask(() => $("body").querySelector(".mix")?.scrollIntoView({ block: "center", behavior: still.matches ? "auto" : "smooth" })); },
+  unmix: () => { ctx.mix = []; },
+  craft: (a, b) => {
+    const cards = [a, b].map((id) => $("body").querySelector(`button.card .s-${id}`)?.getBoundingClientRect());
+    const r = R.actions.craft(S, a, b), made = r.events[0];
+    if (made.kind === "no") return toast(made.why);
+    S = r.state;
+    if (S.guide) { S = { ...S, guide: false }; line = "You know everything I know now."; }
+    ctx = { mix: [], made: made.plant };
+    settle();
+    const message = r.events.map((e) => say[e.kind]?.(e)).filter(Boolean).join(" ");
+    // After this tap's redraw but before it is painted, so the name never flashes.
+    queueMicrotask(() => merge([a, b], cards, made.plant, made.first, message));
+  },
+  bouquet: () => { if (!run("bouquet")) return; S = { ...S, offered: null }; close(); line = "For me? They're lovely. Thank you."; scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" }); if (!still.matches) later(0, () => him.nod()); },
+  // The menu closes so she sees the new roof.
+  paint: (part, color) => { if (!run("paint", part, color)) return; close(); line = "That looks good from here."; scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" }); },
+  ask: (id) => { open = "ask"; ctx = { favour: id }; },
+  pick: (id) => { if (run("pick", id)) open = "sent"; },
+  happened: (i) => { run("happened", i); settle(); },
+  nextDay: () => { const told = flush(); if (tip?.what === "room") learned("room"); else if (tip?.what) S = { ...S, asked: { ...S.asked, [tip.what]: S.day } }; run("nextDay"); if (told) toast(`${told} ${say.morning()}`); greet(); },
+  away: () => { flush(); for (let i = 0; i < 7; i++) run("nextDay"); line = "There you are. The garden kept."; ctx.report = "Seven days with nothing done. Every plant, liter, coin and heart is where you left it."; },
+  auto: (n) => {
+    flush();
+    S = { ...S, guide: false };
+    const before = S; let events = [];
+    for (let i = 0; i < 7; i++) { const r = R.playDay(S, n); S = r.state; events.push(...r.events); }
+    const count = (k) => events.filter((e) => e.kind === k).length;
+    ctx.report = `<strong>Days ${before.day} to ${S.day - 1}, ${n} habits a day</strong><br>${count("bloomed")} blooms, ${count("crafted")} crafted, ${count("plot")} new plots, ${S.totals.hearts - before.totals.hearts} hearts earned.<br>Goals: ${events.filter((e) => e.kind === "goal").map((e) => e.goal.name).join(", ") || "none this week"}.<br>Now: ${S.water} water, ${S.coins} coins, ${S.hearts} hearts.`;
+    line = "How was your day?";
+  },
+  limit: () => { S = { ...S, onePerDay: !S.onePerDay }; },
+  sound: () => { sound.toggle(); },
+  scene: (k) => { flush(); cheer = false; const rule = S.onePerDay; S = { ...SCENES[k].make(), onePerDay: rule }; line = "How was your day?"; close(); toast(SCENES[k].watch); scrollTo(0, 0); },
+};
+document.addEventListener("touchstart", () => {}, { passive: true }); // iPhone shows pressed buttons only with this
+document.addEventListener("click", (e) => {
+  sound.wake();
+  if (isEcho(e)) return;
+  const b = e.target.closest("[data-act]"), was = open;
+  if (b || e.target === $("sheet")) stopMix();
+  if (e.target === $("sheet")) close();
+  else if (b) taps[b.dataset.act](...JSON.parse(b.dataset.args));
+  else return;
+  if (moved || open !== was) settled = { until: performance.now() + 500, x: e.clientX, y: e.clientY };
+  moved = false;
+  draw();
+});
+$("sheet").addEventListener("close", () => { stopMix(); if ($("sheet").open) return; open = shown = null; ctx = {}; document.body.append($("toast")); placeToast(); focusOn(opener, document); showTip(); });
+
+// A second tab follows the one being played, so neither overwrites the other.
+addEventListener("storage", (e) => {
+  if (e.key !== SAVE || !e.newValue) return;
+  flush();
+  S = JSON.parse(e.newValue);
+  close(); draw();
+});
+
+// ── Her figure: scenery, nothing waits for her ──────────────────────────────
+let at = [52, 112], route = [], then = null, raf = 0, last = 0, walked = 0, speed = .07;
+function pose(frame, left = false) {
+  const h = $("her").style;
+  h.left = px(Math.round(at[0])); h.top = px(Math.round(at[1]));
+  h.backgroundPositionX = px(-16 * frame); h.transform = left ? "scaleX(-1)" : "none";
+}
+function stride(now) {
+  const dt = Math.min(now - (last || now), 100); last = now; walked += dt;
+  while (route.length && route[0][0] === at[0] && route[0][1] === at[1]) route.shift();
+  if (!route.length) { raf = 0; last = 0; pose(12); const next = then; then = null; next?.(); return; }
+  const [tx, ty] = route[0], axis = tx !== at[0] ? 0 : 1, gap = (axis ? ty : tx) - at[axis];
+  at[axis] += Math.sign(gap) * Math.min(Math.abs(gap), speed * dt);
+  pose((axis ? (gap > 0 ? 0 : 4) : 8) + Math.floor(walked / 160) % 4, !axis && gap < 0);
+  raf = requestAnimationFrame(stride);
+}
+function walkTo(i, after, trip = 650) {
+  const y = plotAt(i).y - 3, right = i % 2 === 1;
+  route = [[52, at[1]], [52, y], [right ? 56 : 48, y]];
+  // A far bed takes her no longer than a near one: she hurries.
+  speed = Math.max(.07, (Math.abs(at[0] - 52) + Math.abs(at[1] - y) + 4) / trip);
+  then = after;
+  if (still.matches) { at = route.at(-1); route = []; }
+  if (!raf) raf = requestAnimationFrame(stride);
+}
+pose(12);
+draw();
+him.rest();
+</script>
+</body>
+</html>

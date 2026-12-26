@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPretendGarden, type PretendGarden } from "../../src/client/dev/pretend-garden";
-import { settled } from "../../src/client/dev/settled";
-import type { OwnerStore } from "../../src/client/owner-store";
-import { stageFor } from "../../src/shared/garden";
 
-// Midday in the season blocks' first spring week, far from any winter hold.
+// Midday, far from any change of season.
 const NOON = Date.UTC(2026, 0, 6, 12);
 
 const shown = ({ store }: PretendGarden) => {
@@ -12,12 +9,17 @@ const shown = ({ store }: PretendGarden) => {
   if (screen.name !== "garden") throw new Error(`expected the garden, got ${screen.name}`);
   return screen.garden;
 };
-const read = (pretend: PretendGarden) => {
-  const garden = shown(pretend);
-  const habit = garden.habits.find((h) => h.habit_id === "core.read");
-  if (habit === undefined) throw new Error("no Read bed");
-  const plant = habit.plants.at(-1);
-  return { ...habit, stage: plant && stageFor(plant, garden.today) };
+/** Two gifts of coins' worth: the first plot, with a marigold in it. */
+const plantOne = async ({ store }: PretendGarden) => {
+  const acts = [
+    store.act(() => ({ name: "gift", body: { which: "coins" } })),
+    store.act(() => ({ name: "plot", body: {} })),
+    store.act(({ day }) => ({
+      name: "plant",
+      body: { plot: "plot.01", kind: "marigold-french", day, buy: true },
+    })),
+  ];
+  await Promise.all(acts.map((act) => (act.ok ? act.written : Promise.reject(new Error("no")))));
 };
 const open = async () => {
   const pretend = createPretendGarden(() => NOON);
@@ -31,13 +33,14 @@ afterEach(() => {
 });
 
 describe("the developer menu's pretend garden (D16, design §6.28)", () => {
-  it("starts as bare soil, and sends and stores nothing", async () => {
+  it("starts as a new garden, and sends and stores nothing", async () => {
     const fetch = vi.fn();
     const storage = { getItem: vi.fn(), setItem: vi.fn() };
     vi.stubGlobal("fetch", fetch);
     vi.stubGlobal("localStorage", storage);
     const pretend = await open();
-    expect(shown(pretend).habits.every((h) => h.plants.length === 0)).toBe(true);
+    expect(shown(pretend)).toMatchObject({ plots: [], purse: { coins: 0 }, favours: [] });
+    await plantOne(pretend);
     await pretend.tapEveryBed();
     await pretend.moveDays(1);
     await pretend.clear();
@@ -46,52 +49,39 @@ describe("the developer menu's pretend garden (D16, design §6.28)", () => {
     expect(storage.setItem).not.toHaveBeenCalled();
   });
 
-  it("grows a plant through all four stages, a tapped day at a time", async () => {
+  it("tells and waters a day at a time, until the plant blooms", async () => {
     const pretend = await open();
-    const stages = [];
-    for (let day = 1; day <= 7; day++) {
-      await pretend.tapEveryBed();
-      stages.push(read(pretend).stage);
-      await pretend.moveDays(1);
-    }
-    expect(stages).toEqual(["seedling", "seedling", "sprout", "sprout", "bud", "bud", "bloom"]);
-    // The eighth day's tap starts the next plant, in the next variety.
+    await plantOne(pretend);
     await pretend.tapEveryBed();
-    expect(read(pretend).plants.map((p) => p.growth)).toEqual([7, 1]);
-    const [first, second] = read(pretend).plants;
-    expect(second?.variety).not.toBe(first?.variety);
+    await pretend.tapEveryBed(); // a day counts once
+    expect(shown(pretend)).toMatchObject({
+      plots: [{ plant: { water: 1, watered_today: true, stage: "bud" } }],
+      purse: { water: 12, coins: 60 },
+    });
+    await pretend.moveDays(1);
+    expect(shown(pretend)).toMatchObject({
+      today: [],
+      plots: [{ plant: { watered_today: false } }],
+    });
+    await pretend.tapEveryBed();
+    expect(shown(pretend)).toMatchObject({
+      plots: [{ plant: { stage: "bloom" } }],
+      collection: ["marigold-french"],
+    });
   });
 
-  it("counts a day once, and forgets it after a week", async () => {
+  it("goes back to today with its plants, and clears to a new garden", async () => {
     const pretend = await open();
-    await pretend.tapEveryBed();
-    await pretend.tapEveryBed();
-    expect(read(pretend)).toMatchObject({ window: 1, plants: [{ growth: 1 }] });
-    await pretend.moveDays(7);
-    expect(read(pretend)).toMatchObject({ window: 0, plants: [{ growth: 1 }] });
-  });
-
-  it("goes back to today with its plants, and clears to bare soil", async () => {
-    const pretend = await open();
+    await plantOne(pretend);
     await pretend.moveDays(3);
-    await pretend.tapEveryBed();
     expect(pretend.moved()).toBe(3);
     await pretend.backToToday();
     expect(pretend.moved()).toBe(0);
-    expect(read(pretend).plants).toHaveLength(1);
+    expect(shown(pretend)).toMatchObject({ day: "2026-01-06", plots: [{ id: "plot.01" }] });
     await pretend.moveDays(-1);
     await pretend.clear();
     expect(pretend.moved()).toBe(0);
-    expect(read(pretend).plants).toHaveLength(0);
-  });
-
-  it("grows nothing for a day already tapped, when the date moves back to it", async () => {
-    const pretend = await open();
-    await pretend.tapEveryBed();
-    await pretend.moveDays(1);
-    await pretend.moveDays(-1);
-    await pretend.tapEveryBed();
-    expect(read(pretend).plants).toMatchObject([{ growth: 1 }]);
+    expect(shown(pretend).plots).toHaveLength(0);
   });
 
   it.each([
@@ -102,22 +92,7 @@ describe("the developer menu's pretend garden (D16, design §6.28)", () => {
     expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe("Europe/Paris");
     const pretend = createPretendGarden(() => Date.parse(instant));
     await pretend.moveDays(1);
-    expect(shown(pretend).today).toBe(next);
-  });
-
-  it("does not play the last tap's movement again when it is handed over", async () => {
-    const pretend = await open();
-    await pretend.store.recordHabit("core.read");
-    const motion = (store: OwnerStore) => {
-      const screen = store.getSnapshot();
-      return screen.name === "garden" ? screen.motion : undefined;
-    };
-    expect(motion(pretend.store)).toMatchObject({ kind: "sprout" });
-    const store = settled(pretend.store);
-    expect(motion(store)).toBeNull();
-    expect(store.getSnapshot()).toBe(store.getSnapshot());
-    await store.recordHabit("core.cook");
-    expect(motion(store)).toMatchObject({ habitId: "core.cook", kind: "sprout" });
+    expect(shown(pretend).day).toBe(next);
   });
 
   it("keeps the garden on screen while the date moves, so nothing blinks", async () => {

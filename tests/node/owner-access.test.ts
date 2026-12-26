@@ -13,7 +13,7 @@ import { createOwnerStore, OWNER_TOKEN_KEY } from "../../src/client/owner-store"
 import type { KdfParams } from "../../src/shared/schema";
 import { SetupRequest } from "../../src/shared/schema";
 import { RECOVERY } from "../worker/recovery-fixture";
-import { habitsBody } from "./habits-fixture";
+import { gardenBody } from "./client-fixture";
 
 const root = join(import.meta.dirname, "../..");
 
@@ -200,7 +200,7 @@ describe("the owner's way in, as the client makes it (FR-043, FR-044, FR-055, FR
         posted = JSON.parse(init.body as string) as Record<string, unknown>;
         return jsonRes({ ok: true });
       },
-      "GET /api/habits": () => jsonRes(habitsBody()),
+      "GET /api/habits": () => jsonRes(gardenBody()),
     });
     const storage = memoryStorage();
     const store = createOwnerStore({ fetch: worker.fetch, storage, derive: fakeDerive });
@@ -208,7 +208,7 @@ describe("the owner's way in, as the client makes it (FR-043, FR-044, FR-055, FR
     expect(store.getSnapshot()).toEqual({ name: "setup", status: "idle" });
 
     await store.createGarden(PASSPHRASE, "Atlantic/Reykjavik");
-    expect(store.getSnapshot()).toMatchObject({ name: "garden", pending: [], writeFailed: null });
+    expect(store.getSnapshot()).toMatchObject({ name: "garden", pending: [], writeFailed: false });
     const token = storage.map.get(OWNER_TOKEN_KEY);
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
@@ -298,7 +298,7 @@ describe("the owner's way in, as the client makes it (FR-043, FR-044, FR-055, FR
       "GET /api/setup": () => jsonRes(params),
       "GET /api/habits": (init) => {
         const auth = (init.headers as Record<string, string>)["authorization"];
-        return auth === `Bearer ${expected}` ? jsonRes(habitsBody()) : jsonRes({}, 401);
+        return auth === `Bearer ${expected}` ? jsonRes(gardenBody()) : jsonRes({}, 401);
       },
     });
     const storage = memoryStorage();
@@ -311,7 +311,7 @@ describe("the owner's way in, as the client makes it (FR-043, FR-044, FR-055, FR
     expect(storage.map.has(OWNER_TOKEN_KEY)).toBe(false);
 
     await store.recover(PASSPHRASE);
-    expect(store.getSnapshot()).toMatchObject({ name: "garden", pending: [], writeFailed: null });
+    expect(store.getSnapshot()).toMatchObject({ name: "garden", pending: [], writeFailed: false });
     expect(storage.map.get(OWNER_TOKEN_KEY)).toBe(expected);
     for (const call of worker.calls) {
       expect(call.url).not.toContain(expected);
@@ -333,11 +333,11 @@ describe("the owner's way in, as the client makes it (FR-043, FR-044, FR-055, FR
   });
 
   it("opens the garden with a stored token the server accepts", async () => {
-    const worker = fakeWorker({ "GET /api/habits": () => jsonRes(habitsBody()) });
+    const worker = fakeWorker({ "GET /api/habits": () => jsonRes(gardenBody()) });
     const storage = memoryStorage({ [OWNER_TOKEN_KEY]: "t".repeat(43) });
     const store = createOwnerStore({ fetch: worker.fetch, storage, derive: fakeDerive });
     await store.boot();
-    expect(store.getSnapshot()).toMatchObject({ name: "garden", pending: [], writeFailed: null });
+    expect(store.getSnapshot()).toMatchObject({ name: "garden", pending: [], writeFailed: false });
   });
 
   it("never shows a passphrase field when GET /api/setup cannot be reached", async () => {

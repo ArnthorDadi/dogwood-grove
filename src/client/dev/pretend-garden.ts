@@ -3,107 +3,66 @@
  * store, given a stand-in for the network, the token and the clock. It lives in
  * this page's memory. No request leaves the page, nothing is stored, and a
  * reload forgets it, so its days can be moved without touching the real garden.
+ * It has no favours: their list is private and only the server holds it (R-33).
  */
-import { familyOf, HABITS } from "../../shared/definitions/habits";
-import {
-  addDays,
-  dayIn,
-  grow,
-  isInFlower,
-  marksFor,
-  plantedOf,
-  type Plant,
-  seasonFor,
-  stageFor,
-  windowOf,
-} from "../../shared/garden";
-import { CheckinRequest, type CheckinResponse, type HabitsResponse } from "../../shared/schema";
+import { HABITS } from "../../shared/definitions/habits";
+import { apply, newGarden, thirstyPlots, turnTo, wishFor } from "../../shared/economy";
+import { addDays, dayIn, daysBetween } from "../../shared/garden";
+import { Action, ACTIONS, type OwnerState } from "../../shared/schema";
 import type { Fetch } from "../api";
+import { createGuide, type Guide } from "../guide";
 import { createOwnerStore, type OwnerStore } from "../owner-store";
 
 export interface PretendGarden {
   /** What the app draws while the pretend garden is on. */
   store: OwnerStore;
+  /** What he says there; he forgets it with the page. */
+  guide: Guide;
   /** How many days its date is from the real one. */
   moved: () => number;
   moveDays: (days: number) => Promise<void>;
   /** Back to the real date; the plants stay as they are. */
   backToToday: () => Promise<void>;
+  /** Tells him all twelve habits and waters every plant that can drink. */
   tapEveryBed: () => Promise<void>;
-  /** Bare soil, on the real date. */
+  /** A new garden, on the real date. */
   clear: () => Promise<void>;
 }
 
 export function createPretendGarden(clock: () => number = Date.now): PretendGarden {
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  const days = new Map<string, Set<string>>();
-  const plants = new Map<string, Plant[]>();
   let moved = 0;
 
   // The calendar date is moved, never the hour: a day is not always 24 hours
   // long where the clocks change. The store reads it as noon UTC of that date.
   const today = () => addDays(dayIn(timeZone, clock()), moved);
   const now = () => Date.parse(`${today()}T12:00:00Z`);
-  const doneOn = (id: string) => days.get(id) ?? new Set<string>();
-  const marksOf = (id: string) => marksFor(doneOn(id), today());
+  const fresh = () => newGarden({ timezone: "UTC", day: today() });
+  let garden: OwnerState = fresh();
+  let bouquets = 0;
 
-  const habits = (): HabitsResponse => ({
-    owner: { timezone: "UTC" },
-    habits: HABITS.map((h) => {
-      const marks = marksOf(h.id);
-      return {
-        habit_id: h.id,
-        label: h.name,
-        target: h.target,
-        kind: h.kind,
-        window: windowOf(marks),
-        marks,
-        plants: (plants.get(h.id) ?? []).map((p) => ({ ...p, stage: stageFor(p, today()) })),
-      };
-    }),
-    crosses: [],
-  });
-
-  /** The Worker's rule for a check-in: the first one of a day grows the plant. */
-  const checkin = (body: unknown): CheckinResponse | null => {
-    const { habit_id: id, day } = CheckinRequest.parse(body);
-    const habit = HABITS.find((h) => h.id === id);
-    if (habit === undefined) return null;
-    const family = familyOf(habit);
-    if (!doneOn(id).has(day)) {
-      const plantsSoFar = plantedOf(family, [...plants.values()].flat());
-      plants.set(id, grow(plants.get(id) ?? [], { family, plantsSoFar, day, today: today() }));
-      days.set(id, new Set([...doneOn(id), day]));
-    }
-    const shown = plants.get(id)?.at(-1);
-    if (shown === undefined) return null;
-    const stage = stageFor(shown, today());
-    return {
-      ok: true,
-      plant: {
-        id: HABITS.indexOf(habit) + 1,
-        plot_id: habit.plotId,
-        family,
-        variety: shown.variety,
-        stage,
-        growth: shown.growth,
-        matured_on: shown.matured_on,
-        in_flower: isInFlower(family, seasonFor(today()), stage),
-      },
-      window: windowOf(marksOf(id)),
-      crosses: [],
-    };
+  /** The Worker's part: the date, the rules, and his next wish. */
+  const turned = (state: OwnerState): OwnerState => {
+    const next = turnTo(state, today());
+    return next.wish === null && next.day !== state.day
+      ? { ...next, wish: wishFor(next.collection, bouquets, next.vase) }
+      : next;
   };
 
-  /** Stands in for the network: it answers the garden's two calls and no other. */
   const answer: Fetch = (path, init) => {
-    const body =
-      path === "/api/habits"
-        ? habits()
-        : path === "/api/checkin" && typeof init.body === "string"
-          ? checkin(JSON.parse(init.body))
-          : null;
-    return Promise.resolve(Response.json(body, { status: body === null ? 404 : 200 }));
+    const reply = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }));
+    if (path === "/api/habits") return reply(garden);
+    const name = Object.entries(ACTIONS).find(
+      ([, { method, path: at }]) => method === init.method && at === path,
+    )?.[0];
+    const body: unknown = typeof init.body === "string" ? JSON.parse(init.body) : null;
+    const action = Action.safeParse({ name, body });
+    if (!action.success) return reply({}, 404);
+    const outcome = apply(garden, action.data);
+    if (!outcome.ok) return reply({}, 409);
+    if (action.data.name === "bouquet") bouquets++;
+    garden = outcome.state;
+    return reply({ ok: true, state: garden, events: outcome.events });
   };
 
   const inner = createOwnerStore({
@@ -120,29 +79,46 @@ export function createPretendGarden(clock: () => number = Date.now): PretendGard
     if (latest.name === "garden") shown = latest;
   });
   const store: OwnerStore = { ...inner, getSnapshot: () => shown };
+  const guide = createGuide(store, { getItem: () => null, setItem: () => undefined });
 
   // Ready before anyone switches it on, so the swap never shows a loading page.
   void inner.boot();
 
   const moveTo = (days: number) => {
+    const back = days < moved;
     moved = days;
+    // A garden never goes back a day; a pretend one is only drawn for another.
+    garden = back
+      ? { ...garden, day: today(), today: [], started_on: earlier(garden.started_on, today()) }
+      : turned(garden);
     return inner.boot();
   };
 
   return {
     store,
+    guide,
     moved: () => moved,
     moveDays: (n) => moveTo(moved + n),
     backToToday: () => moveTo(0),
     tapEveryBed: async () => {
-      await Promise.all(
-        HABITS.filter((h) => h.kind === "core").map((h) => inner.recordHabit(h.id)),
+      const acts = HABITS.map(({ id }) =>
+        store.act(({ day }) => ({ name: "tell", body: { habit_id: id, day } })),
       );
+      acts.push(
+        store.act((state) => ({
+          name: "water",
+          body: { plots: thirstyPlots(state), day: state.day },
+        })),
+      );
+      await Promise.all(acts.flatMap((act) => (act.ok ? [act.written] : [])));
     },
     clear: () => {
-      days.clear();
-      plants.clear();
-      return moveTo(0);
+      moved = 0;
+      bouquets = 0;
+      garden = fresh();
+      return inner.boot();
     },
   };
 }
+
+const earlier = (a: string, b: string) => (daysBetween(a, b) < 0 ? b : a);

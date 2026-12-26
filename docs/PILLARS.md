@@ -1,5 +1,12 @@
 # Pillars and experience goals — Dogwood Grove
 
+> **Amended 2026-12-24.** The owner replaced the garden-only loop with the economy
+> loop (FRD §10 Q17): water, coins, hearts, a shop, crafting, goals and favours. This
+> page was written for the earlier loop. Where it rules out a currency or a shop, or
+> names the 7-day window, varieties and crosses, FRD R-31 and §9 CC-1 now decide: the
+> economy is allowed, and what stays ruled out is anything that expires, decays, is
+> random or timed, is bought with money, or keeps a score or streak.
+
 **Status: draft.** Everything here is distilled from decisions already made in the
 habit research and the FRD; nothing new is decided. Lock it once the owner agrees,
 then change it only by a recorded decision. If a pillar and an FRD rule ever

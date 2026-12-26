@@ -1,7 +1,8 @@
 import { env, SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { bytesToBase64, bytesToBase64Url, bytesToHex } from "../../src/shared/encoding";
-import { ErrorBody, HabitsResponse, SetupState } from "../../src/shared/schema";
+import { newGarden } from "../../src/shared/economy";
+import { ErrorBody, OwnerState, SetupState } from "../../src/shared/schema";
 import { RECOVERY } from "./recovery-fixture";
 
 const BASE = "https://dogwood-grove.test";
@@ -185,9 +186,8 @@ describe("tokens and errors (FR-045, FR-055, FR-102, FR-103, FR-105)", () => {
     const owner = await getWith("/api/habits", setup.token);
     expect(owner.status).toBe(200);
     expect(owner.headers.get("cache-control")).toBe("no-store");
-    const habits = HabitsResponse.parse(await owner.json());
-    expect(habits.owner.timezone).toBe("Atlantic/Reykjavik");
-    expect(habits.habits).toHaveLength(12);
+    const habits = OwnerState.parse(await owner.json());
+    expect(habits).toEqual(newGarden({ timezone: "Atlantic/Reykjavik", day: habits.day }));
 
     // A viewer token is 26 Crockford Base32 characters (FR-050).
     const crockford = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

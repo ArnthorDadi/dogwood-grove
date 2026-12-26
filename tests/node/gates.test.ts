@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -160,35 +160,52 @@ describe("pnpm gates", () => {
   });
 
   describe("the schema the migrations build (NFR-027, NFR-022)", () => {
-    const initial = readFileSync(join(import.meta.dirname, "../../migrations/0001_initial.sql"));
+    const dir = join(import.meta.dirname, "../../migrations");
+    const real = Object.fromEntries(
+      readdirSync(dir).map((f) => [`migrations/${f}`, readFileSync(join(dir, f))]),
+    );
     const found = (extra: string) =>
-      runGates(
-        tree({ ...CLEAN, "migrations/0001_initial.sql": initial, "migrations/0002_x.sql": extra }),
-      ).map((v) => `${v.rule}: ${v.found}`);
-    const SIX = "access, checkins, decorations, habit_family, plants, push_subscriptions";
+      runGates(tree({ ...CLEAN, ...real, "migrations/9999_x.sql": extra })).map(
+        (v) => `${v.rule}: ${v.found}`,
+      );
+    const TWELVE = [
+      "access",
+      "checkins",
+      "decorations",
+      "favour_menu",
+      "favours",
+      "found",
+      "habit_family",
+      "plants",
+      "purse",
+      "push_subscriptions",
+      "stock",
+      "yard",
+    ];
+    const withTable = (name: string) => [...TWELVE, name].sort().join(", ");
 
-    it("passes the real migration", () => {
+    it("passes the real migrations", () => {
       expect(found("SELECT 1;")).toEqual([]);
     });
 
     it.each([
-      ["a plain extra table", "CREATE TABLE streaks (n INTEGER);", `${SIX}, streaks`],
-      ["STRICT", "CREATE TABLE streaks (n INTEGER) STRICT;", `${SIX}, streaks`],
+      ["a plain extra table", "CREATE TABLE streaks (n INTEGER);", withTable("streaks")],
+      ["STRICT", "CREATE TABLE streaks (n INTEGER) STRICT;", withTable("streaks")],
       [
         "WITHOUT ROWID, no semicolon",
         "CREATE TABLE s (k TEXT PRIMARY KEY) WITHOUT ROWID",
-        `${SIX}, s`,
+        withTable("s"),
       ],
-      ["AS SELECT", "CREATE TABLE streaks AS SELECT 1 AS n;", `${SIX}, streaks`],
-      ["a schema prefix", "CREATE TABLE main.streaks (n INTEGER);", `${SIX}, streaks`],
-      ["a temp table", "CREATE TEMP TABLE streaks (n INTEGER);", `${SIX}, streaks`],
+      ["AS SELECT", "CREATE TABLE streaks AS SELECT 1 AS n;", withTable("streaks")],
+      ["a schema prefix", "CREATE TABLE main.streaks (n INTEGER);", withTable("streaks")],
+      ["a temp table", "CREATE TEMP TABLE streaks (n INTEGER);", withTable("streaks")],
       [
         "a rename",
         "ALTER TABLE plants RENAME TO flowers;",
-        "access, checkins, decorations, flowers, habit_family, push_subscriptions",
+        [...TWELVE.filter((t) => t !== "plants"), "flowers"].sort().join(", "),
       ],
     ])("fails on %s", (_name, sql, tables) => {
-      expect(found(sql)).toEqual([`NFR-027 six tables: ${tables}`]);
+      expect(found(sql)).toEqual([`NFR-027 twelve tables: ${tables}`]);
     });
 
     it("ignores tables inside comments", () => {
@@ -202,6 +219,11 @@ describe("pnpm gates", () => {
       ["a name word", "ALTER TABLE access ADD COLUMN owner_name TEXT;", "access.owner_name"],
       ["an IP address", "ALTER TABLE access ADD COLUMN ip_address TEXT;", "access.ip_address"],
       ["a birth date", "ALTER TABLE access ADD COLUMN date_of_birth TEXT;", "access.date_of_birth"],
+      [
+        "a phone line outside the favour menu",
+        "ALTER TABLE access ADD COLUMN phone_line TEXT;",
+        "access.phone_line",
+      ],
       ["a numbered phone", "ALTER TABLE access ADD COLUMN phone1 TEXT;", "access.phone1"],
       [
         "one run-together word",
@@ -218,11 +240,11 @@ describe("pnpm gates", () => {
       const v = runGates(
         tree({
           ...CLEAN,
-          "migrations/0001_initial.sql": initial,
-          "migrations/0002_x.sql": "ALTER TABLE access ADD COLUMN email TEXT;",
+          ...real,
+          "migrations/9999_x.sql": "ALTER TABLE access ADD COLUMN email TEXT;",
         }),
       );
-      expect(v.map((x) => x.path)).toEqual(["migrations/0002_x.sql"]);
+      expect(v.map((x) => x.path)).toEqual(["migrations/9999_x.sql"]);
     });
 
     it.each([

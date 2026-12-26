@@ -354,20 +354,30 @@ for sid, title in EXPECTED_SECTIONS:
 
 # 3b. The FRD screen inventory this design must cover. This list is transcribed
 # from FRD §4.2 and is the contract; the build fails if the prose drifts from it.
-FRD_SCREENS = ["SC-01", "SC-02", "SC-03", "SC-04"]
+FRD_SCREENS = [
+    "SC-01", "SC-02", "SC-03", "SC-04", "SC-05",
+    "SC-06", "SC-07", "SC-08", "SC-09", "SC-10",
+]
 FRD_STATES = [
     "SC-01/empty", "SC-01/loading", "SC-01/populated", "SC-01/tapped",
-    "SC-01/write-failed", "SC-01/offline", "SC-01/error", "SC-01/wind-down",
-    "SC-02/default", "SC-02/loading", "SC-02/error",
+    "SC-01/write-failed", "SC-01/offline", "SC-01/error", "SC-01/planting",
+    "SC-01/in-bloom",
+    "SC-02/default", "SC-02/write-failed",
     "SC-03/default", "SC-03/setup", "SC-03/passphrase-weak",
     "SC-03/setup-error", "SC-03/recovery", "SC-03/recovery-failed",
     "SC-03/rotating", "SC-03/link-rotated", "SC-03/export-info",
     "SC-04/loading", "SC-04/populated", "SC-04/empty", "SC-04/install-prompt",
     "SC-04/push-denied", "SC-04/invalid-token", "SC-04/error",
+    "SC-05/default", "SC-05/paint",
+    "SC-06/empty", "SC-06/default", "SC-06/picked", "SC-06/made",
+    "SC-07/default",
+    "SC-08/default", "SC-08/bouquet-ready",
+    "SC-09/default", "SC-09/confirm", "SC-09/sent",
+    "SC-10/default",
 ]
-if len(FRD_STATES) != 27:
+if len(FRD_STATES) != 40:
     raise SystemExit(
-        "BUILD FAILED — the FRD state list must have 27 entries, found %d"
+        "BUILD FAILED — the FRD state list must have 40 entries, found %d"
         % len(FRD_STATES)
     )
 
@@ -1512,9 +1522,32 @@ for word in ("behind", "missed", "failed", "streak", "owe", "sorry", "oops"):
             "NFR-010's regex would match it if it shipped." % word
         )
 
+# 3z. Every line he speaks has eight words or fewer (FRD R-25, FR-121). The
+# copy table marks his lines by a Surface cell that starts "His line".
+his_lines = 0
+for surface, string, screen in copy_rows:
+    if not surface.startswith("His line"):
+        continue
+    for piece in re.split(r"\s*·\s*", string):
+        piece = piece.strip().strip("`")
+        if not piece:
+            continue
+        his_lines += 1
+        if len(piece.split()) > 8:
+            raise SystemExit(
+                "BUILD FAILED — his line %r has %d words. FRD R-25 allows "
+                "eight." % (piece, len(piece.split()))
+            )
+if his_lines < 40:
+    raise SystemExit(
+        "BUILD FAILED — the §7.5 copy table must list his lines (rows whose "
+        "Surface starts 'His line'), found %d" % his_lines
+    )
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 5. Derived counts
+
 # ─────────────────────────────────────────────────────────────────────────────
 n_components = len(comp_names)
 n_screens = len(FRD_SCREENS)
@@ -1927,13 +1960,13 @@ SEMANTIC_ROLES = [
     ("field-wood", "Wood: posts and planks"),
     ("field-sand", "Sand: the path"),
     ("field-clay", "Clay: the roofs"),
-    ("mark-present", "A day in the window that was completed"),
-    ("mark-absent", "A day in the window with no mark"),
-    ("in-flower", "The wildflower ring on a plant in flower"),
-    ("dormant", "A plant dormant out of season"),
+    ("mark-present", "A liter a plant has had"),
+    ("mark-absent", "A liter still to come"),
+    ("in-flower", "The wildflower ring on a plant in bloom"),
+    ("dormant", "Reserved; unused since the economy revision"),
     ("alert", "The 'try again' tone. Terracotta, never red"),
     ("alert-subtle", "The alert's tinted wash"),
-    ("quiet", "Locked, out of season"),
+    ("quiet", "Quiet text: a price not yet in reach"),
 ]
 
 
@@ -2027,23 +2060,23 @@ def contrast_block():
 
 
 TYPE_SPECS = [
-    ("--text-2xs", "11px", "400", "The mark row's day letters"),
+    ("--text-2xs", "11px", "400", "The shop's New, the for-him mark"),
     ("--text-xs", "12px", "400", "The season word, helper text"),
-    ("--text-sm", "14px", "400", "Plot captions, the target line"),
+    ("--text-sm", "14px", "400", "The season sign, his line"),
     ("--text-base", "16px", "400", "Body"),
     ("--text-md", "17px", "500", "Button labels"),
     ("--text-lg", "20px", "600", "Sheet titles"),
-    ("--text-xl", "24px", "700", "Screen titles, the wind-down heading"),
+    ("--text-xl", "24px", "700", "Screen titles"),
 ]
 
 TYPE_SAMPLES = {
-    "--text-2xs": "M T W T F S S",
+    "--text-2xs": "for him",
     "--text-xs": "SPRING",
-    "--text-sm": "4 of the last 7",
-    "--text-base": "Tap a bed to plant something.",
+    "--text-sm": "Morning. Coffee is on.",
+    "--text-base": "Nothing is lost while you are away.",
     "--text-md": "Try again",
     "--text-lg": "Settings",
-    "--text-xl": "Today in the grove",
+    "--text-xl": "Dogwood Grove",
 }
 
 TYPE_RENDER = {
@@ -2225,9 +2258,9 @@ SITEMAP = [
     ("SC-01", "The garden", "/", [
         ("empty", ""), ("loading", ""), ("populated", ""), ("tapped", ""),
         ("write-failed", "err"), ("offline", "err"), ("error", "err"),
-        ("wind-down", "")]),
-    ("SC-02", "Habit detail sheet", "sheet over SC-01", [
-        ("default", ""), ("loading", ""), ("error", "err")]),
+        ("planting", ""), ("in-bloom", "")]),
+    ("SC-02", "Tell him", "sheet over SC-01", [
+        ("default", ""), ("write-failed", "err")]),
     ("SC-03", "Settings & about", "sheet over SC-01", [
         ("default", ""), ("setup", ""), ("passphrase-weak", "warn"),
         ("setup-error", "err"), ("recovery", ""), ("recovery-failed", "err"),
@@ -2236,6 +2269,16 @@ SITEMAP = [
         ("loading", ""), ("populated", ""), ("empty", ""),
         ("install-prompt", ""), ("push-denied", ""),
         ("invalid-token", "err"), ("error", "err")]),
+    ("SC-05", "Seed shop", "sheet over SC-01", [
+        ("default", ""), ("paint", "")]),
+    ("SC-06", "Craft", "sheet over SC-01", [
+        ("empty", ""), ("default", ""), ("picked", ""), ("made", "")]),
+    ("SC-07", "Bag", "sheet over SC-01", [("default", "")]),
+    ("SC-08", "Goals", "sheet over SC-01", [
+        ("default", ""), ("bouquet-ready", "")]),
+    ("SC-09", "Favours", "sheet over SC-01", [
+        ("default", ""), ("confirm", "warn"), ("sent", "")]),
+    ("SC-10", "How it works", "sheet over SC-01", [("default", "")]),
 ]
 
 
@@ -2246,24 +2289,46 @@ def build_sitemap():
         ("setup", "")]))
     out.append(arrow("passphrase accepted"))
     out.append(node("SC-01", "The garden", "/", [
-        ("empty", ""), ("populated", "alt"), ("tapped", "alt"),
-        ("write-failed", "err"), ("offline", "err"), ("error", "err"),
-        ("wind-down", "")], True))
-    out.append("</div>")
-
-    out.append('<div class="sm-row">')
-    out.append(node("SC-01", "The garden", "/", [
-        ("populated", ""), ("tapped", "alt"), ("wind-down", "")]))
-    out.append(arrow("tap a bed"))
-    out.append(node("SC-01", "The garden", "/", [("tapped", "alt")]))
-    out.append(arrow("bed's info"))
-    out.append(node("SC-02", "Habit detail sheet", "sheet", [
-        ("default", ""), ("loading", ""), ("error", "err")]))
+        ("empty", ""), ("loading", ""), ("populated", "alt"),
+        ("tapped", "alt"), ("write-failed", "err"), ("offline", "err"),
+        ("error", "err")], True))
     out.append("</div>")
 
     out.append('<div class="sm-row">')
     out.append(node("SC-01", "The garden", "/", [("populated", "")]))
-    out.append(arrow("settings"))
+    out.append(arrow("tap a plot"))
+    out.append(node("SC-01", "The garden", "/", [
+        ("tapped", "alt"), ("planting", ""), ("in-bloom", "")]))
+    out.append("</div>")
+
+    out.append('<div class="sm-row">')
+    out.append(node("SC-01", "The garden", "/", [("populated", "")]))
+    out.append(arrow("tap him"))
+    out.append(node("SC-02", "Tell him", "sheet", [
+        ("default", ""), ("write-failed", "err")]))
+    out.append("</div>")
+
+    out.append('<div class="sm-row">')
+    out.append(node("SC-01", "The garden", "/", [("populated", "")]))
+    out.append(arrow("the bar"))
+    out.append(node("SC-05", "Seed shop", "sheet", [
+        ("default", ""), ("paint", "")]))
+    out.append(node("SC-06", "Craft", "sheet", [
+        ("empty", ""), ("default", ""), ("picked", ""), ("made", "")]))
+    out.append("</div>")
+
+    out.append('<div class="sm-row">')
+    out.append(node("SC-07", "Bag", "sheet", [("default", "")]))
+    out.append(node("SC-08", "Goals", "sheet", [
+        ("default", ""), ("bouquet-ready", "")]))
+    out.append(node("SC-09", "Favours", "sheet", [
+        ("default", ""), ("confirm", "warn"), ("sent", "")]))
+    out.append(node("SC-10", "How it works", "sheet", [("default", "")]))
+    out.append("</div>")
+
+    out.append('<div class="sm-row">')
+    out.append(node("SC-01", "The garden", "/", [("populated", "")]))
+    out.append(arrow("the house door"))
     out.append(node("SC-03", "Settings & about", "sheet", [
         ("default", ""), ("rotating", "warn"), ("link-rotated", ""),
         ("export-info", ""), ("recovery", "")]))
@@ -2390,9 +2455,9 @@ body.append("""<div class="box info"><h4>How to read this document</h4>
 <p><strong>&sect;3</strong> is the colour system: the eight OKLCH ramps, the teal
 accent, the four season palettes, the four lighting bands, and every contrast
 ratio computed from the token file in both themes and all four bands. <strong>&sect;6</strong> is the component specification, and
-<strong>&sect;6.5</strong> is the hardest component in the product &mdash; the
-rolling-window indicator &mdash; with the three alternatives it rejected and why.
-<strong>&sect;7</strong> specifies all four screens and all 27 states, and
+<strong>&sect;6.5</strong> is the water marks, the one place a plant's
+progress is drawn. <strong>&sect;7</strong> specifies all ten screens and all 40 states,
+<strong>&sect;8</strong> is the motion that answers each action, and
 <strong>&sect;7.5</strong> collects every user-visible string, which is what the
 NFR-010 copy gate is checked against. <strong>&sect;9.8</strong> states plainly what
 this design does <em>not</em> achieve for a screen-reader user or a low-vision user.
@@ -2473,9 +2538,9 @@ for num in range(1, 16):
     if num == 7:
         body.append("<h3>The screen map</h3>")
         body.append(
-            "<p>All four screens with their 27 states. The partner's garden is "
-            "fetch-on-load and never updates; the owner's garden is the only "
-            "screen with tap targets.</p>"
+            "<p>All ten screens with their 40 states. The partner's garden is "
+            "fetch-on-load and never updates; six of the owner's screens are "
+            "sheets opened from the garden's bar.</p>"
         )
         body.append(build_sitemap())
 
@@ -2493,7 +2558,7 @@ body.append("""<h2 id="s15b"><span class="n">&check;</span> The build's own veri
 <p>Every check below is a hard failure in <code>build_report.py</code>, not a
 warning. If any of them fails, the document is not emitted.</p>
 <div class="scroll"><table class="vtable"><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
-<tr><td>All 27 FRD screen states have a specified rendering in &sect;7</td><td class="ok">PASS</td></tr>
+<tr><td>All 40 FRD screen states have a specified rendering in &sect;7</td><td class="ok">PASS</td></tr>
 <tr><td>No screen state is mentioned that the FRD does not define</td><td class="ok">PASS</td></tr>
 <tr><td>All four FRD screens are specified</td><td class="ok">PASS</td></tr>
 <tr><td>Every component has a purpose, a &ldquo;used by&rdquo;, and variants or states</td><td class="ok">PASS</td></tr>

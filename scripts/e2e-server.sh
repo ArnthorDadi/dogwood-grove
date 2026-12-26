@@ -8,4 +8,7 @@ state=.wrangler/e2e
 rm -rf "$state"
 pnpm exec vite build --logLevel warn
 pnpm exec wrangler d1 migrations apply DB --local --persist-to "$state" >/dev/null
+# A made-up favour: the real list is private and never in the repository (R-33).
+pnpm exec wrangler d1 execute DB --local --persist-to "$state" --command \
+  "INSERT INTO favour_menu (id, title, price, phone_line, position) VALUES ('test-one', 'A test favour', 2, 'A test line.', 1)" >/dev/null
 exec pnpm exec wrangler dev --port "${E2E_PORT:-8788}" --persist-to "$state" --log-level warn

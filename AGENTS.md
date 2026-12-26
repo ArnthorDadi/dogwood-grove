@@ -9,25 +9,36 @@ file should be fixed in the same change.
 
 ## What this is
 
-A cozy garden-and-dog habit tracker for two people. She taps a habit; a plant
-grows. He sees the garden and never the habits. The MVP is **only the garden** —
-no dog, no accounts, no realtime, no spendable reward, no cost. Two avatars are
-drawn (her as the player, him on the porch); they carry no data and never react
-to habits (FRD R-28, FR-090). No other figures.
+A cozy garden-and-dog habit tracker for two people. She tells him what she did;
+each habit pays one liter of water and five coins. Water grows plants, coins buy
+seeds and plots, blooms pay hearts, and hearts buy favours from him. He sees the
+garden and never the habits. No dog, no accounts, no realtime, no real money, no
+cost. Two avatars are drawn (her as the player, him on the porch). His figure is
+the one she tells her habits to and it speaks fixed lines; neither carries data
+that can be lost or judges what she did (FRD R-25, R-28, FR-090). No other figures.
+
+**The economy loop replaced the garden-only loop on 24 December 2026** (FRD §10
+Q17). Her garden runs on it: `src/shared/economy.ts` holds the rules, used by both
+the Worker and the client. Still to build are his page with its push messages
+(`GET /api/garden`), the export, the favour-list loader and the settings sheet.
+The design document was revised to the economy loop on
+26 December 2026. The stack document, `docs/ENGINEERING.md` and
+`docs/SPRITE-BRIEF.md` have not been revised yet; where they disagree with the
+FRD, the FRD wins, and for the sprite list the design document's §11.2 wins.
 
 ## The canonical documents
 
 | Document | What it decides |
 |---|---|
-| [`research/frd/FRD.html`](research/frd/FRD.html) | **The contract.** 30 product rules, 149 requirements, 4 screens / 27 states, the six-table data model, the API, the NFRs. Every ticket cites an FR-## / NFR-## / R-##. |
-| [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 28 components, motion, copy, layout, accessibility limits, the sprite model. |
+| [`research/frd/FRD.html`](research/frd/FRD.html) | **The contract.** 37 product rules, 182 requirements, 10 screens / 40 states, the twelve-table data model, the API, the NFRs. Every ticket cites an FR-## / NFR-## / R-##. |
+| [`research/design/UI-UX-DESIGN.html`](research/design/UI-UX-DESIGN.html) | The interface: tokens, 42 components, motion, copy, layout, accessibility limits, the sprite model. |
 | [`research/design/design-tokens.css`](research/design/design-tokens.css) | The 253 design tokens. The single source of colour, type, spacing, radius, motion. |
 | [`research/stack-research/STACK-RECOMMENDATION.html`](research/stack-research/STACK-RECOMMENDATION.html) | The stack and the decisions D1–D16, the ten CI gates G1–G10, the free-tier arithmetic, the tradeoffs. |
 | [`research/habit-research/HABIT-RESEARCH.html`](research/habit-research/HABIT-RESEARCH.html) | The product thesis and the anti-patterns the product exists to avoid. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Toolchain, CI pipeline, testing strategy, deploy and runbook. |
 | [`docs/SPRITE-BRIEF.md`](docs/SPRITE-BRIEF.md) | Art brief, the sprite manifest, the prototype exit criteria. |
 | [`docs/PILLARS.md`](docs/PILLARS.md) | The four pillars and the experience goals: the short filter for any new feature or layer. |
-| [`docs/LOOP-PROTOTYPE.md`](docs/LOOP-PROTOTYPE.md) | The throwaway loop prototype gate (M0): scope, allowed deviations, exit criteria. |
+| [`docs/LOOP-PROTOTYPE.md`](docs/LOOP-PROTOTYPE.md) | The throwaway loop prototype gate (M0): scope, allowed deviations, exit criteria. The gate is now run on [`docs/economy-prototype/`](docs/economy-prototype/README.md). |
 | [`docs/MILESTONES.md`](docs/MILESTONES.md) | Build order M0–M5 and each milestone's exit criteria. |
 
 **The HTML files are generated.** Edit the Markdown source under
@@ -46,10 +57,13 @@ These are the rules that make the product what it is. Most are also CI gates
    while open (FR-081, FR-083, FR-128; D2, D13, C6).
 2. **The partner sees the garden, never the habits.** A viewer token reads
    exactly one endpoint, `GET /api/garden`. Its only other endpoints are `POST` and
-   `DELETE /api/push/subscribe` (invariant 3); every other path returns 403 for it. The projection is built from `plants` alone: no join to `checkins` or
-   `habit_family`, no habit id, name, target, window, check-in, completion date
-   or per-habit count. The Zod projection schema must have no field that could
-   hold a habit identifier (FR-042, FR-076–FR-080; NFR-011; D3, R-19).
+   `DELETE /api/push/subscribe` (invariant 3); every other path returns 403 for it. The projection is built from `plants` and `yard` alone: no read of
+   `checkins`, `purse`, `stock`, `found`, `favours` or `favour_menu`; no habit
+   id, name, check-in, completion date, liter count, balance, recipe, goal,
+   favour or ticket. The Zod projection schema must have no field that could
+   hold a habit identifier or a balance (FR-042, FR-076–FR-080; NFR-011; D3,
+   R-19). The one thing about a favour that reaches him is its own line, as a
+   push (R-33).
 3. **The partner writes nothing to the garden.** No decoration endpoint, no viewer
    write path into the garden or the habit log. The one exception is his own phone's
    notification sign-up: one `push_subscriptions` row per viewer token, saved and
@@ -57,10 +71,12 @@ These are the rules that make the product what it is. Most are also CI gates
    stays empty (FR-084, FR-091; D12).
 4. **Idempotency is the primary key.** `checkins` has `PRIMARY KEY (habit_id,
    day)`. Never implement "check then insert" in application code (FR-023,
-   FR-024; R-03, C8).
+   FR-024; R-03, C8). Every game write is one `batch()` of conditional
+   statements, so a repeated or racing request cannot pay twice or spend below
+   zero (FR-135; FRD §7.3).
 5. **Online-first, no offline queue.** A tap with no connection fails visibly
    and records nothing. There is no outbox and no pending record. The optimistic
-   transition must roll back when the write fails; `recordHabit` is the **only**
+   transition must roll back when the write fails; `act` is the **only**
    mutation path; the snapshot type is deeply `readonly` (FR-025, FR-126;
    NFR-014; D5).
 6. **No accounts, no auth libraries, no sessions.** The owner token is derived
@@ -72,16 +88,22 @@ These are the rules that make the product what it is. Most are also CI gates
    never a query string. The **only** exception is the viewer token in its
    `/g/<token>` link. The owner token must never appear in any URL (FR-055,
    FR-056). A notification opens `/g/`, which carries no token (FR-073).
-8. **Nothing is lost and nothing regresses.** A plant's stage never decreases; a
-   plant is never deleted; a missed day never decays, resets or penalises. No
-   streak, score, points, currency, lifetime total, rarity tier, drop rate or
-   critical chance. No undo. No shame state (FR-003–FR-015, FR-019a; NFR-014).
-9. **Variety is deterministic, never random.** Sequential and cyclic per family
-   (FR-019). Cross-pollination retains both parents and adds one hybrid
-   (FR-019b–FR-019f).
-10. **No notifications to the owner** in the MVP. Push is for the partner only,
-    sent after the write succeeds, and a push failure never fails the write
-    (FR-071, FR-072, FR-076a; D7).
+8. **Nothing is taken from her and nothing regresses.** A plant's liters and
+   stage never decrease; a plant row is never deleted; the collection, recipes
+   and goals never shrink; a day away never decays, resets, expires or
+   penalises. Only her own action uses anything up (gathering, crafting, a
+   bouquet, a purchase). No streak, score, rank or lifetime total. No shame
+   state. The one undo is tapping a habit again the same day (FR-005–FR-007,
+   FR-014, FR-015, FR-027; R-04, R-31).
+9. **The economy is deterministic and server-decided.** No random number in any
+   game rule; no rarity tier, drop rate, timed or limited offer; nothing bought
+   with real money. The client sends the action and its subject, never an
+   amount, price, reward or stage. The tuning numbers live in the one shared
+   module (FR-019a, FR-134–FR-136; R-31).
+10. **No notifications to the owner** in the MVP. Push is for the partner only:
+    a kind's first bloom, a bouquet, a favour picked. It is sent after the write
+    succeeds, and a push failure never fails the write (FR-071, FR-072,
+    FR-076a; D7).
 11. **NFR-009 is absolute.** No `#000000`, `#FFFFFF` or `#FF0000` anywhere in
     the rendered output, including sprite PNG palettes. Use the tokens in
     `design-tokens.css`.
@@ -91,6 +113,10 @@ These are the rules that make the product what it is. Most are also CI gates
     must pass the gate and be added to that table.
 13. **NFR-011.** No string, accessible name, route bundle or payload reachable
     with a viewer token may name a habit.
+15. **The favour list is private.** The repository is public. No favour's name,
+    price or line may appear in the repository, a client bundle or the export.
+    The list lives in the `favour_menu` table, loaded from a git-ignored file
+    (FR-153, FR-065; R-33).
 14. **No React effect hooks.** `useEffect`, `useLayoutEffect` and
     `useInsertionEffect` are banned in this repository's code (D15). Read
     external state with `useSyncExternalStore`; do DOM work in event handlers or
@@ -119,8 +145,9 @@ versions. The approved stack:
   `wrangler`, `workerd`. Web APIs only: no `node:fs`, no Node `http` server.
   `wrangler dev` runs the real runtime.
 - **Plain SQL** with parameterised queries and `.bind()`. **No ORM.** Migrations
-  are plain `.sql` files. The schema is **exactly six tables** (NFR-027).
-  Never write `DROP TABLE` in a migration (G2).
+  are plain `.sql` files. The schema is **exactly twelve tables** (NFR-027);
+  `habit_family` is retired and stays, unread. Never write `DROP TABLE` in a
+  migration (G2).
 - **State**: hand-written store module + `useSyncExternalStore`. **No** zustand,
   redux, react-query, jotai, mobx or valtio (NFR-015, G5). No effect hooks
   (invariant 14).
@@ -141,26 +168,29 @@ a detail. Do not add one silently.
 
 ## Implementation rules that are easy to get wrong
 
-- **One shared definitions module** holds the twelve habits and twelve plots,
-  imported by both the client and the Worker — never declared twice (FR-013).
+- **One shared definitions module** holds the twelve habits, twelve plots, the
+  plant kinds, recipes, goals and tuning numbers, imported by both the client
+  and the Worker — never declared twice (FR-013).
   The habits sit in a file of their own that the partner's route never imports.
   Plot ids are neutral numbers (`plot.01` to `plot.12`) and never name a habit
   (R-07, FRD §10 Q11).
-- **A plant grows with its own completed days, not with the 7-day window**
-  (FRD R-05). It blooms on its seventh; the next tap starts a new plant. The
-  growth number is never displayed and never in the projection (FR-040, FR-077).
-- **The client never sends a plant, family, stage or window.** It sends
-  `{habit_id, day}`; the server decides everything else (protocol invariants).
+- **A plant grows with liters, one a day at most** (FRD R-05). Any water grows
+  any plant; no plot or plant belongs to a habit (R-07). Her app shows a plant's
+  liters; the projection carries its stage only (FR-018, FR-077).
+- **Her app shows the habits told today and nothing older** — no window, no
+  per-habit count, no calendar (FR-038–FR-040).
+- **The client never sends an amount, price, reward or stage.** It sends the
+  action and its subject (`{habit_id, day}`, `{plots, day}`, `{kind}` …); the
+  server decides everything else (FRD §8.4).
 - **The client computes `day` once, at the moment of the tap**, in the owner's
   IANA timezone. The server sets `created_at` (FR-035–FR-037, R-24).
 - **CSV is generated by a CSV library**, never by string concatenation (FR-063).
 - **The export runs from the cron handler only** — never inside a request
-  handler. It is cumulative, writes four files
-  (`garden/plants.csv`, `garden/checkins.csv`, `garden/habit-family.csv`,
-  `garden/manifest.json`) and the manifest carries the schema version, export
+  handler. It is cumulative, writes eight files (FRD §7.6: seven CSVs under
+  `garden/` and `garden/manifest.json`) and the manifest carries the schema version, export
   timestamp, row counts and complete DDL (FR-062–FR-068; NFR-021).
 - **The export never contains** the passphrase, owner token, token hashes, KDF
-  salt, viewer token or push subscription endpoints (FR-065).
+  salt, viewer token, push subscription endpoints or the favour list (FR-065).
 - **The service worker is registered only in production** (`devOptions.enabled:
   false`) and never caches the API.
 - **Every error response** has the shape `{ "error": { "code", "message" } }`
@@ -172,8 +202,9 @@ a detail. Do not add one silently.
   (FR-050). Viewer token: 128 bits, Crockford Base32, 26 characters.
 - **Push subscription** happens inside a direct user gesture. A subscription
   returning 404 or 410 is deleted and not retried (FR-074, FR-076b).
-- **Owner preferences** (wind-down hour, audio toggle) live in `localStorage`
-  only, never on the server (FR-069). Audio is muted by default (FR-070).
+- **Owner preferences** (audio toggle, lighting), the lessons seen and the
+  dates of his recurring lines live in `localStorage` only, never on the server
+  (FR-069, FR-174). Audio is muted by default (FR-070).
 - **`workers.dev` and default User-Agents:** when calling the app from a script
   or HTTP client, send a descriptive `User-Agent` — Cloudflare's workers.dev
   returns error 1010 for default library UAs.
@@ -202,12 +233,17 @@ a detail. Do not add one silently.
   on the sprite layer (NFR-012). Do not use a CSS framework for the sprite
   layer.
 - **Shapes and layout** follow design §6–§7: accessible names are exact
-  (e.g. `"Read. Foxglove, bud. Today is done."` on the owner's plot;
-  `"Foxglove, in flower."` on the partner's); the yard scrolls vertically,
-  never horizontally; plots have no box, border or halo; every interactive control is at least 44 × 44 CSS px (NFR-007).
+  (e.g. `"French marigold, bud. 1 of 2 liters. Watered today."` on the
+  owner's plot; `"French marigold, in bloom."` on the partner's); a plot is one
+  button; the yard scrolls vertically, never horizontally; plots have no box,
+  border or halo; every interactive control is at least 44 × 44 CSS px
+  (NFR-007).
 - **Motion.** Every animation has a duration, an easing and a reduced-motion
-  fallback from design §8. `prefers-reduced-motion` is honoured. No confetti,
-  sparkle, burst, shake, flash or celebratory sting.
+  fallback from design §8. `prefers-reduced-motion` is honoured. Every action
+  is answered at once on the thing she touched, and a reward travels to its
+  counter (FRD R-37). The limits are design §8.4: no shake, flash, confetti or
+  sparkle, no count-up on a number, nothing that loops or must be dismissed. The
+  one particle effect is a bloom's own petals.
 - **No web fonts, no pixel font.** All text, including signs and plot name
   planks in the scene, is real DOM text in the system stack, `ui-rounded`
   first. Never draw text into a sprite.
@@ -290,7 +326,9 @@ cd research/habit-research && python3 build_report.py
 - Reaching for `useEffect` to sync, fetch or subscribe (invariant 14).
 - Storing or transmitting the passphrase, or logging a token.
 - Putting the owner token in a URL. Only the viewer link carries a token.
-- Adding a habit field to the projection "just for the partner's tooltip".
+- Adding a habit field or a balance to the projection "just for the partner's tooltip".
+- Writing a favour's words into the repository, a test fixture or a commit.
+- Letting the client say how much an action pays or costs.
 - Writing a destructive migration (`DROP TABLE`, table rebuild).
 - Hand-rolling CSV escaping instead of using the library.
 - Writing Tailwind v3 syntax into a v4 project.
