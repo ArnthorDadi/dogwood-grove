@@ -6,6 +6,9 @@ import { useState } from "react";
 import type { Game } from "./game";
 import { Icon, Price } from "./parts";
 
+/** One function for every render, so focus moves once, when the element appears. */
+const takeFocus = (element: HTMLElement | null) => element?.focus();
+
 export function FavoursSheet({ garden, online, run }: Game) {
   const [asking, setAsking] = useState<string | null>(null);
   /** The favour just picked, and his phone's line once the server has answered. */
@@ -27,7 +30,7 @@ export function FavoursSheet({ garden, online, run }: Game) {
   if (sent !== null)
     return (
       <div className="sent">
-        <h3 tabIndex={-1} ref={(heading) => heading?.focus()} className="sheet__part">
+        <h3 tabIndex={-1} ref={takeFocus} className="sheet__part">
           It&apos;s yours
         </h3>
         <p className="row__name">{sent.title}</p>
@@ -60,7 +63,7 @@ export function FavoursSheet({ garden, online, run }: Game) {
                   <button
                     type="button"
                     className="btn btn--primary"
-                    ref={(button) => button?.focus()}
+                    ref={takeFocus}
                     disabled={!online}
                     onClick={(e) => spend(id, title, e.currentTarget)}
                   >

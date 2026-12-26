@@ -12,12 +12,16 @@ import type { Game } from "./game";
 export function TellSheet({ garden, online, run, guide }: Game & { guide: Guide }) {
   const [answer, setAnswer] = useState("Tell me everything.");
   const tap = (habit: HabitId, button: HTMLButtonElement) => {
-    const told = garden.today.includes(habit);
+    // Judged on the day of the tap, which can be later than the one on show (FR-037).
     const done = run(
-      ({ day }) => ({ name: told ? "untell" : "tell", body: { habit_id: habit, day } }),
+      ({ day, today }) => ({
+        name: today.includes(habit) ? "untell" : "tell",
+        body: { habit_id: habit, day },
+      }),
       button,
     );
     if (!done.ok) return;
+    const told = done.before.today.includes(habit);
     setAnswer(told ? "No problem, forgotten." : guide.answer(habit, done.after.day));
   };
   return (

@@ -14,6 +14,7 @@ import {
 import { GardenScreen } from "../../src/client/screens/GardenScreen";
 import { plotLabel } from "../../src/client/screens/plot-label";
 import { createSound } from "../../src/client/sound";
+import { turnTo } from "../../src/shared/economy";
 import type { Action, OwnerState } from "../../src/shared/schema";
 import {
   bodyOf,
@@ -170,6 +171,51 @@ describe("a failed write is taken back (G8, FR-025, FR-026, FR-126)", () => {
     expect(shown(store.getSnapshot())).toMatchObject({
       writeFailed: false,
       garden: { today: ["core.read"], purse: { coins: 5 } },
+    });
+  });
+
+  it("does them again after midnight too: a new date is no sign it was recorded", async () => {
+    let failing = true;
+    const { store, server, clock, writes } = await openStore(
+      { purse: { water: 1, coins: 12, hearts: 0 } },
+      (reply) => (failing ? lost() : Promise.resolve(reply())),
+    );
+    await recorded(store.act(buy));
+    failing = false;
+    clock.now += DAY_MS;
+    server.state = turnTo(server.state, "2026-12-23");
+    await Promise.all((await store.retry()).map(recorded));
+    expect(writes).toHaveLength(2);
+    expect(garden(store)).toMatchObject({ day: "2026-12-23", purse: { coins: 6 } });
+  });
+
+  it("still does the taps that were never sent when the first answer was lost", async () => {
+    let failing = true;
+    const { store, writes } = await openStore({}, (reply) => {
+      const res = reply();
+      return failing ? lost() : Promise.resolve(res);
+    });
+    const acts = [store.act(tell("core.read")), store.act(tell("core.cook"))];
+    await Promise.all(acts.map(recorded));
+    failing = false;
+    await Promise.all((await store.retry()).map(recorded));
+    expect(writes).toHaveLength(2);
+    expect(garden(store)).toMatchObject({
+      today: ["core.read", "core.cook"],
+      purse: { coins: 10 },
+    });
+  });
+
+  it("says what was in the way, with no Try again, when another page spent it (§8.3)", async () => {
+    const { store, server } = await openStore({ purse: { water: 0, coins: 6, hearts: 0 } }, () =>
+      Promise.resolve(jsonRes({}, 409)),
+    );
+    server.state = { ...server.state, purse: { water: 0, coins: 0, hearts: 0 } };
+    await recorded(store.act(buy));
+    expect(shown(store.getSnapshot())).toMatchObject({
+      writeFailed: false,
+      inTheWay: { why: "coins", what: "seed", price: 6 },
+      garden: { purse: { coins: 0 } },
     });
   });
 

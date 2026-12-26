@@ -340,6 +340,30 @@ describe("who may write, and what (FR-100, FR-102, FR-104, FR-136)", () => {
     });
   }
 
+  it.each([
+    ["a missing day", { habit_id: "core.read" }],
+    ["a day that is not a date", { habit_id: "core.read", day: "2026-02-30" }],
+    ["a timestamp", { habit_id: "core.read", day: `${today()}T10:00:00Z` }],
+    ["an unknown habit", { habit_id: "core.nope", day: today() }],
+  ])("refuses %s with 400 and writes nothing (FR-100, §8.4)", async (_name, body) => {
+    const before = await everything();
+    const res = await SELF.fetch(`${BASE}/api/checkin`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+    expect(res.status).toBe(400);
+    expect(ErrorBody.parse(await res.json()).error.code).toBe("invalid_request");
+    expect(await everything()).toEqual(before);
+  });
+
+  it("answers about tomorrow when her phone is already there (FR-037, FR-038)", async () => {
+    const tomorrow = addDays(today(), 1);
+    const told = await act(token, tell(tomorrow));
+    expect(told.state).toMatchObject({ day: tomorrow, today: ["core.read"] });
+    expect((await act(token, untell(tomorrow))).state.today).toEqual([]);
+  });
+
   it("opens a plot with no body at all (§8.1), and answers 405 to a method it lacks", async () => {
     await sql("UPDATE purse SET coins = 10");
     const headers = { authorization: `Bearer ${token}` };

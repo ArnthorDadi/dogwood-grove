@@ -41,7 +41,7 @@ export interface Memory {
   readonly plotsAt: number;
   readonly said: Readonly<Partial<Record<Recurring, string>>>;
   readonly line: { readonly day: string; readonly text: string } | null;
-  /** How often he has answered each habit, and how many shared answers are used. */
+  /** Where each rotation of answers stands. A place in a loop, never a count (R-31). */
   readonly heard: Readonly<Record<string, number>>;
   readonly shared: number;
   readonly answers: { readonly day: string; readonly of: Readonly<Record<string, string>> };
@@ -288,8 +288,8 @@ export function answerTo(
     text,
     memory: {
       ...memory,
-      heard: { ...memory.heard, [habit]: heard + 1 },
-      shared: memory.shared + (own ? 0 : 1),
+      heard: { ...memory.heard, [habit]: (heard + 1) % 6 },
+      shared: (memory.shared + (own ? 0 : 1)) % ANY.length,
       answers: { day, of: { ...today, [habit]: text } },
     },
   };

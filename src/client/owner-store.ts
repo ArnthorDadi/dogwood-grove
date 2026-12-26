@@ -41,6 +41,8 @@ export type Screen =
       readonly pending: readonly PlotId[];
       /** The last write did not go through: the banner with "Try again". */
       readonly writeFailed: boolean;
+      /** What was in the way of the last write, when another page got there first (§8.3). */
+      readonly inTheWay: Refusal | null;
     }
   | { readonly name: "setup"; readonly status: "idle" | "busy" | "error" }
   | {
@@ -113,6 +115,7 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
   let confirmed: OwnerState | null = null;
   let queue: Tap[] = [];
   let takenBack: readonly Action[] = [];
+  let inTheWay: Refusal | null = null;
   let sending = false;
 
   const today = (garden: OwnerState) => forward(garden, dayIn(garden.owner.timezone, now()));
@@ -130,6 +133,7 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
       garden: today(garden),
       pending: queue.flatMap((tap) => tap.plots),
       writeFailed: takenBack.length > 0,
+      inTheWay,
     });
   };
 
@@ -174,6 +178,14 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
     const dropped = queue;
     queue = [];
     takenBack = dropped.map(({ action }) => action);
+    if (newer) {
+      // The rules now refuse it: that is said in words, and trying again is no use.
+      const outcome = apply(today(newer), tap.action);
+      if (!outcome.ok) {
+        inTheWay = outcome.refusal;
+        takenBack = takenBack.slice(1);
+      }
+    }
     if (status === 401) {
       // The token no longer opens this garden: ask the way in again (R-21).
       heldToken = null;
@@ -199,6 +211,7 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
     });
     const plots = events.flatMap((event) => ("plot" in event ? [event.plot] : []));
     takenBack = [];
+    inTheWay = null;
     queue = [...queue, { action, day: before.day, plots, settle }];
     show();
     void send();
@@ -252,6 +265,7 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
     confirmed = garden;
     queue = [];
     takenBack = [];
+    inTheWay = null;
     show();
   };
 
@@ -349,11 +363,12 @@ export function createOwnerStore(deps: OwnerStoreDeps): OwnerStore {
         return [];
       }
       if (latest === null) return [];
-      // A lost answer is not a lost write: if the garden has moved on, it did
-      // go through, and doing it again would do it twice.
-      const unchanged = JSON.stringify(latest) === JSON.stringify(confirmed);
+      // A lost answer is not a lost write: if the garden has moved on, the first
+      // tap did go through, and doing it again would do it twice. The date moving
+      // on is no sign of that. The taps after it were never sent.
+      const same = JSON.stringify(latest) === JSON.stringify(forward(confirmed, latest.day));
       openGarden(latest);
-      return unchanged ? again.map((action) => act(() => action)) : [];
+      return (same ? again : again.slice(1)).map((action) => act(() => action));
     },
   };
 }

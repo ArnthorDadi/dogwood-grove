@@ -32,9 +32,12 @@ export function actionHandler(name: ActionName) {
     const day = "day" in action.body ? action.body.day : today;
     if (Math.abs(daysBetween(today, day)) > 1) return errorResponse("conflict");
 
+    // Her phone can already be on tomorrow: the answer is then about that day too.
+    const shown = daysBetween(today, day) > 0 ? day : today;
+
     const answer = async (writes: D1PreparedStatement[]) => {
-      const results = await env.DB.batch([...writes, ...stateReads(env.DB, today)]);
-      const loaded = toState(results.slice(writes.length), { timezone, day: today });
+      const results = await env.DB.batch([...writes, ...stateReads(env.DB, shown)]);
+      const loaded = toState(results.slice(writes.length), { timezone, day: shown });
       return { loaded, results };
     };
     const respond = (state: ActionResponse["state"], events: GameEvent[]) =>
@@ -44,7 +47,7 @@ export function actionHandler(name: ActionName) {
       const { habit_id } = action.body;
       if (!isHabitId(habit_id)) return errorResponse("invalid_request");
       const telling = action.name === "tell";
-      if (!telling && day !== today) return errorResponse("conflict");
+      if (!telling && day !== shown) return errorResponse("conflict");
       const { loaded, results } = await answer(
         telling ? tell(env.DB, habit_id, day) : untell(env.DB, habit_id, day),
       );

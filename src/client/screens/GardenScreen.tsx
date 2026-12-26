@@ -154,7 +154,10 @@ export function GardenScreen({ screen, online, store, guide, sound, juice }: Pro
       "plot" in e ? [done.after.plots.findIndex(({ id }) => id === e.plot)] : [],
     );
     void done.written.then((events) => {
-      if (events === null) undo(plots.filter((plot) => plot >= 0));
+      if (events !== null) return;
+      undo(plots.filter((plot) => plot >= 0));
+      const now = store.getSnapshot();
+      if (now.name === "garden" && now.inTheWay !== null) say(whyNot(now.inTheWay));
     });
     return done;
   };
@@ -333,6 +336,7 @@ export function GardenScreen({ screen, online, store, guide, sound, juice }: Pro
                 void store.retry().then((acts) => {
                   const last = acts.at(-1);
                   if (last?.ok) say(saying(last.events, last.after));
+                  else if (last?.refusal) say(whyNot(last.refusal));
                 });
               }}
             />

@@ -67,6 +67,10 @@ function RecipeRow({
   );
 }
 
+/** One function each for every render, so the reveal plays once. */
+const revealNew = (well: Element | null) => reveal(well, true);
+const revealKnown = (well: Element | null) => reveal(well, false);
+
 export function CraftSheet({ garden, online, run }: Game) {
   const [picks, setPicks] = useState<readonly KindId[]>([]);
   const [made, setMade] = useState<{ kind: KindId; first: boolean } | null>(null);
@@ -114,7 +118,7 @@ export function CraftSheet({ garden, online, run }: Game) {
     <>
       {made === null ? null : (
         <div role="status" className="made">
-          <span ref={(well) => reveal(well, made.first)} key={made.kind} className="made__bloom">
+          <span ref={made.first ? revealNew : revealKnown} key={made.kind} className="made__bloom">
             <Well kind={made.kind} size="large" />
           </span>
           <p className="row__name">

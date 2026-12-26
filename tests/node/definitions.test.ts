@@ -122,7 +122,10 @@ describe("the shared definitions (FR-001, FR-010, FR-013, R-08)", () => {
     for (const file of ["plots", "plants", "kinds", "goals", "tuning"]) {
       const source = read(`src/shared/definitions/${file}.ts`);
       expect(source).not.toMatch(/from "\.\/habits"/);
-      for (const h of HABITS) expect(source).not.toContain(h.id);
+      for (const h of HABITS) {
+        expect(source).not.toContain(h.id);
+        expect(source).not.toMatch(new RegExp(`["'\`]${h.name}["'\`]`));
+      }
     }
     for (const file of ["garden", "economy", "schema"]) {
       expect(read(`src/shared/${file}.ts`)).not.toMatch(/import[^;]*definitions\/habits"/);

@@ -1172,7 +1172,9 @@ On a tap with no connection:
    single **"Try again"** action. The message does not apologise, does not say she
    failed, and does not scold.
 4. **Nothing is recorded anywhere.** There is no outbox, no queue, no local cache
-   of pending writes, and no retry loop.
+   of pending writes, and no retry loop. Taps made while a write is on its way wait
+   their turn in memory, because each can depend on the one before (coins earned, then
+   spent). They are never stored, and when the write fails they are taken back with it.
 
 The rollback is **mandatory**, not optional: (sub-decision OQ-P) a plant that appears to have grown but
 was not recorded is the precise failure mode the research names, and it is the one

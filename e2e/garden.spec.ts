@@ -133,6 +133,22 @@ test("a write that does not go through is taken back, and can be tried again", a
   await expect(habit).toHaveAttribute("aria-pressed", "false");
 });
 
+test("a habit told before midnight counts again after it, with the sheet left open", async ({
+  page,
+}) => {
+  await openGarden(page, 390, "light");
+  await him(page).click();
+  const habit = page.getByRole("button", { name: "Read", exact: true });
+  await expect(habit).toHaveAttribute("aria-pressed", "true");
+  const sent = page.waitForRequest("**/api/checkin");
+  await page.clock.setFixedTime(new Date(new Date().setUTCHours(24, 3, 0, 0)));
+  await habit.click();
+  expect((await sent).method()).toBe("POST");
+  await expect(habit).toHaveAttribute("aria-pressed", "true");
+  await habit.click(); // leave the garden as it was
+  await expect(habit).toHaveAttribute("aria-pressed", "false");
+});
+
 test("offline: nothing writes, and the sheets still open (FR-124)", async ({ page, context }) => {
   await openGarden(page, 390, "light");
   await context.setOffline(true);
