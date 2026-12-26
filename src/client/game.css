@@ -537,6 +537,8 @@ section > .bubble--answer::after {
   font-weight: 700;
 }
 .sheet__close {
+  /* A long title wraps; it never squeezes the button (NFR-007). */
+  flex: none;
   display: grid;
   place-items: center;
   width: var(--spacing-touch-min);
